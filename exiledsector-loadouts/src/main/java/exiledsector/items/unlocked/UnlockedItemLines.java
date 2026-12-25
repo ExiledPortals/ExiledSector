@@ -10,7 +10,10 @@ import java.util.List;
 
 public final class UnlockedItemLines {
 
-    public record Line(SlottedRoll roll, ModifierEffect effect, float value) {
+    public record Line(ModifierEffect effect, float value) {
+    }
+
+    public record ModifierLine<M>(M modifier, float value) {
     }
 
     private UnlockedItemLines() {
@@ -25,7 +28,17 @@ public final class UnlockedItemLines {
             if (effect != null) {
                 float rolledMagnitude = slottedRoll.roll().magnitude();
                 float value = slottedRoll.line() == null ? rolledMagnitude : slottedRoll.line().valueFor(rolledMagnitude, context);
-                lines.add(new Line(slottedRoll, effect, value));
+                lines.add(new Line(effect, value));
+            }
+        }
+        return lines;
+    }
+
+    public static <M> List<ModifierLine<M>> of(UnlockedItem item, Class<M> modifierClass) {
+        List<ModifierLine<M>> lines = new ArrayList<>();
+        for (Line line : of(item)) {
+            if (modifierClass.isInstance(line.effect())) {
+                lines.add(new ModifierLine<>(modifierClass.cast(line.effect()), line.value()));
             }
         }
         return lines;

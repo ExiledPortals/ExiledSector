@@ -30,7 +30,7 @@ public final class DormantNodes {
         }
         data.revision++;
         ItemCostLedger.ensure(data);
-        String satisfiedRootId = ShipTrees.resolveStartingRootId(data, tree.values());
+        String satisfiedRootId = StartingRoots.resolveId(data, tree.values());
         SkillTreeTopology wakeTopology = ShipTreeLinks.grantedNodesBySocket(data).isEmpty() ? null : SkillTreeTopology.of(tree.values());
         boolean wokeAny = true;
         while (wokeAny) {
@@ -66,13 +66,13 @@ public final class DormantNodes {
             SkillNode allocatedEnd = freePartnerOfAllocatedEnd ? tree.get(partnerId) : null;
             if (allocatedEnd != null) {
                 topology = topology != null ? topology : SkillTreeTopology.of(tree.values());
-                if (ShipTrees.canDeallocate(data, allocatedEnd, topology, satisfiedRootId)) {
+                if (TreeReach.canDeallocate(data, allocatedEnd, topology, satisfiedRootId)) {
                     ShipTrees.deallocate(data, allocatedEnd);
                     released.add(allocatedEnd.getId());
                 }
             }
         }
-        ShipTrees.moveReturnedFreeAllocationsOntoPaidNodes(data, data.bankedFreeAllocations - bankedBefore, satisfiedRootId);
+        FreeAllocations.moveReturnedOntoPaidNodes(data, data.bankedFreeAllocations - bankedBefore, satisfiedRootId);
         return released;
     }
 
@@ -91,7 +91,7 @@ public final class DormantNodes {
     }
 
     private static Set<String> grantHeldOffPath(ShipSkillData data, SkillTreeTopology topology, String satisfiedRootId) {
-        Set<String> pathReached = ShipTrees.pathReachableAllocatedNodeIds(data, topology, satisfiedRootId);
+        Set<String> pathReached = TreeReach.pathReachableAllocatedNodeIds(data, topology, satisfiedRootId);
         Set<String> grantHeld = new HashSet<>();
         for (String grantedNodeId : ShipTreeLinks.grantedNodeIds(data)) {
             if (data.isAllocated(grantedNodeId) && !pathReached.contains(grantedNodeId)) {

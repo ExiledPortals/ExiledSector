@@ -24,7 +24,6 @@ public final class ItemTooltip {
     private static final float VANILLA_WIDTH = 450f;
     private static final float LARGE_TEXT_WIDTH = 700f;
     public static final float PAD = 10f;
-    private static final float LINE_PAD = 3f;
     private static final float CAPTION_TAG_GAP = 12f;
     private static final float CAPTION_PAD = 7f;
 
@@ -52,13 +51,13 @@ public final class ItemTooltip {
         }
         StyledText limitLine = item.limitLine();
         if (limitLine != null) {
-            VanillaText.addPara(tooltip, limitLine, LINE_PAD, Misc.getTextColor());
+            VanillaText.addPara(tooltip, limitLine, VanillaText.LINE_PAD, Misc.getTextColor());
         }
         StyledText flavour = item.flavourLine();
         if (flavour != null) {
-            addLines(tooltip, List.of(flavour), Misc.getGrayColor());
+            VanillaText.addLines(tooltip, List.of(flavour), PAD, Misc.getGrayColor());
         }
-        addLines(tooltip, item.detailLines(), Misc.getTextColor());
+        VanillaText.addLines(tooltip, item.detailLines(), PAD, Misc.getTextColor());
         item.writeTooltipSections(tooltip, hullSize, showRollRanges);
         addModifierSection(tooltip, "item.tooltip.implicit", item.implicitRows(showRollRanges), showRollRanges);
         addModifierSection(tooltip, "item.tooltip.explicit", item.slottedEffectRows(showRollRanges, hullSize), showRollRanges);
@@ -71,9 +70,9 @@ public final class ItemTooltip {
         tooltip.addSectionHeading(Translation.text(headingKey), Alignment.MID, PAD);
         if (showRollRanges) {
             SlottedRows.Layout layout = new SlottedRows.Layout(tooltip.getWidthSoFar(), CAPTION_TAG_GAP, CAPTION_PAD, TooltipTextSize::applyBodyFont);
-            SlottedRows.add(tooltip, rows, layout, PAD, LINE_PAD);
+            SlottedRows.add(tooltip, rows, layout, PAD, VanillaText.LINE_PAD);
         } else {
-            addLines(tooltip, rows.stream().map(SlottedLine::inlineText).toList(), Misc.getTextColor());
+            VanillaText.addLines(tooltip, rows.stream().map(SlottedLine::inlineText).toList(), PAD, Misc.getTextColor());
         }
     }
 
@@ -98,36 +97,29 @@ public final class ItemTooltip {
             } else {
                 knownItemBody.run();
             }
-            addLines(tooltip, footer.get(), Misc.getGrayColor());
+            VanillaText.addLines(tooltip, footer.get(), PAD, Misc.getGrayColor());
             tooltip.setParaFontDefault();
         });
     }
 
     public static void addSection(TooltipMakerAPI tooltip, String heading, List<StyledText> lines) {
         tooltip.addSectionHeading(heading, Alignment.MID, PAD);
-        addLines(tooltip, lines, Misc.getTextColor());
+        VanillaText.addLines(tooltip, lines, PAD, Misc.getTextColor());
     }
 
     public static void addModifierLines(TooltipMakerAPI tooltip, Item item) {
         List<StyledText> lines = new ArrayList<>();
         item.implicitRows(false).forEach(row -> lines.add(row.inlineText()));
         item.slottedEffectRows(false, null).forEach(row -> lines.add(row.inlineText()));
-        addLines(tooltip, lines, Misc.getTextColor());
+        VanillaText.addLines(tooltip, lines, PAD, Misc.getTextColor());
     }
 
     public static void addCentredLines(TooltipMakerAPI tooltip, List<StyledText> lines) {
         float linePad = PAD;
         for (StyledText line : lines) {
             VanillaText.addPara(tooltip, line, linePad, Misc.getTextColor()).setAlignment(Alignment.MID);
-            linePad = LINE_PAD;
+            linePad = VanillaText.LINE_PAD;
         }
     }
 
-    private static void addLines(TooltipMakerAPI tooltip, List<StyledText> lines, Color color) {
-        float linePad = PAD;
-        for (StyledText line : lines) {
-            VanillaText.addPara(tooltip, line, linePad, color);
-            linePad = LINE_PAD;
-        }
-    }
 }

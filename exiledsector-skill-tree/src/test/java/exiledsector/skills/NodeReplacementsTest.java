@@ -43,12 +43,12 @@ class NodeReplacementsTest {
     @Test
     void aRemovedNodeIsSwappedForItsReplacementKeepingItsPlaceAndFreeStatus() {
         ShipSkillData data = new ShipSkillData();
-        ShipTrees.chooseStartingRoot(data, root);
+        StartingRoots.choose(data, root);
         data.addFreeAllocation();
         ShipTrees.allocate(data, unregistered("removed", kept.getType()), 3);
         ShipTrees.allocate(data, kept, 3);
 
-        assertTrue(ShipTrees.replaceNode(data, "removed", "socket"));
+        assertTrue(ShipTreeRenames.replaceNode(data, "removed", "socket"));
 
         assertEquals(List.of("root", "socket", "kept"), List.copyOf(data.getAllocatedNodeIds()));
         assertTrue(data.isFreeNode("socket"));
@@ -67,8 +67,8 @@ class NodeReplacementsTest {
         ShipSkillData chosen = new ShipSkillData();
         ShipTrees.selectOption(chosen, unregistered("chosen", choiceType), armor, 3);
 
-        assertTrue(ShipTrees.replaceNode(plain, "plain", "optional"));
-        assertTrue(ShipTrees.replaceNode(chosen, "chosen", "optional"));
+        assertTrue(ShipTreeRenames.replaceNode(plain, "plain", "optional"));
+        assertTrue(ShipTreeRenames.replaceNode(chosen, "chosen", "optional"));
 
         assertEquals(hull.getId(), plain.getChoiceSelection("optional"));
         assertEquals(armor.getId(), chosen.getChoiceSelection("optional"));
@@ -81,7 +81,7 @@ class NodeReplacementsTest {
         ShipTrees.allocate(data, unregistered("removed", kept.getType()), 3);
         ShipTrees.allocate(data, socket, 3);
 
-        assertFalse(ShipTrees.replaceNode(data, "removed", "socket"));
+        assertFalse(ShipTreeRenames.replaceNode(data, "removed", "socket"));
         assertEquals(Set.of("removed", "socket"), data.getAllocatedNodeIds());
     }
 

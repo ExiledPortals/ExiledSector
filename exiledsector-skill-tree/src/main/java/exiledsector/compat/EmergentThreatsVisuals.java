@@ -3,7 +3,7 @@ package exiledsector.compat;
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.graphics.SpriteAPI;
-import exiledsector.effects.PhantomHullModVisual;
+import exiledsector.effects.phantom.PhantomHullModVisual;
 
 import java.awt.Color;
 import java.util.Map;

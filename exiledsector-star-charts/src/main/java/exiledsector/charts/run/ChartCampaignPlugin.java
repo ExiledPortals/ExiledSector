@@ -13,6 +13,7 @@ import exiledsector.charts.ChartIds;
 import exiledsector.charts.anomaly.ChartAnomalies;
 import exiledsector.charts.phasing.PhaseGateDialog;
 import exiledsector.charts.phasing.PhasePull;
+import exiledsector.charts.run.cleanup.ChartDefenderTallies;
 import exiledsector.charts.wormhole.ChartWormholeDialog;
 import exiledsector.compat.RuthlessSectorCompat;
 
@@ -33,6 +34,7 @@ public class ChartCampaignPlugin extends BaseCampaignPlugin {
     @Override
     public PluginPick<InteractionDialogPlugin> pickInteractionDialogPlugin(SectorEntityToken interactionTarget) {
         RuthlessSectorCompat.matchVictoryReputationTo(playerInChart());
+        ChartDefenderTallies.prepareStoredDefenders(interactionTarget);
         if (PhasePull.isPhaseGate(interactionTarget)) {
             return new PluginPick<>(new PhaseGateDialog(), CampaignPlugin.PickPriority.MOD_SPECIFIC);
         }

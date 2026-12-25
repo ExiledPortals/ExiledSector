@@ -39,11 +39,11 @@ class UnlockedLpcCombatTest {
             lookedUp.add(uid);
             return null;
         });
-        UnlockedLpcCombat.applyLines(strikecraftOfWing(UnlockedLpcSpecs.specId("aaa")), carrier, uid -> {
+        UnlockedLpcCombat.applyLines(strikecraftOfWing(UnlockedLpcSpecs.ID_PREFIX + "aaa"), carrier, uid -> {
             lookedUp.add(uid);
             return null;
         });
-        UnlockedLpcCombat.applyLines(strikecraftOfWing(UnlockedLpcSpecs.specId("aaa")), carrier, uid -> {
+        UnlockedLpcCombat.applyLines(strikecraftOfWing(UnlockedLpcSpecs.ID_PREFIX + "aaa"), carrier, uid -> {
             lookedUp.add(uid);
             return null;
         });
@@ -53,7 +53,7 @@ class UnlockedLpcCombatTest {
 
     @Test
     void strikecraftStatLinesChangeOnlyThatStrikecraftsStats() {
-        ShipAPI strikecraft = strikecraftOfWing(UnlockedLpcSpecs.specId("aaa"));
+        ShipAPI strikecraft = strikecraftOfWing(UnlockedLpcSpecs.ID_PREFIX + "aaa");
         ShipAPI wingmate = strikecraftOfWing("talon_wing");
 
         UnlockedLpcModifier.UNLOCKED_LPC_HULL_DAMAGE_PERCENT.strikecraftLine().apply(strikecraft, TestShip.ship().build(), "lpc", 10f);
@@ -66,7 +66,7 @@ class UnlockedLpcCombatTest {
 
     @Test
     void aWeaponLineIsInstalledOncePerWeaponIdSoTwinWeaponsDoNotDoubleIt() {
-        ShipAPI strikecraft = strikecraftOfWing(UnlockedLpcSpecs.specId("aaa"));
+        ShipAPI strikecraft = strikecraftOfWing(UnlockedLpcSpecs.ID_PREFIX + "aaa");
         WeaponAPI leftGun = mock(WeaponAPI.class);
         WeaponAPI rightGun = mock(WeaponAPI.class);
         WeaponAPI bomb = mock(WeaponAPI.class);

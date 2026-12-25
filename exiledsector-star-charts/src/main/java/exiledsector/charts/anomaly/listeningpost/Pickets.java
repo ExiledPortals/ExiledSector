@@ -12,7 +12,7 @@ import com.fs.starfarer.api.impl.campaign.ids.MemFlags;
 import exiledsector.i18n.Translation;
 import exiledsector.charts.ChartIds;
 import exiledsector.charts.anomaly.AnomalyContentSite;
-import exiledsector.charts.anomaly.SettlingDustFleets;
+import exiledsector.charts.anomaly.settlingdust.SettlingDustFleets;
 import exiledsector.charts.content.ChartAnomalyFleets;
 import exiledsector.charts.content.ChartContentGenerator;
 import exiledsector.charts.content.ChartContentPlanner;

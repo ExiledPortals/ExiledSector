@@ -46,7 +46,7 @@ class UnlockedLpcDropsTest {
         fittedWings.put("talon_wing", 2);
         fittedWings.put("longbow_wing", 1);
         fittedWings.put("drone_wing", 4);
-        fittedWings.put(UnlockedLpcSpecs.specId("aaa"), 4);
+        fittedWings.put(UnlockedLpcSpecs.ID_PREFIX + "aaa", 4);
         Map<String, Integer> picks = new HashMap<>();
         Random random = new Random(9L);
 

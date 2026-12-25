@@ -82,7 +82,7 @@ class UnlockedWeaponCritAndAffinityTest {
     void criticalStrikeLinesJoinTheShipsSumsForTheirWeaponOnly() {
         CriticalHits.Stat.CHANCE.bonus(ownerShip.getMutableStats(), WeaponScope.ALL).modifyFlat("tree", 5f);
         CriticalHits.Stat.CHANCE.bonus(ownerShip.getMutableStats(), WeaponScope.ALL).modifyPercent("tree", 20f);
-        WeaponAPI unlockedGun = weapon(UnlockedWeaponSpecs.specId("aaa"));
+        WeaponAPI unlockedGun = weapon(UnlockedWeaponSpecs.ID_PREFIX + "aaa");
         WeaponAPI plainGun = weapon("lightmortar");
 
         UnlockedWeaponModifier.UNLOCKED_WEAPON_CRITICAL_STRIKE_CHANCE_FLAT.combatLine().install(ownerShip, unlockedGun, 3f);

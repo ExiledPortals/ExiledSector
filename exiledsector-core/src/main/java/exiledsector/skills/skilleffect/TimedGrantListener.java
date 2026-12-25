@@ -56,6 +56,16 @@ public abstract class TimedGrantListener<G> implements AdvanceableListener {
         }
     }
 
+    protected final void revoke(G grant) {
+        for (int index = 0; index < timedGrants.size(); index++) {
+            if (timedGrants.get(index).grant == grant) {
+                timedGrants.remove(index);
+                grantsChanged();
+                return;
+            }
+        }
+    }
+
     protected final void dropOldestGrant() {
         if (!timedGrants.isEmpty()) {
             timedGrants.remove(0);

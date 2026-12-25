@@ -4,7 +4,7 @@ import exiledsector.skills.AllocatedNode;
 import exiledsector.skills.LogisticsNodes;
 import exiledsector.skills.NodeEligibility;
 import exiledsector.skills.ShipSkillData;
-import exiledsector.skills.ShipTrees;
+import exiledsector.skills.StartingRoots;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillTree;
@@ -124,7 +124,7 @@ final class NpcBuildContext {
     }
 
     String rootId() {
-        return ShipTrees.resolveStartingRootId(shipData);
+        return StartingRoots.resolveId(shipData);
     }
 
     ShipProfile profile() {

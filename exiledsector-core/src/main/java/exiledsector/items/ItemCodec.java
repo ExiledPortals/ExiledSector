@@ -166,7 +166,7 @@ public final class ItemCodec {
             modifiers.add(modifier);
         }
         ItemDefinition definition = ItemDefinitions.get(definitionId);
-        return definition == null ? modifiers : definition.withAddedFixedLines(RolledModifier.withCurrentLineEffects(definition.withCurrentIds(modifiers)));
+        return definition == null ? modifiers : definition.upgradeSaved(modifiers);
     }
 
     private static RolledModifier decodeModifier(String entry) {

@@ -108,7 +108,7 @@ final class UnlockedWeaponPools {
         if (uniqueBase == null) {
             weapon.replaceExplicits(List.of(modifiers));
         }
-        UnlockedWeaponSpecs.track(weapon);
+        UnlockedWeaponSpecs.SPECS.track(weapon);
         return weapon;
     }
 }

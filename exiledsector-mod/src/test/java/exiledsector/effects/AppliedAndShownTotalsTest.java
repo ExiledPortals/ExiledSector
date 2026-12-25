@@ -12,6 +12,7 @@ import exiledsector.skills.skilleffect.flux.FluxSkillEffect;
 import exiledsector.skills.skilleffect.weapon.WeaponSkillEffect;
 import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.ShipTrees;
+import exiledsector.skills.StartingRoots;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillTree;
@@ -49,7 +50,7 @@ class AppliedAndShownTotalsTest {
         SkillNode root = register(new SkillType.Builder("root", "Low Tech", "a.png", SkillTier.ROOT)
                 .effects(List.of(new SkillTypeEffect(DefenseSkillEffect.HULL_PERCENT, 10f))).build());
         shipData = new ShipSkillData();
-        ShipTrees.chooseStartingRoot(shipData, root);
+        StartingRoots.choose(shipData, root);
     }
 
     @Test

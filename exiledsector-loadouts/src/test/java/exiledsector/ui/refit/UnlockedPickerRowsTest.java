@@ -16,7 +16,7 @@ class UnlockedPickerRowsTest {
         Object ordinary = new Object();
         Object unlocked = new Object();
         Object unreadable = new Object();
-        Map<Object, String> weaponIdsByRow = Map.of(ordinary, "lightmortar", unlocked, UnlockedWeaponSpecs.specId("aaa"));
+        Map<Object, String> weaponIdsByRow = Map.of(ordinary, "lightmortar", unlocked, UnlockedWeaponSpecs.ID_PREFIX + "aaa");
 
         List<Object> removedRows = UnlockedPickerRows.rowsToRemove(List.of(ordinary, unlocked, unreadable), weaponIdsByRow::get,
                 UnlockedWeaponSpecs::isUnlockedWeaponId);
@@ -28,7 +28,7 @@ class UnlockedPickerRowsTest {
     void aListOfOnlyUnlockedWeaponsLosesNothing() {
         Object unlocked = new Object();
 
-        assertEquals(List.of(), UnlockedPickerRows.rowsToRemove(List.of(unlocked), row -> UnlockedWeaponSpecs.specId("aaa"),
+        assertEquals(List.of(), UnlockedPickerRows.rowsToRemove(List.of(unlocked), row -> UnlockedWeaponSpecs.ID_PREFIX + "aaa",
                 UnlockedWeaponSpecs::isUnlockedWeaponId));
     }
 
@@ -36,7 +36,7 @@ class UnlockedPickerRowsTest {
     void aFighterPickerKeepsOnlyPrivateWingRows() {
         Object talons = new Object();
         Object unlocked = new Object();
-        Map<Object, String> wingIdsByRow = Map.of(talons, "talon_wing", unlocked, UnlockedLpcSpecs.specId("aaa"));
+        Map<Object, String> wingIdsByRow = Map.of(talons, "talon_wing", unlocked, UnlockedLpcSpecs.ID_PREFIX + "aaa");
 
         assertEquals(List.of(talons), UnlockedPickerRows.rowsToRemove(List.of(talons, unlocked), wingIdsByRow::get, UnlockedLpcSpecs::isUnlockedLpcId));
     }

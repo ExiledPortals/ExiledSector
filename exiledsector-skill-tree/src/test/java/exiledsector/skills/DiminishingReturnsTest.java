@@ -35,7 +35,7 @@ class DiminishingReturnsTest {
     void setUp() {
         SkillNode root = register("root_1", type("root", "Root", SkillTier.ROOT).build());
         data = new ShipSkillData();
-        ShipTrees.chooseStartingRoot(data, root);
+        StartingRoots.choose(data, root);
     }
 
     private static DiminishingReturns.Config config(int efficiencyPercent, int thresholdPercent) {

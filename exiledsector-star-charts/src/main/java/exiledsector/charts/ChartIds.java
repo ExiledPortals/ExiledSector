@@ -4,7 +4,7 @@ import com.fs.starfarer.api.campaign.LocationAPI;
 import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.campaign.SectorEntityToken;
 import com.fs.starfarer.api.campaign.StarSystemAPI;
-import exiledsector.loot.FleetFactions;
+import exiledsector.fleet.FleetFactions;
 
 public final class ChartIds {
 

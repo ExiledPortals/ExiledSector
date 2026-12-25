@@ -35,7 +35,7 @@ class UnlockedWeaponEligibilityTest {
 
     @Test
     void anUnlockedWeaponIsNeverWrappedAgain() {
-        assertFalse(UnlockedWeapons.canWrap(TestWeaponSpec.weapon(UnlockedWeaponSpecs.specId("aaa")).build()));
+        assertFalse(UnlockedWeapons.canWrap(TestWeaponSpec.weapon(UnlockedWeaponSpecs.ID_PREFIX + "aaa").build()));
     }
 
     @Test

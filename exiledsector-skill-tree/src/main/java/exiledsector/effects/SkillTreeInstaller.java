@@ -3,6 +3,7 @@ package exiledsector.effects;
 import com.fs.starfarer.api.EveryFrameScript;
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import exiledsector.PlayerFleet;
+import exiledsector.effects.phantom.PhantomConflictWatch;
 import exiledsector.skills.skilleffect.logistics.FleetWideEffects;
 
 public class SkillTreeInstaller implements EveryFrameScript {

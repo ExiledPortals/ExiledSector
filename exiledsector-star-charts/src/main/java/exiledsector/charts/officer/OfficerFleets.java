@@ -19,6 +19,7 @@ import exiledsector.charts.atlas.AtlasState;
 import exiledsector.charts.content.ChartAnomalyFleets;
 import exiledsector.charts.content.ChartFleetMarks;
 import exiledsector.charts.generation.ChartGenContext;
+import exiledsector.charts.loot.ChartFleetLedger;
 import exiledsector.charts.officer.scar.HullFacts;
 import exiledsector.charts.officer.scar.ScarMemory;
 import exiledsector.charts.officer.scar.Scars;
@@ -247,6 +248,10 @@ public final class OfficerFleets {
         ShipVariantAPI variant = refitWithDmods(flagship.getVariant(), officer);
         variant.addTag(Tags.VARIANT_UNBOARDABLE);
         flagship.setVariant(variant, false, true);
+        MemoryAPI memory = fleet.getMemoryWithoutUpdate();
+        if (ChartFleetLedger.recordedOwnStart(memory)) {
+            ChartFleetLedger.raiseStart(memory, flagship.getFleetPointCost(), flagship.getDeploymentPointsCost());
+        }
         return flagship;
     }
 

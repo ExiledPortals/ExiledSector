@@ -12,7 +12,7 @@ import com.fs.starfarer.api.impl.campaign.ids.MemFlags;
 import com.fs.starfarer.api.loading.WeaponSlotAPI;
 import com.fs.starfarer.api.loading.WeaponSpecAPI;
 import exiledsector.effects.NpcFleetLeveller;
-import exiledsector.loot.FleetFactions;
+import exiledsector.fleet.FleetFactions;
 import exiledsector.skills.npc.level.NpcBuildQuality;
 import exiledsector.skills.npc.splash.NpcSplashPool;
 import exiledsector.skills.npc.splash.NpcSplashRates;

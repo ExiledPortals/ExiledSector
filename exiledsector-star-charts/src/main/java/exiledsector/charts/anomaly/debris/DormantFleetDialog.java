@@ -9,6 +9,7 @@ import exiledsector.i18n.I18n;
 import exiledsector.i18n.Translation;
 import exiledsector.charts.anomaly.AnomalyDialog;
 import exiledsector.charts.anomaly.AnomalyEncounters;
+import exiledsector.charts.anomaly.stormfront.StormFront;
 import exiledsector.charts.generation.ChartGenContext;
 import exiledsector.charts.run.ChartRun;
 import exiledsector.charts.run.ChartRunEffects;
@@ -154,6 +155,7 @@ public class DormantFleetDialog extends AnomalyDialog {
     }
 
     private void fight(boolean straightToEngage) {
+        StormFront.reinforce(dormantFleet);
         handOff(new FleetInteractionDialogPluginImpl(AnomalyEncounters.isolated(straightToEngage, null, null)));
     }
 }

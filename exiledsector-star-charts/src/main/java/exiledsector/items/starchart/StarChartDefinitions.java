@@ -4,6 +4,7 @@ import exiledsector.ExiledSector;
 import exiledsector.ModCsv;
 import exiledsector.charts.layout.ChartLayoutGenerator;
 import exiledsector.data.CsvRows;
+import exiledsector.data.CsvTable;
 import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemDefinitions;
 import exiledsector.items.ItemIdAliases;
@@ -18,7 +19,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.concurrent.atomic.AtomicReference;
 
 public final class StarChartDefinitions {
 
@@ -28,14 +28,18 @@ public final class StarChartDefinitions {
     public static final String ANY_SYSTEM_TYPE = "any";
     public static final List<String> SYSTEM_TYPES = ChartLayoutGenerator.ALLOWED_TYPES.stream().map(Enum::name).toList();
     private static final Logger LOG = Logger.getLogger(StarChartDefinitions.class);
-    private static final AtomicReference<Map<String, String>> SYSTEM_TYPE_BY_ID = new AtomicReference<>(Map.of());
-    private static final AtomicReference<Map<String, Integer>> MIN_TIER_BY_ID = new AtomicReference<>(Map.of());
+    private static final CsvTable<Placements> PLACEMENTS = new CsvTable<>(DATA_PATH, "id", LOG, Placements.NONE, (csv, rows) -> parsePlacements(rows));
+
+    private record Placements(Map<String, String> systemTypesById, Map<String, Integer> minTiersById) {
+
+        static final Placements NONE = new Placements(Map.of(), Map.of());
+    }
 
     private StarChartDefinitions() {
     }
 
     public static void load() {
-        ModCsv.load("id", DATA_PATH, LOG, StarChartDefinitions::register);
+        PLACEMENTS.load();
     }
 
     static String systemTypeProblem(String ownerId, String systemTypeText) {
@@ -48,6 +52,10 @@ public final class StarChartDefinitions {
     }
 
     public static void register(JSONArray rows) throws JSONException {
+        PLACEMENTS.register(rows);
+    }
+
+    private static Placements parsePlacements(JSONArray rows) throws JSONException {
         List<ItemDefinition> definitions = new ArrayList<>();
         Map<String, String> systemTypes = new LinkedHashMap<>();
         Map<String, Integer> minTiers = new LinkedHashMap<>();
@@ -72,8 +80,7 @@ public final class StarChartDefinitions {
             }
         });
         ItemDefinitions.registerOwnType(ItemType.STAR_CHART, definitions);
-        SYSTEM_TYPE_BY_ID.set(Collections.unmodifiableMap(systemTypes));
-        MIN_TIER_BY_ID.set(Collections.unmodifiableMap(minTiers));
+        return new Placements(Collections.unmodifiableMap(systemTypes), Collections.unmodifiableMap(minTiers));
     }
 
     static String normalisedSystemType(String text) {
@@ -99,12 +106,12 @@ public final class StarChartDefinitions {
     }
 
     public static String systemType(String definitionId) {
-        String systemType = definitionId == null ? null : SYSTEM_TYPE_BY_ID.get().get(ItemIdAliases.currentId(definitionId));
+        String systemType = definitionId == null ? null : PLACEMENTS.get().systemTypesById().get(ItemIdAliases.currentId(definitionId));
         return systemType == null ? ANY_SYSTEM_TYPE : systemType;
     }
 
     public static int minTier(String definitionId) {
-        Integer minTier = definitionId == null ? null : MIN_TIER_BY_ID.get().get(ItemIdAliases.currentId(definitionId));
+        Integer minTier = definitionId == null ? null : PLACEMENTS.get().minTiersById().get(ItemIdAliases.currentId(definitionId));
         return minTier == null ? StarChart.LOWEST_TIER : minTier;
     }
 

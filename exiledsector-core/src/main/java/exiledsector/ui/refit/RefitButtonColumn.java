@@ -2,6 +2,7 @@ package exiledsector.ui.refit;
 
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.BaseCustomUIPanelPlugin;
+import com.fs.starfarer.api.campaign.CampaignUIAPI;
 import com.fs.starfarer.api.ui.Alignment;
 import com.fs.starfarer.api.ui.ButtonAPI;
 import com.fs.starfarer.api.ui.CustomPanelAPI;
@@ -45,6 +46,8 @@ public final class RefitButtonColumn {
     private static final InjectionGuard GUARD = new InjectionGuard(RefitButtonColumn.class,
             ExiledSector.LOG_PREFIX + "Could not add the buttons under the hull mods in the refit screen; they stay off until the game restarts");
 
+    private static boolean attachedToRefitScreen;
+
     private RefitButtonColumn() {
     }
 
@@ -54,11 +57,34 @@ public final class RefitButtonColumn {
         return buttons;
     }
 
+    public static boolean working() {
+        return !GUARD.failed() && attachedToRefitScreen;
+    }
+
+    public static boolean attachable() {
+        return !GUARD.failed();
+    }
+
+    public static void attachToRefitScreen(CampaignUIAPI campaignUI) {
+        if (GUARD.failed()) return;
+        Object refitMods;
+        try {
+            Object refitPanel = call(call(UiReflection.coreUI(campaignUI), "getCurrentTab"), "getRefitPanel");
+            refitMods = call(call(refitPanel, "getModDisplay"), "getMods");
+        } catch (Throwable e) {
+            GUARD.disable(e);
+            return;
+        }
+        attach(refitMods);
+    }
+
     public static void attach(Object modWidget) {
+        attachedToRefitScreen = false;
         if (GUARD.failed() || !(modWidget instanceof UIPanelAPI widget)) return;
         try {
             List<CustomPanelAPI> attachedContainers = UiReflection.childPanelsWithPlugin(widget, ColumnButton.class);
             if (!attachedContainers.isEmpty()) {
+                attachedToRefitScreen = true;
                 boolean changed = false;
                 for (CustomPanelAPI container : attachedContainers) {
                     changed |= ((ColumnButton) container.getPlugin()).showWanted(container);
@@ -83,6 +109,7 @@ public final class RefitButtonColumn {
             }
             stack(containers, buildIn);
             placeMagicLibPaintjobButton(widget, containers, buildIn);
+            attachedToRefitScreen = true;
         } catch (Throwable e) {
             GUARD.disable(e);
         }

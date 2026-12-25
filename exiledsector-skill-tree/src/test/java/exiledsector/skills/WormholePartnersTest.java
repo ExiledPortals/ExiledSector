@@ -53,7 +53,7 @@ class WormholePartnersTest {
         exit = wormhole("exit", type("exit_type", "exit", SkillTier.WORMHOLE).build(), "socket", "far_side");
         topology = SkillTreeTopology.of(List.of(root, socket, farSide, exit, beyondExit));
         ShipSkillData data = new ShipSkillData();
-        ShipTrees.chooseStartingRoot(data, root);
+        StartingRoots.choose(data, root);
         return data;
     }
 
@@ -110,8 +110,8 @@ class WormholePartnersTest {
         ShipTrees.allocate(data, socket, 1);
         ShipTrees.allocate(data, beyondExit, 1);
 
-        assertTrue(ShipTrees.reachableAllocatedNodeIds(data, topology, "root", Set.of()).contains("beyond_exit"));
-        assertFalse(ShipTrees.canDeallocate(data, socket, topology, "root"));
+        assertTrue(TreeReach.reachableAllocatedNodeIds(data, topology, "root", Set.of()).contains("beyond_exit"));
+        assertFalse(TreeReach.canDeallocate(data, socket, topology, "root"));
     }
 
     @Test

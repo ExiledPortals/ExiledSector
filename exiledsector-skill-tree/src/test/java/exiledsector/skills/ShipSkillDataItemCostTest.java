@@ -28,7 +28,7 @@ class ShipSkillDataItemCostTest {
     @Test
     void aRecordedChargeIsTakenExactlyOnce() {
         ShipSkillData data = new ShipSkillData();
-        ShipTrees.chooseStartingRoot(data, root);
+        StartingRoots.choose(data, root);
         ShipTrees.allocate(data, lobster, 3);
         ItemCostLedger.recordPaidItemCost(data, "lobster", LOBSTERS);
 
@@ -41,7 +41,7 @@ class ShipSkillDataItemCostTest {
     @Test
     void reallocatingANodeForgetsAChargeNobodyTookWhenItWasReleased() {
         ShipSkillData data = new ShipSkillData();
-        ShipTrees.chooseStartingRoot(data, root);
+        StartingRoots.choose(data, root);
         ShipTrees.allocate(data, lobster, 3);
         ItemCostLedger.recordPaidItemCost(data, "lobster", LOBSTERS);
         ShipTrees.deallocate(data, lobster);
@@ -55,11 +55,11 @@ class ShipSkillDataItemCostTest {
     void aReplacedNodeKeepsItsCharge() {
         lobsterNode("lobster_v2");
         ShipSkillData data = new ShipSkillData();
-        ShipTrees.chooseStartingRoot(data, root);
+        StartingRoots.choose(data, root);
         ShipTrees.allocate(data, lobster, 3);
         ItemCostLedger.recordPaidItemCost(data, "lobster", LOBSTERS);
 
-        assertTrue(ShipTrees.replaceNode(data, "lobster", "lobster_v2"));
+        assertTrue(ShipTreeRenames.replaceNode(data, "lobster", "lobster_v2"));
 
         assertNull(ItemCostLedger.paidItemCost(data, "lobster"));
         assertEquals(LOBSTERS, ItemCostLedger.paidItemCost(data, "lobster_v2"));

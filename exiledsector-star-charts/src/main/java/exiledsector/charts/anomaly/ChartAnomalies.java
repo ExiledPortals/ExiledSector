@@ -21,6 +21,7 @@ import exiledsector.charts.anomaly.habitat.SleeperHabitat;
 import exiledsector.charts.anomaly.listeningpost.ListeningPost;
 import exiledsector.charts.anomaly.hypershunt.CoronalHypershunt;
 import exiledsector.charts.anomaly.relay.RelayNetwork;
+import exiledsector.charts.anomaly.settlingdust.SettlingDust;
 import exiledsector.charts.anomaly.shipyard.AbyssalShipyard;
 import exiledsector.charts.anomaly.holdouts.Holdouts;
 import exiledsector.charts.anomaly.skirmish.FactionSkirmish;

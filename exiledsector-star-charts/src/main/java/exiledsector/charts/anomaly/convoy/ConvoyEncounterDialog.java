@@ -8,6 +8,7 @@ import exiledsector.PlayerFleet;
 import exiledsector.i18n.I18n;
 import exiledsector.i18n.Translation;
 import exiledsector.charts.anomaly.AnomalyDialog;
+import exiledsector.charts.anomaly.stormfront.StormFront;
 import exiledsector.ui.VanillaText;
 
 public class ConvoyEncounterDialog extends AnomalyDialog {
@@ -53,6 +54,7 @@ public class ConvoyEncounterDialog extends AnomalyDialog {
         if (script != null && convoy != null) {
             script.turnHostile(convoy);
         }
+        StormFront.reinforce(fleet);
         handOff(new FleetInteractionDialogPluginImpl());
     }
 }

@@ -7,6 +7,7 @@ import com.fs.starfarer.api.campaign.CargoAPI;
 import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.ui.UIPanelAPI;
 import com.fs.starfarer.api.util.IntervalUtil;
+import exiledsector.TransientScripts;
 import exiledsector.ExiledSector;
 import exiledsector.PlayerFleet;
 import exiledsector.items.ItemStore;
@@ -31,9 +32,7 @@ public final class UnlockedRefitWatcher implements EveryFrameScript {
     private UnlockedWeaponSlotRings slotRings;
 
     public static void register(SectorAPI sector) {
-        if (!sector.hasTransientScript(UnlockedRefitWatcher.class)) {
-            sector.addTransientScript(new UnlockedRefitWatcher());
-        }
+        TransientScripts.addIfMissing(sector, UnlockedRefitWatcher.class, UnlockedRefitWatcher::new);
     }
 
     @Override

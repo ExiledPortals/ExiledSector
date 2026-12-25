@@ -10,6 +10,7 @@ import exiledsector.persistence.ShipSkillDataManager;
 import exiledsector.skills.ItemCostLedger;
 import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.ShipTrees;
+import exiledsector.skills.StartingRoots;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTree;
 import exiledsector.skills.SkillTreeTopology;
@@ -80,7 +81,7 @@ public class LockGatesCommand extends CampaignCommand {
         int allocatedBefore = shipData.getAllocatedNodeIds().size();
         Set<String> socketedItemIdsBefore = new HashSet<>(shipData.getSocketedItems().values());
         CargoAPI cargo = PlayerFleet.cargoOrNull();
-        String startingRootId = ShipTrees.resolveStartingRootId(shipData);
+        String startingRootId = StartingRoots.resolveId(shipData);
         if (startingRootId == null || lockedNodeIds.contains(startingRootId)) {
             ItemCostLedger.takePaidItemCosts(shipData, ShipTrees.resetAllocations(shipData)).forEach(charge -> charge.refundTo(cargo));
         } else {

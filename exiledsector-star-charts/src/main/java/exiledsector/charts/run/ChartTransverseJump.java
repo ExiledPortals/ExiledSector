@@ -13,6 +13,7 @@ import org.apache.log4j.Logger;
 public final class ChartTransverseJump {
 
     private static final FirstFailureLog FOREIGN_PLUGIN = FirstFailureLog.warnings(Logger.getLogger(ChartTransverseJump.class));
+    private static ChartTransverseJumpAbility setAsideForSave;
 
     private ChartTransverseJump() {
     }
@@ -52,11 +53,23 @@ public final class ChartTransverseJump {
         return true;
     }
 
-    public static void restoreBeforeSave(CampaignFleetAPI fleet) {
+    public static void setAsideForSave(CampaignFleetAPI fleet) {
         AbilityPlugin current = fleet == null ? null : fleet.getAbility(Abilities.TRANSVERSE_JUMP);
         if (current instanceof ChartTransverseJumpAbility chartJump) {
-            chartJump.cancelCharge();
+            setAsideForSave = chartJump;
+            chartJump.takePingOutOfSector();
             swap(fleet, current, new FractureJumpAbility());
+        }
+    }
+
+    public static void putBackAfterSave() {
+        ChartTransverseJumpAbility chartJump = setAsideForSave;
+        setAsideForSave = null;
+        CampaignFleetAPI fleet = chartJump == null ? null : chartJump.getFleet();
+        AbilityPlugin standIn = fleet == null ? null : fleet.getAbility(Abilities.TRANSVERSE_JUMP);
+        if (standIn != null && standIn.getClass() == FractureJumpAbility.class) {
+            replace(fleet, standIn, chartJump);
+            chartJump.putPingBackInSector();
         }
     }
 
@@ -68,6 +81,10 @@ public final class ChartTransverseJump {
     private static void swap(CampaignFleetAPI fleet, AbilityPlugin from, BaseDurationAbility to) {
         to.init(Abilities.TRANSVERSE_JUMP, fleet);
         to.setCooldownLeft(from.getCooldownLeft());
+        replace(fleet, from, to);
+    }
+
+    private static void replace(CampaignFleetAPI fleet, AbilityPlugin from, BaseDurationAbility to) {
         fleet.getAbilities().put(Abilities.TRANSVERSE_JUMP, to);
         if (from instanceof EveryFrameScript oldScript) {
             fleet.removeScript(oldScript);

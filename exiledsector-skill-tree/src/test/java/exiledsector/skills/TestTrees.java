@@ -105,7 +105,7 @@ public final class TestTrees {
 
     public static ShipSkillData allocated(SkillNode root, SkillNode... nodes) {
         ShipSkillData data = new ShipSkillData();
-        ShipTrees.chooseStartingRoot(data, root);
+        StartingRoots.choose(data, root);
         for (SkillNode node : nodes) {
             ShipTrees.allocate(data, node, 0);
             data.incrementLevel();

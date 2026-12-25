@@ -11,7 +11,6 @@ import exiledsector.items.unlocked.UnlockedItemLines;
 import exiledsector.items.unlocked.UnlockedItemLoan;
 
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
 
@@ -48,16 +47,17 @@ public final class UnlockedWeaponCombat implements ShipEffectSource {
             String weaponUid = UnlockedWeaponSpecs.uidOf(weapon.getId());
             UnlockedWeapon record = weaponUid == null ? null : lookedUp.computeIfAbsent(weaponUid, weaponsByUid);
             if (record != null) {
-                installLines(ship, weapon, UnlockedItemLines.of(record));
+                installLines(ship, weapon, record);
             }
         }
         ship.setCustomData(INSTALLED_KEY, Boolean.TRUE);
     }
 
-    private static void installLines(ShipAPI ship, WeaponAPI weapon, List<UnlockedItemLines.Line> lines) {
-        for (UnlockedItemLines.Line line : lines) {
-            if (line.effect() instanceof UnlockedWeaponModifier modifier && modifier.combatLine() != null) {
-                modifier.combatLine().install(ship, weapon, line.value());
+    private static void installLines(ShipAPI ship, WeaponAPI weapon, UnlockedWeapon record) {
+        for (UnlockedItemLines.ModifierLine<UnlockedWeaponModifier> line : UnlockedItemLines.of(record, UnlockedWeaponModifier.class)) {
+            UnlockedWeaponCombatLine combatLine = line.modifier().combatLine();
+            if (combatLine != null) {
+                combatLine.install(ship, weapon, line.value());
             }
         }
     }

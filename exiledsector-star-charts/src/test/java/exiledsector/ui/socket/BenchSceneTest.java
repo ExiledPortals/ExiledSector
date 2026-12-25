@@ -25,10 +25,10 @@ class BenchSceneTest {
 
     @Test
     void thePanelWrapsTheArtInItsFrame() {
-        float scale = CraftingBenchPanel.scaleFor(1300f + CraftingBenchPanel.FRAME_INSET * 2f, 740f + CraftingBenchPanel.FRAME_INSET * 2f);
+        float scale = CraftingBenchGeometry.scaleFor(1300f + CraftingBenchGeometry.FRAME_INSET * 2f, 740f + CraftingBenchGeometry.FRAME_INSET * 2f);
         assertEquals(4f, scale);
-        assertEquals(1280f + CraftingBenchPanel.FRAME_INSET * 2f, CraftingBenchPanel.sizeFor(scale, BenchScene.ART_WIDTH));
-        assertEquals(720f + CraftingBenchPanel.FRAME_INSET * 2f, CraftingBenchPanel.sizeFor(scale, BenchScene.ART_HEIGHT));
+        assertEquals(1280f + CraftingBenchGeometry.FRAME_INSET * 2f, CraftingBenchGeometry.sizeFor(scale, BenchScene.ART_WIDTH));
+        assertEquals(720f + CraftingBenchGeometry.FRAME_INSET * 2f, CraftingBenchGeometry.sizeFor(scale, BenchScene.ART_HEIGHT));
     }
 
     @Test
@@ -47,7 +47,7 @@ class BenchSceneTest {
         float halfTile = BenchScene.TILE_SIZE / 2f;
         float[][] centres = new float[tileCount][];
         for (int index = 0; index < tileCount; index++) {
-            float angle = CraftingBenchPanel.tileAngle(index, tileCount);
+            float angle = CraftingBenchGeometry.tileAngle(index, tileCount);
             float centreX = mode.socketX() + mode.orbitRadiusX() * (float) Math.cos(angle);
             float centreY = mode.socketY() - mode.orbitRadiusY() * (float) Math.sin(angle);
             centres[index] = new float[]{centreX, centreY};

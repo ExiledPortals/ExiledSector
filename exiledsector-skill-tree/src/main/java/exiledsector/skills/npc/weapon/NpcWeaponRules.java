@@ -22,10 +22,6 @@ public record NpcWeaponRules(List<NpcWeaponRule> rules) {
         return rules.stream().allMatch(rule -> rule.metBy(fitted));
     }
 
-    public List<NpcWeaponRule> brokenBy(Collection<WeaponSpecAPI> fitted) {
-        return rules.stream().filter(rule -> !rule.metBy(fitted)).toList();
-    }
-
     public float shortfall(Collection<WeaponSpecAPI> fitted) {
         float shortfall = 0f;
         for (NpcWeaponRule rule : rules) {

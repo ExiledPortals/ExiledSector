@@ -36,6 +36,7 @@ import static org.mockito.ArgumentMatchers.anyFloat;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.CALLS_REAL_METHODS;
 import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
@@ -215,9 +216,45 @@ class RefitButtonColumnTest {
         benchButtonMock.close();
         try {
             List<BaseRefitButton> dropdownButtons = List.of(new SkillTreeRefitButton(), new CraftingBenchRefitButton());
+            RefitButtonColumn.attach(widget);
             dropdownButtons.forEach(dropdownButton -> assertFalse(dropdownButton.shouldShow(null, null, null)));
             buttonUnderHullMods(false);
             dropdownButtons.forEach(dropdownButton -> assertTrue(dropdownButton.shouldShow(null, null, null)));
+        } finally {
+            refitButtonMock = Mockito.mockStatic(SkillTreeRefitButton.class);
+            benchButtonMock = Mockito.mockStatic(CraftingBenchRefitButton.class);
+        }
+    }
+
+    @Test
+    void aRefitScreenWithoutTheHullModWidgetLeavesBothButtonsInTheAdditionalOptionsDropdown() {
+        refitButtonMock.close();
+        benchButtonMock.close();
+        try {
+            RefitButtonColumn.attach(widget);
+            RefitButtonColumn.attach(null);
+
+            assertFalse(RefitButtonColumn.working());
+            assertTrue(RefitButtonColumn.attachable());
+            List.of(new SkillTreeRefitButton(), new CraftingBenchRefitButton())
+                    .forEach(dropdownButton -> assertTrue(dropdownButton.shouldShow(null, null, null)));
+        } finally {
+            refitButtonMock = Mockito.mockStatic(SkillTreeRefitButton.class);
+            benchButtonMock = Mockito.mockStatic(CraftingBenchRefitButton.class);
+        }
+    }
+
+    @Test
+    void aColumnThatCannotAttachHandsBothButtonsBackToTheAdditionalOptionsDropdown() {
+        refitButtonMock.close();
+        benchButtonMock.close();
+        try {
+            doThrow(new IllegalStateException("changed refit layout")).when(widget).getPerm();
+            RefitButtonColumn.attach(widget);
+
+            assertFalse(RefitButtonColumn.working());
+            List.of(new SkillTreeRefitButton(), new CraftingBenchRefitButton())
+                    .forEach(dropdownButton -> assertTrue(dropdownButton.shouldShow(null, null, null)));
         } finally {
             refitButtonMock = Mockito.mockStatic(SkillTreeRefitButton.class);
             benchButtonMock = Mockito.mockStatic(CraftingBenchRefitButton.class);

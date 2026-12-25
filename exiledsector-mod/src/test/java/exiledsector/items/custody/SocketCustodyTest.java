@@ -8,6 +8,7 @@ import exiledsector.items.ItemStore;
 import exiledsector.skills.AnchorLinks;
 import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.ShipTrees;
+import exiledsector.skills.StartingRoots;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
 import exiledsector.skills.TestTrees;
@@ -105,14 +106,14 @@ class SocketCustodyTest {
             }
         });
         ShipSkillData data = new ShipSkillData();
-        ShipTrees.chooseStartingRoot(data, root);
+        StartingRoots.choose(data, root);
         ShipTrees.allocate(data, anchorSocket, 1);
         data.socketItem("anchor_socket", "anchor_item");
         ShipTrees.openAnchorWormholes(data, 10);
         ShipTrees.allocate(data, volumeNode, 1);
         ships.put("ship-a", data);
 
-        SocketCustody.reconcile(ships, Set.of(), lost, store);
+        SocketCustody.reconcile(ships, Set.of(), lost, store, refund -> { });
 
         assertTrue(data.getSocketedItems().isEmpty());
         assertTrue(data.isAllocated("exit") && data.isAllocated("volume_node") && data.isAllocated("anchor_socket"));
@@ -122,7 +123,7 @@ class SocketCustodyTest {
     void aSoldOrScuttledShipReturnsItsItemsToStorage() {
         Item item = install("ship-a");
 
-        SocketCustody.reconcile(ships, Set.of(), lost, store);
+        SocketCustody.reconcile(ships, Set.of(), lost, store, refund -> { });
 
         assertNull(ships.get("ship-a").getSocketedItem("socket"));
         assertNotNull(store.find(item.id()));
@@ -133,7 +134,7 @@ class SocketCustodyTest {
         Item item = install("ship-a");
         lost.add("ship-a");
 
-        SocketCustody.reconcile(ships, Set.of(), lost, store);
+        SocketCustody.reconcile(ships, Set.of(), lost, store, refund -> { });
 
         assertNull(ships.get("ship-a").getSocketedItem("socket"));
         assertNull(store.find(item.id()));
@@ -148,7 +149,7 @@ class SocketCustodyTest {
         ships.put("sold", new ShipSkillData());
         lost.addAll(Set.of("ship-a", "ship-b", "ship-c", "no-record"));
 
-        Set<String> lostForGood = SocketCustody.reconcile(ships, Set.of("ship-c"), lost, store);
+        Set<String> lostForGood = SocketCustody.reconcile(ships, Set.of("ship-c"), lost, store, refund -> { });
 
         assertEquals(Set.of("ship-a", "ship-b"), lostForGood);
     }
@@ -158,7 +159,7 @@ class SocketCustodyTest {
         Item item = install("ship-a");
         lost.add("ship-a");
 
-        SocketCustody.reconcile(ships, Set.of("ship-a"), lost, store);
+        SocketCustody.reconcile(ships, Set.of("ship-a"), lost, store, refund -> { });
 
         assertEquals(item.id(), ships.get("ship-a").getSocketedItem("socket"));
         assertTrue(lost.isEmpty());
@@ -171,7 +172,7 @@ class SocketCustodyTest {
         Item destroyed = install("ship-c");
         lost.add("ship-c");
 
-        SocketCustody.reconcile(ships, Set.of("ship-a"), lost, store);
+        SocketCustody.reconcile(ships, Set.of("ship-a"), lost, store, refund -> { });
 
         assertNotNull(store.find(kept.id()));
         assertNotNull(store.find(returned.id()));

@@ -14,7 +14,6 @@ import exiledsector.items.crafting.material.CraftingMaterialFamily;
 import exiledsector.items.crafting.material.CraftingMaterials;
 import exiledsector.items.crafting.material.GrowableMaterial;
 import exiledsector.items.crafting.material.Nanoswarm;
-import exiledsector.items.custody.SocketCustody;
 import exiledsector.items.drop.DroppableDefinitions;
 import exiledsector.items.modifier.AffixLayout;
 import exiledsector.items.modifier.ItemRoll;
@@ -117,9 +116,6 @@ public final class ItemCrafting {
 
     public static Item use(CraftingMaterialFamily craftingItem, Item item, CraftingMaterials materials, ItemStore store, Random random,
                            Predicate<ItemDefinition> allowedUniques, Collection<CraftingInhibitor> inhibitors) {
-        if (craftingItem instanceof Nanoswarm && SocketCustody.isMountedRightNow(item)) {
-            return null;
-        }
         return Consumables.use(new CraftingItemUse(craftingItem, store, random, allowedUniques, inhibitors), item, materials);
     }
 

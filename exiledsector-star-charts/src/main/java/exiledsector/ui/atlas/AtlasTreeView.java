@@ -1,6 +1,7 @@
 package exiledsector.ui.atlas;
 
 import com.fs.starfarer.api.campaign.PlanetSpecAPI;
+import exiledsector.ui.util.ColorUtil;
 import exiledsector.PlanetSpecs;
 import exiledsector.charts.tree.AtlasBodyArt;
 import exiledsector.charts.tree.AtlasLinkPath;
@@ -106,8 +107,8 @@ final class AtlasTreeView {
         this.lightings = new AtlasBodyPainter.Lighting[count];
         Arrays.fill(lightings, AtlasBodyPainter.Lighting.DULL);
         for (Body body : bodies.bodies()) {
-            colours[body.index()] = parseColour(body.colour(), DEFAULT_COLOUR);
-            siteLights[body.index()] = parseColour(body.art().lightColour(), null);
+            colours[body.index()] = ColorUtil.parseHexColor(body.colour(), DEFAULT_COLOUR);
+            siteLights[body.index()] = ColorUtil.parseHexColor(body.art().lightColour(), null);
             spinSeeds[body.index()] = Math.floorMod(body.nodeId().hashCode(), 360);
             planetRings[body.index()] = ringsOf(body);
             bodyShares[body.index()] = planetRings[body.index()] == null ? bodyShareOf(body.art()) : planetRings[body.index()].bodyShare();
@@ -165,7 +166,7 @@ final class AtlasTreeView {
             default -> null;
         };
         return mode == null ? null : new AtlasShipGroup(mode, art.hullIds(), art.size() * bodyShareOf(art), body.nodeId().hashCode(),
-                parseColour(body.colour(), DEFAULT_COLOUR));
+                ColorUtil.parseHexColor(body.colour(), DEFAULT_COLOUR));
     }
 
     private static boolean isStar(AtlasBodyArt art) {
@@ -204,19 +205,8 @@ final class AtlasTreeView {
             case SALVAGE -> AtlasFlagshipScene.Scene.SALVAGE;
         };
         AtlasFlagshipScene.Cast cast = new AtlasFlagshipScene.Cast(art.hullIds(), art.wreckHulls(), art.rivalHulls());
-        return new AtlasFlagshipScene(scene, cast, art.size(), body.nodeId().hashCode(), parseColour(body.colour(), DEFAULT_COLOUR),
-                parseColour(art.rivalColour(), null));
-    }
-
-    private static Color parseColour(String hex, Color fallback) {
-        if (hex == null || hex.length() != 7 || hex.charAt(0) != '#') {
-            return fallback;
-        }
-        try {
-            return new Color(Integer.parseInt(hex.substring(1), 16));
-        } catch (NumberFormatException e) {
-            return fallback;
-        }
+        return new AtlasFlagshipScene(scene, cast, art.size(), body.nodeId().hashCode(), ColorUtil.parseHexColor(body.colour(), DEFAULT_COLOUR),
+                ColorUtil.parseHexColor(art.rivalColour(), null));
     }
 
     void advance(float amount) {

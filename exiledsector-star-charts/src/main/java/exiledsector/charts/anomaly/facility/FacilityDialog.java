@@ -10,7 +10,6 @@ import com.fs.starfarer.api.campaign.SectorEntityToken;
 import com.fs.starfarer.api.campaign.TextPanelAPI;
 import com.fs.starfarer.api.impl.campaign.FleetInteractionDialogPluginImpl;
 import com.fs.starfarer.api.impl.campaign.FleetInteractionDialogPluginImpl.FIDConfig;
-import exiledsector.i18n.I18n;
 import exiledsector.i18n.Translation;
 import exiledsector.charts.anomaly.AnomalyEncounters;
 import exiledsector.charts.anomaly.PlanetSiteDialog;
@@ -42,15 +41,14 @@ public class FacilityDialog extends PlanetSiteDialog {
         OptionPanelAPI options = options();
         options.clearOptions();
         FacilityStates.Stage stage = FacilityStates.stage(run());
-        String planetName = planet().getName();
         if (stage == FacilityStates.Stage.GUARDED) {
-            VanillaText.plainPara(text, I18n.forGameText(() -> Translation.msg("chart.anomaly.pre_collapse_facility.dialog.guarded").arg("planet", planetName).text()));
+            planetPara(text, "chart.anomaly.pre_collapse_facility.dialog.guarded", planet());
             options.addOption(Translation.gameText("chart.anomaly.pre_collapse_facility.dialog.option.engage"), ENGAGE);
         } else if (stage == FacilityStates.Stage.OPEN) {
-            VanillaText.plainPara(text, I18n.forGameText(() -> Translation.msg("chart.anomaly.pre_collapse_facility.dialog.open").arg("planet", planetName).text()));
+            planetPara(text, "chart.anomaly.pre_collapse_facility.dialog.open", planet());
             options.addOption(Translation.gameText("chart.anomaly.pre_collapse_facility.dialog.option.salvage"), SALVAGE);
         } else {
-            VanillaText.plainPara(text, I18n.forGameText(() -> Translation.msg("chart.anomaly.pre_collapse_facility.dialog.salvaged").arg("planet", planetName).text()));
+            planetPara(text, "chart.anomaly.pre_collapse_facility.dialog.salvaged", planet());
         }
         options.addOption(Translation.gameText("chart.anomaly.pre_collapse_facility.dialog.option.continue"), CONTINUE);
         addLeaveOption();

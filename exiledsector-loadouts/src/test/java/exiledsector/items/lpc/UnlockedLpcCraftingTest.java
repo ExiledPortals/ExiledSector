@@ -39,7 +39,7 @@ import java.util.function.Predicate;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.when;
@@ -78,7 +78,7 @@ class UnlockedLpcCraftingTest {
         UnlockedLpc lpc = (UnlockedLpc) store.add(new ItemData(definitionId, 1L));
         lpc.bind(BASE_WING, lpcUid);
         lpc.replaceExplicits(List.of(modifiers));
-        UnlockedLpcSpecs.track(lpc);
+        UnlockedLpcSpecs.SPECS.track(lpc);
         return lpc;
     }
 
@@ -174,15 +174,20 @@ class UnlockedLpcCraftingTest {
     }
 
     @Test
-    void anLpcFittedInAnOwnedCarriersBayIsNeitherDisassembledNorCorrupted() {
+    void anLpcFittedInAnOwnedCarriersBayIsNotDisassembledButCraftingItemsStillChangeIt() {
         UnlockedLpc lpc = lpc(UnlockedLpcs.COMMON_ID, "aaa", prefix("UL_DAMAGE", "UNLOCKED_LPC_WEAPON_DAMAGE_PERCENT"));
         ShipVariantAPI carrier = TestVariant.variant().wings(lpc.specId()).build();
         FleetMemberAPI ship = TestMember.member("carrier").variant(carrier).build();
         when(game.playerFleetData().getMembersListCopy()).thenReturn(List.of(ship));
+        Object specBefore = UnlockedLpcSpecs.spec(lpc.lpcUid());
 
         assertEquals(0, ItemDisassembly.disassemble(lpc, TestCraftingMaterials.stored(new HashMap<>()), store, Map.of()));
-        assertNull(use(Nanoswarm.CORRUPTION, lpc, 1L));
+        assertSame(lpc, use(Nanoswarm.AUGMENTATION, lpc, 1L));
+        SocketCustody.itemChanged(lpc);
+
         assertSame(lpc, store.find(lpc.id()));
+        assertEquals(2, lpc.explicits().size());
+        assertNotSame(specBefore, UnlockedLpcSpecs.spec(lpc.lpcUid()));
         assertTrue(SocketCustody.isMountedRightNow(lpc));
     }
 }

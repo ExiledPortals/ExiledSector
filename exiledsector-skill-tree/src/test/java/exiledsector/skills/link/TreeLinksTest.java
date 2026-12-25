@@ -10,6 +10,7 @@ import exiledsector.persistence.ShipRecords;
 import exiledsector.persistence.ShipSkillDataManager;
 import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.ShipTrees;
+import exiledsector.skills.StartingRoots;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillTree;
@@ -89,7 +90,7 @@ class TreeLinksTest {
 
         assertEquals(10_000 - TreeLinkRules.linkCost(HullSize.DESTROYER), feedstockLeft());
         assertEquals("parent", TreeLinks.parentOf("child"));
-        assertEquals(List.of("child"), TreeLinks.childrenOf("parent"));
+        assertTrue(TreeLinks.isParent("parent"));
         assertTrue(TreeLinks.isParent("parent"));
     }
 
@@ -198,7 +199,8 @@ class TreeLinksTest {
 
         TreeLinkCustody.INSTANCE.forgetShip("child");
 
-        assertEquals(List.of("second"), TreeLinks.childrenOf("parent"));
+        assertNull(TreeLinks.parentOf("child"));
+        assertEquals("parent", TreeLinks.parentOf("second"));
 
         TreeLinkCustody.INSTANCE.forgetShip("parent");
 
@@ -225,11 +227,12 @@ class TreeLinksTest {
 
         TreeLinkCustody.INSTANCE.reconcileFittings(Map.of("parent", inFleet(parent), "child", inFleet(child)), Set.of("second"), null);
 
-        assertEquals(List.of("child", "second"), TreeLinks.childrenOf("parent"));
+        assertEquals("parent", TreeLinks.parentOf("child"));
+        assertEquals("parent", TreeLinks.parentOf("second"));
 
         TreeLinkCustody.INSTANCE.reconcileFittings(Map.of("parent", inFleet(parent)), Set.of(), null);
 
-        assertEquals(List.of(), TreeLinks.childrenOf("parent"));
+        assertFalse(TreeLinks.isParent("parent"));
     }
 
     @Test
@@ -255,8 +258,8 @@ class TreeLinksTest {
         TreeLinks.playerFleetSynced();
 
         assertEquals(List.of(child), TreeLinks.activeChildren(parent));
-        assertSame(parent, TreeLinks.activeParent(child));
-        assertNull(TreeLinks.activeParent(secondChild));
+        assertEquals("parent", TreeLinks.activeParentId("child"));
+        assertNull(TreeLinks.activeParentId("second"));
         assertEquals(0, ShipRecords.resolve(secondChild, secondChild.getVariant()).getLevel());
     }
     @Test
@@ -264,7 +267,7 @@ class TreeLinksTest {
         SkillNode root = TestTrees.node("root", SkillTier.ROOT);
         TestTrees.small("first", "root");
         TestTrees.small("second", "first");
-        ShipTrees.chooseStartingRoot(parentTree, root);
+        StartingRoots.choose(parentTree, root);
         int opCostPerNode = SkillNodeOpCost.perNode(HullSize.DESTROYER);
         ShipTrees.allocate(parentTree, SkillTree.get("first"), opCostPerNode);
         ShipTrees.allocate(parentTree, SkillTree.get("second"), opCostPerNode);
@@ -287,7 +290,7 @@ class TreeLinksTest {
         TestTrees.small("first", "root");
         TestTrees.small("second", "first");
         TestTrees.small("third", "second");
-        ShipTrees.chooseStartingRoot(parentTree, root);
+        StartingRoots.choose(parentTree, root);
         int opCostPerNode = SkillNodeOpCost.perNode(HullSize.DESTROYER);
         FleetMemberAPI tight = TestMember.member("tight").shipName("ISS tight")
                 .hullSpec(TestHullSpec.hullSpec(HULL).hullSize(HullSize.DESTROYER).ordnancePoints(opCostPerNode).build()).build();
@@ -316,7 +319,7 @@ class TreeLinksTest {
         TestTrees.small("second", "first");
         TestTrees.small("side", "first");
         TestTrees.small("tail", "second");
-        ShipTrees.chooseStartingRoot(parentTree, root);
+        StartingRoots.choose(parentTree, root);
         int opCostPerNode = SkillNodeOpCost.perNode(HullSize.DESTROYER);
         FleetMemberAPI tight = TestMember.member("tight").shipName("ISS tight")
                 .hullSpec(TestHullSpec.hullSpec(HULL).hullSize(HullSize.DESTROYER).ordnancePoints(opCostPerNode).build()).build();

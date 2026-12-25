@@ -20,7 +20,6 @@ import java.util.List;
 public class MaterialItemPlugin extends AnimatedCargoItemPlugin {
 
     private static final float TOOLTIP_PAD = 10f;
-    private static final float LINE_PAD = 3f;
 
     @Override
     public void createTooltip(TooltipMakerAPI tooltip, boolean expanded, CargoTransferHandlerAPI transferHandler, Object stackSource) {
@@ -39,11 +38,7 @@ public class MaterialItemPlugin extends AnimatedCargoItemPlugin {
         if (description != null && !description.isEmpty()) {
             VanillaText.addPara(tooltip, description, TOOLTIP_PAD, Misc.getTextColor());
         }
-        float linePad = TOOLTIP_PAD;
-        for (StyledText line : craftingItem == null ? List.<StyledText>of() : craftingItem.grantedLines()) {
-            VanillaText.addPara(tooltip, line, linePad, Misc.getTextColor());
-            linePad = LINE_PAD;
-        }
+        VanillaText.addLines(tooltip, craftingItem == null ? List.<StyledText>of() : craftingItem.grantedLines(), TOOLTIP_PAD, Misc.getTextColor());
         if (alsoWorksOnStarCharts(itemId)) {
             VanillaText.plainPara(tooltip, Translation.text("chart.ui.craftingItem.alsoStarCharts"), TOOLTIP_PAD, Misc.getGrayColor());
         }

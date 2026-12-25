@@ -4,7 +4,6 @@ import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import exiledsector.i18n.StyledText;
 import exiledsector.skills.ShipHullSizes;
 import exiledsector.skills.skilleffect.defense.DefenseSkillEffect;
-import exiledsector.skills.ModuleShareOverride;
 import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillType;
 import exiledsector.skills.unlock.BlueprintCategory;
@@ -267,18 +266,18 @@ class SkillTypeLoaderTest {
     @Test
     void readsTheModuleShareOverrideAndFallsBackToAutoWhenMissingOrUnknown() throws Exception {
         JSONObject root = new JSONObject("{ \"skillTypes\": ["
-                + "{\"id\": \"all\", \"name\": \"A\", \"icon\": \"a.png\", \"moduleShare\": \"all\"},"
-                + "{\"id\": \"none\", \"name\": \"N\", \"icon\": \"a.png\", \"moduleShare\": \"none\"},"
-                + "{\"id\": \"unknown\", \"name\": \"U\", \"icon\": \"a.png\", \"moduleShare\": \"half\"},"
-                + "{\"id\": \"missing\", \"name\": \"M\", \"icon\": \"a.png\"}"
+                + "{\"id\": \"all\", \"name\": \"A\", \"icon\": \"a.png\", \"moduleShare\": \"all\", \"effects\": [ { \"effect\": \"FLUX_CAPACITY_PERCENT\", \"magnitude\": 10 } ]},"
+                + "{\"id\": \"none\", \"name\": \"N\", \"icon\": \"a.png\", \"moduleShare\": \"none\", \"effects\": [ { \"effect\": \"FLUX_CAPACITY_PERCENT\", \"magnitude\": 10 } ]},"
+                + "{\"id\": \"unknown\", \"name\": \"U\", \"icon\": \"a.png\", \"moduleShare\": \"half\", \"effects\": [ { \"effect\": \"FLUX_CAPACITY_PERCENT\", \"magnitude\": 10 } ]},"
+                + "{\"id\": \"missing\", \"name\": \"M\", \"icon\": \"a.png\", \"effects\": [ { \"effect\": \"FLUX_CAPACITY_PERCENT\", \"magnitude\": 10 } ]}"
                 + "] }");
 
         Map<String, SkillType> types = SkillTypeLoader.parseSkillTypes(root);
 
-        assertEquals(ModuleShareOverride.ALL, types.get("all").getModuleShareOverride());
-        assertEquals(ModuleShareOverride.NONE, types.get("none").getModuleShareOverride());
-        assertEquals(ModuleShareOverride.AUTO, types.get("unknown").getModuleShareOverride());
-        assertEquals(ModuleShareOverride.AUTO, types.get("missing").getModuleShareOverride());
+        assertTrue(types.get("all").sharesWithModules(HullSize.CRUISER, false));
+        assertFalse(types.get("none").sharesWithModules(HullSize.CRUISER, false));
+        assertTrue(types.get("unknown").sharesWithModules(HullSize.CRUISER, false));
+        assertTrue(types.get("missing").sharesWithModules(HullSize.CRUISER, false));
     }
 
     private static Float temporarySecondsFor(String extraFields) throws Exception {

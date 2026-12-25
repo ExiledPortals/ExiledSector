@@ -4,7 +4,7 @@ import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import exiledsector.effects.NpcFleetLeveller;
-import exiledsector.loot.FleetFactions;
+import exiledsector.fleet.FleetFactions;
 import exiledsector.skills.npc.faction.NpcVolumeGrants;
 import exiledsector.skills.npc.flux.NpcFluxBalance;
 import exiledsector.skills.npc.identity.NpcWeaponFamily;

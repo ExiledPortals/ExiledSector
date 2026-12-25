@@ -36,16 +36,21 @@ public class PhantomHullModRefitHider implements CharacterStatsRefreshListener {
     public void reportRefreshedCharacterStatEffects() {
         CampaignUIAPI campaignUI = Global.getSector().getCampaignUI();
         if (RefitScreen.showing(campaignUI)) {
-            hideInRefitScreen(campaignUI);
+            refreshRefitScreen(campaignUI);
         }
     }
 
     public static void requestRefresh() {
-        if (GUARD.failed() || Global.getCurrentState() != GameState.CAMPAIGN) return;
+        if ((GUARD.failed() && !RefitButtonColumn.attachable()) || Global.getCurrentState() != GameState.CAMPAIGN) return;
         SectorAPI sector = Global.getSector();
         if (sector == null || pendingHide != null && !pendingHide.done && sector.hasTransientScript(HideOnce.class)) return;
         pendingHide = new HideOnce();
         sector.addTransientScript(pendingHide);
+    }
+
+    private static void refreshRefitScreen(CampaignUIAPI campaignUI) {
+        hideInRefitScreen(campaignUI);
+        RefitButtonColumn.attachToRefitScreen(campaignUI);
     }
 
     private static void hideInRefitScreen(CampaignUIAPI campaignUI) {
@@ -66,7 +71,6 @@ public class PhantomHullModRefitHider implements CharacterStatsRefreshListener {
         Object refitMods = call(modDisplay, "getMods");
         hidePhantomRows(refitMods, variant);
         attachChipClick(refitMods);
-        RefitButtonColumn.attach(refitMods);
         for (Object dialog : UiReflection.children(coreUi)) {
             for (Object child : UiReflection.children(dialog)) {
                 if (child != modDisplay && child.getClass() == modDisplay.getClass()) {
@@ -137,7 +141,7 @@ public class PhantomHullModRefitHider implements CharacterStatsRefreshListener {
             done = true;
             CampaignUIAPI campaignUI = Global.getSector().getCampaignUI();
             if (campaignUI != null) {
-                hideInRefitScreen(campaignUI);
+                refreshRefitScreen(campaignUI);
             }
         }
     }

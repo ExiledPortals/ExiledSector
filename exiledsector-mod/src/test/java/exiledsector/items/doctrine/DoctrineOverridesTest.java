@@ -35,6 +35,7 @@ import exiledsector.skills.IntegratedNodes;
 import exiledsector.skills.NodeEligibility;
 import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.ShipTrees;
+import exiledsector.skills.ShipTreeRenames;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillTree;
@@ -498,7 +499,7 @@ class DoctrineOverridesTest {
 
         data.unsocketItem(socket.getId());
         assertEquals("opt_a", choice.resolveEffectiveType(data).getId());
-        assertTrue(ShipTrees.forgetUnknownNodes(data, SkillTree.getAllNodes(), SkillTree.getAllNodes(), SkillTree.getAllTypes()).isEmpty());
+        assertTrue(ShipTreeRenames.forgetUnknownNodes(data, SkillTree.getAllNodes(), SkillTree.getAllNodes(), SkillTree.getAllTypes()).isEmpty());
         assertTrue(data.isAllocated(choice.getId()));
     }
 

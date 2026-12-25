@@ -56,7 +56,7 @@ public record NotableEffectScaling(int notables) implements EffectBacking {
     static Set<String> chosenNotables(List<EffectContribution> contributions, int notables) {
         Set<String> notableNodeIds = new TreeSet<>();
         for (EffectContribution contribution : contributions) {
-            if (contribution.origin() instanceof PlacedNode node && node.notable()) {
+            if (contribution.origin() instanceof PlacedNode node && node.notable() && contribution.effects().stream().anyMatch(NotableEffectScaling::scales)) {
                 notableNodeIds.add(node.nodeId());
             }
         }
@@ -72,12 +72,17 @@ public record NotableEffectScaling(int notables) implements EffectBacking {
         return effect instanceof BackedSkillEffect backed && backed.backing() instanceof NotableEffectScaling scaling ? scaling : null;
     }
 
-    static float scaledMagnitude(SkillTypeEffect effect, float mult) {
+    private static boolean scales(SkillTypeEffect effect) {
         SkillEffect skillEffect = effect.effect();
-        if (skillEffect.statMode() == null || scalingOf(skillEffect) != null || effect.isDrawback() || NpcBonusScaling.UNSCALED_EFFECTS.contains(skillEffect.name())) {
+        return skillEffect.statMode() != null && scalingOf(skillEffect) == null && !effect.isDrawback()
+                && !NpcBonusScaling.UNSCALED_EFFECTS.contains(skillEffect.name());
+    }
+
+    static float scaledMagnitude(SkillTypeEffect effect, float mult) {
+        if (!scales(effect)) {
             return effect.magnitude();
         }
-        return effect.magnitude() * NpcBonusScaling.factor(skillEffect.statMode(), effect.magnitude(), mult);
+        return effect.magnitude() * NpcBonusScaling.factor(effect.effect().statMode(), effect.magnitude(), mult);
     }
 
     private static EffectContribution scaled(EffectContribution contribution, float mult) {

@@ -183,7 +183,7 @@ public final class AllocationCheck {
 
     public Set<String> grantOnlyNodeIds() {
         if (grantOnlyNodeIds == null) {
-            grantOnlyNodeIds = ShipTrees.grantOnlyNodeIds(data, topology, rootId);
+            grantOnlyNodeIds = TreeReach.grantOnlyNodeIds(data, topology, rootId);
         }
         return grantOnlyNodeIds;
     }
@@ -288,7 +288,7 @@ public final class AllocationCheck {
         if (logistics != null && !logistics.changesAllowed() && LogisticsNodes.isLogistics(node, data)) {
             return Verdict.refused(Refusal.LOGISTICS_UNDOCKED);
         }
-        if (!ShipTrees.canDeallocate(data, node, topology, rootId)) {
+        if (!TreeReach.canDeallocate(data, node, topology, rootId)) {
             return Verdict.refused(Refusal.STRANDS_NODES);
         }
         return Verdict.GRANTED;

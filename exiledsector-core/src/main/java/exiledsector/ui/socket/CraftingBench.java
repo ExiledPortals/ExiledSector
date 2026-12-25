@@ -64,20 +64,20 @@ public final class CraftingBench {
     }
 
     static boolean fitsSideBySide(float areaWidth, float areaHeight) {
-        return CraftingBenchPanel.scaleFor(areaWidth - ItemStoragePanel.COMPACT_WIDTH - PANEL_GAP, areaHeight) >= SIDE_BY_SIDE_MIN_SCALE;
+        return CraftingBenchGeometry.scaleFor(areaWidth - ItemStoragePanel.COMPACT_WIDTH - PANEL_GAP, areaHeight) >= SIDE_BY_SIDE_MIN_SCALE;
     }
 
     private void layOut(SocketPanelPlacement area) {
         drawer = !fitsSideBySide(area.panelWidth(), area.panelHeight());
         if (drawer) {
-            float scale = CraftingBenchPanel.scaleFor(area.panelWidth(), area.panelHeight());
-            float benchWidth = CraftingBenchPanel.sizeFor(scale, BenchScene.ART_WIDTH);
-            float benchHeight = CraftingBenchPanel.sizeFor(scale, BenchScene.ART_HEIGHT);
+            float scale = CraftingBenchGeometry.scaleFor(area.panelWidth(), area.panelHeight());
+            float benchWidth = CraftingBenchGeometry.sizeFor(scale, BenchScene.ART_WIDTH);
+            float benchHeight = CraftingBenchGeometry.sizeFor(scale, BenchScene.ART_HEIGHT);
             float benchLeft = area.panelLeft() + (area.panelWidth() - benchWidth) / 2f;
             float benchTop = area.panelTop() + (area.panelHeight() - benchHeight) / 2f;
             benchPanel = CraftingBenchPanel.open(hostPanel, new SocketPanelPlacement(benchLeft, benchTop, benchWidth, benchHeight, area.instantly()),
                     false, benchMode, benchListener());
-            float inset = CraftingBenchPanel.FRAME_INSET;
+            float inset = CraftingBenchGeometry.FRAME_INSET;
             drawerPlacement = new SocketPanelPlacement(benchLeft + inset, benchTop + inset, ItemStoragePanel.COMPACT_WIDTH, benchHeight - inset * 2f,
                     false);
             return;

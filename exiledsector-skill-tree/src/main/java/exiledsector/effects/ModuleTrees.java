@@ -9,16 +9,18 @@ import exiledsector.ModSettings;
 import exiledsector.OwnedVariants;
 import exiledsector.PlayerFleet;
 import exiledsector.VariantTags;
+import exiledsector.effects.phantom.PhantomInstallSync;
 import exiledsector.persistence.ShipRecords;
 import exiledsector.persistence.ShipSkillDataManager;
 import exiledsector.skills.ShipSkillData;
-import exiledsector.skills.ShipTrees;
+import exiledsector.skills.FreeAllocations;
 import exiledsector.skills.SkillDataResolver;
 import exiledsector.skills.SkillTree;
 import exiledsector.skills.SkillTreeSetting;
 import exiledsector.skills.progression.ShipLevelSystem;
 import exiledsector.skills.skilleffect.Flagships;
 
+import exiledsector.skills.template.TemplateLevelUp;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -220,7 +222,7 @@ public final class ModuleTrees {
             levelChanged = ShipLevelSystem.raiseToLevel(moduleData, parentLevel, SkillTree.getAllNodes().values());
         } else if (moduleData.getLevel() > parentLevel) {
             moduleData.capLevel(parentLevel);
-            ShipTrees.trimFreeAllocationsToLevel(moduleData, SkillTree.getAllNodes(), SkillTree.topology());
+            FreeAllocations.trimToLevel(moduleData, SkillTree.getAllNodes(), SkillTree.topology());
             levelChanged = true;
         }
         float parentXp = parentData == null ? 0f : parentData.getXp();

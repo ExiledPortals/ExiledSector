@@ -18,6 +18,7 @@ import exiledsector.skills.AllocationCheck;
 import exiledsector.skills.ItemCostLedger;
 import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.ShipTrees;
+import exiledsector.skills.StartingRoots;
 import exiledsector.skills.SkillItemCost;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
@@ -133,7 +134,7 @@ class NodeAllocatorTest {
 
     @Test
     void theBudgetIsTheShipsFreeOpPlusTheOpItsReserveAlreadyHolds() {
-        ShipTrees.chooseStartingRoot(data(), root);
+        StartingRoots.choose(data(), root);
         ShipTrees.allocate(data(), frontShield, 3);
         reserveOnVariant(3);
 
@@ -142,7 +143,7 @@ class NodeAllocatorTest {
 
     @Test
     void theBudgetCheckReportsAReserveThatDisagreesWithThePaidNodes() {
-        ShipTrees.chooseStartingRoot(data(), root);
+        StartingRoots.choose(data(), root);
         ShipTrees.allocate(data(), frontShield, 3);
         reserveOnVariant(1);
         Logger logger = mock(Logger.class);
@@ -157,7 +158,7 @@ class NodeAllocatorTest {
 
     @Test
     void aMissingReserveIsNeverCountedAsFreeOpForMoreNodes() {
-        ShipTrees.chooseStartingRoot(data(), root);
+        StartingRoots.choose(data(), root);
         ShipTrees.allocate(data(), frontShield, 3);
         when(variant.computeOPCost(any())).thenReturn(97);
 
@@ -169,7 +170,7 @@ class NodeAllocatorTest {
 
     @Test
     void theSnapshotKnowsWhichNodesCanBeAllocatedNext() {
-        ShipTrees.chooseStartingRoot(data(), root);
+        StartingRoots.choose(data(), root);
 
         NodeAllocator.Snapshot snapshot = allocatorStartingAt(root).snapshot();
 
@@ -179,7 +180,7 @@ class NodeAllocatorTest {
 
     @Test
     void anAllocatedTypeThatIsExclusiveBlocksAllocation() {
-        ShipTrees.chooseStartingRoot(data(), root);
+        StartingRoots.choose(data(), root);
         ShipTrees.allocate(data(), frontShield, 0);
 
         assertEquals("This ship already has Front Shield allocated.", blockReason(allocatorStartingAt(root), omniShieldType));
@@ -190,7 +191,7 @@ class NodeAllocatorTest {
         SkillNode lister = TestTrees.node("lister_1", TestTrees.type("lister", "Lister", SkillTier.NOTABLE)
                 .exclusiveSkillTypeIds(List.of("listed")).build(), "root_1");
         SkillType listed = TestTrees.type("listed", "Listed", SkillTier.NOTABLE).build();
-        ShipTrees.chooseStartingRoot(data(), root);
+        StartingRoots.choose(data(), root);
         ShipTrees.allocate(data(), lister, 0);
 
         assertEquals("This ship already has Lister allocated.", blockReason(allocatorStartingAt(root), listed));
@@ -256,7 +257,7 @@ class NodeAllocatorTest {
 
     @Test
     void allocatingANodeTakesItsItemAndRemovingItRefundsItRefreshingTheShipEachTime() {
-        ShipTrees.chooseStartingRoot(data(), root);
+        StartingRoots.choose(data(), root);
         when(cargo.getCommodityQuantity("alpha_core")).thenReturn(1f);
         NodeAllocator allocator = allocatorStartingAt(root);
         allocator.snapshot();
@@ -272,7 +273,7 @@ class NodeAllocatorTest {
 
     @Test
     void removingAnItemNodeThatWasNeverChargedRefundsNothing() {
-        ShipTrees.chooseStartingRoot(data(), root);
+        StartingRoots.choose(data(), root);
         ShipTrees.allocate(data(), coreSlot, 0);
         NodeAllocator allocator = allocatorStartingAt(root);
 
@@ -290,7 +291,7 @@ class NodeAllocatorTest {
     @Test
     void anOptionsItemCostIsChargedWhenChosenAndRefundedWhenTheNodeIsRemoved() {
         SkillNode picker = choiceNodeWithPricedOptions();
-        ShipTrees.chooseStartingRoot(data(), root);
+        StartingRoots.choose(data(), root);
         when(cargo.getCommodityQuantity("alpha_core")).thenReturn(1f);
         NodeAllocator allocator = allocatorStartingAt(root);
 
@@ -305,7 +306,7 @@ class NodeAllocatorTest {
     @Test
     void anOptionWhoseItemIsNotInCargoCannotBeChosen() {
         SkillNode picker = choiceNodeWithPricedOptions();
-        ShipTrees.chooseStartingRoot(data(), root);
+        StartingRoots.choose(data(), root);
         when(cargo.getCommodityQuantity("alpha_core")).thenReturn(1f);
         CommoditySpecAPI spec = mock(CommoditySpecAPI.class);
         when(spec.getName()).thenReturn("Beta Core");
@@ -322,7 +323,7 @@ class NodeAllocatorTest {
     @Test
     void switchingOptionsRefundsTheOldOptionsItemAndChargesTheNewOne() {
         SkillNode picker = choiceNodeWithPricedOptions();
-        ShipTrees.chooseStartingRoot(data(), root);
+        StartingRoots.choose(data(), root);
         when(cargo.getCommodityQuantity("alpha_core")).thenReturn(1f);
         when(cargo.getCommodityQuantity("beta_core")).thenReturn(2f);
         NodeAllocator allocator = allocatorStartingAt(root);
@@ -342,7 +343,7 @@ class NodeAllocatorTest {
         TestTrees.registered(TestTrees.type("omni_mode", "Omni Mode", SkillTier.SMALL).exclusiveSkillTypeIds(List.of("front_mode")).build());
         SkillNode mode = TestTrees.node("mode_1", TestTrees.type("mode", "Mode", SkillTier.SMALL).choiceOptionIds(List.of("front_mode", "omni_mode")).build(),
                 "root_1");
-        ShipTrees.chooseStartingRoot(data(), root);
+        StartingRoots.choose(data(), root);
         ShipTrees.selectOption(data(), mode, SkillTree.getType("front_mode"), 0);
         NodeAllocator allocator = allocatorStartingAt(root);
 
@@ -355,7 +356,7 @@ class NodeAllocatorTest {
     void aNeighbourThatTheEligibilityRulesRefuseDoesNotCountAsAllocatable() {
         SkillNode frigateOnly = TestTrees.node("frigate_only_1", TestTrees.type("frigate_only", "Frigate Only", SkillTier.SMALL)
                 .requiredHullSizes(List.of(HullSize.FRIGATE)).build(), "root_1");
-        ShipTrees.chooseStartingRoot(data(), root);
+        StartingRoots.choose(data(), root);
         NodeAllocator allocator = allocatorStartingAt(root);
 
         assertFalse(allocator.snapshot().canAllocate(frigateOnly));
@@ -365,7 +366,7 @@ class NodeAllocatorTest {
 
     @Test
     void runningOutOfOpIsExplainedButAnUnconnectedNodeIsNot() {
-        ShipTrees.chooseStartingRoot(data(), root);
+        StartingRoots.choose(data(), root);
         when(variant.computeOPCost(any())).thenReturn(100);
 
         String outOfOp = allocatorStartingAt(root).snapshot().refusalReason(frontShield);
@@ -376,7 +377,7 @@ class NodeAllocatorTest {
 
     @Test
     void theSnapshotHandsOutOneMemoisedVerdictPerNode() {
-        ShipTrees.chooseStartingRoot(data(), root);
+        StartingRoots.choose(data(), root);
         AllocationCheck gate = allocatorStartingAt(root).snapshot().gate();
 
         assertSame(gate.allocation(frontShield), gate.allocation(frontShield));
@@ -397,7 +398,7 @@ class NodeAllocatorTest {
 
     @Test
     void aRefusedAllocationTakesNoItemAndDoesNotRefreshTheShip() {
-        ShipTrees.chooseStartingRoot(data(), root);
+        StartingRoots.choose(data(), root);
         NodeAllocator allocator = allocatorStartingAt(root);
         allocator.snapshot();
         clearInvocations(member);
@@ -451,7 +452,7 @@ class NodeAllocatorTest {
         TestTrees.registered(hangarOption);
         SkillNode choice = TestTrees.node("choice_1", TestTrees.type("choice", "Choice", SkillTier.NOTABLE)
                 .choiceOptionIds(List.of("hangar_option")).build(), "root_1");
-        ShipTrees.chooseStartingRoot(data(), root);
+        StartingRoots.choose(data(), root);
         NodeAllocator allocator = allocatorStartingAt(root);
         allocator.snapshot();
         clearInvocations(member);
@@ -469,7 +470,7 @@ class NodeAllocatorTest {
         TestTrees.registered(TestTrees.type("only_option", "Only Option", SkillTier.SMALL).build());
         SkillNode choice = TestTrees.node("choice_1", TestTrees.type("choice", "Choice", SkillTier.SMALL).choiceOptionIds(List.of("only_option")).build(),
                 "root_1");
-        ShipTrees.chooseStartingRoot(data(), root);
+        StartingRoots.choose(data(), root);
         NodeAllocator allocator = allocatorStartingAt(root);
 
         assertTrue(allocator.snapshot().canAllocate(choice));
@@ -478,7 +479,7 @@ class NodeAllocatorTest {
 
     @Test
     void allocatingOnAShipThatHasNotHadItsHullModInstalledYetInstallsItOnTheShipAndTheRefitCopy() {
-        ShipTrees.chooseStartingRoot(data(), root);
+        StartingRoots.choose(data(), root);
 
         NodeAllocator allocator = allocatorStartingAt(root);
         assertTrue(allocator.allocate(frontShield, null, allocator.snapshot()));
@@ -498,7 +499,7 @@ class NodeAllocatorTest {
 
     @Test
     void theStartingRootCanBeUnchosenUntilAnotherNodeIsAllocatedAndUnchoosingRefreshesTheShip() {
-        ShipTrees.chooseStartingRoot(data(), root);
+        StartingRoots.choose(data(), root);
         NodeAllocator allocator = allocatorStartingAt(root);
 
         assertTrue(allocator.canUnchooseStartingRoot(root));
@@ -511,7 +512,7 @@ class NodeAllocatorTest {
 
     @Test
     void theStartingRootIsLockedOnceAnotherNodeIsAllocated() {
-        ShipTrees.chooseStartingRoot(data(), root);
+        StartingRoots.choose(data(), root);
         ShipTrees.allocate(data(), frontShield, 0);
         NodeAllocator allocator = allocatorStartingAt(root);
 
@@ -525,7 +526,7 @@ class NodeAllocatorTest {
     }
 
     private TemplateStepExecutor executor(List<SkillNode> allocated, BooleanSupplier freeAllocationsOnly) {
-        ShipTrees.chooseStartingRoot(data(), root);
+        StartingRoots.choose(data(), root);
         NodeAllocator allocator = allocatorStartingAt(root);
         return new TemplateStepExecutor(allocator, allocator::snapshot, allocated::add, freeAllocationsOnly);
     }

@@ -26,7 +26,7 @@ class NodeEligibilityTest {
     void setUp() {
         SkillNode root = node("root", type("root_type", SkillTier.ROOT).build());
         data = new ShipSkillData();
-        ShipTrees.chooseStartingRoot(data, root);
+        StartingRoots.choose(data, root);
     }
 
     private static ShipFacts facts(ShieldType shieldType, Set<String> installed) {

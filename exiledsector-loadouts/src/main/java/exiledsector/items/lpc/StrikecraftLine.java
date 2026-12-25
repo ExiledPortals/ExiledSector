@@ -97,6 +97,14 @@ public interface StrikecraftLine {
         };
     }
 
+    static StrikecraftLine listener(Class<?> listenerClass, ListenerFactory factory) {
+        return (strikecraft, carrier, modId, value) -> {
+            if (value > 0f && strikecraft.getWing() != null && !strikecraft.hasListenerOfClass(listenerClass)) {
+                strikecraft.addListener(factory.create(strikecraft, carrier, value));
+            }
+        };
+    }
+
     static StrikecraftLine everyWeapon(UnlockedWeaponCombatLine weaponLine) {
         return (strikecraft, carrier, modId, value) -> {
             Set<String> installedWeaponIds = new HashSet<>();
@@ -106,5 +114,10 @@ public interface StrikecraftLine {
                 }
             }
         };
+    }
+
+    interface ListenerFactory {
+
+        Object create(ShipAPI strikecraft, ShipAPI carrier, float value);
     }
 }

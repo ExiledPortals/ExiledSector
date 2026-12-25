@@ -9,8 +9,11 @@ import com.fs.starfarer.api.input.InputEventAPI;
 import com.fs.starfarer.api.ui.CustomPanelAPI;
 import com.fs.starfarer.api.ui.PositionAPI;
 import exiledsector.i18n.Translation;
+import exiledsector.ui.refit.RefitButtonColumn;
 import exiledsector.ui.refit.RefitButtonConfig;
 import exiledsector.ui.refit.RefitModuleTabs;
+import exiledsector.ui.refit.RefitPanelLauncher;
+import exiledsector.ui.refit.RefitShipSwitch;
 import lunalib.lunaRefit.BaseRefitButton;
 
 public abstract class FullScreenRefitButton extends BaseRefitButton {
@@ -83,7 +86,8 @@ public abstract class FullScreenRefitButton extends BaseRefitButton {
 
     @Override
     public boolean shouldShow(FleetMemberAPI member, ShipVariantAPI variant, MarketAPI market) {
-        return !RefitButtonConfig.buttonUnderHullMods() && enabled() && hasPanel(member, variant, market);
+        boolean shownInColumn = RefitButtonConfig.buttonUnderHullMods() && RefitButtonColumn.working();
+        return !shownInColumn && enabled() && hasPanel(member, variant, market);
     }
 
     @Override

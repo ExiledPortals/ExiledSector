@@ -3,7 +3,7 @@ package exiledsector.skills.npc.build;
 import exiledsector.skills.AllocatedNode;
 import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.ShipTreeLinks;
-import exiledsector.skills.ShipTrees;
+import exiledsector.skills.TreeReach;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillType;
 import exiledsector.skills.SkillTypeEffect;
@@ -41,7 +41,7 @@ final class NpcPathfinder {
         Map<String, SkillType> pickedOptions = new HashMap<>();
         NpcNodeScoring.SearchScores scores = scoring.newSearchScores();
         Set<String> seeds = new TreeSet<>(shipData.getAllocatedNodeIds());
-        seeds.removeAll(ShipTrees.grantOnlyNodeIds(shipData, context.topology(), context.rootId()));
+        seeds.removeAll(TreeReach.grantOnlyNodeIds(shipData, context.topology(), context.rootId()));
         TreeSearch treeSearch = TreeSearch.weighted(context.topology(), seeds,
                 candidate -> traversable(candidate, fitState, pickedOptions, scores),
                 this::jumpTarget,

@@ -6,7 +6,7 @@ import com.fs.starfarer.api.campaign.econ.SubmarketAPI;
 import com.fs.starfarer.api.campaign.listeners.SubmarketUpdateListener;
 import com.fs.starfarer.api.impl.campaign.ids.Submarkets;
 import exiledsector.ExiledSector;
-import exiledsector.effects.MarketItemStock;
+import exiledsector.items.drop.MarketItemStock;
 import org.apache.log4j.Logger;
 
 import java.util.Map;

@@ -21,14 +21,12 @@ final class SkillConflictWarnings {
     }
 
     static Removal get(ShipVariantAPI variant) {
-        for (String tag : variant.getTags()) {
-            if (!tag.startsWith(TAG_PREFIX)) continue;
-            String[] parts = tag.substring(TAG_PREFIX.length()).split("\\" + SEPARATOR, 2);
-            if (parts.length == 2) {
-                return new Removal(parts[0], parts[1]);
-            }
+        String tag = VariantTags.first(variant, TAG_PREFIX);
+        if (tag == null) {
+            return null;
         }
-        return null;
+        String[] parts = tag.substring(TAG_PREFIX.length()).split("\\" + SEPARATOR, 2);
+        return parts.length == 2 ? new Removal(parts[0], parts[1]) : null;
     }
 
     record Removal(String removedHullModId, String causeTypeId) {

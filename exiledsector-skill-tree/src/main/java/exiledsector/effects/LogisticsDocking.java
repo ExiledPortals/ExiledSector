@@ -53,7 +53,7 @@ public final class LogisticsDocking {
                 && Misc.getDistance(fleet.getLocation(), entity.getLocation()) - entity.getRadius() - fleet.getRadius() <= range;
     }
 
-    static boolean hasSpaceportOrStation(MarketAPI market) {
+    public static boolean hasSpaceportOrStation(MarketAPI market) {
         if (market == null) {
             return false;
         }

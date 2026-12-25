@@ -2,6 +2,7 @@ package exiledsector.effects;
 
 import com.fs.starfarer.api.campaign.BaseCampaignEventListener;
 import com.fs.starfarer.api.combat.EngagementResultAPI;
+import exiledsector.items.drop.ItemLootListener;
 import exiledsector.skills.skilleffect.logistics.FleetWideEffects;
 import exiledsector.ExiledSector;
 import exiledsector.items.custody.SocketCustody;

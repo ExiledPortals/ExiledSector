@@ -70,7 +70,7 @@ class PrivateFightersTest {
         UnlockedLpc lpc = (UnlockedLpc) new ItemStore().add(new ItemData(UNIQUE_ID, 1L));
         lpc.bind("talon_wing", "uuu");
 
-        UnlockedLpcSpecs.track(lpc);
+        UnlockedLpcSpecs.SPECS.track(lpc);
 
         FighterWingSpecAPI spec = UnlockedLpcSpecs.spec("uuu");
         assertEquals("Hornet's Nest", lpc.displayName().title());
@@ -93,14 +93,14 @@ class PrivateFightersTest {
         UnlockedLpcFixtures.InstalledTables tables = UnlockedLpcFixtures.install(wing("talon", "Talon", WingRole.INTERCEPTOR));
         UnlockedItemIndex.shared().append("l", "aaa", "talon_wing");
 
-        UnlockedLpcSpecs.registerIndexed();
+        UnlockedLpcSpecs.SPECS.registerIndexed();
 
         ShipVariantAPI loadedFighter = tables.fighters().find(PrivateFighters.ID_PREFIX + "aaa");
         assertNotNull(loadedFighter);
         assertSame(loadedFighter, UnlockedLpcSpecs.spec("aaa").getVariant());
         assertEquals("Talon", loadedFighter.getHullSpec().getHullName());
 
-        UnlockedLpcSpecs.rebuildAll(List.of(UnlockedLpcFixtures.lpc(new ItemStore(), "talon_wing", "aaa")));
+        UnlockedLpcSpecs.SPECS.rebuildAll(List.of(UnlockedLpcFixtures.lpc(new ItemStore(), "talon_wing", "aaa")));
 
         assertEquals("Modified Talon", UnlockedLpcSpecs.spec("aaa").getVariant().getHullSpec().getHullName());
     }
@@ -110,11 +110,11 @@ class PrivateFightersTest {
         UnlockedLpcFixtures.InstalledTables tables = UnlockedLpcFixtures.install(wing("talon", "Talon", WingRole.INTERCEPTOR),
                 wing("broadsword", "Broadsword", WingRole.FIGHTER));
         UnlockedLpc lpc = UnlockedLpcFixtures.lpc(new ItemStore(), "talon_wing", "aaa");
-        UnlockedLpcSpecs.track(lpc);
+        UnlockedLpcSpecs.SPECS.track(lpc);
         ShipVariantAPI talonFighter = tables.fighters().find(PrivateFighters.ID_PREFIX + "aaa");
 
         lpc.applyTraits(ItemTraits.ofBaseSpec("broadsword_wing"));
-        UnlockedLpcSpecs.rebuild(lpc);
+        UnlockedLpcSpecs.SPECS.rebuild(lpc);
 
         ShipVariantAPI broadswordFighter = tables.fighters().find(PrivateFighters.ID_PREFIX + "aaa");
         assertNotSame(talonFighter, broadswordFighter);

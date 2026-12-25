@@ -19,7 +19,7 @@ public final class PlayerShipFacts {
         return InstalledHullMods.hasHullModOfItsOwn(variant, hullModId) || SecondInCommandCompat.hasDeactivatedSMod(variant, hullModId);
     }
 
-    static boolean hasFixedHullMod(ShipVariantAPI variant, String hullModId) {
+    public static boolean hasFixedHullMod(ShipVariantAPI variant, String hullModId) {
         return InstalledHullMods.hasFixedHullModOfItsOwn(variant, hullModId) || SecondInCommandCompat.hasDeactivatedSMod(variant, hullModId);
     }
 }

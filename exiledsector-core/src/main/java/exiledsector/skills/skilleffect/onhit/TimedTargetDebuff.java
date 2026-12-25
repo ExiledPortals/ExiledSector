@@ -9,7 +9,7 @@ import exiledsector.skills.skilleffect.TimedGrantListener;
 import java.util.List;
 import java.util.function.Function;
 
-public final class TimedTargetDebuff extends TimedGrantListener<TimedTargetDebuff.Active> {
+public final class TimedTargetDebuff extends TimedGrantListener<TimedTargetDebuff.Hit> {
 
     @FunctionalInterface
     public interface MultFor {
@@ -19,13 +19,7 @@ public final class TimedTargetDebuff extends TimedGrantListener<TimedTargetDebuf
     public record Spec(String modId, float seconds, Function<MutableShipStatsAPI, MutableStat> stat, MultFor multFor) {
     }
 
-    static final class Active {
-        private final Spec spec;
-        private float strongestPercent;
-
-        private Active(Spec spec) {
-            this.spec = spec;
-        }
+    record Hit(Spec spec, float percent) {
     }
 
     TimedTargetDebuff(ShipAPI debuffedShip) {
@@ -37,31 +31,48 @@ public final class TimedTargetDebuff extends TimedGrantListener<TimedTargetDebuf
     }
 
     private void refresh(Spec spec, float percent) {
-        Active debuff = activeFor(spec);
-        if (debuff == null) {
-            debuff = new Active(spec);
-            grant(debuff, spec.seconds());
-        } else {
-            renew(debuff, spec.seconds());
+        List<Hit> hits = grants();
+        Hit samePercent = null;
+        boolean strongerLive = false;
+        for (int index = hits.size() - 1; index >= 0; index--) {
+            Hit hit = hits.get(index);
+            if (hit.spec() != spec) {
+                continue;
+            }
+            if (hit.percent() > percent) {
+                strongerLive = true;
+            } else if (hit.percent() == percent && samePercent == null) {
+                samePercent = hit;
+            } else {
+                revoke(hit);
+            }
         }
-        if (percent > debuff.strongestPercent) {
-            debuff.strongestPercent = percent;
+        if (samePercent != null) {
+            renew(samePercent, spec.seconds());
+            return;
+        }
+        grant(new Hit(spec, percent), spec.seconds());
+        if (!strongerLive) {
             spec.stat().apply(grantedShip.getMutableStats()).modifyMult(spec.modId(), spec.multFor().of(percent));
         }
     }
 
-    private Active activeFor(Spec spec) {
-        List<Active> active = grants();
-        for (int index = 0; index < active.size(); index++) {
-            if (active.get(index).spec == spec) {
-                return active.get(index);
+    @Override
+    protected void expired(Hit expiredHit) {
+        Spec spec = expiredHit.spec();
+        Hit strongest = null;
+        List<Hit> hits = grants();
+        for (int index = 0; index < hits.size(); index++) {
+            Hit hit = hits.get(index);
+            if (hit.spec() == spec && (strongest == null || hit.percent() > strongest.percent())) {
+                strongest = hit;
             }
         }
-        return null;
-    }
-
-    @Override
-    protected void expired(Active debuff) {
-        debuff.spec.stat().apply(grantedShip.getMutableStats()).unmodify(debuff.spec.modId());
+        MutableStat stat = spec.stat().apply(grantedShip.getMutableStats());
+        if (strongest == null) {
+            stat.unmodify(spec.modId());
+        } else if (strongest.percent() < expiredHit.percent()) {
+            stat.modifyMult(spec.modId(), spec.multFor().of(strongest.percent()));
+        }
     }
 }

@@ -48,6 +48,10 @@ public final class CombatQueries {
         return isHostileToSide(source.getOwner(), other);
     }
 
+    public static boolean isHostileShip(ShipAPI source, ShipAPI other) {
+        return !other.isFighter() && isHostile(source, other);
+    }
+
     public static boolean isHostileToSide(int side, ShipAPI other) {
         return ownersHostile(side, other.getOwner());
     }

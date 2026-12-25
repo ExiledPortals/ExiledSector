@@ -40,6 +40,7 @@ class OfficerTurnTest {
     private static final AtlasCell PIRATE_CENTRE = new AtlasCell(3, 0);
     private static final int HEGEMONY_OFFICER = 1;
     private static final int PIRATE_OFFICER = 2;
+    private static final int THIRD_OFFICER = 3;
 
     private static AtlasState borderingTerritories() {
         AtlasState state = new AtlasState(SEED);
@@ -426,6 +427,38 @@ class OfficerTurnTest {
         assertTrue(resolved(result, IntentKind.CHALLENGE).succeeded());
         assertEquals("commander", state.officer(7).rankId());
         assertEquals("lieutenant", state.officer(HEGEMONY_OFFICER).rankId());
+    }
+
+    @Test
+    void aSkirmishLoserThePlayerBeatIsPunishedOnlyOnceForThatDefeat() {
+        AtlasState state = borderingTerritories();
+        update(state, PIRATE_OFFICER, officer -> officer.withRenown(6));
+        Intent challenge = Intent.challenge(HEGEMONY_OFFICER, PIRATE_OFFICER);
+        declare(state, challenge);
+        state.decideContest(challenge.encode(), true, true);
+
+        TurnResult result = take(state, TurnCause.officerDefeated(PIRATE_OFFICER), setup(DEFENDER_WINS));
+
+        AtlasOfficer loser = state.officer(PIRATE_OFFICER);
+        assertTrue(resolved(result, IntentKind.CHALLENGE).succeeded());
+        assertEquals(3, loser.renown());
+        assertTrue(loser.lastChance());
+        assertEquals(List.of(LossKind.BEATEN_BY_PLAYER), result.losses().stream().map(OfficerLoss::kind).toList());
+        assertEquals(OfficerTurn.CHALLENGE_WON_HISTORY, OfficerText.latestEntry(state.officer(HEGEMONY_OFFICER)).event());
+    }
+
+    @Test
+    void aSkirmishLoserThePlayerBeatKeepsItsRankAgainstALaterChallengeThatTurn() {
+        AtlasState state = borderingTerritories();
+        place(state, THIRD_OFFICER, "tritachyon", "commander", new AtlasCell(0, 2), new AtlasCell(0, 1));
+        Intent skirmish = Intent.challenge(THIRD_OFFICER, HEGEMONY_OFFICER);
+        declare(state, skirmish, Intent.challenge(PIRATE_OFFICER, HEGEMONY_OFFICER));
+        state.decideContest(skirmish.encode(), true, true);
+
+        take(state, TurnCause.forced(), setup(ATTACKER_WINS));
+
+        assertEquals("commander", state.officer(HEGEMONY_OFFICER).rankId());
+        assertEquals("lieutenant", state.officer(PIRATE_OFFICER).rankId());
     }
 
     @Test

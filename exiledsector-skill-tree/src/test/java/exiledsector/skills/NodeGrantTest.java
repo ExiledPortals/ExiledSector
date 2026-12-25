@@ -69,7 +69,7 @@ class NodeGrantTest {
 
     private ShipSkillData shipWithSocketed(String itemId) {
         ShipSkillData data = new ShipSkillData();
-        ShipTrees.chooseStartingRoot(data, root);
+        StartingRoots.choose(data, root);
         ShipTrees.allocate(data, coreNode, 1);
         ShipTrees.allocate(data, socket, 1);
         data.socketItem("socket", itemId);
@@ -99,9 +99,9 @@ class NodeGrantTest {
         ShipSkillData data = shipWithGrantedNotable();
 
         assertEquals(Map.of("socket", List.of("notable")), ShipTreeLinks.grantedNodesBySocket(data));
-        assertTrue(ShipTrees.reachableAllocatedNodeIds(data, topology, "root").contains("notable"));
-        assertFalse(ShipTrees.pathReachableAllocatedNodeIds(data, topology, "root").contains("notable"));
-        assertEquals(Set.of("notable"), ShipTrees.grantOnlyNodeIds(data, topology, "root"));
+        assertTrue(TreeReach.reachableAllocatedNodeIds(data, topology, "root").contains("notable"));
+        assertFalse(TreeReach.pathReachableAllocatedNodeIds(data, topology, "root").contains("notable"));
+        assertEquals(Set.of("notable"), TreeReach.grantOnlyNodeIds(data, topology, "root"));
         AllocationCheck gate = gate(data, 100, 100);
         assertEquals(AllocationCheck.Refusal.NOT_CONNECTED, gate.allocation(beyond).refusal());
         assertTrue(gate.allocation(pathNode).allowed());
@@ -145,7 +145,7 @@ class NodeGrantTest {
 
         assertEquals(Map.of("socket", List.of("notable", "far_notable")), ShipTreeLinks.grantedNodesBySocket(data));
         assertEquals("socket", ShipTreeLinks.grantingSocket(data, "far_notable"));
-        assertEquals(Set.of("notable", "far_notable"), ShipTrees.grantOnlyNodeIds(data, topology, "root"));
+        assertEquals(Set.of("notable", "far_notable"), TreeReach.grantOnlyNodeIds(data, topology, "root"));
         assertEquals(Set.of("notable", "far_notable"), ShipTrees.previewRelease(data, topology, "root", planned -> planned.unsocketItem("socket")));
     }
 
@@ -156,7 +156,7 @@ class NodeGrantTest {
 
         assertEquals(AllocationCheck.Refusal.HELD_BY_SUBROUTINE, gate.deallocation(notable).refusal());
         assertTrue(gate.deallocation(socket).allowed());
-        assertTrue(ShipTrees.canDeallocate(data, socket, topology, "root"));
+        assertTrue(TreeReach.canDeallocate(data, socket, topology, "root"));
     }
 
     @Test
@@ -165,7 +165,7 @@ class NodeGrantTest {
         data.addFreeAllocation();
 
         assertEquals(Set.of("notable"), ShipTrees.previewRelease(data, topology, "root", planned -> planned.unsocketItem("socket")));
-        Set<String> reachableBefore = ShipTrees.reachableAllocatedNodeIds(data, topology, "root");
+        Set<String> reachableBefore = TreeReach.reachableAllocatedNodeIds(data, topology, "root");
         data.unsocketItem("socket");
         ReleasedNodes released = ShipTrees.releaseNewlyStranded(data, topology, "root", reachableBefore);
 
@@ -198,13 +198,13 @@ class NodeGrantTest {
         ShipSkillData data = shipWithGrantedNotable();
         ShipTrees.allocate(data, pathNode, 1);
 
-        assertEquals(Set.of(), ShipTrees.grantOnlyNodeIds(data, topology, "root"));
+        assertEquals(Set.of(), TreeReach.grantOnlyNodeIds(data, topology, "root"));
         assertTrue(gate(data, 100, 100).allocation(beyond).allowed());
         ShipTrees.allocate(data, beyond, 1);
         assertTrue(data.isGrantFree("notable"));
 
         assertEquals(Set.of("notable", "beyond"), ShipTrees.previewRelease(data, topology, "root", planned -> planned.unsocketItem("socket")));
-        assertFalse(ShipTrees.canDeallocate(data, pathNode, topology, "root"));
+        assertFalse(TreeReach.canDeallocate(data, pathNode, topology, "root"));
     }
 
     @Test
@@ -253,7 +253,7 @@ class NodeGrantTest {
         withoutVolume.remove("notable");
         withoutVolume.remove("beyond");
 
-        ShipTrees.forgetUnknownNodes(data, withoutVolume, nodesById, types());
+        ShipTreeRenames.forgetUnknownNodes(data, withoutVolume, nodesById, types());
         assertTrue(data.getDormantNodeIds().contains("notable"));
 
         assertEquals(List.of(), DormantNodes.wakeDormantNodes(data, nodesById, slots, dormant -> true));
@@ -268,7 +268,7 @@ class NodeGrantTest {
         ShipTrees.allocate(data, beyond, 1);
         Map<String, SkillNode> withoutSocket = new LinkedHashMap<>(nodesById);
         withoutSocket.remove("socket");
-        ShipTrees.forgetUnknownNodes(data, withoutSocket, nodesById, types());
+        ShipTreeRenames.forgetUnknownNodes(data, withoutSocket, nodesById, types());
         assertTrue(data.getDormantNodeIds().contains("socket"));
 
         assertTrue(ShipTrees.releaseUngrantedFreeNodes(data, topology, "root").nodeIds().isEmpty());
@@ -284,7 +284,7 @@ class NodeGrantTest {
         Map<String, SkillNode> withoutVolume = new LinkedHashMap<>(nodesById);
         withoutVolume.remove("notable");
         withoutVolume.remove("beyond");
-        ShipTrees.forgetUnknownNodes(data, withoutVolume, nodesById, types());
+        ShipTreeRenames.forgetUnknownNodes(data, withoutVolume, nodesById, types());
         data.unsocketItem("socket");
 
         assertEquals(List.of("notable"), DormantNodes.wakeDormantNodes(data, nodesById, 100, dormant -> true));
@@ -302,7 +302,7 @@ class NodeGrantTest {
         Map<String, SkillNode> withoutVolume = new LinkedHashMap<>(nodesById);
         withoutVolume.remove("notable");
         withoutVolume.remove("beyond");
-        ShipTrees.forgetUnknownNodes(data, withoutVolume, nodesById, types());
+        ShipTreeRenames.forgetUnknownNodes(data, withoutVolume, nodesById, types());
         assertEquals(Set.of("notable", "beyond"), data.getDormantNodeIds());
 
         assertEquals(List.of("beyond"), DormantNodes.wakeDormantNodes(data, nodesById, 100, dormant -> true));
@@ -319,7 +319,7 @@ class NodeGrantTest {
         ShipTrees.allocate(data, beyond, 1);
         Map<String, SkillNode> withoutBeyond = new LinkedHashMap<>(nodesById);
         withoutBeyond.remove("beyond");
-        ShipTrees.forgetUnknownNodes(data, withoutBeyond, nodesById, types());
+        ShipTreeRenames.forgetUnknownNodes(data, withoutBeyond, nodesById, types());
 
         assertEquals(List.of(), DormantNodes.wakeDormantNodes(data, nodesById, 100, dormant -> true));
         assertTrue(data.isAllocated("beyond"));

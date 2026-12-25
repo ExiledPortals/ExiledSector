@@ -7,6 +7,8 @@ import exiledsector.items.ItemStore;
 import exiledsector.items.subroutine.NodeGrantStatus;
 import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.ShipTrees;
+import exiledsector.skills.TreeReach;
+import exiledsector.skills.StartingRoots;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTree;
 import exiledsector.skills.SkillTreeTopology;
@@ -46,8 +48,8 @@ public final class SocketedAnchorRelease {
             if (misplacedSocketIds.isEmpty()) {
                 continue;
             }
-            String rootId = ShipTrees.resolveStartingRootId(shipData);
-            Set<String> reachableBefore = ShipTrees.reachableAllocatedNodeIds(shipData, topology, rootId);
+            String rootId = StartingRoots.resolveId(shipData);
+            Set<String> reachableBefore = TreeReach.reachableAllocatedNodeIds(shipData, topology, rootId);
             for (String socketId : misplacedSocketIds) {
                 String anchorId = shipData.unsocketItem(socketId);
                 NodeGrantStatus.forget(anchorId);

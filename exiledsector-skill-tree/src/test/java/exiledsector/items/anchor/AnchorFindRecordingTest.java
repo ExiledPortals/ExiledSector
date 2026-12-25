@@ -4,7 +4,7 @@ import com.fs.starfarer.api.campaign.CargoAPI;
 import com.fs.starfarer.api.campaign.SectorAPI;
 import exiledsector.JanusDevice;
 import exiledsector.compat.NightcrossCompat;
-import exiledsector.effects.SkillTreeLootSource;
+import exiledsector.items.drop.SkillTreeLootSource;
 import exiledsector.items.ItemData;
 import exiledsector.items.ItemDefinitions;
 import exiledsector.loot.BattleLoot;

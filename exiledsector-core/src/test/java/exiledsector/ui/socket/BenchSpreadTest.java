@@ -28,7 +28,7 @@ class BenchSpreadTest {
     }
 
     private static float plateHalf(float scale) {
-        return BenchScene.DETAILS_WIDTH / 2f * scale + CraftingBenchPanel.PLATE_PAD;
+        return BenchScene.DETAILS_WIDTH / 2f * scale + CraftingBenchGeometry.PLATE_PAD;
     }
 
     @Test
@@ -117,9 +117,9 @@ class BenchSpreadTest {
     void anOpenTrayFitsTwoListColumnsOnTheSmallestScreen() {
         BenchSpread trayOpen = BenchSpread.trayOpen(BenchMode.HULL_ITEMS, SMALLEST_SCALE, HULL_BENCH,
                 BenchSpread.maxTrayWidth(BenchMode.HULL_ITEMS, SMALLEST_SCALE, HULL_BENCH));
-        float listWidth = trayOpen.trayWidth() - CraftingBenchPanel.TRAY_SIDE_INSET * 2f;
+        float listWidth = trayOpen.trayWidth() - CraftingBenchGeometry.TRAY_SIDE_INSET * 2f;
 
-        assertTrue(trayOpen.artWidth() + CraftingBenchPanel.FRAME_INSET * 2f <= SCREEN_WIDTH);
+        assertTrue(trayOpen.artWidth() + CraftingBenchGeometry.FRAME_INSET * 2f <= SCREEN_WIDTH);
         assertTrue(BenchTrayList.columnWidth(listWidth, 2) >= BenchTrayList.MIN_COLUMN_WIDTH);
     }
 

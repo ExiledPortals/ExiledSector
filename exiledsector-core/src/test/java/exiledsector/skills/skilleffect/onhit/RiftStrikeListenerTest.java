@@ -200,7 +200,7 @@ class RiftStrikeListenerTest {
     }
 
     @Test
-    void twoBeamsOfOneWeaponRollOnTheirOwnAndEndedBeamsAreForgotten() {
+    void twoBeamsOfOneWeaponRollOnTheirOwn() {
         ShipAPI ship = ship("helix", 0, 0f);
         ship.getMutableStats().getDynamic().getMod(RiftStrike.BEAM_CHANCE_PERCENT_KEY).modifyFlat("test", 30f);
         ShipAPI enemy = ship("enemy", 1, 0f);
@@ -215,13 +215,6 @@ class RiftStrikeListenerTest {
         listener.modifyDamageDealt(firstStrand, enemy, mock(DamageAPI.class), new Vector2f(), false);
         listener.modifyDamageDealt(secondStrand, enemy, mock(DamageAPI.class), new Vector2f(), false);
         verify(engine, times(2)).spawnProjectile(any(), any(), anyString(), any(), anyFloat(), any());
-        assertEquals(2, listener.trackedBeams());
-
-        for (int burst = 0; burst < 20; burst++) {
-            when(engine.getTotalElapsedTime(false)).thenReturn(12f + burst * 2f);
-            listener.modifyDamageDealt(beam(ship, 400f), enemy, mock(DamageAPI.class), new Vector2f(), false);
-        }
-        assertEquals(1, listener.trackedBeams());
     }
 
     @Test

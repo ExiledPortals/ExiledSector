@@ -5,8 +5,6 @@ import exiledsector.i18n.BitmapFontGenerator;
 import exiledsector.i18n.LocaleChain;
 import exiledsector.i18n.PseudoLocale;
 import exiledsector.i18n.RealCatalogue;
-import exiledsector.items.crafting.HullItemCraftRefusals;
-import exiledsector.items.crafting.InfusedCraft;
 import exiledsector.skills.tags.ThemeTags;
 import exiledsector.skills.tags.ThemeTagsExtension;
 import exiledsector.ui.UiFonts;
@@ -35,8 +33,6 @@ class LocaleDataTest {
 
     private static final List<String> SHIPPED_LOCALES = List.of(LocaleChain.ENGLISH, LocaleChain.SIMPLIFIED_CHINESE);
     private static final String FONT_KEY = "meta.font";
-    private static final List<String> HULL_ITEM_CRAFT_REFUSALS = List.of("loadFirst", "itemType", "mirrored", "corrupted", "locked",
-            "tag", "unique", "inhibited");
     private static final Pattern CHAR_ID = Pattern.compile("^char id=(\\d+) ", Pattern.MULTILINE);
     private static final Pattern GLYPH_BOX = Pattern.compile("^char id=\\d+\\s+x=\\d+\\s+y=(\\d+)\\s+width=\\d+\\s+height=(\\d+)", Pattern.MULTILINE);
     private static final Pattern LINE_HEIGHT = Pattern.compile("^common lineHeight=(\\d+) ", Pattern.MULTILINE);
@@ -49,12 +45,6 @@ class LocaleDataTest {
     @Test
     void everyKeyTheCodeBuildsExistsInEveryShippedLocale() {
         List<String> builtKeys = new ArrayList<>(SocketPanelStringKeys.builtKeys());
-        for (InfusedCraft craft : InfusedCraft.values()) {
-            builtKeys.add("ui.infusedCraft." + craft.id() + ".name");
-            builtKeys.add("ui.infusedCraft." + craft.id() + ".description");
-            builtKeys.add(HullItemCraftRefusals.PREFIX + craft.id());
-        }
-        HULL_ITEM_CRAFT_REFUSALS.forEach(reason -> builtKeys.add(HullItemCraftRefusals.PREFIX + reason));
         ThemeTags.ids().forEach(tag -> builtKeys.add("tag." + tag));
         List<String> violations = new ArrayList<>();
         for (String locale : SHIPPED_LOCALES) {

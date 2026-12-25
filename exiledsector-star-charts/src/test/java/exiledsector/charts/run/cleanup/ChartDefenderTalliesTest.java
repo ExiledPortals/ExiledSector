@@ -7,12 +7,21 @@ import com.fs.starfarer.api.campaign.SectorEntityToken;
 import com.fs.starfarer.api.campaign.StarSystemAPI;
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import com.fs.starfarer.api.impl.campaign.ids.Factions;
+import com.fs.starfarer.api.impl.campaign.ids.MemFlags;
 import com.fs.starfarer.api.impl.campaign.rulecmd.salvage.SalvageGenFromSeed;
 import com.fs.starfarer.api.impl.campaign.rulecmd.salvage.SalvageGenFromSeed.SDMParams;
 import com.fs.starfarer.api.impl.campaign.rulecmd.salvage.SalvageGenFromSeed.SalvageDefenderModificationPlugin;
 import com.fs.starfarer.campaign.rules.Memory;
 import exiledsector.charts.ChartIds;
+import exiledsector.charts.content.ChartContent;
+import exiledsector.charts.content.ChartFleetMarks;
+import exiledsector.charts.loot.ChartFleetLedger;
+import exiledsector.charts.run.ChartCampaignPlugin;
+import exiledsector.charts.run.ChartRun;
+import exiledsector.charts.run.ChartRuns;
+import exiledsector.testkit.TestFleet;
 import exiledsector.testkit.TestGame;
+import exiledsector.testkit.TestMember;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
@@ -24,6 +33,7 @@ import java.util.Random;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyFloat;
@@ -40,6 +50,7 @@ class ChartDefenderTalliesTest {
     private static final String TALLY_KEY = SalvageGenFromSeed.DEFEATED_DERELICT_STR;
     private static final String MODDED_FLAG = "$someMod_defeatedSomething";
     private static final float DEFEATED_FLEET_POINTS = 30f;
+    private static final String RUN_ID = "run";
 
     @RegisterExtension
     final TestGame game = TestGame.inCampaign();
@@ -189,6 +200,87 @@ class ChartDefenderTalliesTest {
         tallies.modifyFleet(params, defenders, random, false);
 
         verify(vanilla).modifyFleet(params, defenders, random, false);
+    }
+
+    private static ChartRun storeLiveRun() {
+        ChartRun run = new ChartRun(RUN_ID, ChartIds.HYPERSPACE_LOCATION_ID, 0f, 0f, 1);
+        run.recordContent(new ChartContent(5, "hegemony", "boss", 4, 6));
+        run.recordArrival();
+        ChartRuns.store(run);
+        return run;
+    }
+
+    private static SectorEntityToken siteOfRun(String runId) {
+        SectorEntityToken site = siteIn(true);
+        when(site.hasTag(ChartIds.runTag(runId))).thenReturn(true);
+        site.getMemoryWithoutUpdate().set(MemFlags.SALVAGE_SEED, 42L);
+        return site;
+    }
+
+    @Test
+    void defendersOfALiveRunsSiteFightAsChartFleetsHoweverOftenTheyAreModified() {
+        vanillaLikeDerelictTally();
+        storeLiveRun();
+        CampaignFleetAPI defenders = TestFleet.fleet().members(TestMember.member("drone").deploymentPoints(10f).build()).build();
+        SDMParams params = derelictParams(siteOfRun(RUN_ID));
+
+        tallies.modifyFleet(params, defenders, new Random(1L), false);
+        tallies.modifyFleet(params, defenders, new Random(1L), false);
+
+        MemoryAPI fleetMemory = defenders.getMemoryWithoutUpdate();
+        assertTrue(ChartFleetMarks.inRun(fleetMemory, RUN_ID));
+        assertTrue(fleetMemory.getBoolean(MemFlags.MEMORY_KEY_MAKE_HOSTILE));
+        assertFalse(ChartFleetLedger.hasLootLedger(defenders));
+    }
+
+    @Test
+    void defendersOfASiteNoLiveRunOwnsAreLeftAsVanillaMadeThem() {
+        vanillaLikeDerelictTally();
+        storeLiveRun();
+        CampaignFleetAPI defenders = TestFleet.fleet().members(TestMember.member("drone").deploymentPoints(10f).build()).build();
+
+        tallies.modifyFleet(derelictParams(siteOfRun("another_run")), defenders, new Random(1L), false);
+
+        assertFalse(ChartFleetMarks.inRun(defenders.getMemoryWithoutUpdate(), RUN_ID));
+        assertFalse(defenders.getMemoryWithoutUpdate().contains(MemFlags.MEMORY_KEY_MAKE_HOSTILE));
+    }
+
+    @Test
+    void defendersKeptAfterAnIndecisiveFightBecomeChartFleetsAgainWhenTheSiteIsNextOpened() {
+        vanillaLikeDerelictTally();
+        storeLiveRun();
+        CampaignFleetAPI defenders = TestFleet.fleet().members(TestMember.member("drone").deploymentPoints(10f).build()).build();
+        SectorEntityToken site = siteOfRun(RUN_ID);
+        tallies.modifyFleet(derelictParams(site), defenders, new Random(1L), false);
+        site.getMemoryWithoutUpdate().set(ChartIds.VANILLA_DEFENDER_FLEET_MEMORY_KEY, defenders);
+        defenders.getMemoryWithoutUpdate().clear();
+
+        new ChartCampaignPlugin().pickInteractionDialogPlugin(site);
+        new ChartCampaignPlugin().pickInteractionDialogPlugin(site);
+
+        MemoryAPI fleetMemory = defenders.getMemoryWithoutUpdate();
+        assertTrue(ChartFleetMarks.inRun(fleetMemory, RUN_ID));
+        assertTrue(fleetMemory.getBoolean(MemFlags.MEMORY_KEY_MAKE_HOSTILE));
+        assertFalse(ChartFleetLedger.hasLootLedger(defenders));
+    }
+
+    @Test
+    void aLiveRunsSiteIsClaimedEvenWhenNoOtherPluginWouldHandleItAndKeepsVanillasDefaults() {
+        storeLiveRun();
+        SDMParams params = derelictParams(siteOfRun(RUN_ID));
+        CampaignFleetAPI defenders = TestFleet.fleet().members(TestMember.member("drone").deploymentPoints(10f).build()).build();
+        Random random = new Random(1L);
+
+        assertEquals(GenericPluginManagerAPI.HIGHEST, tallies.getHandlingPriority(params));
+        assertEquals(10f, tallies.getStrength(params, 10f, random, false));
+        assertEquals(0.5f, tallies.getProbability(params, 0.5f, random, false));
+        assertEquals(0.3f, tallies.getQuality(params, 0.3f, random, false));
+        assertEquals(3f, tallies.getMaxSize(params, 3f, random, false));
+        assertEquals(1f, tallies.getMinSize(params, 1f, random, false));
+        tallies.modifyFleet(params, defenders, random, false);
+
+        assertTrue(ChartFleetMarks.inRun(defenders.getMemoryWithoutUpdate(), RUN_ID));
+        assertEquals(ChartDefenderTallies.NOT_HANDLED, tallies.getHandlingPriority(derelictParams(siteOfRun("another_run"))));
     }
 
     @Test

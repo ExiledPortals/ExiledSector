@@ -92,6 +92,7 @@ public class StormFrontTerrainPlugin extends ChartAnomalyTerrain implements Slow
     private transient SpriteAPI cloudSheet;
     private transient SpriteAPI flashSprite;
     private transient Vector2f scratchPosition;
+    private transient Vector2f liveCentre;
     private transient float facingX;
     private transient float facingY;
 
@@ -191,8 +192,11 @@ public class StormFrontTerrainPlugin extends ChartAnomalyTerrain implements Slow
 
     @Override
     protected void advanceLive(float amount) {
-        Vector2f centre = course().centre(travelledDays());
-        entity.setFixedLocation(centre.x, centre.y);
+        if (liveCentre == null) {
+            liveCentre = new Vector2f();
+        }
+        course().centre(travelledDays(), liveCentre);
+        entity.setFixedLocation(liveCentre.x, liveCentre.y);
         if (entity.isInCurrentLocation()) {
             animate(amount);
         }

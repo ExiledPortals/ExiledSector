@@ -10,6 +10,7 @@ import exiledsector.skills.EffectContribution;
 import exiledsector.skills.NodeDescription;
 import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.ShipTrees;
+import exiledsector.skills.StartingRoots;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillTree;
@@ -71,7 +72,7 @@ class AffinityTooltipLinesTest {
     @Test
     void anAffinityNodeShowsTheShipsTotalWhetherOrNotItIsAllocated() {
         ShipSkillData data = new ShipSkillData();
-        ShipTrees.chooseStartingRoot(data, root("root_midline"));
+        StartingRoots.choose(data, root("root_midline"));
         SkillType midline = SkillTree.getType("midline_affinity");
 
         float rootTotal = rootAffinity("root_midline");
@@ -198,7 +199,7 @@ class AffinityTooltipLinesTest {
 
     private static ShipSkillData lowTechShip() {
         ShipSkillData data = new ShipSkillData();
-        ShipTrees.chooseStartingRoot(data, root("root_low_tech"));
+        StartingRoots.choose(data, root("root_low_tech"));
         return data;
     }
 

@@ -10,7 +10,7 @@ import com.fs.starfarer.api.ui.UIComponentAPI;
 import exiledsector.Easing;
 import exiledsector.effects.OpReserveParity;
 import exiledsector.i18n.Translation;
-import exiledsector.effects.PhantomConflictWatch;
+import exiledsector.effects.phantom.PhantomConflictWatch;
 import exiledsector.effects.ShipTreeSync;
 import exiledsector.items.Item;
 import exiledsector.items.custody.SocketCustody;
@@ -143,7 +143,7 @@ public class SkillTreeCanvasPlugin extends BaseCustomUIPanelPlugin implements Zo
         TreeAllocationSession session = ScreenPerformance.phase("tree session",
                 () -> new TreeAllocationSession(member, variant, refitButton, shipNodeSearch));
         this.treeSession = session;
-        session.onStationIntegrated(this::boardResearchStationIfOutside);
+        session.integration().onStationIntegrated(this::boardResearchStationIfOutside);
         this.volumeCompass = new VolumeCompass(session);
         this.decorations = ScreenPerformance.phase("decorations",
                 () -> ShipTreeDecorations.forActiveTree(session::isLocked, session::isConcealed, stationOrbit));
@@ -154,7 +154,7 @@ public class SkillTreeCanvasPlugin extends BaseCustomUIPanelPlugin implements Zo
         this.hyperspaceMode = ShipHyperspace.mode(camera, statPanel, treeSession);
         this.socketPlacement = new SocketPlacement(hostPanel, treeSession, nodeSearch, searchBar, panelStyle);
         this.schematicButtons = new SchematicButtons(new LogisticsSlots(member.getId()),
-                new IntegrationResetButton(member.getId(), treeSession::refreshAfterIntegrationReset));
+                new IntegrationResetButton(member.getId(), treeSession.integration()::refreshAfterReset));
         this.linkedTrees = new LinkedTreesBar(hostPanel, member, shipCardHeight);
         this.chrome = ScreenPerformance.phase("chrome", () -> new SkillTreeChrome(member, panelStyle, shipStatPanel, searchBar, templateUi,
                 socketPlacement, schematicButtons, linkedTrees, shipCardHeight, this::replayTutorial));
@@ -311,7 +311,7 @@ public class SkillTreeCanvasPlugin extends BaseCustomUIPanelPlugin implements Zo
         }
         if (stationView.isAvailable()) {
             SkillNode stationNode = stationView.stationNode();
-            stationView.setIntegration(treeSession.isAllocated(stationNode), treeSession.integrationHoldProgress(stationNode));
+            stationView.setIntegration(treeSession.isAllocated(stationNode), treeSession.integration().progressFor(stationNode));
         }
         stationView.advance(amount, treeSession.selectedStationSubsystem());
         if (stationView.isActive()) {
@@ -442,7 +442,7 @@ public class SkillTreeCanvasPlugin extends BaseCustomUIPanelPlugin implements Zo
     private void startTutorial(Tutorial shown, Runnable ended) {
         drag.release();
         gesture.clear();
-        treeSession.cancelIntegrationHold();
+        treeSession.integration().cancel();
         treeSession.closeChoicePicker();
         socketPlacement.dismiss();
         searchBar.unfocus();
@@ -495,7 +495,7 @@ public class SkillTreeCanvasPlugin extends BaseCustomUIPanelPlugin implements Zo
 
     private void dropStaleGesture(CanvasMode mode) {
         if (drag.dropIfStaleIn(mode)) {
-            treeSession.cancelIntegrationHold();
+            treeSession.integration().cancel();
         }
     }
 
@@ -578,7 +578,7 @@ public class SkillTreeCanvasPlugin extends BaseCustomUIPanelPlugin implements Zo
                 || chrome.contains(canvasPosition, mode, mouseX, mouseY) || shipPartsBlock(mouseX, mouseY)) {
             return false;
         }
-        Item socketed = treeSession.socketedItem(nodeDrawer.findNodeAt(layers(), mouseX, mouseY));
+        Item socketed = treeSession.sockets().socketedItem(nodeDrawer.findNodeAt(layers(), mouseX, mouseY));
         return socketed != null && ItemCodex.open(socketed.definitionId());
     }
 
@@ -643,7 +643,7 @@ public class SkillTreeCanvasPlugin extends BaseCustomUIPanelPlugin implements Zo
         mouseKnown = true;
         CanvasDrag.Move move = drag.pointerMoved(mouseX, mouseY, event.getDX(), event.getDY());
         if (move == CanvasDrag.Move.STARTED_PANNING) {
-            treeSession.cancelIntegrationHold();
+            treeSession.integration().cancel();
         }
         if (move != CanvasDrag.Move.NONE) {
             event.consume();
@@ -772,7 +772,7 @@ public class SkillTreeCanvasPlugin extends BaseCustomUIPanelPlugin implements Zo
         if (destination == null) {
             return false;
         }
-        treeSession.cancelIntegrationHold();
+        treeSession.integration().cancel();
         drag.release();
         gesture.clear();
         stopFollowing();
@@ -789,7 +789,7 @@ public class SkillTreeCanvasPlugin extends BaseCustomUIPanelPlugin implements Zo
     private void handleTreePress(InputEventAPI event, CanvasMode mode) {
         float x = event.getX();
         float y = event.getY();
-        treeSession.cancelIntegrationHold();
+        treeSession.integration().cancel();
         boolean chromePressed = chrome.press(canvasPosition, mode, x, y);
         if (pressShipParts(mode, x, y, chromePressed) || chromePressed) {
             event.consume();
@@ -815,7 +815,7 @@ public class SkillTreeCanvasPlugin extends BaseCustomUIPanelPlugin implements Zo
             if (!pressTarget(mode, target, event, true)) {
                 drag.pressPan(mode, x, y);
             } else if (target instanceof SkillNode pressedNode && !event.isCtrlDown() && !event.isShiftDown()) {
-                treeSession.beginIntegrationHold(pressedNode);
+                treeSession.integration().begin(pressedNode);
             }
         }
         event.consume();
@@ -837,7 +837,7 @@ public class SkillTreeCanvasPlugin extends BaseCustomUIPanelPlugin implements Zo
     }
 
     private void handleTreeRelease(InputEventAPI event) {
-        boolean integrationHeld = treeSession.releaseIntegrationHold();
+        boolean integrationHeld = treeSession.integration().release();
         if (gesture.isActive() && releaseShipParts(event.getX(), event.getY())) {
             event.consume();
             return;
@@ -1066,7 +1066,7 @@ public class SkillTreeCanvasPlugin extends BaseCustomUIPanelPlugin implements Zo
 
     private void refreshSocketedRadiusRing() {
         InfestedDoctrine infestation = refreshInfestation();
-        SubroutineRadius.Footprint footprint = treeSession.socketedRadiusFootprint();
+        SubroutineRadius.Footprint footprint = treeSession.sockets().socketedRadiusFootprint();
         boolean infestationDrawsTheRim = infestation != null && footprint != null
                 && infestation.scene().socket().getId().equals(footprint.centreNodeId());
         SkillNode centre = footprint == null || infestationDrawsTheRim ? null : SkillTree.get(footprint.centreNodeId());
@@ -1075,7 +1075,7 @@ public class SkillTreeCanvasPlugin extends BaseCustomUIPanelPlugin implements Zo
     }
 
     private InfestedDoctrine refreshInfestation() {
-        DoctrineLayer doctrineLayer = treeSession.doctrineLayer();
+        DoctrineLayer doctrineLayer = treeSession.sockets().doctrineLayer();
         if (doctrineLayer != shownInfestationLayer) {
             shownInfestationLayer = doctrineLayer;
             shownInfestation = InfestedDoctrine.of(doctrineLayer);
@@ -1090,7 +1090,7 @@ public class SkillTreeCanvasPlugin extends BaseCustomUIPanelPlugin implements Zo
             return null;
         }
         Item placing = socketPlacement.placingItem();
-        Item item = placing != null && treeSession.isAllocatedSocket(socket) ? placing : treeSession.socketedItem(socket);
+        Item item = placing != null && treeSession.sockets().isAllocatedSocket(socket) ? placing : treeSession.sockets().socketedItem(socket);
         return SubroutineRadius.footprint(item, socket.getId());
     }
 

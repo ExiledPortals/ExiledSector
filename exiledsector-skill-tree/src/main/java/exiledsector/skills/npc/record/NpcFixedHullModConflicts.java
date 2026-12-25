@@ -4,6 +4,7 @@ import exiledsector.skills.AllocatedNode;
 import exiledsector.skills.RespecPlan;
 import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.ShipTrees;
+import exiledsector.skills.StartingRoots;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTree;
 import exiledsector.skills.SkillTreeTopology;
@@ -31,7 +32,7 @@ public final class NpcFixedHullModConflicts {
             return treeTag;
         }
         SkillTreeTopology topology = SkillTree.topology();
-        String rootId = ShipTrees.resolveStartingRootId(shipData);
+        String rootId = StartingRoots.resolveId(shipData);
         for (SkillNode clashingNode : clashingNodes) {
             ShipTrees.release(shipData, topology, rootId, RespecPlan.of(shipData, topology, rootId, clashingNode));
         }

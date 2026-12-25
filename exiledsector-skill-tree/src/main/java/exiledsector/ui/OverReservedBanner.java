@@ -69,10 +69,6 @@ public final class OverReservedBanner {
         show(currentWarning, placement.maxTextWidth());
     }
 
-    public void forgetWarning() {
-        warningRevision = -1;
-    }
-
     private void show(StyledText warning, float maxTextWidth) {
         if (Objects.equals(warning, shownWarning) && maxTextWidth == wrappedWidth) {
             return;

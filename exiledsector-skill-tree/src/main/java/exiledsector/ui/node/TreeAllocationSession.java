@@ -1,19 +1,18 @@
 package exiledsector.ui.node;
 
 import com.fs.starfarer.api.Global;
-import exiledsector.i18n.StyledText;
-import exiledsector.i18n.Translation;
-import exiledsector.items.NodeSocketable;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
-import exiledsector.effects.PhantomConflictWatch;
+import exiledsector.effects.phantom.PhantomConflictWatch;
+import exiledsector.items.Item;
+import exiledsector.items.ItemStore;
+import exiledsector.items.anchor.WormholeAnchor;
+import exiledsector.items.anchor.WormholeAnchorLinks;
+import exiledsector.items.subroutine.NodeGrantLinks;
 import exiledsector.persistence.ShipSkillDataManager;
 import exiledsector.skills.AllocationCheck;
 import exiledsector.skills.AllocationPath;
 import exiledsector.skills.AnchorRoute;
-import exiledsector.skills.IntegratedNodes;
-import exiledsector.skills.IntegrationLines;
-import exiledsector.skills.NodeIntegration;
 import exiledsector.skills.ResearchStationNodes;
 import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.ShipTreeLinks;
@@ -22,6 +21,7 @@ import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillTree;
 import exiledsector.skills.SkillType;
+import exiledsector.skills.StartingRoots;
 import exiledsector.skills.WormholePartners;
 import exiledsector.skills.layout.TreeTopology;
 import exiledsector.skills.progression.ShipOpBudget;
@@ -35,20 +35,6 @@ import exiledsector.skills.template.TemplateCapture;
 import exiledsector.skills.template.TemplateStep;
 import exiledsector.skills.unlock.NodeGates;
 import exiledsector.skills.unlock.SkillTypeUnlockStatus;
-import exiledsector.items.custody.HeldItem;
-import exiledsector.items.custody.HeldItemTransfer;
-import exiledsector.items.custody.SocketCustody;
-import exiledsector.items.Item;
-import exiledsector.items.ItemStore;
-import exiledsector.items.doctrine.DoctrineArchive;
-import exiledsector.items.subroutine.SubroutineRadius;
-import exiledsector.items.subroutine.NodeGrantLinks;
-import exiledsector.items.doctrine.DoctrineLayer;
-import exiledsector.items.doctrine.DoctrineOverrides;
-import exiledsector.items.anchor.WormholeAnchor;
-import exiledsector.items.anchor.WormholeAnchorLinks;
-import exiledsector.items.UseVerdict;
-import exiledsector.effects.FluxReservationPreview;
 import exiledsector.ui.SkillTreeSounds;
 import lunalib.lunaRefit.BaseRefitButton;
 
@@ -62,14 +48,9 @@ import java.util.Set;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import java.util.function.Function;
-import java.util.function.IntSupplier;
 import java.util.function.Predicate;
 
 public final class TreeAllocationSession {
-
-    private static final String DEALLOCATE_ACTION = "deallocate:";
-    private static final String INSTALL_ACTION = "install:";
-    private static final String EMPTY_ACTION = "empty:";
 
     private final BaseRefitButton refitButton;
     private final NodeSearch nodeSearch;
@@ -78,27 +59,21 @@ public final class TreeAllocationSession {
     private final Function<TemplateStep, StepVerdict> attemptStep;
     private final BooleanSupplier pointsLeftCheck;
     private final Predicate<SkillType> choicePickerOptionUsable = this::isChoicePickerOptionUsable;
-    private final TemplatePlanner planner;
     private final ReleaseConfirmation releaseConfirmation = new ReleaseConfirmation();
-    private final IntegrationHold integrationHold = new IntegrationHold();
-    private final IntegrationHold integrationMarkHold = new IntegrationHold(IntegrationHold.MARK_HOLD_SECONDS);
+    private final PlanningMode planning;
+    private final SocketActions sockets;
+    private final IntegrationHolds integration;
     private final Random pathRandom = new Random();
-    private final DoctrineRemovalWarningCache doctrineRemovalWarnings = new DoctrineRemovalWarningCache(this::buildDoctrineRemovalWarning);
 
     private TreeFeedback feedback = TreeFeedback.NONE;
     private StartingRootChoice rootChoice;
     private NodeAllocator.Snapshot allocationSnapshot;
     private SkillType lastChosenOption;
     private SkillNode choicePickerNode;
-    private String targetedSocketId;
     private SkillTreeTemplate template;
     private Set<String> templateNodeIds = Set.of();
     private List<SkillType> templateSelections = List.of();
     private AutoAllocateRun.Summary lastRunSummary;
-    private Runnable planChangeListener = () -> {
-    };
-    private Runnable stationIntegratedListener = () -> {
-    };
 
     public TreeAllocationSession(FleetMemberAPI member, ShipVariantAPI variant, BaseRefitButton refitButton, NodeSearch nodeSearch) {
         this.refitButton = refitButton;
@@ -109,7 +84,9 @@ public final class TreeAllocationSession {
                 AutoAllocateSetting::freeAllocationsOnly);
         this.attemptStep = stepExecutor::attempt;
         this.pointsLeftCheck = stepExecutor::hasPointsLeft;
-        this.planner = new TemplatePlanner(allocator, this::snapshot);
+        this.planning = new PlanningMode(this, allocator);
+        this.sockets = new SocketActions(this, allocator, releaseConfirmation);
+        this.integration = new IntegrationHolds(this, allocator, planning);
         WormholeAnchorLinks.refresh();
         NodeGrantLinks.refresh();
         allocator.openAnchorWormholes();
@@ -126,7 +103,7 @@ public final class TreeAllocationSession {
     }
 
     private static StartingRootChoice initialRootChoice(ShipSkillData skillData) {
-        String startingRootId = ShipTrees.resolveStartingRootId(skillData);
+        String startingRootId = StartingRoots.resolveId(skillData);
         SkillNode startingRoot = startingRootId == null ? null : SkillTree.get(startingRootId);
         if (startingRoot != null) {
             return StartingRootChoice.alreadyChosen(startingRoot);
@@ -134,8 +111,24 @@ public final class TreeAllocationSession {
         return StartingRootChoice.pending(SkillTree.topology().roots());
     }
 
+    public PlanningMode planning() {
+        return planning;
+    }
+
+    public SocketActions sockets() {
+        return sockets;
+    }
+
+    public IntegrationHolds integration() {
+        return integration;
+    }
+
     void listen(TreeFeedback treeFeedback) {
         this.feedback = treeFeedback;
+    }
+
+    TreeFeedback feedback() {
+        return feedback;
     }
 
     StartingRootChoice rootChoice() {
@@ -150,19 +143,11 @@ public final class TreeAllocationSession {
     }
 
     NodeAllocator.Snapshot viewSnapshot() {
-        return planner.isActive() ? planner.snapshot() : snapshot();
+        return planning.isActive() ? planning.snapshot() : snapshot();
     }
 
     Set<String> templateNodeIds() {
-        return planner.isActive() ? planner.nodeIds() : templateNodeIds;
-    }
-
-    Set<String> plannedOnlyNodeIds() {
-        return planner.plannedOnlyNodeIds();
-    }
-
-    boolean isPlannedOnly(SkillNode node) {
-        return planner.isPlannedOnly(node);
+        return planning.isActive() ? planning.nodeIds() : templateNodeIds;
     }
 
     SkillNode choicePickerNode() {
@@ -171,10 +156,6 @@ public final class TreeAllocationSession {
 
     Predicate<SkillType> choicePickerOptionUsable() {
         return choicePickerOptionUsable;
-    }
-
-    String targetedSocketId() {
-        return targetedSocketId;
     }
 
     public void advance(float amount) {
@@ -187,8 +168,7 @@ public final class TreeAllocationSession {
         }
         rootChoice.advance(amount);
         releaseConfirmation.advance(amount);
-        advanceIntegrationHold(amount);
-        advanceIntegrationMarkHold(amount);
+        integration.advance(amount);
     }
 
     public SkillNode getStartingRoot() {
@@ -246,7 +226,7 @@ public final class TreeAllocationSession {
             return false;
         }
         choicePickerNode = null;
-        stopPlanning();
+        planning.stop();
         setTemplate(null);
         nodeSearch.setQuery("");
         rootChoice = StartingRootChoice.returning(SkillTree.topology().roots(), root);
@@ -259,7 +239,7 @@ public final class TreeAllocationSession {
     }
 
     public boolean isAllocatedOrPlanned(SkillNode node) {
-        return planner.isActive() ? planner.snapshot().skillData().isAllocated(node.getId()) : isAllocated(node);
+        return planning.isActive() ? planning.snapshot().skillData().isAllocated(node.getId()) : isAllocated(node);
     }
 
     public boolean isHidden(SkillNode node) {
@@ -297,50 +277,6 @@ public final class TreeAllocationSession {
             }
         });
         return exits;
-    }
-
-    public Item socketedItem(SkillNode node) {
-        return node == null ? null : ItemStore.lookup(allocator.data().getSocketedItem(node.getId()));
-    }
-
-    public DoctrineLayer doctrineLayer() {
-        return DoctrineOverrides.layer(allocator.data());
-    }
-
-    public SubroutineRadius.Footprint socketedRadiusFootprint() {
-        for (Map.Entry<String, String> socketed : allocator.data().getSocketedItems().entrySet()) {
-            SubroutineRadius.Footprint footprint = SubroutineRadius.footprint(ItemStore.lookup(socketed.getValue()), socketed.getKey());
-            if (footprint != null) {
-                return footprint;
-            }
-        }
-        return null;
-    }
-
-    public String doctrineRemovalWarning(SkillNode socket) {
-        return doctrineRemovalWarnings.warningFor(socket, snapshot());
-    }
-
-    private String buildDoctrineRemovalWarning(SkillNode socket) {
-        List<String> lostHullModNames = allocator.hullModNamesLostOnDoctrineRemoval(socket);
-        return lostHullModNames.isEmpty() ? null
-                : Translation.msg("socketable.doctrine.revertConflict").arg("hullMods", Translation.list(lostHullModNames.stream().map(StyledText::of).toList())).text();
-    }
-
-    public String socketHolding(Item item) {
-        if (item == null) {
-            return null;
-        }
-        for (Map.Entry<String, String> socketed : allocator.data().getSocketedItems().entrySet()) {
-            if (item.id().equals(socketed.getValue())) {
-                return socketed.getKey();
-            }
-        }
-        return null;
-    }
-
-    public boolean isAllocatedSocket(SkillNode node) {
-        return node != null && node.getType().getTier().holdsItem() && isAllocated(node);
     }
 
     public ShipOpBudget budget() {
@@ -386,8 +322,8 @@ public final class TreeAllocationSession {
     }
 
     public void clickNode(SkillNode node, boolean ctrlDown) {
-        if (planner.isActive() && !isStartingRootInputLocked()) {
-            clickPlannedNode(node, ctrlDown);
+        if (planning.isActive() && !isStartingRootInputLocked()) {
+            planning.clickNode(node, ctrlDown);
             return;
         }
         if (isBusy()) {
@@ -414,26 +350,13 @@ public final class TreeAllocationSession {
             Item ghost = allocation.ghostItem(node);
             if (allocator.allocate(node, null, allocation)) {
                 afterAllocationChange(allocatedBefore, node);
-                reinstallGhost(node, ghost);
+                sockets.reinstallGhost(node, ghost);
             }
         }
     }
 
-    private void reinstallGhost(SkillNode socket, Item ghost) {
-        if (ghost != null && ItemStore.lookup(ghost.id()) != null) {
-            installInSocket(socket, ghost);
-        }
-    }
-
-    public boolean clearGhost(SkillNode socket) {
-        if (isBusy() || socket == null || planner.isActive() || snapshot().ghostItem(socket) == null) {
-            return false;
-        }
-        return apply(socket, () -> allocator.clearGhost(socket));
-    }
-
     public boolean clickStationSubsystem(SkillNode subsystem) {
-        if (planner.isActive() || isBusy() || !ResearchStationNodes.isSubsystem(subsystem)) {
+        if (planning.isActive() || isBusy() || !ResearchStationNodes.isSubsystem(subsystem)) {
             SkillTreeSounds.refused();
             return false;
         }
@@ -455,9 +378,9 @@ public final class TreeAllocationSession {
     private void removeOrSwitchOption(SkillNode node, NodeAllocator.Snapshot allocation) {
         boolean anchorLinked = ShipTreeLinks.anchorPartner(allocation.skillData(), node.getId()) != null;
         boolean holdsGrant = ShipTreeLinks.grantedNodesBySocket(allocation.skillData()).containsKey(node.getId());
-        boolean holdsRadiusSubroutine = holdsRadiusSubroutine(allocation.skillData(), node);
+        boolean holdsRadiusSubroutine = ReleaseConfirmation.holdsRadiusSubroutine(allocation.skillData(), node);
         if ((anchorLinked || holdsGrant || holdsRadiusSubroutine) && allocation.gate().deallocation(node).allowed()
-                && !confirmRelease(DEALLOCATE_ACTION, node, planned -> ShipTrees.deallocate(planned, node))) {
+                && !confirmRelease(ReleaseConfirmation.DEALLOCATE_ACTION, node, planned -> ShipTrees.deallocate(planned, node))) {
             return;
         }
         Set<String> allocatedBefore = allocatedNodeIds();
@@ -494,6 +417,14 @@ public final class TreeAllocationSession {
         choicePickerNode = null;
     }
 
+    void openChoicePicker(SkillNode node) {
+        choicePickerNode = node;
+    }
+
+    void rememberChosenOption(SkillType chosenOption) {
+        lastChosenOption = chosenOption;
+    }
+
     public void commitChoicePickerSelection(SkillType chosenOption) {
         SkillNode node = choicePickerNode;
         choicePickerNode = null;
@@ -502,7 +433,7 @@ public final class TreeAllocationSession {
         }
     }
 
-    private void chooseOption(SkillNode node, boolean ctrlDown) {
+    void chooseOption(SkillNode node, boolean ctrlDown) {
         SkillType repeatedOption = ctrlDown ? repeatableOptionFor(node) : null;
         if (repeatedOption != null) {
             allocateChoiceNode(node, repeatedOption);
@@ -536,8 +467,8 @@ public final class TreeAllocationSession {
     }
 
     private void allocateChoiceNode(SkillNode node, SkillType chosenOption) {
-        if (planner.isActive()) {
-            plaChoiceNode(node, chosenOption);
+        if (planning.isActive()) {
+            planning.chooseOption(node, chosenOption);
             return;
         }
         NodeAllocator.Snapshot allocation = snapshot();
@@ -568,14 +499,14 @@ public final class TreeAllocationSession {
         NodeAllocator.Snapshot view = viewSnapshot();
         List<AllocationPath.Step> path = AllocationPath.to(target, view.gate(), SkillTree.topology(), view::isHidden, pathChoices(), pathRandom);
         if (path.isEmpty()) {
-            if (!planner.isActive()) {
+            if (!planning.isActive()) {
                 rememberReservationRefusal(view.gate().allocation(target));
             }
             return false;
         }
         choicePickerNode = null;
-        if (planner.isActive()) {
-            planPath(target, path);
+        if (planning.isActive()) {
+            planning.addPath(target, path);
         } else {
             allocateLivePath(target, path);
         }
@@ -613,7 +544,7 @@ public final class TreeAllocationSession {
     }
 
     public boolean allocateAnchoredPath(SkillNode target) {
-        if (isBusy() || planner.isActive() || getStartingRoot() == null) {
+        if (isBusy() || planning.isActive() || getStartingRoot() == null) {
             return false;
         }
         NodeAllocator.Snapshot live = snapshot();
@@ -651,30 +582,15 @@ public final class TreeAllocationSession {
 
     private boolean acceptsAnchor(SkillNode socket, AnchorRoute.Anchor anchor) {
         Item item = ItemStore.lookup(anchor.itemId());
-        return socketAccepts(allocator, socket, item);
-    }
-
-    private void planPath(SkillNode target, List<AllocationPath.Step> path) {
-        boolean plannedAny = false;
-        for (AllocationPath.Step step : path) {
-            if (!planner.add(step.node(), step.option())) {
-                break;
-            }
-            plannedAny = true;
-        }
-        if (plannedAny) {
-            planChanged(target, true);
-        } else {
-            SkillTreeSounds.refused();
-        }
+        return SocketActions.socketAccepts(allocator, socket, item);
     }
 
     public boolean respec(SkillNode node) {
         if (isBusy()) {
             return false;
         }
-        if (planner.isActive()) {
-            respecPlanned(node);
+        if (planning.isActive()) {
+            planning.respec(node);
             return true;
         }
         List<SkillNode> respecPlan = allocator.respecPlan(node);
@@ -693,15 +609,6 @@ public final class TreeAllocationSession {
         return true;
     }
 
-    private void respecPlanned(SkillNode node) {
-        choicePickerNode = null;
-        if (planner.removeWithDependents(node)) {
-            planChanged(node, false);
-        } else {
-            SkillTreeSounds.refused();
-        }
-    }
-
     private boolean removeForRespec(SkillNode node) {
         if (allocator.canUnchooseStartingRoot(node)) {
             return unchooseStartingRoot(node);
@@ -718,52 +625,12 @@ public final class TreeAllocationSession {
 
     public void setTemplate(SkillTreeTemplate newTemplate) {
         useTemplate(newTemplate);
-        if (planner.isActive()) {
-            choicePickerNode = null;
-            planner.start(newTemplate);
-        }
-    }
-
-    public void onPlanChange(Runnable listener) {
-        planChangeListener = listener;
-    }
-
-    public void onStationIntegrated(Runnable listener) {
-        stationIntegratedListener = listener;
-    }
-
-    public boolean startPlanning() {
-        if (planner.isActive() || isBusy() || getStartingRoot() == null) {
-            return false;
-        }
-        choicePickerNode = null;
-        planner.start(template);
-        return true;
-    }
-
-    public void stopPlanning() {
-        if (planner.isActive()) {
-            choicePickerNode = null;
-            planner.stop();
-        }
-    }
-
-    public boolean isPlanning() {
-        return planner.isActive();
-    }
-
-    public String plannedTemplateId() {
-        return planner.editedTemplateId();
-    }
-
-    public List<TemplateStep> capturePlanSteps() {
-        SkillNode root = getStartingRoot();
-        return planner.captureSteps(root == null ? null : root.getId());
+        planning.restartWith(newTemplate);
     }
 
     public void planSaved(SkillTreeTemplate savedTemplate) {
         useTemplate(savedTemplate);
-        planner.templateSaved(savedTemplate);
+        planning.templateSaved(savedTemplate);
     }
 
     private void useTemplate(SkillTreeTemplate newTemplate) {
@@ -772,60 +639,12 @@ public final class TreeAllocationSession {
         this.templateSelections = newTemplate == null ? List.of() : TemplateBridge.selections(newTemplate.steps());
     }
 
-    private void clickPlannedNode(SkillNode node, boolean ctrlDown) {
-        if (allocator.data().isAllocated(node.getId())) {
-            SkillTreeSounds.refused();
-            return;
-        }
-        NodeAllocator.Snapshot plan = planner.snapshot();
-        if (plan.skillData().isAllocated(node.getId())) {
-            if (planner.remove(node)) {
-                planChanged(node, false);
-            } else if (plan.gate().offersOptions(node)) {
-                choicePickerNode = node;
-            } else {
-                SkillTreeSounds.refused();
-            }
-        } else if (!plan.canAllocate(node)) {
-            if (!plan.isHidden(node)) {
-                SkillTreeSounds.refused();
-            }
-        } else if (plan.gate().offersOptions(node)) {
-            chooseOption(node, ctrlDown);
-        } else if (planner.add(node, null)) {
-            planChanged(node, true);
-        }
-    }
-
-    private void plaChoiceNode(SkillNode node, SkillType chosenOption) {
-        boolean wasPlanned = planner.isPlannedOnly(node);
-        if (wasPlanned && chosenOption.getId().equals(planner.snapshot().skillData().getChoiceSelection(node.getId()))) {
-            return;
-        }
-        if (!(wasPlanned ? planner.switchOption(node, chosenOption) : planner.add(node, chosenOption))) {
-            SkillTreeSounds.refused();
-            return;
-        }
-        lastChosenOption = chosenOption;
-        planChanged(node, true);
-    }
-
-    private void planChanged(SkillNode node, boolean plannedNow) {
-        if (plannedNow) {
-            SkillTreeSounds.allocated(allocationSound(node.getType().getTier()));
-            feedback.pulse(node);
-        } else {
-            SkillTreeSounds.deallocated();
-        }
-        planChangeListener.run();
-    }
-
     public SkillTreeTemplate template() {
         return template;
     }
 
     public boolean autoAllocate() {
-        if (template == null || isBusy() || planner.isActive()) {
+        if (template == null || isBusy() || planning.isActive()) {
             return false;
         }
         choicePickerNode = null;
@@ -877,250 +696,8 @@ public final class TreeAllocationSession {
         return stepExecutor.hasPointsLeft();
     }
 
-    public void setTargetedSocket(SkillNode socket) {
-        targetedSocketId = socket == null ? null : socket.getId();
-        if (socket != null) {
-            feedback.pulse(socket);
-        }
-    }
-
-    public String socketRefusal(SkillNode node, Item item) {
-        if (node == null || item == null) {
-            return null;
-        }
-        UseVerdict refusal = blockingSocketRefusal(allocator, node, item);
-        if (!refusal.allowed()) {
-            return refusal.text(item.name());
-        }
-        String reservationRefusal = allocator.socketReservationRefusal(node, item.id(), FluxReservationPreview.Action.SOCKET_ITEM);
-        return reservationRefusal != null ? reservationRefusal : releaseConfirmation.warningForAction(INSTALL_ACTION + node.getId());
-    }
-
-    static UseVerdict blockingSocketRefusal(NodeAllocator shipAllocator, SkillNode node, Item item) {
-        if (!(item instanceof NodeSocketable socketable)) {
-            return UseVerdict.ALLOW;
-        }
-        return socketable.socketRefusal(node.getId(), shipAllocator.data().getSocketedItems(), shipAllocator::currentFit);
-    }
-
-    static boolean socketAccepts(NodeAllocator shipAllocator, SkillNode node, Item item) {
-        return NodeSocketable.fits(item, node) && blockingSocketRefusal(shipAllocator, node, item).allowed();
-    }
-
-    public boolean fitsSocket(SkillNode node, Item item) {
-        return node != null && item != null && socketAccepts(allocator, node, item);
-    }
-
-    public boolean installInSocket(SkillNode node, Item item) {
-        if (isBusy() || node == null || item == null || !socketAccepts(allocator, node, item)
-                || SocketCustody.installations(ShipSkillDataManager.all()).containsKey(item.id())
-                || refusedForReservation(allocator.socketReservationRefusal(node, item.id(), FluxReservationPreview.Action.SOCKET_ITEM))
-                || !confirmRelease(INSTALL_ACTION, node, planned -> planned.socketItem(node.getId(), item.id()))) {
-            return false;
-        }
-        return socketChecked(node, item);
-    }
-
-    private boolean socketChecked(SkillNode node, Item item) {
-        if (!apply(node, () -> allocator.socketItem(node, item.id()))) {
-            return false;
-        }
-        SkillTreeSounds.socketed();
-        feedback.pulse(node);
-        return true;
-    }
-
     public String shipId() {
         return allocator.shipId();
-    }
-
-    public HeldItemTransfer.Outcome transferIntoSocket(SkillNode node, Item item, HeldItem heldItem, String dockedMarketId) {
-        HeldSocketEditor holder = HeldSocketEditor.of(heldItem);
-        if (isBusy() || node == null || item == null || holder == null) {
-            return HeldItemTransfer.Outcome.of(HeldItemTransfer.Result.FAILED);
-        }
-        return HeldItemTransfer.move(heldItem, item, new HeldItemTransfer.Destination(shipId(), dockedMarketId), new HeldItemTransfer.Slots() {
-            @Override
-            public String targetRefusal(Item incoming) {
-                String refusal = transferRefusal(node, incoming);
-                if (refusal != null) {
-                    return refusal;
-                }
-                String holderRefusal = holder.swapOutReservationRefusal(ItemStore.lookup(allocator.data().getSocketedItem(node.getId())));
-                refusedForReservation(holderRefusal);
-                return holderRefusal;
-            }
-
-            @Override
-            public Item targetOccupant() {
-                return ItemStore.lookup(allocator.data().getSocketedItem(node.getId()));
-            }
-
-            @Override
-            public boolean holderAccepts(Item occupant) {
-                return holder.accepts(occupant);
-            }
-
-            @Override
-            public boolean unequipFromHolder() {
-                return holder.unequip(item);
-            }
-
-            @Override
-            public boolean equipOnTarget(Item incoming) {
-                return socketChecked(node, incoming);
-            }
-
-            @Override
-            public boolean equipOnHolder(Item returning) {
-                return holder.equip(returning);
-            }
-        });
-    }
-
-    private String transferRefusal(SkillNode node, Item item) {
-        if (!isAllocatedSocket(node) || !NodeSocketable.fits(item, node)) {
-            return Translation.msg("ui.socketStorage.transfer.noFit").arg("name", item.name()).text();
-        }
-        UseVerdict refusal = blockingSocketRefusal(allocator, node, item);
-        if (!refusal.allowed()) {
-            return refusal.text(item.name());
-        }
-        String reservationRefusal = allocator.socketReservationRefusal(node, item.id(), FluxReservationPreview.Action.SOCKET_ITEM);
-        if (refusedForReservation(reservationRefusal)) {
-            return reservationRefusal;
-        }
-        if (!confirmRelease(INSTALL_ACTION, node, planned -> planned.socketItem(node.getId(), item.id()))) {
-            return releaseConfirmation.warningForAction(INSTALL_ACTION + node.getId());
-        }
-        return null;
-    }
-
-    public boolean emptySocket(SkillNode node) {
-        if (isBusy() || node == null || !confirmRelease(EMPTY_ACTION, node, planned -> planned.unsocketItem(node.getId()))) {
-            return false;
-        }
-        return apply(node, () -> allocator.unsocketItem(node));
-    }
-
-    public void beginIntegrationHold(SkillNode node) {
-        if (canIntegrate(node)) {
-            integrationHold.begin(node.getId(), NodeIntegration.availableStoryPoints() >= IntegratedNodes.nextCost(allocator.data()));
-        } else if (canToggleIntegrationMark(node)) {
-            integrationMarkHold.begin(node.getId(), true);
-        }
-    }
-
-    public boolean releaseIntegrationHold() {
-        boolean integrationClaimed = integrationHold.release();
-        boolean markClaimed = integrationMarkHold.release();
-        return integrationClaimed || markClaimed;
-    }
-
-    public void cancelIntegrationHold() {
-        integrationHold.cancel();
-        integrationMarkHold.cancel();
-    }
-
-    public float integrationHoldProgress(SkillNode node) {
-        return integrationHold.progressFor(node.getId());
-    }
-
-    float integrationMarkHoldProgress(SkillNode node) {
-        return integrationMarkHold.progressFor(node.getId());
-    }
-
-    Set<String> integrationMarks() {
-        if (planner.isActive()) {
-            return planner.integrationMarks();
-        }
-        return template == null ? Set.of() : template.integrationMarks();
-    }
-
-    public Set<String> capturePlanIntegrationMarks() {
-        return planner.captureIntegrationMarks();
-    }
-
-    IntegrationLines.TemplateMark templateMark(SkillNode node) {
-        boolean marked = integrationMarks().contains(node.getId());
-        if (!planner.isActive()) {
-            return marked ? IntegrationLines.TemplateMark.MARKED : IntegrationLines.TemplateMark.NONE;
-        }
-        if (!planner.canToggleIntegrationMark(node)) {
-            return IntegrationLines.TemplateMark.NONE;
-        }
-        return marked ? IntegrationLines.TemplateMark.UNMARKABLE : IntegrationLines.TemplateMark.MARKABLE;
-    }
-
-    private boolean canToggleIntegrationMark(SkillNode node) {
-        return planner.isActive() && !isBusy() && planner.canToggleIntegrationMark(node);
-    }
-
-    private void advanceIntegrationMarkHold(float amount) {
-        SkillNode heldNode = SkillTree.get(integrationMarkHold.heldNodeId());
-        if (integrationMarkHold.advance(amount) != IntegrationHold.Step.COMPLETED || heldNode == null) {
-            return;
-        }
-        if (!canToggleIntegrationMark(heldNode) || !planner.toggleIntegrationMark(heldNode)) {
-            SkillTreeSounds.refused();
-            return;
-        }
-        if (planner.integrationMarks().contains(heldNode.getId())) {
-            SkillTreeSounds.allocated(allocationSound(heldNode.getType().getTier()));
-            feedback.pulse(heldNode);
-        } else {
-            SkillTreeSounds.deallocated();
-        }
-        planChangeListener.run();
-    }
-
-    private boolean canIntegrate(SkillNode node) {
-        return !planner.isActive() && !isBusy() && IntegratedNodes.canIntegrate(allocator.data(), node)
-                && !(ResearchStationNodes.isStation(node) && !allocator.stationAccess().allowsIntegration());
-    }
-
-    private void advanceIntegrationHold(float amount) {
-        SkillNode heldNode = SkillTree.get(integrationHold.heldNodeId());
-        IntegrationHold.Step step = integrationHold.advance(amount);
-        if (heldNode == null) {
-            return;
-        }
-        if (step == IntegrationHold.Step.CLAIMED) {
-            warnIntegration(heldNode);
-        } else if (step == IntegrationHold.Step.COMPLETED) {
-            integrate(heldNode);
-        }
-    }
-
-    private void warnIntegration(SkillNode node) {
-        int cost = IntegratedNodes.nextCost(allocator.data());
-        if (integrationHold.isAffordable()) {
-            integrationHold.warn(Translation.msg("node.integration.confirm").count(cost).text());
-        } else {
-            integrationHold.warn(Translation.msg("node.integration.notEnough").count(cost).text());
-            SkillTreeSounds.refused();
-        }
-        feedback.pulse(node);
-    }
-
-    private void integrate(SkillNode node) {
-        if (!canIntegrate(node) || !allocator.integrate(node)) {
-            SkillTreeSounds.refused();
-            return;
-        }
-        refreshAfterAllocation();
-        SkillTreeSounds.integrated();
-        feedback.integrated(node);
-        if (ResearchStationNodes.isStation(node)) {
-            stationIntegratedListener.run();
-        }
-    }
-
-    public void refreshAfterIntegrationReset() {
-        cancelIntegrationHold();
-        planner.clearIntegrations();
-        allocator.applyIntegrationReset();
-        refreshAfterAllocation();
     }
 
     public String takeReservationRefusal() {
@@ -1133,7 +710,7 @@ public final class TreeAllocationSession {
         }
     }
 
-    private boolean refusedForReservation(String refusal) {
+    boolean refusedForReservation(String refusal) {
         allocator.rememberRefusal(refusal);
         return refusal != null;
     }
@@ -1142,60 +719,28 @@ public final class TreeAllocationSession {
         if (node == null) {
             return null;
         }
-        String integrationWarning = integrationHold.warningFor(node.getId());
+        String integrationWarning = integration.warningFor(node.getId());
         return integrationWarning != null ? integrationWarning : releaseConfirmation.warningFor(node.getId());
     }
 
-    private boolean confirmRelease(String action, SkillNode node, Consumer<ShipSkillData> change) {
+    boolean confirmRelease(String action, SkillNode node, Consumer<ShipSkillData> change) {
         String actionKey = action + node.getId();
         if (releaseConfirmation.confirm(actionKey)) {
             return true;
         }
-        String warning = releaseWarning(allocator, node, change, () -> snapshot().opCostPerNode());
+        String warning = ReleaseConfirmation.releaseWarning(allocator, node, change, () -> snapshot().opCostPerNode());
         if (warning == null) {
             return true;
         }
         releaseConfirmation.arm(actionKey, node.getId(), warning);
-        if (!INSTALL_ACTION.equals(action)) {
+        if (!ReleaseConfirmation.INSTALL_ACTION.equals(action)) {
             SkillTreeSounds.refused();
         }
         feedback.pulse(node);
         return false;
     }
 
-    static String releaseWarning(NodeAllocator allocator, SkillNode node, Consumer<ShipSkillData> change, IntSupplier opCostPerNode) {
-        ShipSkillData skillData = allocator.data();
-        Set<String> releasedWithNode = allocator.previewRelease(change);
-        Set<String> released = new LinkedHashSet<>(releasedWithNode);
-        released.remove(node.getId());
-        String partnerId = ShipTreeLinks.anchorPartner(skillData, node.getId());
-        if (partnerId != null) {
-            released.remove(partnerId);
-        }
-        List<String> grantedNodeIds = ShipTreeLinks.grantedNodesBySocket(skillData).getOrDefault(node.getId(), List.of());
-        grantedNodeIds.stream().filter(skillData::isGrantFree).forEach(released::remove);
-        if (released.isEmpty()) {
-            return null;
-        }
-        Set<String> releasedOnRequest = new LinkedHashSet<>(releasedWithNode);
-        releasedOnRequest.removeAll(released);
-        int returnedOpNodes = ShipTrees.opNodesReturnedBy(skillData, releasedWithNode) - ShipTrees.opNodesReturnedBy(skillData, releasedOnRequest);
-        int returnedOp = returnedOpNodes * opCostPerNode.getAsInt();
-        String warningKey;
-        if (holdsRadiusSubroutine(skillData, node)) {
-            warningKey = "socketable.doctrine.releaseConfirm";
-        } else {
-            warningKey = partnerId == null && !grantedNodeIds.isEmpty() ? "subroutine.grant.releaseConfirm" : "socketable.anchor.closeConfirm";
-        }
-        return Translation.msg(warningKey).count(released.size()).arg("op", returnedOp).text();
-    }
-
-    private static boolean holdsRadiusSubroutine(ShipSkillData skillData, SkillNode node) {
-        Item socketed = ItemStore.lookup(skillData.getSocketedItem(node.getId()));
-        return socketed instanceof DoctrineArchive || SubroutineRadius.hasRadius(socketed);
-    }
-
-    private boolean apply(SkillNode node, BooleanSupplier change) {
+    boolean apply(SkillNode node, BooleanSupplier change) {
         if (isBusy()) {
             return false;
         }
@@ -1218,7 +763,7 @@ public final class TreeAllocationSession {
         allocationSnapshot = null;
     }
 
-    private void refreshAfterAllocation() {
+    void refreshAfterAllocation() {
         settleAllocation();
         if (refitButton != null) {
             refitButton.refreshVariant();

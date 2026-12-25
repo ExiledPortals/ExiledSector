@@ -4,6 +4,7 @@ import com.fs.starfarer.api.combat.MutableShipStatsAPI;
 import com.fs.starfarer.api.combat.ShieldAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.impl.campaign.ids.Stats;
+import exiledsector.SpecTraits;
 import exiledsector.i18n.StyledText;
 import exiledsector.i18n.Translation;
 import exiledsector.skills.ShipFacts;
@@ -109,7 +110,7 @@ public enum ShieldSkillEffect implements BackedSkillEffect {
         @Override
         public void applyAfterShipCreation(ShipAPI ship, String modId, float magnitude) {
             ShieldAPI shield = ship.getShield();
-            if (shield != null && hasShields(shield.getType())) {
+            if (shield != null && SpecTraits.hasShields(shield.getType())) {
                 shield.setArc(magnitude);
             }
         }
@@ -309,14 +310,14 @@ public enum ShieldSkillEffect implements BackedSkillEffect {
         Float fixedArc = null;
         for (SkillTypeEffect applied : effectsInAllocationOrder) {
             ShieldAPI.ShieldType typeAfter = shieldTypeAfter(type, applied.effect());
-            if (applied.effect() == SHIELD_ARC_FIXED && hasShields(typeAfter)) {
+            if (applied.effect() == SHIELD_ARC_FIXED && SpecTraits.hasShields(typeAfter)) {
                 fixedArc = applied.magnitude();
-            } else if (!hasShields(type) || !hasShields(typeAfter)) {
+            } else if (!SpecTraits.hasShields(type) || !SpecTraits.hasShields(typeAfter)) {
                 fixedArc = null;
             }
             type = typeAfter;
         }
-        return hasShields(type) ? fixedArc : null;
+        return SpecTraits.hasShields(type) ? fixedArc : null;
     }
 
     private static ShieldAPI.ShieldType shieldTypeAfter(ShieldAPI.ShieldType type, SkillEffect effect) {
@@ -326,10 +327,10 @@ public enum ShieldSkillEffect implements BackedSkillEffect {
         if (effect == CREATE_FRONT_SHIELD_IF_NONE && type == ShieldAPI.ShieldType.NONE) {
             return ShieldAPI.ShieldType.FRONT;
         }
-        if (effect == CONVERT_SHIELD_TO_FRONT && hasShields(type)) {
+        if (effect == CONVERT_SHIELD_TO_FRONT && SpecTraits.hasShields(type)) {
             return ShieldAPI.ShieldType.FRONT;
         }
-        if (effect == CONVERT_SHIELD_TO_OMNI && hasShields(type)) {
+        if (effect == CONVERT_SHIELD_TO_OMNI && SpecTraits.hasShields(type)) {
             return ShieldAPI.ShieldType.OMNI;
         }
         return type;
@@ -343,12 +344,8 @@ public enum ShieldSkillEffect implements BackedSkillEffect {
         return TopSpeedShare.isBelow(ship, ship.getMaxSpeedWithoutBoost(), SLOW_TOP_SPEED_SHARE);
     }
 
-    private static boolean hasShields(ShieldAPI.ShieldType type) {
-        return type == ShieldAPI.ShieldType.FRONT || type == ShieldAPI.ShieldType.OMNI;
-    }
-
     private static String noShieldsReason(ShieldAPI.ShieldType currentShieldType) {
-        return hasShields(currentShieldType) ? null : Translation.text("node.block.noShields");
+        return SpecTraits.hasShields(currentShieldType) ? null : Translation.text("node.block.noShields");
     }
 
     private static boolean isPhaseHull(ShipAPI ship) {

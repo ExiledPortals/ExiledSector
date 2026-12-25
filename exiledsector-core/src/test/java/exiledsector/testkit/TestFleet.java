@@ -13,10 +13,13 @@ import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.campaign.rules.Memory;
 
 import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.concurrent.atomic.AtomicReference;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.when;
 
@@ -133,6 +136,11 @@ public final class TestFleet {
         when(fleet.getMemory()).thenReturn(memory);
         when(fleet.getCargo()).thenReturn(cargo);
         when(fleet.getCommander()).thenReturn(commander);
+        Set<String> tags = new LinkedHashSet<>();
+        when(fleet.hasTag(anyString())).thenAnswer(call -> tags.contains(call.<String>getArgument(0)));
+        doAnswer(call -> tags.add(call.getArgument(0))).when(fleet).addTag(anyString());
+        doAnswer(call -> tags.remove(call.<String>getArgument(0))).when(fleet).removeTag(anyString());
+        when(fleet.getTags()).thenAnswer(call -> new ArrayList<>(tags));
         members.forEach(member -> when(member.getFleetData()).thenReturn(fleetData));
         return fleet;
     }

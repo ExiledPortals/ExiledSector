@@ -32,7 +32,7 @@ class RespecPlanTest {
             if (!data.isAllocated(step.getId())) {
                 continue;
             }
-            assertTrue(ShipTrees.canDeallocate(data, step, topology, "root"), "removing " + step.getId() + " would strand other nodes");
+            assertTrue(TreeReach.canDeallocate(data, step, topology, "root"), "removing " + step.getId() + " would strand other nodes");
             ShipTrees.deallocate(data, step);
         }
     }
@@ -47,7 +47,7 @@ class RespecPlanTest {
         SkillNode e = node("e", "root");
         SkillTreeTopology topology = SkillTreeTopology.of(List.of(root, a, b, c, d, e));
         ShipSkillData data = new ShipSkillData();
-        ShipTrees.chooseStartingRoot(data, root);
+        StartingRoots.choose(data, root);
         for (SkillNode allocated : List.of(a, b, c, d, e)) {
             ShipTrees.allocate(data, allocated, 1);
         }
@@ -66,7 +66,7 @@ class RespecPlanTest {
         SkillNode shared = node("shared", "a", "b");
         SkillTreeTopology topology = SkillTreeTopology.of(List.of(root, a, b, shared));
         ShipSkillData data = new ShipSkillData();
-        ShipTrees.chooseStartingRoot(data, root);
+        StartingRoots.choose(data, root);
         for (SkillNode allocated : List.of(a, b, shared)) {
             ShipTrees.allocate(data, allocated, 1);
         }
@@ -84,7 +84,7 @@ class RespecPlanTest {
         SkillNode y = node("y", "x");
         SkillTreeTopology topology = SkillTreeTopology.of(List.of(root, p, near, far, x, y));
         ShipSkillData data = new ShipSkillData();
-        ShipTrees.chooseStartingRoot(data, root);
+        StartingRoots.choose(data, root);
         ShipTrees.allocate(data, p, 1);
         ShipTrees.allocate(data, near, 1);
         ShipTrees.allocate(data, x, 1);
@@ -104,7 +104,7 @@ class RespecPlanTest {
         SkillNode e = node("e", "root");
         SkillTreeTopology topology = SkillTreeTopology.of(List.of(root, a, b, e));
         ShipSkillData data = new ShipSkillData();
-        ShipTrees.chooseStartingRoot(data, root);
+        StartingRoots.choose(data, root);
         for (SkillNode allocated : List.of(a, b, e)) {
             ShipTrees.allocate(data, allocated, 1);
         }
@@ -113,7 +113,7 @@ class RespecPlanTest {
 
         assertEquals(List.of("b", "a", "e", "root"), ids(plan));
         assertEachStepIsAllowed(data, topology, plan);
-        assertTrue(ShipTrees.canUnchooseStartingRoot(data));
+        assertTrue(StartingRoots.canUnchoose(data));
     }
 
     @Test
@@ -121,7 +121,7 @@ class RespecPlanTest {
         SkillNode root = root("root");
         SkillNode a = node("a", "root");
         ShipSkillData data = new ShipSkillData();
-        ShipTrees.chooseStartingRoot(data, root);
+        StartingRoots.choose(data, root);
 
         assertEquals(List.of(), RespecPlan.of(data, SkillTreeTopology.of(List.of(root, a)), "root", a));
     }

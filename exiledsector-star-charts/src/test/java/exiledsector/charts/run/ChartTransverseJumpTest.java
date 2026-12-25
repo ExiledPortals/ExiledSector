@@ -1,5 +1,6 @@
 package exiledsector.charts.run;
 
+import com.fs.starfarer.api.EveryFrameScript;
 import com.fs.starfarer.api.SettingsAPI;
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.campaign.CargoAPI;
@@ -45,6 +46,7 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.spy;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -204,7 +206,7 @@ class ChartTransverseJumpTest {
         ChartTransverseJump.install(playerFleet);
         AbilityPlugin chartJump = abilities.get(Abilities.TRANSVERSE_JUMP);
 
-        ChartTransverseJump.restoreBeforeSave(playerFleet);
+        ChartTransverseJump.setAsideForSave(playerFleet);
 
         AbilityPlugin restored = abilities.get(Abilities.TRANSVERSE_JUMP);
         verify(playerFleet).removeScript((ChartTransverseJumpAbility) chartJump);
@@ -254,9 +256,53 @@ class ChartTransverseJumpTest {
         busy.init(Abilities.TRANSVERSE_JUMP, playerFleet);
         abilities.put(Abilities.TRANSVERSE_JUMP, busy);
 
-        ChartTransverseJump.restoreBeforeSave(playerFleet);
+        ChartTransverseJump.setAsideForSave(playerFleet);
 
         assertEquals(FractureJumpAbility.class, abilities.get(Abilities.TRANSVERSE_JUMP).getClass());
+    }
+
+    @Test
+    void aJumpChargingWhenTheGameSavesIsPutBackUntouchedAfterTheSaveOrAFailedOne() {
+        ChartTransverseJumpAbility charging = spy(new ChartTransverseJumpAbility());
+        charging.init(Abilities.TRANSVERSE_JUMP, playerFleet);
+        abilities.put(Abilities.TRANSVERSE_JUMP, charging);
+
+        for (int save = 0; save < 2; save++) {
+            ChartTransverseJump.setAsideForSave(playerFleet);
+            AbilityPlugin standIn = abilities.get(Abilities.TRANSVERSE_JUMP);
+            assertEquals(FractureJumpAbility.class, standIn.getClass());
+
+            ChartTransverseJump.putBackAfterSave();
+
+            assertSame(charging, abilities.get(Abilities.TRANSVERSE_JUMP));
+            verify(playerFleet).removeScript((FractureJumpAbility) standIn);
+        }
+        verify(playerFleet, times(2)).addScript(charging);
+        verify(charging, never()).deactivate();
+        ChartTransverseJump.putBackAfterSave();
+        assertSame(charging, abilities.get(Abilities.TRANSVERSE_JUMP));
+    }
+
+    @Test
+    void theChargesPingLeavesTheSectorForTheSaveAndComesBackWithTheJump() {
+        EveryFrameScript chargePing = mock(EveryFrameScript.class);
+        ChartTransverseJumpAbility charging = new ChartTransverseJumpAbility() {
+            {
+                ping = chargePing;
+            }
+        };
+        charging.init(Abilities.TRANSVERSE_JUMP, playerFleet);
+        abilities.put(Abilities.TRANSVERSE_JUMP, charging);
+
+        ChartTransverseJump.setAsideForSave(playerFleet);
+
+        verify(sector).removeScript(chargePing);
+        verify(sector, never()).addScript(chargePing);
+
+        ChartTransverseJump.putBackAfterSave();
+
+        verify(sector).addScript(chargePing);
+        assertSame(charging, abilities.get(Abilities.TRANSVERSE_JUMP));
     }
 
     @Test

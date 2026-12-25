@@ -14,6 +14,7 @@ import exiledsector.skills.AllocatedNode;
 import exiledsector.skills.AllocatedSkillEffects;
 import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.ShipTrees;
+import exiledsector.skills.StartingRoots;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillTree;
@@ -69,7 +70,7 @@ class RootConduitsTest {
 
     private ShipSkillData shipWithConduit(Item conduit, List<SkillNode> route) {
         ShipSkillData data = new ShipSkillData();
-        ShipTrees.chooseStartingRoot(data, root);
+        StartingRoots.choose(data, root);
         route.forEach(link -> ShipTrees.allocate(data, link, 0));
         ShipTrees.allocate(data, socket, 0);
         data.socketItem(socket.getId(), conduit.id());

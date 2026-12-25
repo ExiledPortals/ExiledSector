@@ -9,7 +9,7 @@ import exiledsector.npc.combat.PaperWeapon;
 import exiledsector.npc.combat.PaperWing;
 import exiledsector.skills.AllocatedNode;
 import exiledsector.skills.ShipSkillData;
-import exiledsector.skills.ShipTrees;
+import exiledsector.skills.StartingRoots;
 import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillType;
 import exiledsector.skills.npc.combat.PaperStatSheet;
@@ -152,7 +152,7 @@ record NpcPlanFacts(String jobId, String roleId, float deploymentPoints, NpcShip
         if (treeData == null) {
             return nodes;
         }
-        String startingRoot = ShipTrees.resolveStartingRootId(treeData);
+        String startingRoot = StartingRoots.resolveId(treeData);
         for (AllocatedNode node : AllocatedNode.of(treeData)) {
             SkillType type = node.effectiveType();
             if (type == null || node.nodeId().equals(startingRoot)) {

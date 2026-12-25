@@ -28,13 +28,16 @@ final class PhasedPlanetGhost {
         return texture == null ? null : new PhasedPlanetGhost(texture);
     }
 
-    static float[] lightDirection(float towardsLightX, float towardsLightY) {
+    static float[] lightDirection(float towardsLightX, float towardsLightY, float[] into) {
         float length = (float) Math.sqrt(towardsLightX * towardsLightX + towardsLightY * towardsLightY);
         float x = length > 0f ? towardsLightX / length : 0f;
         float y = length > 0f ? towardsLightY / length : 0f;
         float z = length > 0f ? LIGHT_HEIGHT : 1f;
         float norm = (float) Math.sqrt(x * x + y * y + z * z);
-        return new float[] {x / norm, y / norm, z / norm};
+        into[0] = x / norm;
+        into[1] = y / norm;
+        into[2] = z / norm;
+        return into;
     }
 
     static float brightness(float[] normal, float[] light) {

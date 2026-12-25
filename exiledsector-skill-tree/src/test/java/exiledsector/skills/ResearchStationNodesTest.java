@@ -48,7 +48,7 @@ class ResearchStationNodesTest {
 
     private ShipSkillData rooted() {
         ShipSkillData data = new ShipSkillData();
-        ShipTrees.chooseStartingRoot(data, root);
+        StartingRoots.choose(data, root);
         return data;
     }
 
@@ -171,8 +171,8 @@ class ResearchStationNodesTest {
         ResearchStationNodes.sync(data, true);
         ResearchStationNodes.select(data, top);
 
-        assertTrue(ShipTrees.canUnchooseStartingRoot(data));
-        assertTrue(ShipTrees.unchooseStartingRoot(data));
+        assertTrue(StartingRoots.canUnchoose(data));
+        assertTrue(StartingRoots.unchoose(data));
 
         assertFalse(data.isAllocated(station.getId()));
         assertFalse(data.isAllocated(top.getId()));
@@ -185,7 +185,7 @@ class ResearchStationNodesTest {
         data.integrate(station.getId());
         ResearchStationNodes.sync(data, false);
 
-        assertFalse(ShipTrees.canUnchooseStartingRoot(data));
+        assertFalse(StartingRoots.canUnchoose(data));
     }
 
     @Test

@@ -21,7 +21,7 @@ import exiledsector.charts.generation.ChartGenContext;
 import exiledsector.charts.ChartIds;
 import exiledsector.charts.anomaly.AnomalyRun;
 import exiledsector.charts.anomaly.DenseNebula;
-import exiledsector.charts.anomaly.SettlingDust;
+import exiledsector.charts.anomaly.settlingdust.SettlingDust;
 import exiledsector.charts.run.ChartRun;
 import exiledsector.charts.run.ChartRunEffects;
 import exiledsector.charts.run.ChartRuns;

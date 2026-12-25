@@ -7,9 +7,15 @@ import com.fs.starfarer.api.campaign.GenericPluginManagerAPI.GenericPlugin;
 import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.campaign.SectorEntityToken;
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
+import com.fs.starfarer.api.impl.campaign.ids.MemFlags;
 import com.fs.starfarer.api.impl.campaign.rulecmd.salvage.SalvageGenFromSeed.SDMParams;
 import com.fs.starfarer.api.impl.campaign.rulecmd.salvage.SalvageGenFromSeed.SalvageDefenderModificationPlugin;
 import exiledsector.charts.ChartIds;
+import exiledsector.charts.anomaly.stormfront.StormFront;
+import exiledsector.charts.content.ChartAnomalyFleets;
+import exiledsector.charts.run.ChartRun;
+import exiledsector.charts.run.ChartRunEffects;
+import exiledsector.charts.run.ChartRuns;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -31,7 +37,7 @@ public final class ChartDefenderTallies implements SalvageDefenderModificationPl
 
     @Override
     public int getHandlingPriority(Object params) {
-        return params instanceof SDMParams sdmParams && inChartSystem(sdmParams.entity) && delegate(sdmParams) != null
+        return params instanceof SDMParams sdmParams && inChartSystem(sdmParams.entity) && (delegate(sdmParams) != null || ChartRuns.liveOwning(sdmParams.entity) != null)
                 ? GenericPluginManagerAPI.HIGHEST : NOT_HANDLED;
     }
 
@@ -71,6 +77,28 @@ public final class ChartDefenderTallies implements SalvageDefenderModificationPl
         if (delegate != null) {
             delegate.modifyFleet(p, fleet, random, withOverride);
         }
+        if (p != null && fleet != null) {
+            prepareDefenders(p.entity, fleet);
+        }
+    }
+
+    public static void prepareStoredDefenders(SectorEntityToken site) {
+        MemoryAPI siteMemory = site == null ? null : site.getMemoryWithoutUpdate();
+        if (siteMemory != null && siteMemory.get(ChartIds.VANILLA_DEFENDER_FLEET_MEMORY_KEY) instanceof CampaignFleetAPI storedDefenders && !storedDefenders.isEmpty()) {
+            prepareDefenders(site, storedDefenders);
+        }
+    }
+
+    private static void prepareDefenders(SectorEntityToken site, CampaignFleetAPI defenders) {
+        ChartRun run = ChartRuns.liveOwning(site);
+        if (run != null) {
+            ChartAnomalyFleets.prepare(defenders, run.runId(), run.tier(), seedOf(site), false, ChartRunEffects.contextOf(run));
+            StormFront.reinforceAt(site.getContainingLocation(), defenders);
+        }
+    }
+
+    static long seedOf(SectorEntityToken site) {
+        return site.getMemoryWithoutUpdate().get(MemFlags.SALVAGE_SEED) instanceof Number stored ? stored.longValue() : Objects.hashCode(site.getId());
     }
 
     @Override

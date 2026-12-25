@@ -157,7 +157,7 @@ class HullItemSocketingTest {
         destroyed.socketItem("socket_1", gone.id());
         Set<String> lost = new HashSet<>(Set.of("destroyed"));
 
-        SocketCustody.reconcile(ships, Set.of(), lost, store);
+        SocketCustody.reconcile(ships, Set.of(), lost, store, refund -> { });
 
         assertEquals(Map.of(), sold.getSocketedItems());
         assertEquals(List.of(kept), store.owned());

@@ -11,7 +11,7 @@ import exiledsector.effects.DoctrineRevertRelease;
 import exiledsector.effects.FluxReservationPreview;
 import exiledsector.effects.LogisticsDocking;
 import exiledsector.effects.OpReserveParity;
-import exiledsector.effects.PhantomConflictWatch;
+import exiledsector.effects.phantom.PhantomConflictWatch;
 import exiledsector.effects.PlayerShipFacts;
 import exiledsector.effects.ShipTreeSync;
 import exiledsector.i18n.Translation;
@@ -34,6 +34,8 @@ import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.CostItems;
 import exiledsector.skills.ShipTreeLinks;
 import exiledsector.skills.ShipTrees;
+import exiledsector.skills.TreeReach;
+import exiledsector.skills.StartingRoots;
 import exiledsector.skills.SkillItemCost;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
@@ -518,7 +520,7 @@ final class NodeAllocator {
     }
 
     private Set<String> reachable(ShipSkillData skillData) {
-        return ShipTrees.reachableAllocatedNodeIds(skillData, SkillTree.topology(), satisfiedRootId());
+        return TreeReach.reachableAllocatedNodeIds(skillData, SkillTree.topology(), satisfiedRootId());
     }
 
     private void releaseStranded(ShipSkillData skillData, Set<String> reachableBefore) {
@@ -526,15 +528,15 @@ final class NodeAllocator {
     }
 
     boolean chooseStartingRoot(SkillNode root) {
-        return changed(ShipTrees.chooseStartingRoot(data(), root));
+        return changed(StartingRoots.choose(data(), root));
     }
 
     boolean canUnchooseStartingRoot(SkillNode node) {
-        return isStartingRoot(node) && ShipTrees.canUnchooseStartingRoot(data());
+        return isStartingRoot(node) && StartingRoots.canUnchoose(data());
     }
 
     boolean unchooseStartingRoot(SkillNode node) {
-        return changed(canUnchooseStartingRoot(node) && ShipTrees.unchooseStartingRoot(data()));
+        return changed(canUnchooseStartingRoot(node) && StartingRoots.unchoose(data()));
     }
 
     List<SkillNode> respecPlan(SkillNode node) {

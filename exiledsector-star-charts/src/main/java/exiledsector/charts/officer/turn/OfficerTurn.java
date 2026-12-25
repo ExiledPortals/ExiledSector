@@ -292,8 +292,12 @@ public final class OfficerTurn {
         if (!loserBeatenByPlayer || state.officer(loser.recordId()).carried().isEmpty()) {
             dealFreshReward(loser.recordId());
         }
-        boolean died = loseFight(loser.recordId(), loserWasLowestRank);
-        losses.add(new OfficerLoss(loser.recordId(), LossKind.LOST_CHALLENGE, winner.recordId(), loser.commandCentre(), false, died));
+        if (loserBeatenByPlayer) {
+            beatenThisTurn.add(loser.recordId());
+        } else {
+            boolean died = loseFight(loser.recordId(), loserWasLowestRank);
+            losses.add(new OfficerLoss(loser.recordId(), LossKind.LOST_CHALLENGE, winner.recordId(), loser.commandCentre(), false, died));
+        }
         resolvedIntents.add(new ResolvedIntent(IntentKind.CHALLENGE, attacker.recordId(), defender.recordId(), null, attackerWins, defended));
     }
 

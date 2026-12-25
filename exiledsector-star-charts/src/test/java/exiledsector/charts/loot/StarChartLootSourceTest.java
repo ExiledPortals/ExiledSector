@@ -2,7 +2,7 @@ package exiledsector.charts.loot;
 
 import com.fs.starfarer.api.campaign.StarSystemAPI;
 import exiledsector.charts.anomaly.DenseNebula;
-import exiledsector.charts.anomaly.SettlingDust;
+import exiledsector.charts.anomaly.settlingdust.SettlingDust;
 import exiledsector.charts.anomaly.LiveAnomalyRuns;
 import exiledsector.charts.anomaly.MagneticStorm;
 import exiledsector.charts.anomaly.StellarFlares;

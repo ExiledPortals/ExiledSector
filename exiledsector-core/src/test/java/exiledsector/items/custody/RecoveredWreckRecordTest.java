@@ -11,7 +11,6 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
 
 import java.util.HashSet;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -80,7 +79,7 @@ class RecoveredWreckRecordTest {
                 "kept-ship", new ShipSkillData());
         Set<String> lostInCombat = new HashSet<>(Set.of("lost-ship"));
 
-        Set<String> lostForGood = SocketCustody.reconcile(shipDataById, Set.of("kept-ship"), lostInCombat, mock(ItemStore.class));
+        Set<String> lostForGood = SocketCustody.reconcile(shipDataById, Set.of("kept-ship"), lostInCombat, mock(ItemStore.class), refund -> { });
 
         assertEquals(Set.of("lost-ship", moduleRecordId), lostForGood);
     }
@@ -91,9 +90,9 @@ class RecoveredWreckRecordTest {
         ShipSkillDataManager.put(moduleRecordId, new ShipSkillData());
         ShipSkillDataManager.put(ShipRecords.moduleRecordId("sold-ship", "WS0001"), new ShipSkillData());
         FleetMemberAPI carrier = member("carrier", "carrier");
-        Map<String, FleetMemberAPI> owned = new LinkedHashMap<>(Map.of("carrier", carrier));
+        when(game.playerFleetData().getMembersListCopy()).thenReturn(List.of(carrier));
 
-        SocketCustody.addDockedShips(owned);
+        Map<String, FleetMemberAPI> owned = SocketCustody.ownedShips();
 
         assertEquals(Set.of("carrier", moduleRecordId), owned.keySet());
         assertSame(carrier, owned.get(moduleRecordId));

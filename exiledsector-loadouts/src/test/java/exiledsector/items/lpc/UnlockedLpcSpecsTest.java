@@ -38,7 +38,7 @@ class UnlockedLpcSpecsTest {
         UnlockedLpc lpc = (UnlockedLpc) UnlockedLpcs.CATALOGUE.add(store, drop, "talon_wing");
 
         assertNotNull(lpc);
-        FighterWingSpecAPI spec = registry.find(UnlockedLpcSpecs.specId(lpc.lpcUid()));
+        FighterWingSpecAPI spec = registry.find(UnlockedLpcSpecs.ID_PREFIX + lpc.lpcUid());
         assertNotNull(spec);
         assertSame(spec, UnlockedLpcSpecs.spec(lpc.lpcUid()));
         UnlockedLpcSpecs.HIDING_TAGS.forEach(tag -> assertTrue(spec.hasTag(tag), tag));
@@ -57,7 +57,7 @@ class UnlockedLpcSpecsTest {
         assertFalse(UnlockedLpcs.canWrap(FakeWingSpec.wing("drone_wing", WingRole.SUPPORT).tagged(Tags.WING_NO_DROP)));
         assertFalse(UnlockedLpcs.canWrap(FakeWingSpec.wing("shop_wing", WingRole.SUPPORT).tagged(Tags.WING_NO_SELL)));
         assertFalse(UnlockedLpcs.canWrap(FakeWingSpec.wing("swarm_wing", WingRole.FIGHTER).tagged(Tags.SWARM_FIGHTER)));
-        assertFalse(UnlockedLpcs.canWrap(FakeWingSpec.wing(UnlockedLpcSpecs.specId("aaa"), WingRole.FIGHTER)));
+        assertFalse(UnlockedLpcs.canWrap(FakeWingSpec.wing(UnlockedLpcSpecs.ID_PREFIX + "aaa", WingRole.FIGHTER)));
         assertFalse(UnlockedLpcs.canWrap(FakeWingSpec.wing("excluded_wing", WingRole.FIGHTER)));
         assertFalse(UnlockedLpcs.canWrap(null));
     }

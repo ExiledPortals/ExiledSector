@@ -6,6 +6,7 @@ import exiledsector.charts.table.TierCurve;
 import exiledsector.data.CsvRows;
 import exiledsector.data.CsvTable;
 import exiledsector.data.RandomRounding;
+import exiledsector.data.WeightedPick;
 import exiledsector.items.crafting.material.InfusedFeedstock;
 import exiledsector.items.crafting.material.MaterialItems;
 import org.apache.log4j.Logger;
@@ -83,27 +84,8 @@ final class ConvoyFeedstock {
     }
 
     static InfusedFeedstock pickKind(List<InfusedFeedstock> carried, FeedstockOdds odds, Random random) {
-        float totalWeight = 0f;
-        for (InfusedFeedstock feedstock : carried) {
-            totalWeight += odds.weight(feedstock);
-        }
-        if (totalWeight <= 0f) {
-            return carried.get(random.nextInt(carried.size()));
-        }
-        float roll = random.nextFloat() * totalWeight;
-        InfusedFeedstock lastLikely = null;
-        for (InfusedFeedstock feedstock : carried) {
-            float weight = odds.weight(feedstock);
-            if (weight <= 0f) {
-                continue;
-            }
-            lastLikely = feedstock;
-            roll -= weight;
-            if (roll < 0f) {
-                return feedstock;
-            }
-        }
-        return lastLikely;
+        boolean anyLikely = carried.stream().anyMatch(feedstock -> odds.weight(feedstock) > 0f);
+        return anyLikely ? WeightedPick.pick(carried, odds::weight, random) : carried.get(random.nextInt(carried.size()));
     }
 
     static void add(CargoAPI cargo, Map<String, Float> feedstock, float share, Random random) {

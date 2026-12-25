@@ -3,6 +3,7 @@ package exiledsector.loot;
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 
+import exiledsector.fleet.FleetDifficulties;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;

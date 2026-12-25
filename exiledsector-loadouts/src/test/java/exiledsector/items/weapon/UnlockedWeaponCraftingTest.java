@@ -258,17 +258,20 @@ class UnlockedWeaponCraftingTest {
     }
 
     @Test
-    void aWeaponSittingOnAnOwnedModuleIsNeitherDisassembledNorCorruptedEvenWhenItsRecordSaysStored() {
+    void aWeaponSittingOnAnOwnedModuleIsNotDisassembledEvenWhenItsRecordSaysStoredButCraftingItemsStillChangeIt() {
         UnlockedWeapon weapon = common("aaa");
         ShipVariantAPI moduleVariant = TestVariant.variant().weapon("WS0", TestWeaponSpec.weapon(weapon.specId()).build()).build();
         FleetMemberAPI station = TestMember.member("station").variant(TestVariant.variant().module("MODULE", moduleVariant).build()).build();
         when(game.playerFleetData().getMembersListCopy()).thenReturn(List.of(station));
+        Object specBefore = registry.find(weapon.specId());
 
         assertEquals(0, ItemDisassembly.disassemble(weapon, TestCraftingMaterials.stored(new HashMap<>()), store, Map.of()));
-        assertNull(use(Nanoswarm.CORRUPTION, weapon, 1L));
+        assertSame(weapon, use(Nanoswarm.AUGMENTATION, weapon, 1L));
+        SocketCustody.itemChanged(weapon);
 
         assertSame(weapon, store.find(weapon.id()));
-        assertFalse(weapon.corrupted());
+        assertEquals(2, weapon.explicits().size());
+        assertNotSame(specBefore, registry.find(weapon.specId()));
         assertTrue(SocketCustody.isMountedRightNow(weapon));
     }
 }

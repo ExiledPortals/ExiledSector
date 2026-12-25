@@ -10,6 +10,7 @@ import exiledsector.ExiledSector;
 import exiledsector.effects.TransientScripts;
 import exiledsector.ui.perf.ScreenPerformance;
 import exiledsector.ui.perf.TimedPanelPlugin;
+import exiledsector.ui.refit.RefitScreenExit;
 import exiledsector.ui.refit.UiReflection;
 import org.apache.log4j.Logger;
 
