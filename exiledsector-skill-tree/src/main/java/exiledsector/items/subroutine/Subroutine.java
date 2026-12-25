@@ -24,6 +24,7 @@ import exiledsector.items.modifier.ItemRoller;
 import exiledsector.items.modifier.RolledModifier;
 import exiledsector.items.modifier.SlottedLine;
 import exiledsector.items.UseVerdict;
+import exiledsector.items.doctrine.DoctrineArchive;
 import exiledsector.items.doctrine.DoctrineCarrier;
 import exiledsector.items.doctrine.DoctrineText;
 import exiledsector.skills.AffinitySteps;
@@ -136,7 +137,7 @@ public final class Subroutine extends DoctrineCarrier {
     }
 
     public Subroutine(Item source) {
-        super(source);
+        super(source, source instanceof DoctrineArchive ? null : copyOf(frozenNodesOf(source)));
         List<String> sourceNodeIds = null;
         if (source instanceof Subroutine subroutine) {
             sourceNodeIds = subroutine.rolledNodeIds;

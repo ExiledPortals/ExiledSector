@@ -20,15 +20,24 @@ public abstract class DoctrineCarrier extends HullItem {
         super(id, definitionId, seed, explicitModifiers);
     }
 
-    protected DoctrineCarrier(Item source) {
+    protected DoctrineCarrier(Item source, FrozenDoctrineNodes inheritedFrozenNodes) {
         super(source);
-        FrozenDoctrineNodes sourceFrozen = null;
+        frozenDoctrineNodes = inheritedFrozenNodes;
+    }
+
+    protected static FrozenDoctrineNodes frozenNodesOf(Item source) {
         if (source instanceof DoctrineCarrier carrier) {
-            sourceFrozen = carrier.frozenDoctrineNodes;
-        } else if (source instanceof UnresolvedItem unresolved) {
-            sourceFrozen = unresolved.frozenDoctrineNodes();
+            return carrier.frozenDoctrineNodes;
         }
-        frozenDoctrineNodes = sourceFrozen == null || sourceFrozen.isEmpty() ? null : sourceFrozen.copy();
+        return source instanceof UnresolvedItem unresolved ? unresolved.frozenDoctrineNodes() : null;
+    }
+
+    protected static FrozenDoctrineNodes copyOf(FrozenDoctrineNodes frozenNodes) {
+        return frozenNodes == null ? null : frozenNodes.copy();
+    }
+
+    protected static FrozenDoctrineNodes nonEmptyCopy(FrozenDoctrineNodes frozenNodes) {
+        return frozenNodes == null || frozenNodes.isEmpty() ? null : frozenNodes.copy();
     }
 
     protected final void copyFrozenNodesFrom(DoctrineCarrier source) {

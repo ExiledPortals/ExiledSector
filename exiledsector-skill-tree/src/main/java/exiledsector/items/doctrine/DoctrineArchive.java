@@ -66,7 +66,7 @@ public final class DoctrineArchive extends DoctrineCarrier {
     }
 
     public DoctrineArchive(Item source) {
-        super(source);
+        super(source, nonEmptyCopy(frozenNodesOf(source)));
         settleInfestation();
     }
 
