@@ -150,11 +150,6 @@ public final class AtlasGenerator {
         return source == null ? null : source.cell();
     }
 
-    public String factionAt(AtlasCell cell) {
-        String claimed = memory.claimedFaction(cell);
-        return claimed != null ? claimed : unclaimedFactionAt(cell);
-    }
-
     public String unclaimedFactionAt(AtlasCell cell) {
         return TerritoryFactions.unclaimedFaction(seed, rules, regionOf(cell), cell);
     }

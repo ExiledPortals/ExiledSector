@@ -186,21 +186,6 @@ abstract class HoloPanel extends BaseCustomUIPanelPlugin {
     protected void rebuildHeader() {
     }
 
-    public final void swapOut() {
-        if (panelRoot == null || closing) {
-            return;
-        }
-        closing = true;
-        hoverTooltip.hide();
-        removeConfirm();
-        onSwappedOut();
-        hostPanel.removeComponent(panelRoot);
-        panelRoot = null;
-    }
-
-    protected void onSwappedOut() {
-    }
-
     protected abstract UIComponentAPI[] chromeComponents();
 
     protected abstract UIComponentAPI[] contentComponents();

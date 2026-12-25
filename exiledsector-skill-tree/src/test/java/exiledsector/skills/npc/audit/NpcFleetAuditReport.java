@@ -103,7 +103,7 @@ public final class NpcFleetAuditReport {
         int armourGapsAfter;
 
         Tally() {
-            NpcFleetAuditor.checkIds().forEach(checkId -> {
+            NpcAuditFacts.checkIds().forEach(checkId -> {
                 failingBefore.put(checkId, 0);
                 failingAfter.put(checkId, 0);
             });
@@ -112,15 +112,15 @@ public final class NpcFleetAuditReport {
         void add(NpcAuditedFleet before, NpcAuditedFleet after, List<NpcAuditRepair> repairs, NpcFleetAudit.Step step) {
             fleets++;
             repairedFleets += repairs.isEmpty() ? 0 : 1;
-            List<String> failedBefore = NpcFleetAuditor.failedCheckIds(before);
-            List<String> failedAfter = NpcFleetAuditor.failedCheckIds(after);
+            List<String> failedBefore = NpcAuditFacts.failedCheckIds(before);
+            List<String> failedAfter = NpcAuditFacts.failedCheckIds(after);
             failedBefore.forEach(checkId -> failingBefore.merge(checkId, 1, Integer::sum));
             failedAfter.forEach(checkId -> failingAfter.merge(checkId, 1, Integer::sum));
             repairs.forEach(repair -> repairsByKind.merge(repair.kind(), 1, Integer::sum));
             attempts += step.attempts();
             kept += step.kept();
-            Map<String, Float> shortfallsBefore = NpcFleetAuditor.shortfalls(before);
-            Map<String, Float> shortfallsAfter = NpcFleetAuditor.shortfalls(after);
+            Map<String, Float> shortfallsBefore = NpcAuditFacts.shortfalls(before);
+            Map<String, Float> shortfallsAfter = NpcAuditFacts.shortfalls(after);
             for (NpcAuditRepair repair : repairs) {
                 String checkId = checkIdOf(repair);
                 if (shortfallsAfter.get(checkId) >= shortfallsBefore.get(checkId) - NpcFleetAuditor.EPSILON) {
@@ -387,7 +387,7 @@ public final class NpcFleetAuditReport {
         for (int stepIndex = 0; stepIndex < MAX_STEPS && (step == null || !step.finished()); stepIndex++) {
             step = NpcFleetAudit.step(fleet, NpcBuildQuality.FACTION, true);
         }
-        tally.add(before, NpcFleetAudit.snapshot(fleet, inflater), NpcFleetAudits.repairsOf(fleet.getMemoryWithoutUpdate()), step);
+        tally.add(before, NpcFleetAudit.snapshot(fleet, inflater), NpcAuditFacts.repairsOf(fleet.getMemoryWithoutUpdate()), step);
     }
 
     private static String header(Tally total) {

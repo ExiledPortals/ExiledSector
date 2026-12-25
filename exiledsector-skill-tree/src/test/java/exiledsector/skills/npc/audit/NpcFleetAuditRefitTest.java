@@ -246,7 +246,7 @@ class NpcFleetAuditRefitTest {
     }
 
     private static Map<String, Float> shortfalls(CampaignFleetAPI fleet) {
-        return NpcFleetAuditor.shortfalls(NpcFleetAudit.snapshot(fleet, (NpcFleetInflater) fleet.getInflater()));
+        return NpcAuditFacts.shortfalls(NpcFleetAudit.snapshot(fleet, (NpcFleetInflater) fleet.getInflater()));
     }
 
     private static FleetMemberAPI memberWithId(CampaignFleetAPI fleet, String memberId) {
@@ -262,7 +262,7 @@ class NpcFleetAuditRefitTest {
 
         NpcFleetAudit.Step result = audit(fleet, NpcBuildQuality.FACTION);
 
-        List<NpcAuditRepair> repairs = NpcFleetAudits.repairsOf(fleet.getMemoryWithoutUpdate());
+        List<NpcAuditRepair> repairs = NpcAuditFacts.repairsOf(fleet.getMemoryWithoutUpdate());
         Map<String, Float> shortfallsAfter = shortfalls(fleet);
         assertEquals(result.kept(), repairs.size());
         assertTrue(repairs.stream().anyMatch(repair -> repair.kind() == NpcAuditRepair.Kind.WEAPONS), repairs.toString());
@@ -343,7 +343,7 @@ class NpcFleetAuditRefitTest {
 
         assertTrue(result.attempts() > result.kept(), result.toString());
         MemoryAPI fleetMemory = fleet.getMemoryWithoutUpdate();
-        assertTrue(NpcFleetAudits.repairsOf(fleetMemory).stream().noneMatch(repair -> repair.kind() == NpcAuditRepair.Kind.JOB));
+        assertTrue(NpcAuditFacts.repairsOf(fleetMemory).stream().noneMatch(repair -> repair.kind() == NpcAuditRepair.Kind.JOB));
         for (FleetMemberAPI member : fleet.getFleetData().getMembersListCopy().subList(1, 3)) {
             if (NpcFleetAudits.repairOf(fleetMemory, member) == null) {
                 assertEquals(NpcShipJobs.LINE, NpcShipJobs.stored(fleetMemory, member));

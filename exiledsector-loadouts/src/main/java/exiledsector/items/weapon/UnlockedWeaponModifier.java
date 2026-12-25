@@ -188,10 +188,6 @@ public enum UnlockedWeaponModifier implements WeaponSpecEffect {
         }
     }
 
-    public boolean changesSpec() {
-        return specChange != null;
-    }
-
     public UnlockedWeaponCombatLine combatLine() {
         return combatLine;
     }

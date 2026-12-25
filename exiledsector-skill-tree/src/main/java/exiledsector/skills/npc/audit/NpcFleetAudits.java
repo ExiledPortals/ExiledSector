@@ -9,9 +9,7 @@ import exiledsector.SectorMemory;
 import exiledsector.skills.npc.inflate.NpcInflaterAdoption;
 
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 
 public final class NpcFleetAudits {
 
@@ -72,19 +70,6 @@ public final class NpcFleetAudits {
         Object stored = fleetMemory == null ? null : fleetMemory.get(MEMORY_KEY);
         return stored instanceof Map<?, ?> repairsByMemberId && repairsByMemberId.get(member.getId()) instanceof String encoded
                 ? NpcAuditRepair.decode(member.getId(), encoded) : null;
-    }
-
-    public static List<NpcAuditRepair> repairsOf(MemoryAPI fleetMemory) {
-        Object stored = fleetMemory == null ? null : fleetMemory.get(MEMORY_KEY);
-        if (!(stored instanceof Map<?, ?> repairsByMemberId)) {
-            return List.of();
-        }
-        return repairsByMemberId.entrySet().stream()
-                .filter(entry -> entry.getKey() instanceof String && entry.getValue() instanceof String)
-                .map(entry -> NpcAuditRepair.decode((String) entry.getKey(), (String) entry.getValue()))
-                .filter(Objects::nonNull)
-                .sorted((first, second) -> first.memberId().compareTo(second.memberId()))
-                .toList();
     }
 
     public static Map<String, String> swapsOf(MemoryAPI fleetMemory, FleetMemberAPI member) {

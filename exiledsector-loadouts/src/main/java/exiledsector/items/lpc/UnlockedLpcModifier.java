@@ -137,10 +137,6 @@ public enum UnlockedLpcModifier implements ModifierEffect {
         }
     }
 
-    boolean changesSpec() {
-        return specChange != null;
-    }
-
     StrikecraftLine strikecraftLine() {
         return strikecraftLine;
     }

@@ -77,7 +77,7 @@ class AtlasOpeningTest {
         AtlasRunNode spent = AtlasOpening.runNode(generator, state, cell);
 
         assertEquals(List.of(), spent.anomalyIds());
-        assertEquals(generator.factionAt(cell), spent.factionId());
+        assertEquals(AtlasOpening.territoryOwnerOf(generator, state, cell), spent.factionId());
         assertEquals(List.of(), spent.effects());
     }
 

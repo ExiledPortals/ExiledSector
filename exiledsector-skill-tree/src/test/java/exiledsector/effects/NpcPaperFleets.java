@@ -28,6 +28,7 @@ import exiledsector.TestCsv;
 import exiledsector.npc.combat.PaperShip;
 import exiledsector.npc.grant.NpcGrants;
 import exiledsector.skills.ShipSkillData;
+import exiledsector.skills.npc.audit.NpcAuditFacts;
 import exiledsector.skills.npc.audit.NpcAuditRepair;
 import exiledsector.skills.npc.audit.NpcFleetAuditReport;
 import exiledsector.skills.npc.audit.NpcFleetAudits;
@@ -746,7 +747,7 @@ public final class NpcPaperFleets implements AutoCloseable {
                 splashedShips++;
             }
         }
-        List<NpcAuditRepair> repairs = NpcFleetAudits.repairsOf(fleet.getMemoryWithoutUpdate());
+        List<NpcAuditRepair> repairs = NpcAuditFacts.repairsOf(fleet.getMemoryWithoutUpdate());
         int auditRepairs = repairs.size();
         List<String> auditRepairKinds = repairs.stream().map(NpcPaperFleets::repairKind).toList();
         int splashRolls = splashRolls(fleet, factionId, quality, inflater.getQuality(), members);

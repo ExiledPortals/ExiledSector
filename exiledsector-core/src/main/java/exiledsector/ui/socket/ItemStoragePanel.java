@@ -115,7 +115,6 @@ public final class ItemStoragePanel extends HoloPanel {
     private String disassembledNotice;
     private final boolean hullItemsOnly;
     private Predicate<Item> targetedSocketHolds;
-    private Consumer<Item> modifyHandler;
     private boolean pickerMode;
     private boolean sectionItemsOnly;
     private TransferOffer transferOffer;
@@ -162,10 +161,6 @@ public final class ItemStoragePanel extends HoloPanel {
         attach(placement);
     }
 
-    public void setModifyHandler(Consumer<Item> handler) {
-        modifyHandler = handler;
-    }
-
     public void offerTransfers(TransferOffer offer) {
         transferOffer = offer;
     }
@@ -207,16 +202,6 @@ public final class ItemStoragePanel extends HoloPanel {
             craftingBenchPanel.close();
         }
         storageListener.closed();
-    }
-
-    @Override
-    protected void onSwappedOut() {
-        forgetHover();
-        filterBar.closeMenu();
-        closeAdvancedSearch();
-        if (craftingBenchPanel != null) {
-            craftingBenchPanel.close();
-        }
     }
 
     @Override
@@ -632,17 +617,6 @@ public final class ItemStoragePanel extends HoloPanel {
         }, "ui.socketStorage.transfer.confirm", "ui.socketStorage.confirm.cancel", () -> storageListener.selected(item));
     }
 
-    public ScreenRect craftingBenchButtonBounds() {
-        if (craftingBenchButton == null || !isVisible()) {
-            return null;
-        }
-        return ScreenRect.of(craftingBenchButton.getPosition());
-    }
-
-    public boolean craftingBenchContains(float x, float y) {
-        return craftingBenchPanel != null && craftingBenchPanel.contains(x, y);
-    }
-
     public boolean isCraftingBenchOpen() {
         return craftingBenchPanel != null || (fadingCraftingBenchPanel != null && fadingCraftingBenchPanel.isVisible());
     }
@@ -650,10 +624,6 @@ public final class ItemStoragePanel extends HoloPanel {
     private void toggleCraftingBench(Item benchItem) {
         if (craftingBenchPanel != null) {
             craftingBenchPanel.close();
-            return;
-        }
-        if (modifyHandler != null) {
-            modifyHandler.accept(benchItem);
             return;
         }
         if (selectedItem != null) {

@@ -23,6 +23,7 @@ import com.fs.starfarer.api.loading.WeaponSpecAPI;
 import exiledsector.ProjectFiles;
 import exiledsector.TestCsv;
 import exiledsector.skills.TestTrees;
+import exiledsector.skills.npc.audit.NpcAuditFacts;
 import exiledsector.skills.npc.audit.NpcFleetAudit;
 import exiledsector.skills.npc.audit.NpcFleetAudits;
 import exiledsector.skills.npc.flux.NpcFluxBalance;
@@ -245,7 +246,7 @@ class NpcFleetLevellerAuditTest {
         for (int fleetIndex = 0; fleetIndex < SAMPLE_FLEETS; fleetIndex++) {
             CampaignFleetAPI fleet = inflatedFleet(prefix + fleetIndex);
             int calls = levelToTheEnd(new NpcFleetLeveller.FleetLevelling(fleet), fleet);
-            if (!NpcFleetAudits.repairsOf(fleet.getMemoryWithoutUpdate()).isEmpty()) {
+            if (!NpcAuditFacts.repairsOf(fleet.getMemoryWithoutUpdate()).isEmpty()) {
                 assertTrue(calls >= 2, "a trial refit and its check take separate calls");
                 return fleet;
             }
@@ -313,7 +314,7 @@ class NpcFleetLevellerAuditTest {
 
         MemoryAPI levelledMemory = levelledAtOnce.getMemoryWithoutUpdate();
         assertTrue(NpcFleetAudits.isAudited(levelledMemory));
-        assertEquals(NpcFleetAudits.repairsOf(swept.getMemoryWithoutUpdate()), NpcFleetAudits.repairsOf(levelledMemory));
+        assertEquals(NpcAuditFacts.repairsOf(swept.getMemoryWithoutUpdate()), NpcAuditFacts.repairsOf(levelledMemory));
         assertEquals(NpcTreeRecords.peek(swept.getMemoryWithoutUpdate()), NpcTreeRecords.peek(levelledMemory));
     }
 
@@ -325,6 +326,6 @@ class NpcFleetLevellerAuditTest {
         new NpcFleetLeveller.FleetLevelling(fleet).levelFittedMembers(() -> true, true);
 
         assertTrue(NpcFleetAudits.isAudited(fleetMemory));
-        assertEquals(List.of(), NpcFleetAudits.repairsOf(fleetMemory));
+        assertEquals(List.of(), NpcAuditFacts.repairsOf(fleetMemory));
     }
 }

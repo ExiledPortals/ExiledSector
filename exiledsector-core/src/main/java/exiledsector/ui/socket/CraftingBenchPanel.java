@@ -417,11 +417,6 @@ public final class CraftingBenchPanel extends HoloPanel {
         craftingBenchListener.closed();
     }
 
-    @Override
-    protected void onSwappedOut() {
-        closeMaterials();
-    }
-
     private void closeMaterials() {
         if (materialsPanel != null) {
             materialsPanel.close();
