@@ -1,6 +1,7 @@
 package exiledsector.loot;
 
 import com.fs.starfarer.api.campaign.CargoAPI;
+import exiledsector.ExiledSector;
 import exiledsector.data.RandomRounding;
 import exiledsector.items.crafting.ItemDisassembly;
 import exiledsector.items.crafting.material.MaterialItems;
@@ -24,8 +25,10 @@ public final class CraftingLootSource implements LootSource {
         if (wholeFeedstock > 0) {
             MaterialItems.add(loot, ItemDisassembly.FEEDSTOCK_ITEM_ID, wholeFeedstock);
         }
-        rollCraftingItems(losses, OutsideChartShare.current(), battle.random())
-                .forEach((itemId, quantity) -> MaterialItems.add(loot, itemId, quantity));
+        if (ExiledSector.anyEnabledDomainTakesCraftingItems()) {
+            rollCraftingItems(losses, OutsideChartShare.current(), battle.random())
+                    .forEach((itemId, quantity) -> MaterialItems.add(loot, itemId, quantity));
+        }
     }
 
     static float feedstock(List<FleetLoss> engagementLosses) {

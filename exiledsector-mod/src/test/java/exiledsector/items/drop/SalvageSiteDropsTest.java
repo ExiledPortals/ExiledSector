@@ -2,6 +2,9 @@ package exiledsector.items.drop;
 
 import com.fs.starfarer.api.Global;
 import exiledsector.ProjectFiles;
+import exiledsector.charts.StarChartSettings;
+import exiledsector.items.unlocked.UnlockedItemsSettings;
+import exiledsector.skills.SkillTreeSetting;
 import exiledsector.TestCsv;
 import exiledsector.compat.SalvageSiteCompat;
 import exiledsector.items.HullItemRows;
@@ -239,6 +242,19 @@ class SalvageSiteDropsTest {
         assertEquals(share * dropShare(Nanoswarm.CORRUPTION.itemId()), averageCount(station, Nanoswarm.CORRUPTION.itemId()), 0.01);
         assertEquals(share * dropShare(CraftingInhibitor.PREFIX.itemId()), averageCount(station, CraftingInhibitor.PREFIX.itemId()), 0.01);
         assertTrue(station.stream().noneMatch(roll -> roll.keySet().stream().anyMatch(CraftingDrops::chartOnly)));
+    }
+
+    @Test
+    void aSiteDropsNoCraftingItemsWhileNoSwitchedOnFeatureHasItemsTheyWorkOn() {
+        SkillTreeSetting.SWITCH.setForTests(false);
+        UnlockedItemsSettings.SWITCH.setForTests(false);
+        StarChartSettings.SWITCH.setForTests(false);
+
+        assertEquals(0.0, averageCraftingItems(materials("station", 1f)));
+
+        StarChartSettings.SWITCH.setForTests(true);
+
+        assertTrue(averageCraftingItems(materials("station", 1f)) > 0.0);
     }
 
     @Test

@@ -3,6 +3,7 @@ package exiledsector;
 import exiledsector.domain.DomainContributions;
 import exiledsector.domain.ExiledSectorDomain;
 import exiledsector.items.ItemType;
+import exiledsector.items.ItemTypeSupport;
 import exiledsector.items.ItemTypes;
 
 import java.util.ArrayList;
@@ -69,6 +70,10 @@ public final class ExiledSector {
             }
         }
         return false;
+    }
+
+    public static boolean anyEnabledDomainTakesCraftingItems() {
+        return enabledDomains().stream().flatMap(domain -> domain.itemTypes().stream()).anyMatch(ItemTypeSupport::takesCraftingItem);
     }
 
     private static List<Class<?>> domainClasses(List<ExiledSectorDomain> domains) {

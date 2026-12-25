@@ -168,8 +168,10 @@ public final class SalvageSiteDrops {
         if (feedstockFound > 0) {
             droppedMaterials.put(ItemDisassembly.FEEDSTOCK_ITEM_ID, feedstockFound);
         }
-        float baseCraftingItems = rule.chances().get(0) * CRAFTING_ITEM_SALVAGE_SHARE;
-        CraftingDrops.rollInto(baseCraftingItems, CraftingDrops.OUTSIDE_CHARTS, multipliers, random, droppedMaterials);
+        if (ExiledSector.anyEnabledDomainTakesCraftingItems()) {
+            float baseCraftingItems = rule.chances().get(0) * CRAFTING_ITEM_SALVAGE_SHARE;
+            CraftingDrops.rollInto(baseCraftingItems, CraftingDrops.OUTSIDE_CHARTS, multipliers, random, droppedMaterials);
+        }
         return droppedMaterials;
     }
 

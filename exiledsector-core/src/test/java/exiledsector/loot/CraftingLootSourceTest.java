@@ -1,12 +1,18 @@
 package exiledsector.loot;
 
+import com.fs.starfarer.api.campaign.CampaignFleetAPI;
+import com.fs.starfarer.api.campaign.CargoAPI;
+import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import exiledsector.TestCsv;
+import exiledsector.items.crafting.ItemDisassembly;
 import exiledsector.items.crafting.material.CraftingInhibitor;
 import exiledsector.items.crafting.material.Nanoswarm;
 import exiledsector.items.drop.CraftingDrops;
 import exiledsector.items.drop.ItemChances;
 import exiledsector.skills.skilleffect.logistics.FoundItemQuantity;
+import exiledsector.testkit.TestFleet;
 import exiledsector.testkit.TestGame;
+import exiledsector.testkit.TestMember;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.junit.jupiter.api.BeforeEach;
@@ -21,6 +27,11 @@ import java.util.Random;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.anyFloat;
+import static org.mockito.ArgumentMatchers.argThat;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 
 class CraftingLootSourceTest {
 
@@ -110,6 +121,20 @@ class CraftingLootSourceTest {
             assertEquals(Map.of(AUGMENTATION, 200), CraftingLootSource.rollCraftingItems(hardBattle, 1f, new Random(1L)));
             assertEquals(8f, CraftingLootSource.feedstock(fleet), 1e-4f);
         }
+    }
+
+    @Test
+    void aBattleDropsItsFeedstockButNoCraftingItemsWhileNoSwitchedOnFeatureHasItemsTheyWorkOn() {
+        FleetMemberAPI lost = TestMember.member().deploymentPoints(10000f).build();
+        CampaignFleetAPI enemy = TestFleet.of(lost);
+        BattleLoot battle = new BattleLoot(new Random(1L), new Random(2L));
+        battle.losses().record(new BattleEngagement(member -> enemy, 3f, 10000f, List.of(lost)), fleet -> FleetLootRules.LEVEL_SCALED);
+        CargoAPI loot = mock(CargoAPI.class);
+
+        CraftingLootSource.INSTANCE.addEncounterLoot(battle, loot);
+
+        verify(loot).addSpecial(argThat(data -> data != null && ItemDisassembly.FEEDSTOCK_ITEM_ID.equals(data.getId())), anyFloat());
+        verify(loot, never()).addSpecial(argThat(data -> data != null && AUGMENTATION.equals(data.getId())), anyFloat());
     }
 
     @Test
