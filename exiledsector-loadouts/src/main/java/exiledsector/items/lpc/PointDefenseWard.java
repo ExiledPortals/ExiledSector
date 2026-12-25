@@ -20,11 +20,7 @@ final class PointDefenseWard implements DamageTakenModifier {
     }
 
     static StrikecraftLine line() {
-        return (strikecraft, carrier, modId, value) -> {
-            if (value > 0f && !strikecraft.hasListenerOfClass(PointDefenseWard.class)) {
-                strikecraft.addListener(new PointDefenseWard(value));
-            }
-        };
+        return StrikecraftLine.listener(PointDefenseWard.class, (strikecraft, carrier, value) -> new PointDefenseWard(value));
     }
 
     static boolean isPointDefense(WeaponAPI weapon) {

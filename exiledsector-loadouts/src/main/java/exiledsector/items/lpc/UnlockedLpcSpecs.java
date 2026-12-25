@@ -73,10 +73,8 @@ public final class UnlockedLpcSpecs {
 
     static void applyModifiers(UnlockedLpc lpc, FighterWingSpecAPI spec) {
         WingSpecEdit edit = new WingSpecEdit(spec);
-        for (UnlockedItemLines.Line line : UnlockedItemLines.of(lpc)) {
-            if (line.effect() instanceof UnlockedLpcModifier modifier) {
-                modifier.applyTo(edit, line.value());
-            }
+        for (UnlockedItemLines.ModifierLine<UnlockedLpcModifier> line : UnlockedItemLines.of(lpc, UnlockedLpcModifier.class)) {
+            line.modifier().applyTo(edit, line.value());
         }
         WingSpecEdit.WingRange wingRange = edit.range();
         spec.setRange(wingRange.baseRange());

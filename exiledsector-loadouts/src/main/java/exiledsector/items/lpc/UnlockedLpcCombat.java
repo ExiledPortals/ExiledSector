@@ -80,26 +80,28 @@ public final class UnlockedLpcCombat implements ShipEffectSource {
         if (lpcUid == null || carrier == null || !ExiledSector.domainEnabledFor(ItemType.LPC)) {
             return;
         }
-        for (UnlockedItemLines.Line line : linesOf(carrier, lpcUid, lpcsByUid)) {
-            if (line.effect() instanceof UnlockedLpcModifier modifier && modifier.strikecraftLine() != null) {
-                modifier.strikecraftLine().apply(fighter, carrier, MOD_ID_PREFIX + modifier.name(), line.value());
+        for (UnlockedItemLines.ModifierLine<UnlockedLpcModifier> line : linesOf(carrier, lpcUid, lpcsByUid)) {
+            StrikecraftLine strikecraftLine = line.modifier().strikecraftLine();
+            if (strikecraftLine != null) {
+                strikecraftLine.apply(fighter, carrier, MOD_ID_PREFIX + line.modifier().name(), line.value());
             }
         }
     }
 
     // unchecked: only this class writes the carrier's line cache, always as a map of uid to lines
     @SuppressWarnings("unchecked")
-    private static List<UnlockedItemLines.Line> linesOf(ShipAPI carrier, String lpcUid, Function<String, UnlockedLpc> lpcsByUid) {
-        Map<String, List<UnlockedItemLines.Line>> linesByUid;
+    private static List<UnlockedItemLines.ModifierLine<UnlockedLpcModifier>> linesOf(ShipAPI carrier, String lpcUid,
+            Function<String, UnlockedLpc> lpcsByUid) {
+        Map<String, List<UnlockedItemLines.ModifierLine<UnlockedLpcModifier>>> linesByUid;
         if (carrier.getCustomData().get(LINES_KEY) instanceof Map<?, ?> cached) {
-            linesByUid = (Map<String, List<UnlockedItemLines.Line>>) cached;
+            linesByUid = (Map<String, List<UnlockedItemLines.ModifierLine<UnlockedLpcModifier>>>) cached;
         } else {
             linesByUid = new HashMap<>();
             carrier.setCustomData(LINES_KEY, linesByUid);
         }
         return linesByUid.computeIfAbsent(lpcUid, uid -> {
             UnlockedLpc lpc = lpcsByUid.apply(uid);
-            return lpc == null ? List.of() : UnlockedItemLines.of(lpc);
+            return lpc == null ? List.of() : UnlockedItemLines.of(lpc, UnlockedLpcModifier.class);
         });
     }
 

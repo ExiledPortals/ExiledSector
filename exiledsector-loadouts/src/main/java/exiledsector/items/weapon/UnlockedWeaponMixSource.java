@@ -18,10 +18,8 @@ public enum UnlockedWeaponMixSource implements WeaponMixSource {
         if (weapon == null) {
             return;
         }
-        for (UnlockedItemLines.Line line : UnlockedItemLines.of(weapon)) {
-            if (line.effect() instanceof UnlockedWeaponModifier modifier) {
-                contribute(modifier, line.value(), mix);
-            }
+        for (UnlockedItemLines.ModifierLine<UnlockedWeaponModifier> line : UnlockedItemLines.of(weapon, UnlockedWeaponModifier.class)) {
+            contribute(line.modifier(), line.value(), mix);
         }
     }
 

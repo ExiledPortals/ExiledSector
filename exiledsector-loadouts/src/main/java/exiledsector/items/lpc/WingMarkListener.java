@@ -32,11 +32,7 @@ final class WingMarkListener implements DamageDealtModifier {
     }
 
     static StrikecraftLine line() {
-        return (strikecraft, carrier, modId, value) -> {
-            if (value > 0f && strikecraft.getWing() != null && !strikecraft.hasListenerOfClass(WingMarkListener.class)) {
-                strikecraft.addListener(new WingMarkListener(strikecraft, value));
-            }
-        };
+        return StrikecraftLine.listener(WingMarkListener.class, (strikecraft, carrier, value) -> new WingMarkListener(strikecraft, value));
     }
 
     static WingMarks marksOf(FighterWingAPI wing) {

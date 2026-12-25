@@ -21,10 +21,8 @@ public enum UnlockedLpcMixSource implements WeaponMixSource {
         if (lpc == null) {
             return;
         }
-        for (UnlockedItemLines.Line line : UnlockedItemLines.of(lpc)) {
-            if (line.effect() instanceof UnlockedLpcModifier modifier) {
-                contribute(modifier, line.value(), mix);
-            }
+        for (UnlockedItemLines.ModifierLine<UnlockedLpcModifier> line : UnlockedItemLines.of(lpc, UnlockedLpcModifier.class)) {
+            contribute(line.modifier(), line.value(), mix);
         }
     }
 

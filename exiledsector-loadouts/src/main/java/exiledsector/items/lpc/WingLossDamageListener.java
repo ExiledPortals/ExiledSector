@@ -28,11 +28,8 @@ final class WingLossDamageListener extends DamagePercentListener implements Dama
     }
 
     static StrikecraftLine line() {
-        return (strikecraft, carrier, modId, value) -> {
-            if (value > 0f && strikecraft.getWing() != null && !strikecraft.hasListenerOfClass(WingLossDamageListener.class)) {
-                strikecraft.addListener(new WingLossDamageListener(strikecraft, carrier, value));
-            }
-        };
+        return StrikecraftLine.listener(WingLossDamageListener.class,
+                (strikecraft, carrier, value) -> new WingLossDamageListener(strikecraft, carrier, value));
     }
 
     static ExpiringStacks lossesOf(FighterWingAPI wing) {

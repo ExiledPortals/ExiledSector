@@ -24,14 +24,12 @@ final class WingDeathWard implements DamageTakenModifier {
     }
 
     static StrikecraftLine line() {
-        return (strikecraft, carrier, modId, value) -> {
-            FighterWingAPI wing = strikecraft.getWing();
-            if (value <= 0f || wing == null || strikecraft.hasListenerOfClass(WingDeathWard.class)) {
-                return;
-            }
-            strikecraft.addListener(new WingDeathWard(wing, value));
-            WingDeathWatch.watch(wing);
-        };
+        return StrikecraftLine.listener(WingDeathWard.class, (strikecraft, carrier, value) -> watching(strikecraft.getWing(), value));
+    }
+
+    private static WingDeathWard watching(FighterWingAPI wing, float reductionPercent) {
+        WingDeathWatch.watch(wing);
+        return new WingDeathWard(wing, reductionPercent);
     }
 
     static void ward(FighterWingAPI wing, float nowSeconds) {
