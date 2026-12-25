@@ -1,5 +1,10 @@
 package exiledsector.items.unlocked;
 
+import com.fs.starfarer.api.campaign.CargoAPI;
+import com.fs.starfarer.api.campaign.FleetDataAPI;
+import com.fs.starfarer.api.campaign.econ.EconomyAPI;
+import com.fs.starfarer.api.campaign.econ.MarketAPI;
+import com.fs.starfarer.api.campaign.econ.SubmarketAPI;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import exiledsector.items.ItemStore;
@@ -18,12 +23,17 @@ import org.junit.jupiter.api.extension.RegisterExtension;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 class UnlockedItemCustodyTest {
 
@@ -190,5 +200,31 @@ class UnlockedItemCustodyTest {
         UnlockedItemCustody.INSTANCE.moveShip("wreck", "recovered");
 
         assertEquals("recovered", weapon.mountedOnShipId());
+    }
+
+    @Test
+    void clearingASoldShipsWeaponLeavesSubmarketsWithoutCargoUntouched() {
+        UnlockedWeapon weapon = UnlockedWeaponFixtures.weapon(store, "lightmortar", UID);
+        weapon.mountOn("sold");
+        ShipVariantAPI soldVariant = variantMounting(SPEC_ID);
+        FleetMemberAPI soldShip = TestMember.member("sold").variant(soldVariant).build();
+        FleetDataAPI mothballed = mock(FleetDataAPI.class);
+        when(mothballed.getMembersListCopy()).thenReturn(List.of(soldShip));
+        CargoAPI openCargo = mock(CargoAPI.class);
+        when(openCargo.getMothballedShips()).thenReturn(mothballed);
+        SubmarketAPI open = mock(SubmarketAPI.class);
+        when(open.getCargoNullOk()).thenReturn(openCargo);
+        SubmarketAPI neverOpened = mock(SubmarketAPI.class);
+        MarketAPI market = mock(MarketAPI.class);
+        when(market.getSubmarketsCopy()).thenReturn(List.of(open, neverOpened));
+        EconomyAPI economy = mock(EconomyAPI.class);
+        when(economy.getMarketsCopy()).thenReturn(List.of(market));
+        when(game.sector().getEconomy()).thenReturn(economy);
+
+        UnlockedItemCustody.INSTANCE.reconcileFittings(Map.of(), Set.of(), store);
+
+        assertNull(soldVariant.getWeaponId("WS0"));
+        verify(neverOpened, never()).getCargo();
+        verify(open, never()).getCargo();
     }
 }

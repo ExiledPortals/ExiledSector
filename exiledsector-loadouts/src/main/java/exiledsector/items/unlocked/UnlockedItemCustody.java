@@ -1,6 +1,7 @@
 package exiledsector.items.unlocked;
 
 import com.fs.starfarer.api.Global;
+import com.fs.starfarer.api.campaign.CargoAPI;
 import com.fs.starfarer.api.campaign.econ.SubmarketAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import exiledsector.SectorMarkets;
@@ -130,10 +131,11 @@ public final class UnlockedItemCustody implements ShipCustody {
     private static void clearFromSoldShip(UnlockedItem unlocked) {
         SectorMarkets.forEach(Global.getSector(), market -> {
             for (SubmarketAPI submarket : market.getSubmarketsCopy()) {
-                if (submarket.getCargo() == null || submarket.getCargo().getMothballedShips() == null) {
+                CargoAPI submarketCargo = submarket.getCargoNullOk();
+                if (submarketCargo == null || submarketCargo.getMothballedShips() == null) {
                     continue;
                 }
-                for (FleetMemberAPI member : submarket.getCargo().getMothballedShips().getMembersListCopy()) {
+                for (FleetMemberAPI member : submarketCargo.getMothballedShips().getMembersListCopy()) {
                     if (member.getId().equals(unlocked.mountedOnShipId())) {
                         PrivateMount.mountsOf(unlocked.specId(), member).forEach(PrivateMount::clear);
                     }
