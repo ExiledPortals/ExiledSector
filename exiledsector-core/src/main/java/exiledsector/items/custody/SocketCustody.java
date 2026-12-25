@@ -8,7 +8,6 @@ import com.fs.starfarer.api.campaign.econ.MarketAPI;
 import com.fs.starfarer.api.campaign.econ.SubmarketAPI;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
-import com.fs.starfarer.api.impl.campaign.ids.Submarkets;
 import exiledsector.ExiledSector;
 import exiledsector.PlayerFleet;
 import exiledsector.SectorMarkets;
@@ -301,9 +300,7 @@ public final class SocketCustody {
 
     private static void addStoredShips(MarketAPI market, Map<String, ShipPlace> placesById) {
         for (SubmarketAPI submarket : market.getSubmarketsCopy()) {
-            boolean isStorage = Submarkets.SUBMARKET_STORAGE.equals(submarket.getSpecId())
-                    || (submarket.getPlugin() != null && submarket.getPlugin().isFreeTransfer());
-            CargoAPI storageCargo = isStorage ? submarket.getCargoNullOk() : null;
+            CargoAPI storageCargo = SectorMarkets.isPlayerStorage(submarket) ? submarket.getCargoNullOk() : null;
             if (storageCargo != null && storageCargo.getMothballedShips() != null) {
                 storageCargo.getMothballedShips().getMembersListCopy().forEach(member ->
                         placesById.put(member.getId(), ShipPlace.stored(member, submarket.getNameOneLine(), market.getName(), market.getId())));

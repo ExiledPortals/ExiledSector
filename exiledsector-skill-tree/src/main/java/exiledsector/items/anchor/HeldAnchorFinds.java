@@ -5,7 +5,6 @@ import com.fs.starfarer.api.campaign.CargoAPI;
 import com.fs.starfarer.api.campaign.CargoStackAPI;
 import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.campaign.econ.SubmarketAPI;
-import com.fs.starfarer.api.impl.campaign.ids.Submarkets;
 import exiledsector.SectorMarkets;
 import exiledsector.items.ItemData;
 import exiledsector.persistence.OneTimeLoadPass;
@@ -52,9 +51,7 @@ public final class HeldAnchorFinds {
         }
         SectorMarkets.forEach(sector, market -> {
             for (SubmarketAPI submarket : market.getSubmarketsCopy()) {
-                boolean isStorage = Submarkets.SUBMARKET_STORAGE.equals(submarket.getSpecId())
-                        || (submarket.getPlugin() != null && submarket.getPlugin().isFreeTransfer());
-                if (isStorage) {
+                if (SectorMarkets.isPlayerStorage(submarket)) {
                     addItems(submarket.getCargoNullOk(), held);
                 }
             }

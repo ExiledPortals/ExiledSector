@@ -4,6 +4,8 @@ import com.fs.starfarer.api.campaign.LocationAPI;
 import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.campaign.SectorEntityToken;
 import com.fs.starfarer.api.campaign.econ.MarketAPI;
+import com.fs.starfarer.api.campaign.econ.SubmarketAPI;
+import com.fs.starfarer.api.impl.campaign.ids.Submarkets;
 
 import java.util.Collections;
 import java.util.IdentityHashMap;
@@ -28,6 +30,10 @@ public final class SectorMarkets {
                 visitOnce(entity.getMarket(), visitedMarkets, visitor);
             }
         }
+    }
+
+    public static boolean isPlayerStorage(SubmarketAPI submarket) {
+        return Submarkets.SUBMARKET_STORAGE.equals(submarket.getSpecId()) || submarket.getPlugin() != null && submarket.getPlugin().isFreeTransfer();
     }
 
     private static void visitOnce(MarketAPI market, Set<MarketAPI> visitedMarkets, Consumer<MarketAPI> visitor) {

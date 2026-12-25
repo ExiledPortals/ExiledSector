@@ -6,6 +6,7 @@ import com.fs.starfarer.api.campaign.CargoAPI;
 import com.fs.starfarer.api.campaign.CargoStackAPI;
 import com.fs.starfarer.api.campaign.SpecialItemData;
 import com.fs.starfarer.api.campaign.SpecialItemSpecAPI;
+import com.fs.starfarer.api.campaign.econ.EconomyAPI;
 import com.fs.starfarer.api.campaign.econ.MarketAPI;
 import com.fs.starfarer.api.campaign.econ.SubmarketAPI;
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
@@ -165,6 +166,47 @@ class NodeBlueprintsTest {
         verify(playerCargo).addSpecial(NodeBlueprints.item("rationing"), 2f);
     }
 
+    @Test
+    void closingAMarketConvertsListingsMovedIntoItsStorage() {
+        CargoStackAPI bought = specialStack(NodeBlueprints.marketListing("rationing"), 1f);
+        CargoAPI storage = cargoWith(bought);
+        MarketAPI market = marketWithStorage(storage);
+
+        new NodeBlueprintStock(new Random(0)).reportPlayerClosedMarket(market);
+
+        verify(storage).removeStack(bought);
+        verify(storage).addSpecial(NodeBlueprints.item("rationing"), 1f);
+    }
+
+    @Test
+    void loadingConvertsListingsLeftInAnyStorage() {
+        CargoStackAPI bought = specialStack(NodeBlueprints.marketListing("rationing"), 3f);
+        CargoAPI storage = cargoWith(bought);
+        MarketAPI market = marketWithStorage(storage);
+        EconomyAPI economy = mock(EconomyAPI.class);
+        when(economy.getMarketsCopy()).thenReturn(List.of(market));
+        when(game.sector().getEconomy()).thenReturn(economy);
+
+        NodeBlueprintStock.unlistHeld(game.sector());
+
+        verify(storage).removeStack(bought);
+        verify(storage).addSpecial(NodeBlueprints.item("rationing"), 3f);
+    }
+
+    private static CargoAPI cargoWith(CargoStackAPI... stacks) {
+        CargoAPI cargo = mock(CargoAPI.class);
+        when(cargo.getStacksCopy()).thenReturn(List.of(stacks));
+        return cargo;
+    }
+
+    private static MarketAPI marketWithStorage(CargoAPI storage) {
+        SubmarketAPI submarket = mock(SubmarketAPI.class);
+        when(submarket.getSpecId()).thenReturn(Submarkets.SUBMARKET_STORAGE);
+        when(submarket.getCargoNullOk()).thenReturn(storage);
+        MarketAPI market = mock(MarketAPI.class);
+        when(market.getSubmarketsCopy()).thenReturn(List.of(submarket));
+        return market;
+    }
     private static CargoStackAPI specialStack(SpecialItemData special, float size) {
         CargoStackAPI stack = mock(CargoStackAPI.class);
         when(stack.isSpecialStack()).thenReturn(true);

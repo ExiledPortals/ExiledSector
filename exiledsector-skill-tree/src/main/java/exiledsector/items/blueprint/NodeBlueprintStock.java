@@ -4,6 +4,7 @@ import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.campaign.CargoAPI;
 import com.fs.starfarer.api.campaign.CargoStackAPI;
 import com.fs.starfarer.api.campaign.PlayerMarketTransaction;
+import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.campaign.SpecialItemData;
 import com.fs.starfarer.api.campaign.econ.MarketAPI;
 import com.fs.starfarer.api.campaign.econ.SubmarketAPI;
@@ -12,6 +13,7 @@ import com.fs.starfarer.api.campaign.listeners.SubmarketUpdateListener;
 import com.fs.starfarer.api.impl.campaign.ids.Submarkets;
 import exiledsector.ExiledSector;
 import exiledsector.PlayerFleet;
+import exiledsector.SectorMarkets;
 import exiledsector.items.drop.MarketItemStock;
 import org.apache.log4j.Logger;
 
@@ -79,6 +81,23 @@ public final class NodeBlueprintStock implements SubmarketUpdateListener, Colony
         }
     }
 
+    public static void unlistHeld(SectorAPI sector) {
+        unlistPlayerCargo();
+        try {
+            SectorMarkets.forEach(sector, NodeBlueprintStock::unlistStorage);
+        } catch (RuntimeException e) {
+            LOG.error(ExiledSector.LOG_PREFIX + "Converting stored node blueprint listings failed", e);
+        }
+    }
+
+    private static void unlistStorage(MarketAPI market) {
+        for (SubmarketAPI submarket : market.getSubmarketsCopy()) {
+            if (SectorMarkets.isPlayerStorage(submarket)) {
+                unlistBought(submarket.getCargoNullOk());
+            }
+        }
+    }
+
     private static void unlistPlayerCargo() {
         CampaignFleetAPI playerFleet = PlayerFleet.orNull();
         try {
@@ -96,6 +115,14 @@ public final class NodeBlueprintStock implements SubmarketUpdateListener, Colony
     @Override
     public void reportPlayerClosedMarket(MarketAPI market) {
         unlistPlayerCargo();
+        if (market == null) {
+            return;
+        }
+        try {
+            unlistStorage(market);
+        } catch (RuntimeException e) {
+            LOG.error(ExiledSector.LOG_PREFIX + "Converting stored node blueprint listings failed", e);
+        }
     }
 
     @Override

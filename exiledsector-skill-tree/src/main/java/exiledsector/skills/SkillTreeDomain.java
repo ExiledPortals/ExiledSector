@@ -362,6 +362,7 @@ public final class SkillTreeDomain implements ExiledSectorDomain {
         sector.addTransientListener(new GateBattleListener());
         sector.getListenerManager().addListener(new AlphaSiteOmegaCache(), true);
         sector.getListenerManager().addListener(new NodeBlueprintStock(), true);
+        NodeBlueprintStock.unlistHeld(sector);
         if (LostSectorCompat.isModEnabled()) {
             sector.getListenerManager().addListener(new LostSectorUnlocks.LocationListener(), true);
         }
