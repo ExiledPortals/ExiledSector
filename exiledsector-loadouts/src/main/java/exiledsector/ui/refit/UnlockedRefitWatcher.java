@@ -84,13 +84,26 @@ public final class UnlockedRefitWatcher implements RefitPickerWatch.Listener {
                 pickerOpened(openDialog, openKind);
             }
         } catch (Throwable e) {
-            if (trackedTabs != null) {
+            PickerKind<?> unloadableKind = newlyUnloadableKind(watch);
+            if (unloadableKind != null) {
+                unloadableKind.guard().disable(e);
+            } else if (trackedTabs != null) {
                 trackedTabs.fail(e);
             } else {
                 (trackedKind != null ? trackedKind.guard() : GUARD).disable(e);
                 takeBackTokens();
             }
         }
+    }
+
+    private static PickerKind<?> newlyUnloadableKind(RefitPickerWatch watch) {
+        for (int index = 0; index < PICKER_KINDS.size(); index++) {
+            PickerKind<?> kind = PICKER_KINDS.get(index);
+            if (!kind.guard().failed() && !watch.loads(kind.picker())) {
+                return kind;
+            }
+        }
+        return null;
     }
 
     private static PickerKind<?> kindOf(RefitPicker picker) {

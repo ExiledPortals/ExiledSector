@@ -4,6 +4,7 @@ import com.fs.starfarer.api.EveryFrameScript;
 import com.fs.starfarer.api.campaign.CargoAPI;
 import com.fs.starfarer.api.campaign.CargoStackAPI;
 import com.fs.starfarer.api.campaign.CoreUITabId;
+import com.fs.starfarer.api.ui.UIPanelAPI;
 import exiledsector.items.weapon.UnlockedWeaponSpecs;
 import exiledsector.testkit.RecordedKitMocks;
 import exiledsector.testkit.TestGame;
@@ -17,11 +18,14 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.CALLS_REAL_METHODS;
 import static org.mockito.Mockito.doAnswer;
+import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.withSettings;
 
 @RecordedKitMocks
 class UnlockedRefitWatcherTest {
@@ -54,6 +58,22 @@ class UnlockedRefitWatcherTest {
 
         assertTrue(UnlockedRefitWatcher.pickerWorking(WeaponPickerKind.INSTANCE));
         assertFalse(UnlockedRefitWatcher.pickerWorking(FighterPickerKind.INSTANCE));
+    }
+
+    @Test
+    void aPickerClassThatFailsToLoadTurnsOffOnlyThatPickersList() {
+        RefitPickerWatchTest.Core core = new RefitPickerWatchTest.Core();
+        core.children.add(mock(UIPanelAPI.class));
+        RefitPickerWatchTest.CampaignState campaignState = mock(RefitPickerWatchTest.CampaignState.class, withSettings().defaultAnswer(CALLS_REAL_METHODS));
+        campaignState.core = core;
+        doReturn(null).when(campaignState).getCurrentInteractionDialog();
+        doReturn(CoreUITabId.REFIT).when(campaignState).getCurrentCoreTab();
+        when(game.sector().getCampaignUI()).thenReturn(campaignState);
+
+        watch.advance(0.016f);
+
+        assertFalse(UnlockedRefitWatcher.pickerWorking(WeaponPickerKind.INSTANCE));
+        assertTrue(UnlockedRefitWatcher.pickerWorking(FighterPickerKind.INSTANCE));
     }
 
     @Test

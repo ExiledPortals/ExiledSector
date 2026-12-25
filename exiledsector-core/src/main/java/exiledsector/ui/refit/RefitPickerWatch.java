@@ -113,6 +113,10 @@ public final class RefitPickerWatch implements EveryFrameScript {
         return scannedPicker;
     }
 
+    public boolean loads(RefitPicker picker) {
+        return !unloadablePickers.contains(picker);
+    }
+
     // java:S1181: the refit screen is reached by reflection; any failure is handed to each listener, which decides what to turn off
     @SuppressWarnings("java:S1181")
     private Throwable enterRefit(CampaignUIAPI campaignUI) {
