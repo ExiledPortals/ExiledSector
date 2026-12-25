@@ -106,6 +106,16 @@ class ChartOpenFromChartTest {
     }
 
     @Test
+    void aChartWhoseBossCannotBePlacedIsKeptAndTheHalfBuiltRunIsCleanedUp() {
+        FakeChartContentEngine.install(FakeChartContentEngine.offeringNothing().withEmptyFleets());
+
+        assertEquals(ChartRunActions.OpenResult.FAILED, ChartRunActions.openFromStore(sector, 1, new Random(1), store, firstChart));
+
+        assertEquals(2, store.owned().size());
+        assertNull(ChartRuns.currentOrNull());
+    }
+
+    @Test
     void onlyAChartThatIsReallyInTheChartStoreCanBeOpened() {
         Item looseChart = ItemData.rolled(ItemDefinitions.get("star_chart"), 33L, ItemRoll.atTier(2)).preview();
 

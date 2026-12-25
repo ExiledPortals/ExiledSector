@@ -154,6 +154,10 @@ public final class ChartRunActions {
             ChartSystemFactory.ChartSystem created = ChartSystemFactory.createSystem(sector, run.runId(), layoutRequest);
             run.recordLayout(created.layout());
             run.recordContent(created.content());
+            if (!run.hasBoss()) {
+                LOG.error(ExiledSector.LOG_PREFIX + "Star Chart run " + run.runId() + " placed no boss; cleaning up and keeping the chart");
+                return abandon(sector, run);
+            }
             ChartPlanetTraits.seed(sector, run, created.system());
             DiyPlanetsCompat.keepBarQuestsOut(created.system());
             ChartSystemFactory.addOuterWormhole(origin, playerLocation, anchor, run.runId());
@@ -161,11 +165,15 @@ public final class ChartRunActions {
             return OpenResult.OPENED;
         } catch (RuntimeException | LinkageError e) {
             LOG.error(ExiledSector.LOG_PREFIX + "Opening Star Chart run " + run.runId() + " failed; cleaning up what was created", e);
-            run.recordAtlasNode(null);
-            run.beginClosing();
-            ChartRunCloser.close(sector, run);
-            return OpenResult.FAILED;
+            return abandon(sector, run);
         }
+    }
+
+    private static OpenResult abandon(SectorAPI sector, ChartRun run) {
+        run.recordAtlasNode(null);
+        run.beginClosing();
+        ChartRunCloser.close(sector, run);
+        return OpenResult.FAILED;
     }
 
     static SectorEntityToken marketBeside(LocationAPI location, Vector2f point) {
