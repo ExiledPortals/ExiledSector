@@ -2,6 +2,7 @@ package exiledsector.console;
 
 import com.fs.starfarer.api.impl.campaign.procgen.StarSystemGenerator.StarSystemType;
 import exiledsector.charts.ChartIds;
+import exiledsector.charts.content.ChartContent;
 import exiledsector.charts.layout.ChartLayout;
 import exiledsector.charts.run.ChartRun;
 import exiledsector.charts.anomaly.breach.SpatialBreach;
@@ -136,6 +137,16 @@ class ChartOpenCommandTest {
         assertTrue(described.contains("ExiledSectorChartOpen 77 BINARY_CLOSE"), described);
     }
 
+    @Test
+    void theContentNamesTheBossObjectiveOnlyWhenTheRunHasABoss() {
+        ChartRun bossless = new ChartRun("abc", ChartIds.HYPERSPACE_LOCATION_ID, 0f, 0f, 1);
+        bossless.recordContent(new ChartContent(3, "pirates", null, 2, 1));
+        ChartRun withBoss = new ChartRun("def", ChartIds.HYPERSPACE_LOCATION_ID, 0f, 0f, 1);
+        withBoss.recordContent(new ChartContent(3, "pirates", "boss", 2, 1));
+
+        assertTrue(ChartOpenCommand.describeContent(bossless).contains("Objective: none"), ChartOpenCommand.describeContent(bossless));
+        assertTrue(ChartOpenCommand.describeContent(withBoss).contains("Objective: destroy the boss"), ChartOpenCommand.describeContent(withBoss));
+    }
     @Test
     void aStarlessSystemIsReopenedThroughItsRegionAndLayout() {
         ChartRun run = new ChartRun("abc", ChartIds.HYPERSPACE_LOCATION_ID, 0f, 0f, 1);
