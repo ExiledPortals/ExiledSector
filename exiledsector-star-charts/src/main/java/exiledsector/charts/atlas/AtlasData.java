@@ -9,7 +9,6 @@ import exiledsector.charts.anomaly.AtlasRule;
 import exiledsector.charts.anomaly.ChartAnomalies;
 import exiledsector.charts.content.ChartFaction;
 import exiledsector.charts.content.ChartFactions;
-import exiledsector.charts.effect.ChartModifier;
 import exiledsector.charts.layout.feature.ChartFeatures;
 import exiledsector.charts.generation.ChartGenContext;
 import exiledsector.charts.layout.ChartLayoutGenerator;
@@ -19,6 +18,7 @@ import exiledsector.charts.content.ModdedChartFactions;
 import exiledsector.charts.layout.ChartShape;
 import exiledsector.charts.layout.abyss.AbyssPalette;
 import exiledsector.charts.anomaly.ChartAnomaly;
+import exiledsector.charts.table.ChartEffectColumn;
 import exiledsector.data.CsvRows;
 import exiledsector.data.CsvTable;
 import org.apache.log4j.Logger;
@@ -392,18 +392,7 @@ public final class AtlasData {
 
     private static Map<String, List<ChartGenContext.AppliedEffect>> parseNodeEffects(CsvRows csv, JSONArray rows) throws JSONException {
         Map<String, List<ChartGenContext.AppliedEffect>> loaded = new LinkedHashMap<>();
-        CsvRows.forEachIdRow(rows, ID_COLUMN, (id, row) -> {
-            List<ChartGenContext.AppliedEffect> effects = new ArrayList<>();
-            csv.weights(row, "effects", id, null, true).forEach((name, value) -> {
-                ChartModifier effect = ChartModifier.byNameOrNull(name);
-                if (effect == null) {
-                    csv.problem(id, "effects", name + " (not a chart effect)");
-                } else {
-                    effects.add(new ChartGenContext.AppliedEffect(effect, value));
-                }
-            });
-            loaded.put(id, List.copyOf(effects));
-        });
+        CsvRows.forEachIdRow(rows, ID_COLUMN, (id, row) -> loaded.put(id, List.copyOf(ChartEffectColumn.parse(csv, row, id))));
         return Map.copyOf(loaded);
     }
 }
