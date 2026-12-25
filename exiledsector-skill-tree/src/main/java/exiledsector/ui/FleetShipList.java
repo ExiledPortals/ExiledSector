@@ -1,17 +1,12 @@
 package exiledsector.ui;
 
 import com.fs.starfarer.api.Global;
-import com.fs.starfarer.api.campaign.BaseCustomUIPanelPlugin;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
-import com.fs.starfarer.api.input.InputEventAPI;
 import com.fs.starfarer.api.ui.CustomPanelAPI;
-import com.fs.starfarer.api.ui.PositionAPI;
 import com.fs.starfarer.api.ui.ScrollPanelAPI;
 import com.fs.starfarer.api.ui.TooltipMakerAPI;
 import exiledsector.skills.link.TreeLinks;
 import exiledsector.ui.refit.RefitFleetList;
-import exiledsector.ui.util.BorderedPanel;
-import exiledsector.ui.util.Rects;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -20,47 +15,26 @@ import java.util.Map;
 import java.util.function.Consumer;
 import java.util.function.UnaryOperator;
 
-final class FleetShipList extends BaseCustomUIPanelPlugin {
+final class FleetShipList extends ShipPopupList {
 
-    static final float ROW_GAP = 6f;
     static final float CARD_GAP = 12f;
-    static final float SCROLLBAR_ROOM = 14f;
     static final float LINKED_CARD_GAP = 4f;
     static final int LINKED_CARD_ROWS = 2;
     static final float LOCKED_OPACITY = 0.35f;
 
-    record Layout(float innerHeight, boolean scrolls, float scrollOffset) {
-    }
-
     record ShipRow(FleetMemberAPI member, int rosterIndex, List<FleetMemberAPI> linkedShips) {
     }
 
-    private final CustomPanelAPI hostPanel;
     private final float cardHeight;
     private final Consumer<FleetMemberAPI> picked;
     private final boolean shownShipPickable;
-    private final List<ShipCardClickTarget> clickTargets = new ArrayList<>();
     private final List<UnusedPointsBadge> unusedPointsBadges = new ArrayList<>();
-    private CustomPanelAPI listPanel;
-    private PositionAPI listPosition;
 
     FleetShipList(CustomPanelAPI hostPanel, float cardHeight, Consumer<FleetMemberAPI> picked, boolean shownShipPickable) {
-        this.hostPanel = hostPanel;
+        super(hostPanel);
         this.cardHeight = cardHeight;
         this.picked = picked;
         this.shownShipPickable = shownShipPickable;
-    }
-
-    static Layout layout(int rowCount, int selectedRow, float cardHeight, float maxInnerHeight) {
-        float rowsHeight = rowCount * cardHeight + Math.max(0, rowCount - 1) * ROW_GAP;
-        boolean scrolls = rowsHeight > maxInnerHeight;
-        float innerHeight = Math.min(rowsHeight, maxInnerHeight);
-        if (!scrolls || selectedRow < 0) {
-            return new Layout(innerHeight, scrolls, 0f);
-        }
-        float selectedCentre = selectedRow * (cardHeight + ROW_GAP) + cardHeight / 2f;
-        float scrollOffset = Math.max(0f, Math.min(selectedCentre - innerHeight / 2f, rowsHeight - innerHeight));
-        return new Layout(innerHeight, true, scrollOffset);
     }
 
     static List<ShipRow> rows(List<FleetMemberAPI> members, UnaryOperator<String> activeParentId) {
@@ -112,14 +86,6 @@ final class FleetShipList extends BaseCustomUIPanelPlugin {
         return cardWidth + CARD_GAP + columns * linkedCardSize(cardHeight) + (columns - 1) * LINKED_CARD_GAP;
     }
 
-    boolean isOpen() {
-        return listPanel != null;
-    }
-
-    boolean contains(float x, float y) {
-        return listPosition != null && Rects.contains(listPosition, x, y);
-    }
-
     boolean open(float left, float bottom, float maxHeight) {
         RefitFleetList.Roster roster = RefitFleetList.read();
         List<FleetMemberAPI> members = roster.members();
@@ -136,8 +102,7 @@ final class FleetShipList extends BaseCustomUIPanelPlugin {
         Layout layout = layout(rows.size(), rowOf(rows, roster.selectedIndex(), members), cardHeight,
                 Math.max(cardHeight, maxHeight - outset * 2f));
         float elementWidth = widestRow + (layout.scrolls() ? SCROLLBAR_ROOM : 0f);
-        listPanel = Global.getSettings().createCustom(elementWidth + outset * 2f, layout.innerHeight() + outset * 2f, this);
-        hostPanel.addComponent(listPanel).inBL(left, bottom);
+        CustomPanelAPI listPanel = showListPanel(elementWidth + outset * 2f, layout.innerHeight() + outset * 2f, left, bottom);
 
         TooltipMakerAPI element = listPanel.createUIElement(elementWidth, layout.innerHeight(), layout.scrolls());
         for (int rowIndex = 0; rowIndex < rows.size(); rowIndex++) {
@@ -149,10 +114,7 @@ final class FleetShipList extends BaseCustomUIPanelPlugin {
         if (scroller != null) {
             scroller.setYOffset(layout.scrollOffset());
         }
-        PositionAPI visibleArea = scroller != null ? scroller.getPosition() : element.getPosition();
-        for (ShipCardClickTarget clickTarget : clickTargets) {
-            clickTarget.clipTo(visibleArea);
-        }
+        clipClickTargetsTo(element);
         SkillTreeSounds.panelOpened();
         return true;
     }
@@ -194,53 +156,15 @@ final class FleetShipList extends BaseCustomUIPanelPlugin {
         }
     }
 
+    @Override
     void close() {
-        if (listPanel == null) {
+        if (!isOpen()) {
             return;
         }
-        for (ShipCardClickTarget clickTarget : clickTargets) {
-            clickTarget.hideTooltip();
-        }
-        clickTargets.clear();
         for (UnusedPointsBadge badge : unusedPointsBadges) {
             badge.dispose();
         }
         unusedPointsBadges.clear();
-        hostPanel.removeComponent(listPanel);
-        listPanel = null;
-        listPosition = null;
-    }
-
-    @Override
-    public void positionChanged(PositionAPI listPosition) {
-        this.listPosition = listPosition;
-    }
-
-    @Override
-    public void renderBelow(float alphaMult) {
-        if (listPosition != null) {
-            BorderedPanel.draw(listPosition, alphaMult);
-        }
-    }
-
-    @Override
-    public void processInput(List<InputEventAPI> events) {
-        if (listPosition == null) {
-            return;
-        }
-        for (InputEventAPI event : events) {
-            if (event.isConsumed()) {
-                continue;
-            }
-            boolean inside = Rects.contains(listPosition, event.getX(), event.getY());
-            if (event.isMouseDownEvent() && !inside) {
-                event.consume();
-                close();
-                return;
-            }
-            if ((event.isMouseDownEvent() || event.isMouseScrollEvent()) && inside) {
-                event.consume();
-            }
-        }
+        super.close();
     }
 }
