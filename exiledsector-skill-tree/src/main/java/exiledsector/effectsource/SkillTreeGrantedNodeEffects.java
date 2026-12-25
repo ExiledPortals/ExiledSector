@@ -5,6 +5,7 @@ import com.fs.starfarer.api.combat.ShipVariantAPI;
 import exiledsector.i18n.Style;
 import exiledsector.i18n.StyledText;
 import exiledsector.items.schematic.MasterSchematic;
+import exiledsector.items.custody.SystemSwapSockets;
 import exiledsector.skills.allocation.AllocatedNode;
 import exiledsector.skills.allocation.AllocatedSkillEffects;
 import exiledsector.skills.EffectContribution;
@@ -44,6 +45,7 @@ public final class SkillTreeGrantedNodeEffects implements GrantedNodeEffects {
         List<AllocatedNode> allocated = new ArrayList<>(AllocatedNode.of(appliedTree));
         List<SkillEffect> appliedEffects = new ArrayList<>(AllocatedSkillEffects.forData(appliedTree, context.hullSize()));
         List<EffectContribution> contributions = new ArrayList<>();
+        NodeEligibility.SystemSwapSources systemSwaps = SystemSwapSockets.sources(appliedTree, context.hullSize());
         for (String nodeId : nodeIds) {
             SkillNode node = SkillTree.get(nodeId);
             if (node == null || appliedTree.isAllocated(nodeId) || allocated.stream().anyMatch(held -> held.node() == node)
@@ -51,7 +53,7 @@ public final class SkillTreeGrantedNodeEffects implements GrantedNodeEffects {
                 continue;
             }
             ShieldType shieldType = ShieldSkillEffect.resolveDisplayShieldType(shipFacts.hullShieldType(), appliedEffects);
-            NodeEligibility.Context eligibility = new NodeEligibility.Context(allocated, shieldType, shipFacts, null, null);
+            NodeEligibility.Context eligibility = new NodeEligibility.Context(allocated, shieldType, shipFacts, null, null).withSystemSwaps(systemSwaps);
             if (NodeEligibility.check(node, null, eligibility) != null) {
                 continue;
             }

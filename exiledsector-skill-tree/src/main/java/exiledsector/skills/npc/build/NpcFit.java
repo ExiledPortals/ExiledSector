@@ -1,6 +1,7 @@
 package exiledsector.skills.npc.build;
 
 import com.fs.starfarer.api.combat.ShieldAPI.ShieldType;
+import exiledsector.items.custody.SystemSwapSockets;
 import exiledsector.skills.allocation.AllocatedNode;
 import exiledsector.skills.allocation.AllocationCheck;
 import exiledsector.skills.allocation.NodeEligibility;
@@ -89,7 +90,7 @@ final class NpcFit {
                 hullModId -> fitInstalled.contains(hullModId) && hullMods.permanent().contains(hullModId));
         NodeEligibility.Context eligibility = new NodeEligibility.Context(allocatedNodes, shieldType, fittedFacts,
                 context::isLockedWormhole, fittedProfile).withLogistics(context.logisticsRule())
-                .withCampaignTypes(context.requiredTypeIds());
+                .withCampaignTypes(context.requiredTypeIds()).withSystemSwaps(SystemSwapSockets.sources(shipData, profile.hullSize()));
         AllocationCheck.Budget budget = new AllocationCheck.Budget(Integer.MAX_VALUE, freedOp.opCostPerNode(), maxNodes + 1);
         return new NpcFitState(new AllocationCheck(shipData, context.topology(), context.rootId(), budget, eligibility), shieldInvested);
     }

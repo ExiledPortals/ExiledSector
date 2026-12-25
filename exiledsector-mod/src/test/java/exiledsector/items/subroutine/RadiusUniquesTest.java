@@ -27,6 +27,8 @@ import exiledsector.skills.SkillType;
 import exiledsector.skills.SkillTypeEffect;
 import exiledsector.skills.layout.SkillNodeDecoration;
 import exiledsector.skills.skilleffect.SkillEffect;
+import exiledsector.skills.skilleffect.SkillEffectNames;
+import exiledsector.skills.skilleffect.shipsystem.SystemSwapBacking;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.junit.jupiter.api.BeforeEach;
@@ -221,5 +223,22 @@ class RadiusUniquesTest {
 
         assertTrue(SocketLimits.limitReached(ItemStore.get().add(ItemDefinitions.get(DOCTRINE), 9L), secondSocket.getId(), data.getSocketedItems()));
         assertFalse(SocketLimits.limitReached(ItemStore.get().add(ItemDefinitions.get(MEEK), 9L), secondSocket.getId(), data.getSocketedItems()));
+    }
+
+    @Test
+    void aSystemSwapNotableSilencedByMightOfTheMeekLeavesRoomForAnotherSwap() {
+        SkillEffect swap = SkillEffectNames.all().stream().sorted().map(SkillEffect::byName).filter(effect -> SystemSwapBacking.systemOf(effect) != null)
+                .findFirst().orElseThrow();
+        SkillTree.registerType(new SkillType.Builder("swap_notable", "swap_notable", "a.png", SkillTier.NOTABLE)
+                .effects(List.of(new SkillTypeEffect(swap, 1f))).build());
+        SkillNode silencedSwap = node("near_swap", "swap_notable", 150f, 0f);
+        SkillNode farSwap = node("far_swap", "swap_notable", 5000f, 300f);
+        ShipFacts frigate = ShipFactsFixture.of(HullSize.FRIGATE, ShieldType.FRONT).baseArmor(100f).build();
+        ShipSkillData silenced = shipWith(MEEK, silencedSwap);
+        ShipSkillData live = shipWith(LEAP, silencedSwap);
+
+        assertTrue(RadiusUniques.of(silenced).silences(silencedSwap.getId()));
+        assertNull(NodeEligibility.check(farSwap, null, NodeEligibility.Context.of(silenced, frigate, null, null)));
+        assertNotNull(NodeEligibility.check(farSwap, null, NodeEligibility.Context.of(live, frigate, null, null)));
     }
 }

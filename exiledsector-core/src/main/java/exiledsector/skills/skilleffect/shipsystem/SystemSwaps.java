@@ -39,10 +39,15 @@ public final class SystemSwaps {
     }
 
     public static String appliedSystem(List<Swap> swaps) {
-        return swaps.size() == 1 ? swaps.get(0).systemId() : null;
+        return swaps.isEmpty() || conflicting(swaps) ? null : swaps.get(0).systemId();
     }
 
     public static boolean conflicting(List<Swap> swaps) {
-        return swaps.size() > 1;
+        for (Swap swap : swaps) {
+            if (!swap.systemId().equals(swaps.get(0).systemId())) {
+                return true;
+            }
+        }
+        return false;
     }
 }

@@ -6,6 +6,8 @@ import exiledsector.items.HullItemOrigin;
 import exiledsector.items.Item;
 import exiledsector.items.ItemStore;
 import exiledsector.items.UseVerdict;
+import exiledsector.items.subroutine.RadiusUniques;
+import exiledsector.skills.allocation.NodeEligibility;
 import exiledsector.skills.shiptree.ShipSkillData;
 import exiledsector.skills.skilleffect.shipsystem.SystemSwaps;
 
@@ -18,14 +20,15 @@ public final class SystemSwapSockets {
     private SystemSwapSockets() {
     }
 
-    public static Set<String> socketIds(ShipSkillData shipData, HullSize hullSize) {
+    public static NodeEligibility.SystemSwapSources sources(ShipSkillData shipData, HullSize hullSize) {
+        RadiusUniques.Shaping shaping = RadiusUniques.of(shipData);
         Set<String> swapSocketIds = new HashSet<>();
         for (Map.Entry<String, String> socketed : shipData.getSocketedItems().entrySet()) {
-            if (swapsSystem(ItemStore.lookup(socketed.getValue()), hullSize)) {
+            if (!shaping.silences(socketed.getKey()) && swapsSystem(ItemStore.lookup(socketed.getValue()), hullSize)) {
                 swapSocketIds.add(socketed.getKey());
             }
         }
-        return swapSocketIds;
+        return new NodeEligibility.SystemSwapSources(swapSocketIds, shaping.silencingItemIdByNodeId().keySet());
     }
 
     public static UseVerdict refusal(Item item, String socketNodeId, ShipSkillData shipData, HullSize hullSize) {

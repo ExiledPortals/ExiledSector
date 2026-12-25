@@ -13,6 +13,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
 
 import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -164,5 +165,17 @@ class ShipSystemSwapTest {
 
         assertFalse(SecretsOfTheFrontierCompat.hasConcordShift(variant.getHullSpec()));
         assertTrue(SecretsOfTheFrontierCompat.hasConcordShift(hull(new LinkedHashSet<>(), CONCORD_SHIFT)));
+    }
+
+    @Test
+    void twoOriginsSwappingToTheSameSystemApplyItAndOnlyDifferentSystemsConflict() {
+        List<SystemSwaps.Swap> sameSystem = List.of(new SystemSwaps.Swap("node", "fortressshield"), new SystemSwaps.Swap("item", "fortressshield"));
+        List<SystemSwaps.Swap> differentSystems = List.of(new SystemSwaps.Swap("node", "fortressshield"), new SystemSwaps.Swap("item", "phasecloak"));
+
+        assertEquals("fortressshield", SystemSwaps.appliedSystem(sameSystem));
+        assertFalse(SystemSwaps.conflicting(sameSystem));
+        assertNull(SystemSwaps.appliedSystem(differentSystems));
+        assertTrue(SystemSwaps.conflicting(differentSystems));
+        assertNull(SystemSwaps.appliedSystem(List.of()));
     }
 }
