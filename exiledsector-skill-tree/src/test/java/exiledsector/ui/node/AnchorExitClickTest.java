@@ -110,4 +110,17 @@ class AnchorExitClickTest {
         assertNull(clicked.getSocketedItem(stableLocation.getId()));
         assertFalse(clicked.isAllocated(exit.getId()));
     }
+
+    @Test
+    void respeccingAnAnchorExitEmptiesItsStableLocationInsteadOfReopeningTheExit() {
+        FleetMemberAPI member = shipWithOpenVolume("respecced");
+        TreeAllocationSession session = sessionFor(member);
+
+        session.respec(exit);
+        session.respec(exit);
+
+        ShipSkillData respecced = ShipSkillDataManager.get(member.getId());
+        assertEquals(Set.of(root.getId(), path.getId(), stableLocation.getId()), Set.copyOf(respecced.getAllocatedNodeIds()));
+        assertNull(respecced.getSocketedItem(stableLocation.getId()));
+    }
 }

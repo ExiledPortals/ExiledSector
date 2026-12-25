@@ -389,9 +389,7 @@ public final class TreeAllocationSession {
     }
 
     private void removeOrSwitchOption(SkillNode node, NodeAllocator.Snapshot allocation) {
-        String anchorSocketId = ShipTreeLinks.anchorSocket(allocation.skillData(), node.getId());
-        if (anchorSocketId != null && allocation.gate().deallocation(node).allowed()) {
-            sockets.emptySocket(SkillTree.get(anchorSocketId), node);
+        if (emptiedAnchorExit(node, allocation)) {
             return;
         }
         boolean anchorLinked = ShipTreeLinks.anchorPartner(allocation.skillData(), node.getId()) != null;
@@ -603,12 +601,25 @@ public final class TreeAllocationSession {
         return SocketActions.socketAccepts(allocator, socket, item);
     }
 
+    private boolean emptiedAnchorExit(SkillNode exit, NodeAllocator.Snapshot allocation) {
+        String anchorSocketId = ShipTreeLinks.anchorSocket(allocation.skillData(), exit.getId());
+        if (anchorSocketId == null || !allocation.gate().deallocation(exit).allowed()) {
+            return false;
+        }
+        sockets.emptySocket(SkillTree.get(anchorSocketId), exit);
+        return true;
+    }
+
     public boolean respec(SkillNode node) {
         if (isBusy()) {
             return false;
         }
         if (planning.isActive()) {
             planning.respec(node);
+            return true;
+        }
+        if (emptiedAnchorExit(node, snapshot())) {
+            choicePickerNode = null;
             return true;
         }
         List<SkillNode> respecPlan = allocator.respecPlan(node);
