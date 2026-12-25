@@ -20,7 +20,7 @@ public final class ContestOutcomes {
             return decided;
         }
         float chance = setup.rules().attackerChancePercent(setup.rankOrder(attacker.rankId()), setup.rankOrder(defender.rankId()), defended);
-        return setup.resolvers().forKind(intent.kind()).attackerWins(new Contest(chance, roll));
+        return roll * 100f < chance;
     }
 
     public static boolean settle(AtlasGenerator generator, AtlasState state, Intent intent, AtlasCell contestedCell, boolean attackerWins,

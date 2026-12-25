@@ -92,24 +92,24 @@ final class TurnBoard {
     }
 
     static TurnSetup setup(TurnRules rules) {
-        return setup(rules, IntentResolvers.ABSTRACT, null, Intent.NO_OFFICER);
+        return setup(rules, null, Intent.NO_OFFICER);
     }
 
-    static TurnSetup setup(TurnRules rules, IntentResolvers resolvers, AtlasCell openRunCell, int openRunOfficerId) {
-        return setup(rules, resolvers, openRunCell, openRunOfficerId == Intent.NO_OFFICER ? Set.of() : Set.of(openRunOfficerId));
+    static TurnSetup setup(TurnRules rules, AtlasCell openRunCell, int openRunOfficerId) {
+        return setup(rules, openRunCell, openRunOfficerId == Intent.NO_OFFICER ? Set.of() : Set.of(openRunOfficerId));
     }
 
-    static TurnSetup setup(TurnRules rules, IntentResolvers resolvers, AtlasCell openRunCell, Set<Integer> openRunOfficerIds) {
-        return new TurnSetup(rules, OfficerRanks.all(), resolvers, openRunCell, openRunOfficerIds, OfficerRolls.NONE);
+    static TurnSetup setup(TurnRules rules, AtlasCell openRunCell, Set<Integer> openRunOfficerIds) {
+        return new TurnSetup(rules, OfficerRanks.all(), openRunCell, openRunOfficerIds, OfficerRolls.NONE);
     }
 
     static TurnSetup setup(TurnRules rules, StartingItemRoll startingItems) {
-        return new TurnSetup(rules, OfficerRanks.all(), IntentResolvers.ABSTRACT, null, Set.of(),
+        return new TurnSetup(rules, OfficerRanks.all(), null, Set.of(),
                 new OfficerRolls(FlagshipCatalogue.NONE, startingItems, ScavengeRoll.NONE, OfficerBoons.NONE, TrophyRefit.NONE));
     }
 
     static TurnSetup scavengingSetup(TurnRules rules, AtlasCell openRunCell, Set<Integer> openRunOfficerIds, ScavengeRoll scavenges) {
-        return new TurnSetup(rules, OfficerRanks.all(), IntentResolvers.ABSTRACT, openRunCell, openRunOfficerIds,
+        return new TurnSetup(rules, OfficerRanks.all(), openRunCell, openRunOfficerIds,
                 new OfficerRolls(FlagshipCatalogue.NONE, StartingItemRoll.NONE, scavenges, OfficerBoons.NONE, TrophyRefit.NONE));
     }
 
