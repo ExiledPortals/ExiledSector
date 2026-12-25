@@ -1,4 +1,4 @@
-package exiledsector.effects;
+package exiledsector.items.anchor;
 
 import com.fs.starfarer.api.campaign.FactionAPI;
 import com.fs.starfarer.api.campaign.SectorAPI;
@@ -8,7 +8,6 @@ import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.impl.campaign.intel.PersonBountyIntel;
 import exiledsector.items.ItemData;
 import exiledsector.items.ItemDefinition;
-import exiledsector.items.anchor.WormholeAnchorDefinitions;
 import exiledsector.items.drop.FactionFleetDrops;
 import exiledsector.loot.BattleEngagement;
 import exiledsector.loot.BattleLoot;

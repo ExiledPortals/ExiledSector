@@ -1,4 +1,4 @@
-package exiledsector.effects;
+package exiledsector.items.drop;
 
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.CargoAPI;
@@ -15,7 +15,6 @@ import exiledsector.i18n.I18n;
 import exiledsector.i18n.Translation;
 import exiledsector.items.ItemData;
 import exiledsector.items.crafting.material.MaterialItems;
-import exiledsector.items.drop.SalvageSiteDrops;
 import exiledsector.loot.Loot;
 import exiledsector.loot.LootDelivery;
 import exiledsector.loot.LootMultipliers;

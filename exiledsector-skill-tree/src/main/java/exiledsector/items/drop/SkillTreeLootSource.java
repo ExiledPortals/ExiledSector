@@ -1,4 +1,4 @@
-package exiledsector.effects;
+package exiledsector.items.drop;
 
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
@@ -21,11 +21,11 @@ import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemDefinitions;
 import exiledsector.items.ItemType;
 import exiledsector.items.anchor.AnchorJanusGate;
+import exiledsector.items.anchor.DeserterBountyAnchors;
 import exiledsector.items.anchor.FactionlessAnchors;
+import exiledsector.items.anchor.GateRewardAnchors;
 import exiledsector.items.anchor.WormholeAnchorDefinitions;
 import exiledsector.items.doctrine.DoctrineArchive;
-import exiledsector.items.drop.FactionFleetDrops;
-import exiledsector.items.drop.ItemQuantity;
 import exiledsector.items.doctrine.DoctrineArchives;
 import exiledsector.loot.BattleEngagement;
 import exiledsector.loot.BattleLoot;

@@ -7,7 +7,7 @@ import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
 import java.lang.invoke.MethodType;
 
-final class HullModSecondPass {
+public final class HullModSecondPass {
 
     static final String METHOD_NAME = "applyEffectsAfterShipCreation2ndPass";
     private static final MethodHandle SECOND_PASS = resolve(HullModEffect.class);
@@ -23,7 +23,7 @@ final class HullModSecondPass {
         }
     }
 
-    static void apply(HullModEffect effect, ShipAPI ship, String id) {
+    public static void apply(HullModEffect effect, ShipAPI ship, String id) {
         invoke(SECOND_PASS, effect, ship, id);
     }
 

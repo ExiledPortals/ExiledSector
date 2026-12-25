@@ -11,7 +11,7 @@ import exiledsector.effects.DoctrineRevertRelease;
 import exiledsector.effects.FluxReservationPreview;
 import exiledsector.effects.LogisticsDocking;
 import exiledsector.effects.OpReserveParity;
-import exiledsector.effects.PhantomConflictWatch;
+import exiledsector.effects.phantom.PhantomConflictWatch;
 import exiledsector.effects.PlayerShipFacts;
 import exiledsector.effects.ShipTreeSync;
 import exiledsector.i18n.Translation;

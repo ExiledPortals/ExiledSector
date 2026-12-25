@@ -1,4 +1,4 @@
-package exiledsector.effects;
+package exiledsector.effects.phantom;
 
 import com.fs.starfarer.api.combat.ShipAPI;
 import exiledsector.compat.EmergentThreatsVisuals;

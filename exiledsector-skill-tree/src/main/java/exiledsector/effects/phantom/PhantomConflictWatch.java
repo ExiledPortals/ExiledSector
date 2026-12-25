@@ -1,4 +1,4 @@
-package exiledsector.effects;
+package exiledsector.effects.phantom;
 
 import com.fs.starfarer.api.campaign.CargoAPI;
 import com.fs.starfarer.api.combat.ShipHullSpecAPI;
@@ -7,6 +7,10 @@ import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import exiledsector.ExiledSector;
 import exiledsector.PlayerFleet;
 import exiledsector.compat.MagicLibCompat;
+import exiledsector.effects.FighterBayOverflow;
+import exiledsector.effects.PlayerShipFacts;
+import exiledsector.effects.ShipTreeSync;
+import exiledsector.effects.ModuleTrees;
 import exiledsector.persistence.ShipSkillDataManager;
 import exiledsector.skills.AllocatedNode;
 import exiledsector.skills.InstalledHullMods;
@@ -95,7 +99,7 @@ public final class PhantomConflictWatch {
     private PhantomConflictWatch() {
     }
 
-    static Set<String> withoutLearnedConflicts(Set<String> phantomHullModIds, ShipVariantAPI variant) {
+    public static Set<String> withoutLearnedConflicts(Set<String> phantomHullModIds, ShipVariantAPI variant) {
         if (phantomHullModIds.isEmpty() || variant == null || LearnedPhantomConflicts.isEmpty()) {
             return phantomHullModIds;
         }
@@ -114,7 +118,7 @@ public final class PhantomConflictWatch {
                 hullModId -> InstalledHullMods.hasFixedHullModOfItsOwn(variant, hullModId));
     }
 
-    static void queueRevertsForBlocked(FleetMemberAPI member, Set<String> wantedPhantomHullModIds, Set<String> placeable,
+    public static void queueRevertsForBlocked(FleetMemberAPI member, Set<String> wantedPhantomHullModIds, Set<String> placeable,
                                        boolean playerTree) {
         if (!playerTree || member == null || placeable.size() == wantedPhantomHullModIds.size()) {
             return;
@@ -126,7 +130,7 @@ public final class PhantomConflictWatch {
         }
     }
 
-    static void queueRevertsForFixedConflicts(FleetMemberAPI member, ShipVariantAPI variant, List<AllocatedNode> allocatedNodes,
+    public static void queueRevertsForFixedConflicts(FleetMemberAPI member, ShipVariantAPI variant, List<AllocatedNode> allocatedNodes,
                                               boolean playerTree) {
         if (!playerTree || member == null || variant == null) {
             return;
@@ -147,7 +151,7 @@ public final class PhantomConflictWatch {
         return null;
     }
 
-    static void inspect(FleetMemberAPI member, ShipVariantAPI variant, Set<String> wantedPhantomHullModIds, boolean playerTree) {
+    public static void inspect(FleetMemberAPI member, ShipVariantAPI variant, Set<String> wantedPhantomHullModIds, boolean playerTree) {
         if (variant == null || wantedPhantomHullModIds.isEmpty()) {
             return;
         }

@@ -10,7 +10,7 @@ import com.fs.starfarer.api.ui.UIComponentAPI;
 import exiledsector.Easing;
 import exiledsector.effects.OpReserveParity;
 import exiledsector.i18n.Translation;
-import exiledsector.effects.PhantomConflictWatch;
+import exiledsector.effects.phantom.PhantomConflictWatch;
 import exiledsector.effects.ShipTreeSync;
 import exiledsector.items.Item;
 import exiledsector.items.custody.SocketCustody;

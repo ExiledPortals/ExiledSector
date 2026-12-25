@@ -1,8 +1,12 @@
-package exiledsector.effects;
+package exiledsector.skills.template;
 
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import com.fs.starfarer.api.combat.ShipHullSpecAPI;
+import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
+import com.fs.starfarer.api.loading.VariantSource;
+import exiledsector.effects.ShipTreeSync;
+import exiledsector.effects.SkillTreeHullMod;
 import exiledsector.items.Item;
 import exiledsector.items.ItemDefinitions;
 import exiledsector.items.ItemStore;
@@ -21,8 +25,6 @@ import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillTree;
 import exiledsector.skills.link.TreeLinks;
 import exiledsector.skills.progression.ShipLevelSystem;
-import exiledsector.skills.template.SkillTreeTemplate;
-import exiledsector.skills.template.TemplateStep;
 import exiledsector.testkit.RecordedKitMocks;
 import exiledsector.testkit.TestGame;
 import exiledsector.testkit.TestHullSpec;
@@ -46,6 +48,7 @@ import static exiledsector.skills.TestTrees.type;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -70,7 +73,7 @@ class TemplateLevelUpTest {
         small("third", "second");
         node("cargo", type("cargo_type", SkillTier.NOTABLE).tags(List.of(LogisticsNodes.TAG)).build(), "root");
 
-        member = ShipTreeSyncTest.mockMember("planned", true);
+        member = treeMember("planned");
         when(member.getHullSpec().getHullSize()).thenReturn(HullSize.FRIGATE);
         shipData = ShipSkillDataManager.get("planned");
         StartingRoots.choose(shipData, root);
@@ -274,5 +277,12 @@ class TemplateLevelUpTest {
         TreeLinks.playerFleetSynced();
         assertEquals(2, TemplateLevelUp.spendFreeAllocations(linkedShip));
         assertEquals(Set.of("root", "first", "second"), shipData.getAllocatedNodeIds());
+    }
+
+    private static FleetMemberAPI treeMember(String id) {
+        ShipVariantAPI variant = mock(ShipVariantAPI.class);
+        when(variant.hasHullMod(SkillTreeHullMod.ID)).thenReturn(true);
+        when(variant.getSource()).thenReturn(VariantSource.REFIT);
+        return TestMember.member(id).hullSpec(TestHullSpec.of(HullSize.FRIGATE)).variant(variant).build();
     }
 }

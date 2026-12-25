@@ -1,4 +1,4 @@
-package exiledsector.effects;
+package exiledsector.items.drop;
 
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
@@ -13,7 +13,6 @@ import com.fs.starfarer.api.impl.campaign.terrain.DebrisFieldTerrainPlugin;
 import com.fs.starfarer.api.util.Misc;
 import exiledsector.items.ItemUnlock;
 import exiledsector.items.crafting.material.MaterialItems;
-import exiledsector.items.drop.SalvageSiteDrops;
 import exiledsector.loot.DropOrigin;
 import exiledsector.loot.Loot;
 import exiledsector.loot.LootDelivery;

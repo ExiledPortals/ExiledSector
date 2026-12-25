@@ -1,4 +1,4 @@
-package exiledsector.effects;
+package exiledsector.effects.phantom;
 
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.combat.HullModEffect;
@@ -6,6 +6,7 @@ import com.fs.starfarer.api.combat.HullModFleetEffect;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.loading.HullModSpecAPI;
 import exiledsector.ExiledSector;
+import exiledsector.effects.SkillTreeHullMod;
 import exiledsector.skills.AllocatedNode;
 import exiledsector.skills.PhantomHullModStatus;
 import exiledsector.skills.ShipSkillData;

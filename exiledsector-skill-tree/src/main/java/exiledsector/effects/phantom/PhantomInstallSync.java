@@ -1,4 +1,4 @@
-package exiledsector.effects;
+package exiledsector.effects.phantom;
 
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import exiledsector.skills.InstalledHullMods;
@@ -6,12 +6,12 @@ import exiledsector.skills.InstalledHullMods;
 import java.util.ArrayList;
 import java.util.Set;
 
-final class PhantomInstallSync {
+public final class PhantomInstallSync {
 
     private PhantomInstallSync() {
     }
 
-    static boolean sync(Set<String> wantedHullModIds, ShipVariantAPI variant) {
+    public static boolean sync(Set<String> wantedHullModIds, ShipVariantAPI variant) {
         if (variant == null) return false;
 
         boolean changed = installWanted(wantedHullModIds, variant);

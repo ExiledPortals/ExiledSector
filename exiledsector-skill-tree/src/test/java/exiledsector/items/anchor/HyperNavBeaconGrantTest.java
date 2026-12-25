@@ -1,12 +1,10 @@
-package exiledsector.effects;
+package exiledsector.items.anchor;
 
 import com.fs.starfarer.api.campaign.CargoAPI;
 import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.campaign.SpecialItemData;
 import exiledsector.compat.RandomAssortmentCompat;
 import exiledsector.items.ItemData;
-import exiledsector.items.anchor.AnchorRows;
-import exiledsector.items.anchor.WormholeAnchorDefinitions;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillTree;

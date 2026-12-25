@@ -1,4 +1,4 @@
-package exiledsector.effects;
+package exiledsector.items.drop;
 
 import com.fs.starfarer.api.campaign.BattleAPI;
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
@@ -8,9 +8,8 @@ import com.fs.starfarer.api.campaign.InteractionDialogAPI;
 import com.fs.starfarer.api.campaign.InteractionDialogPlugin;
 import data.scripts.campaign.plugins.amemory.SotfAMemoryFEContext;
 import exiledsector.TestCsv;
-import exiledsector.items.drop.HullItemDropSetting;
+import exiledsector.effects.PlayerEngagement;
 import exiledsector.items.crafting.material.MaterialItems;
-import exiledsector.items.drop.CraftingDrops;
 import exiledsector.charts.content.ChartContent;
 import exiledsector.charts.loot.TestChartDrops;
 import exiledsector.charts.loot.ChartFleetFixtures;
@@ -40,7 +39,6 @@ import exiledsector.skills.SkillTree;
 import exiledsector.skills.SkillType;
 import exiledsector.loot.BattleLootRates;
 import exiledsector.loot.FleetFactions;
-import exiledsector.items.drop.FactionFleetDrops;
 import exiledsector.items.ItemData;
 import exiledsector.items.TestItemRows;
 import org.junit.jupiter.api.BeforeEach;

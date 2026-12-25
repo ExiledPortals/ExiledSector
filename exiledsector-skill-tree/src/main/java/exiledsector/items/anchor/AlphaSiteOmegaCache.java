@@ -1,4 +1,4 @@
-package exiledsector.effects;
+package exiledsector.items.anchor;
 
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.CargoAPI;
@@ -12,7 +12,6 @@ import com.fs.starfarer.api.util.Misc;
 import exiledsector.items.ItemData;
 import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemDefinitions;
-import exiledsector.items.anchor.WormholeAnchorDefinitions;
 import exiledsector.loot.DropOrigin;
 import exiledsector.loot.Loot;
 import exiledsector.loot.LootDelivery;

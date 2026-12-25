@@ -1,9 +1,13 @@
-package exiledsector.effects;
+package exiledsector.skills.template;
 
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import exiledsector.PlayerFleet;
+import exiledsector.effects.FighterBayOverflow;
+import exiledsector.effects.FluxReservationPreview;
+import exiledsector.effects.LogisticsDocking;
+import exiledsector.effects.PlayerShipFacts;
 import exiledsector.persistence.ShipSkillDataManager;
 import exiledsector.persistence.SkillTreeTemplateStore;
 import exiledsector.skills.AllocationCheck;
@@ -18,12 +22,6 @@ import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTree;
 import exiledsector.skills.progression.ShipLevelConfig;
 import exiledsector.skills.progression.SkillNodeOpCost;
-import exiledsector.skills.template.AutoAllocateRun;
-import exiledsector.skills.template.SkillTreeTemplate;
-import exiledsector.skills.template.StepVerdict;
-import exiledsector.skills.template.TemplateAnchors;
-import exiledsector.skills.template.TemplateBridge;
-import exiledsector.skills.template.TemplateStepRules;
 import exiledsector.skills.link.TreeLinks;
 import exiledsector.skills.unlock.NodeGates;
 
@@ -32,7 +30,7 @@ import java.util.Set;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.Supplier;
 
-final class TemplateLevelUp {
+public final class TemplateLevelUp {
 
     record TemplateRun(int allocated, int waitingForDock, int anchorsSocketed) {
         static final TemplateRun NONE = new TemplateRun(0, 0, 0);
@@ -45,11 +43,11 @@ final class TemplateLevelUp {
     private TemplateLevelUp() {
     }
 
-    static int spendFreeAllocations(FleetMemberAPI member) {
+    public static int spendFreeAllocations(FleetMemberAPI member) {
         return spendFreeAllocations(member, member.getVariant());
     }
 
-    static int spendFreeAllocations(FleetMemberAPI member, ShipVariantAPI variant) {
+    public static int spendFreeAllocations(FleetMemberAPI member, ShipVariantAPI variant) {
         ShipSkillData shipData = ShipSkillDataManager.find(member.getId());
         if (shipData == null || TreeLinks.runsLinkedTree(member.getId())) {
             return 0;

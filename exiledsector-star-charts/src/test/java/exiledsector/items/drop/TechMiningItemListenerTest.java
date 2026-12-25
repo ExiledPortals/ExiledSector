@@ -1,4 +1,4 @@
-package exiledsector.effects;
+package exiledsector.items.drop;
 
 import com.fs.starfarer.api.campaign.econ.Industry;
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;

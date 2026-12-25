@@ -1,9 +1,10 @@
-package exiledsector.effects;
+package exiledsector.effects.phantom;
 
 import com.fs.starfarer.api.combat.ShipHullSpecAPI;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import exiledsector.compat.MagicLibCompat;
+import exiledsector.effects.ShipTreeSync;
 import exiledsector.persistence.ShipSkillDataManager;
 import exiledsector.skills.AllocatedNode;
 import exiledsector.skills.InstalledHullMods;

@@ -9,6 +9,7 @@ import exiledsector.ModSettings;
 import exiledsector.OwnedVariants;
 import exiledsector.PlayerFleet;
 import exiledsector.VariantTags;
+import exiledsector.effects.phantom.PhantomInstallSync;
 import exiledsector.persistence.ShipRecords;
 import exiledsector.persistence.ShipSkillDataManager;
 import exiledsector.skills.ShipSkillData;
@@ -19,6 +20,7 @@ import exiledsector.skills.SkillTreeSetting;
 import exiledsector.skills.progression.ShipLevelSystem;
 import exiledsector.skills.skilleffect.Flagships;
 
+import exiledsector.skills.template.TemplateLevelUp;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;

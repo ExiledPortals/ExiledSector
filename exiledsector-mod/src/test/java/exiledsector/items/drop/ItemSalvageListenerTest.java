@@ -1,4 +1,4 @@
-package exiledsector.effects;
+package exiledsector.items.drop;
 
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
@@ -14,11 +14,9 @@ import com.fs.starfarer.api.util.Misc;
 import exiledsector.ProjectFiles;
 import exiledsector.TestCsv;
 import exiledsector.charts.loot.StarChartLootSource;
-import exiledsector.items.drop.SalvageSiteDrops;
 import exiledsector.loot.LootMultipliers;
 import exiledsector.charts.ChartIds;
 import exiledsector.items.anchor.AnchorJanusGate;
-import exiledsector.items.drop.CraftingDrops;
 import exiledsector.items.TestItemRows;
 import exiledsector.items.ItemData;
 import exiledsector.items.ItemUnlock;

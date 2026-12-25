@@ -3,7 +3,7 @@ package exiledsector.domain;
 import exiledsector.ExiledSector;
 import exiledsector.effects.ShipEffectSources;
 import exiledsector.effects.SkillTreeEffectSource;
-import exiledsector.effects.SkillTreeLootSource;
+import exiledsector.items.drop.SkillTreeLootSource;
 import exiledsector.items.ItemDefinition;
 import exiledsector.items.hull.SectionItemLootSource;
 import exiledsector.items.subroutine.Subroutine;

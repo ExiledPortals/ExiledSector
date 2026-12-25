@@ -1,4 +1,4 @@
-package exiledsector.effects;
+package exiledsector.items.anchor;
 
 import com.fs.starfarer.api.campaign.CargoAPI;
 import com.fs.starfarer.api.campaign.SectorAPI;
@@ -9,7 +9,6 @@ import com.fs.starfarer.api.impl.campaign.ids.Entities;
 import com.fs.starfarer.api.util.Misc;
 import exiledsector.ProjectFiles;
 import exiledsector.items.ItemData;
-import exiledsector.items.anchor.WormholeAnchorDefinitions;
 import exiledsector.skills.SkillTreeSetting;
 import exiledsector.skills.npc.build.RealSkillData;
 import org.json.CDL;

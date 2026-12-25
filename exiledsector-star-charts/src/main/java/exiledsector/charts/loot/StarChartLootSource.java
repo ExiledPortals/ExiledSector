@@ -20,7 +20,7 @@ import exiledsector.charts.anomaly.breach.EventHorizon;
 import exiledsector.charts.effect.ChartEliteShips;
 import exiledsector.charts.effect.ChartEnemyShipEffects;
 import exiledsector.charts.run.ChartRun;
-import exiledsector.effects.TechMiningItemListener;
+import exiledsector.items.drop.TechMiningItemListener;
 import exiledsector.items.ItemData;
 import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemTypes;

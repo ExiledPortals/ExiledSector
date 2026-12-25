@@ -1,4 +1,4 @@
-package exiledsector.effects;
+package exiledsector.items.drop;
 
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.CampaignClockAPI;
@@ -18,7 +18,6 @@ import exiledsector.items.ItemData;
 import exiledsector.items.ItemDefinitions;
 import exiledsector.items.TestItemRows;
 import exiledsector.items.anchor.WormholeAnchorDefinitions;
-import exiledsector.items.drop.HullItemDropSetting;
 import exiledsector.items.modifier.ItemRoll;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;

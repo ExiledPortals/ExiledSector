@@ -5,7 +5,7 @@ import com.fs.starfarer.api.campaign.LocationAPI;
 import com.fs.starfarer.api.campaign.SectorEntityToken;
 import com.fs.starfarer.api.impl.campaign.ids.Factions;
 import com.fs.starfarer.api.util.Misc;
-import exiledsector.effects.ItemSalvageListener;
+import exiledsector.items.drop.ItemSalvageListener;
 import org.lazywizard.console.Console;
 
 import java.util.Locale;

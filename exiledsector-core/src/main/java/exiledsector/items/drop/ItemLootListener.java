@@ -1,4 +1,4 @@
-package exiledsector.effects;
+package exiledsector.items.drop;
 
 import com.fs.starfarer.api.campaign.BaseCampaignEventListener;
 import com.fs.starfarer.api.campaign.BattleAPI;
@@ -12,6 +12,7 @@ import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import exiledsector.ExiledSector;
 import exiledsector.PlayerFleet;
 import exiledsector.compat.SecretsOfTheFrontierCompat;
+import exiledsector.effects.PlayerEngagement;
 import exiledsector.loot.BattleEngagement;
 import exiledsector.loot.BattleLoot;
 import exiledsector.loot.EncounterSalvage;
@@ -54,7 +55,7 @@ public class ItemLootListener extends BaseCampaignEventListener implements ShipR
         this.chartRandom = chartRandom;
     }
 
-    void holdLoot(PlayerEngagement engagement) {
+    public void holdLoot(PlayerEngagement engagement) {
         EngagementResultAPI engagementResult = engagement.result();
         if (engagementResult.getBattle() == null || SecretsOfTheFrontierCompat.inFlashbackEncounter()) {
             return;

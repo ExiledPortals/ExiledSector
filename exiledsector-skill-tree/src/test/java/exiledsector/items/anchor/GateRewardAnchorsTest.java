@@ -1,4 +1,4 @@
-package exiledsector.effects;
+package exiledsector.items.anchor;
 
 import com.fs.starfarer.api.campaign.BattleAPI;
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
@@ -13,8 +13,6 @@ import exiledsector.JanusDevice;
 import exiledsector.compat.NightcrossCompat;
 import exiledsector.items.ItemData;
 import exiledsector.items.ItemDefinitions;
-import exiledsector.items.anchor.AnchorRows;
-import exiledsector.items.anchor.WormholeAnchorDefinitions;
 import exiledsector.loot.BattleEngagement;
 import exiledsector.loot.BattleLoot;
 import exiledsector.skills.SkillNode;

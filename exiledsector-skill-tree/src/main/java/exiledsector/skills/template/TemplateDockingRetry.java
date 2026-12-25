@@ -1,4 +1,4 @@
-package exiledsector.effects;
+package exiledsector.skills.template;
 
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.campaign.PlayerMarketTransaction;
@@ -8,6 +8,8 @@ import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.util.Misc;
 import exiledsector.FleetMembers;
 import exiledsector.PlayerFleet;
+import exiledsector.effects.LogisticsDocking;
+import exiledsector.effects.ShipTreeSync;
 import exiledsector.i18n.I18n;
 import exiledsector.i18n.Translation;
 import exiledsector.skills.SkillTreeSetting;
