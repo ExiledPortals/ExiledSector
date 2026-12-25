@@ -78,6 +78,7 @@ A listed item may be raised again only when the code has changed so that its rea
 - The Revenant engram's weapon effect can go on missiles, where its flux cost part does nothing. Fine. Vigil's debuff doesn't stack, by design.
 - The Gate Hauler and Fullerene uniques have no drawback. Fine.
 - Old crew items keep their old names. Fine.
+- A Doctrine Archive can rewrite several nodes in its radius to the same node type; a lucky seed gives 3-4 of one node. Intended: each node picks from its own seeded order (`DoctrineRewriter.candidateOrder`), like a Timeless Jewel.
 
 ## Star Charts and the Atlas
 
