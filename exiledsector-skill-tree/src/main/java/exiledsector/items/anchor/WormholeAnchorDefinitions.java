@@ -4,6 +4,7 @@ import com.fs.starfarer.api.campaign.SectorAPI;
 import exiledsector.ExiledSector;
 import exiledsector.ModCsv;
 import exiledsector.data.CsvRows;
+import exiledsector.data.CsvTable;
 import exiledsector.items.ItemData;
 import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemDefinitions;
@@ -29,7 +30,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Random;
 import java.util.Set;
-import java.util.concurrent.atomic.AtomicReference;
 import java.util.regex.Pattern;
 
 public final class WormholeAnchorDefinitions {
@@ -51,10 +51,7 @@ public final class WormholeAnchorDefinitions {
     private static final Pattern HEX_COLOR = Pattern.compile("#[0-9A-Fa-f]{6}");
     private static final AnchorStyle DEFAULT_STYLE = new AnchorStyle(DEFAULT_COLOR, null);
     private static final Logger LOG = Logger.getLogger(WormholeAnchorDefinitions.class);
-    private static final AtomicReference<Map<String, AnchorTarget>> TARGETS_BY_ID = new AtomicReference<>(Map.of());
-    private static final AtomicReference<Map<String, AnchorStyle>> STYLES_BY_ID = new AtomicReference<>(Map.of());
-    private static final AtomicReference<Map<String, AnchorMarket>> MARKETS_BY_ID = new AtomicReference<>(Map.of());
-    private static final AtomicReference<Set<String>> STORY_ONLY_IDS = new AtomicReference<>(Set.of());
+    private static final CsvTable<Anchors> ANCHORS = new CsvTable<>(DATA_PATH, "id", LOG, Anchors.NONE, (csv, rows) -> parseAnchors(rows));
 
     public record AnchorTarget(String volume, String exitNodeId) {
     }
@@ -65,11 +62,17 @@ public final class WormholeAnchorDefinitions {
     public record AnchorMarket(float chance, int price) {
     }
 
+    private record Anchors(Map<String, AnchorTarget> targetsById, Map<String, AnchorStyle> stylesById, Map<String, AnchorMarket> marketsById,
+                           Set<String> storyOnlyIds) {
+
+        static final Anchors NONE = new Anchors(Map.of(), Map.of(), Map.of(), Set.of());
+    }
+
     private WormholeAnchorDefinitions() {
     }
 
     public static void load() {
-        ModCsv.load("id", DATA_PATH, LOG, WormholeAnchorDefinitions::register);
+        ANCHORS.load();
     }
 
     static ItemDefinition parseDefinition(JSONObject row) {
@@ -78,6 +81,10 @@ public final class WormholeAnchorDefinitions {
     }
 
     public static void register(JSONArray rows) throws JSONException {
+        ANCHORS.register(rows);
+    }
+
+    private static Anchors parseAnchors(JSONArray rows) throws JSONException {
         List<ItemDefinition> definitions = new ArrayList<>();
         Map<String, AnchorTarget> targets = new LinkedHashMap<>();
         Map<String, AnchorStyle> styles = new LinkedHashMap<>();
@@ -121,11 +128,9 @@ public final class WormholeAnchorDefinitions {
             }
         });
         ItemDefinitions.registerOwnType(ItemType.WORMHOLE_ANCHOR, definitions);
-        TARGETS_BY_ID.set(Collections.unmodifiableMap(targets));
-        STYLES_BY_ID.set(Collections.unmodifiableMap(styles));
-        MARKETS_BY_ID.set(Collections.unmodifiableMap(markets));
-        STORY_ONLY_IDS.set(Collections.unmodifiableSet(storyOnlyIds));
         FactionFleetDrops.register(ItemType.WORMHOLE_ANCHOR, dropSources);
+        return new Anchors(Collections.unmodifiableMap(targets), Collections.unmodifiableMap(styles), Collections.unmodifiableMap(markets),
+                Collections.unmodifiableSet(storyOnlyIds));
     }
 
     static AnchorStyle style(String definitionId, String colorText, String crestFactionId) {
@@ -148,7 +153,7 @@ public final class WormholeAnchorDefinitions {
     }
 
     public static AnchorStyle style(String definitionId) {
-        AnchorStyle style = definitionId == null ? null : STYLES_BY_ID.get().get(ItemIdAliases.currentId(definitionId));
+        AnchorStyle style = definitionId == null ? null : ANCHORS.get().stylesById().get(ItemIdAliases.currentId(definitionId));
         return style == null ? DEFAULT_STYLE : style;
     }
 
@@ -185,16 +190,16 @@ public final class WormholeAnchorDefinitions {
     }
 
     public static boolean storyOnly(String definitionId) {
-        return definitionId != null && STORY_ONLY_IDS.get().contains(ItemIdAliases.currentId(definitionId));
+        return definitionId != null && ANCHORS.get().storyOnlyIds().contains(ItemIdAliases.currentId(definitionId));
     }
 
     public static AnchorMarket market(String definitionId) {
-        return definitionId == null ? null : MARKETS_BY_ID.get().get(ItemIdAliases.currentId(definitionId));
+        return definitionId == null ? null : ANCHORS.get().marketsById().get(ItemIdAliases.currentId(definitionId));
     }
 
     public static List<ItemDefinition> rollMarketStock(String factionId, float chanceMult, Random random) {
         List<ItemDefinition> stocked = new ArrayList<>();
-        for (Map.Entry<String, AnchorMarket> entry : MARKETS_BY_ID.get().entrySet()) {
+        for (Map.Entry<String, AnchorMarket> entry : ANCHORS.get().marketsById().entrySet()) {
             FactionFleetDrops.Source source = FactionFleetDrops.source(entry.getKey());
             ItemDefinition definition = ItemDefinitions.get(entry.getKey());
             float chance = entry.getValue().chance() * chanceMult;
@@ -208,7 +213,7 @@ public final class WormholeAnchorDefinitions {
 
     public static List<ItemDefinition> factionAnchors(String factionId) {
         List<ItemDefinition> anchors = new ArrayList<>();
-        for (String definitionId : TARGETS_BY_ID.get().keySet()) {
+        for (String definitionId : ANCHORS.get().targetsById().keySet()) {
             FactionFleetDrops.Source source = FactionFleetDrops.source(definitionId);
             ItemDefinition definition = ItemDefinitions.get(definitionId);
             if (definition != null && source != null && !source.anyFaction() && source.dropsFrom(factionId)) {
@@ -224,7 +229,7 @@ public final class WormholeAnchorDefinitions {
     }
 
     public static String definitionIdFor(String volume) {
-        for (Map.Entry<String, AnchorTarget> target : TARGETS_BY_ID.get().entrySet()) {
+        for (Map.Entry<String, AnchorTarget> target : ANCHORS.get().targetsById().entrySet()) {
             if (target.getValue().volume().equals(volume)) {
                 return target.getKey();
             }
@@ -241,7 +246,7 @@ public final class WormholeAnchorDefinitions {
     }
 
     public static AnchorTarget target(String definitionId) {
-        return definitionId == null ? null : TARGETS_BY_ID.get().get(ItemIdAliases.currentId(definitionId));
+        return definitionId == null ? null : ANCHORS.get().targetsById().get(ItemIdAliases.currentId(definitionId));
     }
 
     public static String volume(String definitionId) {

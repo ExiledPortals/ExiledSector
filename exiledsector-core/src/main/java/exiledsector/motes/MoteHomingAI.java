@@ -40,13 +40,9 @@ public final class MoteHomingAI implements MissileAIPlugin, GuidedMissileAI {
 
     @Override
     public void setTarget(CombatEntityAPI target) {
-        if (target == null || target instanceof ShipAPI ship && isHostileShip(mote.getSource(), ship)) {
+        if (target == null || target instanceof ShipAPI ship && mote.getSource() != null && CombatQueries.isHostileShip(mote.getSource(), ship)) {
             this.target = target;
         }
-    }
-
-    static boolean isHostileShip(ShipAPI source, ShipAPI candidate) {
-        return source != null && !candidate.isFighter() && CombatQueries.isHostile(source, candidate);
     }
 
     @Override
@@ -73,7 +69,7 @@ public final class MoteHomingAI implements MissileAIPlugin, GuidedMissileAI {
             }
             secondsUntilRetargetScan = RETARGET_SCAN_SECONDS;
             target = CombatQueries.nearestShip(mote.getLocation(), RETARGET_RANGE,
-                    candidate -> isHostileShip(source, candidate) && isValidTarget(engine, candidate));
+                    candidate -> CombatQueries.isHostileShip(source, candidate) && isValidTarget(engine, candidate));
             if (target == null) {
                 return;
             }
