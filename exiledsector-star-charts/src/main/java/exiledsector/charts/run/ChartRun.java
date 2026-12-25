@@ -15,10 +15,12 @@ import exiledsector.charts.layout.ChartLayout;
 import exiledsector.data.TextCodec;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
+import java.util.Set;
 import java.util.regex.Pattern;
 
 public final class ChartRun {
@@ -59,6 +61,8 @@ public final class ChartRun {
     private String anomalyStates;
     private transient Map<String, String> parsedAnomalyStates;
     private transient int closeStepsDone;
+    private transient Set<String> failedCloseSteps;
+    private transient int closeRetries;
 
     public ChartRun(String runId, String originLocationId, float originX, float originY, int entriesAllowed) {
         this.runId = runId;
@@ -406,7 +410,29 @@ public final class ChartRun {
         closeStepsDone++;
     }
 
-    public void restartCloseSteps() {
+    public void retryClose() {
         closeStepsDone = 0;
+        closeRetries++;
+    }
+
+    public int closeRetries() {
+        return closeRetries;
+    }
+
+    public boolean recordCloseStepFailed(String stepName) {
+        if (failedCloseSteps == null) {
+            failedCloseSteps = new HashSet<>();
+        }
+        return failedCloseSteps.add(stepName);
+    }
+
+    public void recordCloseStepSucceeded(String stepName) {
+        if (failedCloseSteps != null) {
+            failedCloseSteps.remove(stepName);
+        }
+    }
+
+    public Set<String> failedCloseSteps() {
+        return failedCloseSteps == null ? Set.of() : Set.copyOf(failedCloseSteps);
     }
 }

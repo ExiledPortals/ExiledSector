@@ -209,7 +209,7 @@ class ChartRunEffectsTest {
 
         ChartLoadSweep.liftEffectsOutsideSystem(sector);
         assertFalse(sensorRange.getMultBonus(ChartIds.SENSOR_MOD_ID) == null, "the load sweep keeps the penalty of a closing run");
-        new ChartRunScript().watch(sector, run);
+        new ChartRunScript().watch(sector, run, 0f);
         assertEquals(0.5f, sensorRange.getMultBonus(ChartIds.SENSOR_MOD_ID).getValue(), 0.0001f);
         verify(stats, never()).removeTemporaryMod(ChartIds.SENSOR_MOD_ID);
 

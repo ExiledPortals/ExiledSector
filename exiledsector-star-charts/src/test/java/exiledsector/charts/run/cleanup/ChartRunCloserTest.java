@@ -353,20 +353,36 @@ class ChartRunCloserTest {
         verify(systemFleet).despawn(FleetDespawnReason.PLAYER_FAR_AWAY, null);
         verify(system).removeEntity(star);
         verify(sector).removeStarSystemNextFrame(system);
-        assertNull(ChartRuns.currentOrNull());
+        assertSame(run, ChartRuns.currentOrNull());
     }
 
     @Test
-    void aCloseWithAFailedStepRunsEveryStepAgainWhenRetried() {
+    void aCloseWithAFailedStepKeepsTheRunRecordAndARetryRunsOnlyTheFailedStepsBeforeDeletingIt() {
         doThrow(new IllegalStateException("engine changed")).doNothing().when(systemFleet).despawn(FleetDespawnReason.PLAYER_FAR_AWAY, null);
 
         assertEquals(1, ChartRunCloser.close(sector, run));
-        assertEquals(0, ChartRunCloser.close(sector, run));
+        assertSame(run, ChartRuns.currentOrNull());
         assertEquals(0, ChartRunCloser.close(sector, run));
 
+        assertNull(ChartRuns.currentOrNull());
         verify(systemFleet, times(2)).despawn(FleetDespawnReason.PLAYER_FAR_AWAY, null);
-        verify(sector, times(2)).removeStarSystemNextFrame(system);
+        verify(sector, times(1)).removeStarSystemNextFrame(system);
+        verify(playerFleet, times(1)).setInteractionTarget(null);
     }
+
+    @Test
+    void aStepThatNeverSucceedsStopsHoldingTheRunRecordAfterTheLastRetry() {
+        doThrow(new IllegalStateException("engine changed")).when(systemFleet).despawn(FleetDespawnReason.PLAYER_FAR_AWAY, null);
+
+        for (int attempt = 0; attempt <= ChartRunCloser.MAX_CLOSE_RETRIES; attempt++) {
+            assertSame(run, ChartRuns.currentOrNull());
+            assertEquals(1, ChartRunCloser.close(sector, run));
+        }
+
+        assertNull(ChartRuns.currentOrNull());
+        verify(systemFleet, times(ChartRunCloser.MAX_CLOSE_RETRIES + 1)).despawn(FleetDespawnReason.PLAYER_FAR_AWAY, null);
+    }
+
     @Test
     void aSystemAlreadyRemovedFromTheSectorIsNotRemovedAgain() {
         when(sector.getStarSystems()).thenReturn(List.of(realSystem));

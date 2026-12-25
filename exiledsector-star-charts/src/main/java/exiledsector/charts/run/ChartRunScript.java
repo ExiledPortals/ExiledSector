@@ -27,12 +27,14 @@ public class ChartRunScript implements EveryFrameScript {
 
     static final float OBJECTIVE_CHECK_SECONDS = 1f;
     static final long CLOSE_BUDGET_NANOS = 2_000_000L;
+    static final float CLOSE_RETRY_SECONDS = 5f;
 
     private final FirstFailureLog failures = FirstFailureLog.errors(Logger.getLogger(ChartRunScript.class));
     private String cachedRunId;
     private StarSystemAPI cachedSystem;
     private boolean closeArmed;
     private final TickTimer objectiveCheckTimer = new TickTimer(OBJECTIVE_CHECK_SECONDS);
+    private final TickTimer closeRetryTimer = new TickTimer(CLOSE_RETRY_SECONDS);
     private boolean effectsApplied;
     private transient ChartGenContext appliedContext;
     private transient Boolean stationModeInside;
@@ -66,7 +68,7 @@ public class ChartRunScript implements EveryFrameScript {
         }
         try {
             SectorAPI sector = Global.getSector();
-            watch(sector, run);
+            watch(sector, run, amount);
             checkObjective(sector, run, systemFor(sector, run), amount);
         } catch (RuntimeException | LinkageError e) {
             failures.report(ExiledSector.LOG_PREFIX + "The Star Chart watchdog failed; the run will be checked again next frame", e);
@@ -99,7 +101,7 @@ public class ChartRunScript implements EveryFrameScript {
         }
     }
 
-    void watch(SectorAPI sector, ChartRun run) {
+    void watch(SectorAPI sector, ChartRun run, float amount) {
         CampaignFleetAPI playerFleet = sector.getPlayerFleet();
         if (playerFleet == null || playerFleet.getContainingLocation() == null) {
             return;
@@ -146,29 +148,39 @@ public class ChartRunScript implements EveryFrameScript {
                     }
                 }
             }
-            case CLOSING -> closeWhenClear(sector, run, inside);
+            case CLOSING -> closeWhenClear(sector, run, inside, amount);
             default -> {
             }
         }
     }
 
-    private void closeWhenClear(SectorAPI sector, ChartRun run, boolean inside) {
+    private void closeWhenClear(SectorAPI sector, ChartRun run, boolean inside, float amount) {
         if (inside || sector.getCampaignUI() != null && !CampaignScreen.isClear(sector.getCampaignUI())) {
             closeArmed = false;
             return;
         }
         if (closing == null) {
-            if (!closeArmed) {
-                closeArmed = true;
+            if (!readyToClose(run, amount)) {
                 return;
             }
-            closeArmed = false;
             ChartObjectives.reconcileBeforeClosing(sector, run);
             closing = ChartRunCloser.beginClosing(sector, run);
         }
         if (closing.advance(System::nanoTime, CLOSE_BUDGET_NANOS)) {
             forget();
         }
+    }
+
+    private boolean readyToClose(ChartRun run, float amount) {
+        if (!run.failedCloseSteps().isEmpty()) {
+            return closeRetryTimer.advance(amount);
+        }
+        if (!closeArmed) {
+            closeArmed = true;
+            return false;
+        }
+        closeArmed = false;
+        return true;
     }
 
     private StarSystemAPI systemFor(SectorAPI sector, ChartRun run) {
