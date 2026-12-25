@@ -1,6 +1,15 @@
 package exiledsector.charts.officer.turn;
 
+import com.fs.starfarer.api.campaign.CampaignFleetAPI;
+import com.fs.starfarer.api.fleet.FleetMemberAPI;
+import exiledsector.charts.ChartIds;
 import exiledsector.charts.atlas.AtlasCell;
+import exiledsector.charts.atlas.AtlasRunNode;
+import exiledsector.charts.content.ChartContent;
+import exiledsector.charts.officer.OfficerFleets;
+import exiledsector.charts.run.ChartRun;
+import exiledsector.testkit.TestFleet;
+import exiledsector.testkit.TestMember;
 import exiledsector.charts.atlas.AtlasGenerator;
 import exiledsector.charts.atlas.AtlasRegion;
 import exiledsector.charts.atlas.AtlasRules;
@@ -14,6 +23,7 @@ import exiledsector.charts.officer.OfficerRolls;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -68,6 +78,30 @@ class OfficerTurnsTest {
         assertEquals(result, OfficerTurns.lastTurn(state));
         assertTrue(state.officer(recordId).hasFled());
         assertTrue(state.officer(recordId).lastChance());
+    }
+
+    private static CampaignFleetAPI officerFleet(int recordId, String flagshipId, String... memberIds) {
+        FleetMemberAPI[] members = Arrays.stream(memberIds).map(memberId -> TestMember.member(memberId).build()).toArray(FleetMemberAPI[]::new);
+        CampaignFleetAPI fleet = TestFleet.of(members);
+        fleet.getMemoryWithoutUpdate().set(OfficerFleets.RECORD_MEMORY_KEY, recordId);
+        fleet.getMemoryWithoutUpdate().set(OfficerFleets.FLAGSHIP_MEMORY_KEY, flagshipId);
+        return fleet;
+    }
+
+    @Test
+    void onlyAnOfficerWhoseFlagshipStillFliesAndWasNotBeatenInTheRunWinsALostBattle() {
+        ChartRun run = new ChartRun("victoryRun", ChartIds.HYPERSPACE_LOCATION_ID, 0f, 0f, 1);
+        run.recordContent(new ChartContent(7, "hegemony", "boss", 4, 6));
+        run.recordAtlasNode(new AtlasRunNode(1L, "hegemony", List.of(), List.of()).withAnomalyData(AtlasOfficer.RUN_DATA_KEY, "6"));
+        CampaignFleetAPI flagshipLost = officerFleet(5, "flagship5", "escort5");
+        CampaignFleetAPI flagshipFlying = officerFleet(6, "flagship6", "flagship6", "escort6");
+
+        assertNull(OfficerTurns.victoriousOfficerIn(List.of(flagshipLost), run));
+        assertEquals(6, OfficerTurns.victoriousOfficerIn(List.of(flagshipLost, flagshipFlying), run));
+
+        run.markObjectiveComplete();
+
+        assertNull(OfficerTurns.victoriousOfficerIn(List.of(flagshipLost, flagshipFlying), run));
     }
 
     @Test

@@ -4,7 +4,9 @@ import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.BattleAPI;
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.campaign.SectorAPI;
+import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import exiledsector.ExiledSector;
+import exiledsector.FleetMembers;
 import exiledsector.charts.atlas.AtlasCell;
 import exiledsector.charts.atlas.AtlasGenerator;
 import exiledsector.charts.atlas.AtlasReach;
@@ -25,6 +27,7 @@ import exiledsector.charts.run.ChartRuns;
 import org.apache.log4j.Logger;
 
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.concurrent.CopyOnWriteArrayList;
@@ -65,7 +68,7 @@ public final class OfficerTurns {
         if (run == null || run.anomalyState(VICTORY_STATE_KEY) != null) {
             return;
         }
-        Integer officerRecordId = officerIn(battle.getNonPlayerSideSnapshot());
+        Integer officerRecordId = victoriousOfficerIn(battle.getNonPlayerSideSnapshot(), run);
         if (officerRecordId == null) {
             return;
         }
@@ -82,17 +85,27 @@ public final class OfficerTurns {
         }
     }
 
-    private static Integer officerIn(List<CampaignFleetAPI> fleets) {
+    static Integer victoriousOfficerIn(List<CampaignFleetAPI> fleets, ChartRun run) {
         if (fleets == null) {
             return null;
         }
         for (CampaignFleetAPI fleet : fleets) {
-            Object recordId = fleet.getMemoryWithoutUpdate().get(OfficerFleets.RECORD_MEMORY_KEY);
-            if (recordId instanceof Number number) {
+            MemoryAPI fleetMemory = fleet.getMemoryWithoutUpdate();
+            if (fleetMemory.get(OfficerFleets.RECORD_MEMORY_KEY) instanceof Number number && flagshipStillFlies(fleet, fleetMemory)
+                    && !beatenInRun(run, number.intValue())) {
                 return number.intValue();
             }
         }
         return null;
+    }
+
+    private static boolean flagshipStillFlies(CampaignFleetAPI fleet, MemoryAPI fleetMemory) {
+        String flagshipId = fleetMemory.getString(OfficerFleets.FLAGSHIP_MEMORY_KEY);
+        return flagshipId == null || FleetMembers.withId(fleet, flagshipId) != null;
+    }
+
+    private static boolean beatenInRun(ChartRun run, int officerRecordId) {
+        return run.isObjectiveComplete() && Objects.equals(OfficerFleets.recordIdOf(run.atlasNode()), officerRecordId);
     }
 
     public static TurnResult take(AtlasGenerator generator, AtlasState state, TurnCause cause, TerritoryContext context) {
