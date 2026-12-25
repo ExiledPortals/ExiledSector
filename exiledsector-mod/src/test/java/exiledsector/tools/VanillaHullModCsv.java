@@ -3,7 +3,7 @@ package exiledsector.tools;
 import com.fs.starfarer.api.SettingsAPI;
 import com.fs.starfarer.api.combat.HullModEffect;
 import com.fs.starfarer.api.loading.HullModSpecAPI;
-import exiledsector.skills.npc.combat.VanillaCombatData;
+import exiledsector.testkit.paper.VanillaCombatData;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;

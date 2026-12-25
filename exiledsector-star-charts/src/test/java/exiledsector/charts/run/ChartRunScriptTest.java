@@ -9,7 +9,7 @@ import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.campaign.StarSystemAPI;
 import com.fs.starfarer.api.characters.AbilityPlugin;
 import com.fs.starfarer.api.impl.campaign.ids.Abilities;
-import exiledsector.charts.FakeCampaignUiData;
+import exiledsector.testkit.FakeCampaignUiData;
 import exiledsector.charts.ChartIds;
 import exiledsector.testkit.RecordedKitMocks;
 import exiledsector.testkit.TestGame;

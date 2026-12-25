@@ -2,7 +2,7 @@ package exiledsector.effects;
 
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.combat.ShipHullSpecAPI;
-import exiledsector.npc.combat.PaperShip;
+import exiledsector.testkit.paper.PaperShip;
 import exiledsector.skills.npc.level.NpcBuildQuality;
 import exiledsector.skills.npc.modpool.GameContent;
 import exiledsector.skills.npc.ship.NpcFastHulls;

@@ -1,6 +1,6 @@
 package exiledsector.effects;
 
-import exiledsector.npc.combat.PaperWeapon;
+import exiledsector.testkit.paper.PaperWeapon;
 import exiledsector.skills.SkillTier;
 import exiledsector.skills.npc.identity.NpcWeaponFamily;
 import exiledsector.skills.npc.role.NpcRole;

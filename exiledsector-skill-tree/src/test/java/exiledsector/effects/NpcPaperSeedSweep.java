@@ -1,7 +1,7 @@
 package exiledsector.effects;
 
-import exiledsector.npc.combat.PaperFleets;
-import exiledsector.npc.combat.PaperShip;
+import exiledsector.testkit.paper.PaperFleets;
+import exiledsector.testkit.paper.PaperShip;
 import exiledsector.skills.npc.level.NpcBuildQuality;
 
 import java.util.ArrayList;

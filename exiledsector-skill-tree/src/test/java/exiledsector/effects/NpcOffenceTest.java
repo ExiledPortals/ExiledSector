@@ -1,12 +1,12 @@
 package exiledsector.effects;
 
-import exiledsector.npc.combat.PaperAim;
-import exiledsector.npc.combat.PaperDamageType;
-import exiledsector.npc.combat.PaperHullSize;
-import exiledsector.npc.combat.PaperShip;
-import exiledsector.npc.combat.PaperWeapon;
-import exiledsector.npc.combat.PaperWeaponType;
-import exiledsector.npc.combat.PaperWing;
+import exiledsector.testkit.paper.PaperAim;
+import exiledsector.testkit.paper.PaperDamageType;
+import exiledsector.testkit.paper.PaperHullSize;
+import exiledsector.testkit.paper.PaperShip;
+import exiledsector.testkit.paper.PaperWeapon;
+import exiledsector.testkit.paper.PaperWeaponType;
+import exiledsector.testkit.paper.PaperWing;
 import exiledsector.skills.npc.identity.NpcWeaponFamily;
 import org.junit.jupiter.api.Test;
 

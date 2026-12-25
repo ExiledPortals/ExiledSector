@@ -1,7 +1,7 @@
 package exiledsector.charts.layout;
 
 import com.fs.starfarer.api.campaign.PlanetAPI;
-import exiledsector.charts.FakeSystem;
+import exiledsector.testkit.FakeSystem;
 import org.junit.jupiter.api.Test;
 
 import java.util.Random;

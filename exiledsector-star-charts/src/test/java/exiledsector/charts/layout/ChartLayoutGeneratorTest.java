@@ -17,7 +17,7 @@ import com.fs.starfarer.api.impl.campaign.procgen.ProcgenUsedNames;
 import com.fs.starfarer.api.impl.campaign.procgen.StarSystemGenerator.StarSystemType;
 import exiledsector.Seeds;
 import exiledsector.charts.ChartTables;
-import exiledsector.charts.FakeSystem;
+import exiledsector.testkit.FakeSystem;
 import exiledsector.charts.ChartIds;
 import exiledsector.charts.anomaly.ChartAnomalies;
 import exiledsector.charts.generation.ChartSystemFactory;

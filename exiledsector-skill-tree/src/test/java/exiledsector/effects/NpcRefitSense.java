@@ -1,10 +1,10 @@
 package exiledsector.effects;
 
-import exiledsector.npc.combat.PaperDamageType;
-import exiledsector.npc.combat.PaperShip;
-import exiledsector.npc.combat.PaperSideTally;
-import exiledsector.npc.combat.PaperWeapon;
-import exiledsector.npc.combat.PaperWeaponType;
+import exiledsector.testkit.paper.PaperDamageType;
+import exiledsector.testkit.paper.PaperShip;
+import exiledsector.testkit.paper.PaperSideTally;
+import exiledsector.testkit.paper.PaperWeapon;
+import exiledsector.testkit.paper.PaperWeaponType;
 
 import java.io.Serializable;
 import java.util.ArrayList;

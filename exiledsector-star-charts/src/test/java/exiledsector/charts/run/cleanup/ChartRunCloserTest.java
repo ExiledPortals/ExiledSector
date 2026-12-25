@@ -25,7 +25,7 @@ import com.fs.starfarer.api.characters.OfficerDataAPI;
 import com.fs.starfarer.api.characters.PersonAPI;
 import com.fs.starfarer.api.impl.campaign.enc.StrandedGiveTJScript;
 import com.fs.starfarer.api.impl.campaign.intel.misc.SalvorsTallyIntel;
-import exiledsector.charts.FakeCampaignUiData;
+import exiledsector.testkit.FakeCampaignUiData;
 import exiledsector.charts.content.ChartContent;
 import exiledsector.charts.ChartIds;
 import exiledsector.charts.run.ChartRun;

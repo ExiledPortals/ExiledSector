@@ -1,8 +1,8 @@
 package exiledsector.effects;
 
-import exiledsector.npc.combat.PaperWeapon;
-import exiledsector.npc.combat.PaperWeaponType;
-import exiledsector.npc.combat.PaperWing;
+import exiledsector.testkit.paper.PaperWeapon;
+import exiledsector.testkit.paper.PaperWeaponType;
+import exiledsector.testkit.paper.PaperWing;
 import exiledsector.skills.npc.identity.NpcWeaponFamily;
 
 final class NpcOffence {

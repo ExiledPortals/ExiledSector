@@ -1,6 +1,6 @@
 package exiledsector.effects;
 
-import exiledsector.skills.npc.combat.VanillaCombatData;
+import exiledsector.testkit.paper.VanillaCombatData;
 import exiledsector.skills.npc.modpool.GameContent;
 import exiledsector.skills.npc.weapon.VanillaWeaponData;
 import org.json.JSONArray;
