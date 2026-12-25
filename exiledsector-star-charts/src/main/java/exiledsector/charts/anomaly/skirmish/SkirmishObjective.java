@@ -20,6 +20,7 @@ import java.util.List;
 
 public final class SkirmishObjective {
 
+    static final String BEATEN_FLAGSHIP_MEMORY_KEY = "$exiledSector_skirmishFlagshipBeatenByPlayer";
     private static final Logger LOG = Logger.getLogger(SkirmishObjective.class);
 
     private SkirmishObjective() {
@@ -42,6 +43,18 @@ public final class SkirmishObjective {
         return SkirmishProgress.NONE;
     }
 
+    public static void fellInWonEngagement(ChartRun run, CampaignFleetAPI sourceFleet, List<FleetMemberAPI> lostMembers) {
+        SkirmishFlagships flagships = SkirmishFlagships.of(run);
+        if (flagships == null || sourceFleet == null || lostMembers == null) {
+            return;
+        }
+        for (SkirmishFlagship flagship : flagships.standing()) {
+            if (flagship.flies(sourceFleet) && lostMembers.stream().anyMatch(member -> flagship.flagshipId().equals(member.getId()))) {
+                sourceFleet.getMemoryWithoutUpdate().set(BEATEN_FLAGSHIP_MEMORY_KEY, flagship.flagshipId());
+            }
+        }
+    }
+
     public static SkirmishProgress fleetGone(SectorAPI sector, ChartRun run, CampaignFleetAPI fleet, boolean inPlayerBattle) {
         SkirmishFlagships flagships = SkirmishFlagships.of(run);
         if (flagships == null) {
@@ -49,7 +62,8 @@ public final class SkirmishObjective {
         }
         for (SkirmishFlagship flagship : flagships.standing()) {
             if (flagship.flies(fleet)) {
-                return fell(sector, run, flagship, inPlayerBattle ? FlagshipFall.BEATEN_BY_PLAYER : FlagshipFall.LOST_TO_RIVAL);
+                boolean beatenByPlayer = inPlayerBattle || beatenByPlayerEarlier(fleet, flagship);
+                return fell(sector, run, flagship, beatenByPlayer ? FlagshipFall.BEATEN_BY_PLAYER : FlagshipFall.LOST_TO_RIVAL);
             }
         }
         return SkirmishProgress.NONE;
@@ -62,11 +76,17 @@ public final class SkirmishObjective {
         }
         SkirmishProgress progress = SkirmishProgress.NONE;
         for (SkirmishFlagship flagship : flagships.standing()) {
-            if (!stillFlies(system, flagship)) {
-                progress = progress.then(fell(sector, run, flagship, FlagshipFall.LOST_TO_RIVAL));
+            CampaignFleetAPI carrier = carrierOf(system, flagship);
+            if (!stillFlies(carrier, flagship)) {
+                FlagshipFall how = beatenByPlayerEarlier(carrier, flagship) ? FlagshipFall.BEATEN_BY_PLAYER : FlagshipFall.LOST_TO_RIVAL;
+                progress = progress.then(fell(sector, run, flagship, how));
             }
         }
         return progress;
+    }
+
+    private static boolean beatenByPlayerEarlier(CampaignFleetAPI fleet, SkirmishFlagship flagship) {
+        return fleet != null && flagship.flagshipId().equals(fleet.getMemoryWithoutUpdate().getString(BEATEN_FLAGSHIP_MEMORY_KEY));
     }
 
     private static SkirmishProgress fell(SectorAPI sector, ChartRun run, SkirmishFlagship flagship, FlagshipFall how) {
@@ -111,13 +131,24 @@ public final class SkirmishObjective {
         }
     }
 
-    private static boolean stillFlies(StarSystemAPI system, SkirmishFlagship flagship) {
+    private static CampaignFleetAPI carrierOf(StarSystemAPI system, SkirmishFlagship flagship) {
+        CampaignFleetAPI carrier = null;
         for (CampaignFleetAPI fleet : system.getFleets()) {
-            if (flagship.flies(fleet) && !fleet.isDespawning() && !fleet.isEmpty()) {
-                return fleet.getFleetData() == null || fleet.getFleetData().getMembersListCopy().stream()
-                        .anyMatch(member -> flagship.flagshipId().equals(member.getId()));
+            if (flagship.flies(fleet)) {
+                carrier = fleet;
+                if (!fleet.isDespawning() && !fleet.isEmpty()) {
+                    return fleet;
+                }
             }
         }
-        return false;
+        return carrier;
+    }
+
+    private static boolean stillFlies(CampaignFleetAPI carrier, SkirmishFlagship flagship) {
+        if (carrier == null || carrier.isDespawning() || carrier.isEmpty()) {
+            return false;
+        }
+        return carrier.getFleetData() == null || carrier.getFleetData().getMembersListCopy().stream()
+                .anyMatch(member -> flagship.flagshipId().equals(member.getId()));
     }
 }

@@ -23,32 +23,40 @@ public final class BossDefeatLootSource implements LootSource {
     public static final BossDefeatLootSource INSTANCE = new BossDefeatLootSource();
     private static final Logger LOG = Logger.getLogger(BossDefeatLootSource.class);
 
-    private static final class FallenInWonEngagements {
+    private static final class FallenInBattle {
         private final Map<CampaignFleetAPI, List<FleetMemberAPI>> lostBySourceFleet = new LinkedHashMap<>();
+
+        void add(BattleEngagement engagement) {
+            engagement.lostEnemiesBySourceFleet().forEach((sourceFleet, members) ->
+                    lostBySourceFleet.computeIfAbsent(sourceFleet, fleet -> new ArrayList<>()).addAll(members));
+        }
     }
 
     private BossDefeatLootSource() {
     }
 
-    private FallenInWonEngagements fallenInWonEngagements(BattleLoot battle) {
-        return battle.state(this, FallenInWonEngagements::new);
+    private FallenInBattle fallenInBattle(BattleLoot battle) {
+        return battle.state(this, FallenInBattle::new);
     }
 
     @Override
     public void recordEngagement(BattleLoot battle, BattleEngagement engagement) {
-        Map<CampaignFleetAPI, List<FleetMemberAPI>> lostBySourceFleet = fallenInWonEngagements(battle).lostBySourceFleet;
-        engagement.lostEnemiesBySourceFleet().forEach((sourceFleet, members) ->
-                lostBySourceFleet.computeIfAbsent(sourceFleet, fleet -> new ArrayList<>()).addAll(members));
+        fallenInBattle(battle).add(engagement);
+        engagement.lostEnemiesBySourceFleet().forEach((sourceFleet, members) -> {
+            try {
+                ChartObjectives.fellInWonEngagement(sourceFleet, members);
+            } catch (RuntimeException | LinkageError e) {
+                LOG.error(ExiledSector.LOG_PREFIX + "Marking a Faction Skirmish flagship the player destroyed failed", e);
+            }
+        });
     }
 
     @Override
     public void engagementLost(BattleLoot battle, BattleEngagement engagement) {
-        Map<CampaignFleetAPI, List<FleetMemberAPI>> lostInBattle = new LinkedHashMap<>();
-        fallenInWonEngagements(battle).lostBySourceFleet.forEach((sourceFleet, members) -> lostInBattle.put(sourceFleet, new ArrayList<>(members)));
-        engagement.lostEnemiesBySourceFleet().forEach((sourceFleet, members) ->
-                lostInBattle.computeIfAbsent(sourceFleet, fleet -> new ArrayList<>()).addAll(members));
+        FallenInBattle fallen = fallenInBattle(battle);
+        fallen.add(engagement);
         try {
-            ChartObjectives.skirmishFlagshipsFellInLostBattle(Global.getSector(), lostInBattle);
+            ChartObjectives.skirmishFlagshipsFellInLostBattle(Global.getSector(), fallen.lostBySourceFleet);
         } catch (RuntimeException | LinkageError e) {
             LOG.error(ExiledSector.LOG_PREFIX + "Checking whether a Faction Skirmish flagship fell in a lost battle failed", e);
         }
@@ -56,7 +64,7 @@ public final class BossDefeatLootSource implements LootSource {
 
     @Override
     public void addEncounterLoot(BattleLoot battle, CargoAPI loot) {
-        Map<CampaignFleetAPI, List<FleetMemberAPI>> lostBySourceFleet = fallenInWonEngagements(battle).lostBySourceFleet;
+        Map<CampaignFleetAPI, List<FleetMemberAPI>> lostBySourceFleet = fallenInBattle(battle).lostBySourceFleet;
         Loot fallenBossLoot = Loot.NONE;
         for (Map.Entry<CampaignFleetAPI, List<FleetMemberAPI>> lost : lostBySourceFleet.entrySet()) {
             try {

@@ -41,6 +41,7 @@ import exiledsector.items.ItemDataIntegrity;
 import exiledsector.items.ItemDefinitions;
 import exiledsector.loot.BattleLootRates;
 import exiledsector.loot.BattleLootTrigger;
+import exiledsector.loot.CargoPodsLootTrigger;
 import exiledsector.loot.LootScreenTrigger;
 import exiledsector.items.modifier.ItemImplicits;
 import exiledsector.items.modifier.ItemModifiers;
@@ -187,6 +188,7 @@ public class ExiledSectorModPlugin extends BaseModPlugin {
         sector.addTransientListener(itemLootListener);
         sector.getListenerManager().addListener(itemLootListener, true);
         sector.addTransientListener(new BattleLootTrigger());
+        sector.addTransientListener(new CargoPodsLootTrigger());
         sector.getListenerManager().addListener(new LootScreenTrigger(), true);
         sector.addTransientListener(PlayerEngagementPipeline.create(itemLootListener));
         sector.getListenerManager().addListener(new ItemSalvageListener(), true);

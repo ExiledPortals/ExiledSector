@@ -10,7 +10,7 @@ import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.campaign.listeners.CargoGainedListener;
 import com.fs.starfarer.api.campaign.listeners.ShowLootListener;
 
-import java.util.function.Supplier;
+import java.util.function.BooleanSupplier;
 
 public final class LootScreenTrigger implements ShowLootListener, CargoGainedListener {
 
@@ -27,7 +27,7 @@ public final class LootScreenTrigger implements ShowLootListener, CargoGainedLis
         if (activeWatch != null) {
             activeWatch.done = true;
         }
-        activeWatch = new ClosingWatch(LootScreenTrigger::currentCoreTab, LootTaken::report);
+        activeWatch = new ClosingWatch(() -> currentCoreTab() != null, LootTaken::report);
         sector.addTransientScript(activeWatch);
     }
 
@@ -44,14 +44,14 @@ public final class LootScreenTrigger implements ShowLootListener, CargoGainedLis
 
     static final class ClosingWatch implements EveryFrameScript {
 
-        private final Supplier<CoreUITabId> currentCoreTab;
+        private final BooleanSupplier shown;
         private final Runnable onClosed;
         private boolean opened;
         private int unopenedFrames;
         private boolean done;
 
-        ClosingWatch(Supplier<CoreUITabId> currentCoreTab, Runnable onClosed) {
-            this.currentCoreTab = currentCoreTab;
+        ClosingWatch(BooleanSupplier shown, Runnable onClosed) {
+            this.shown = shown;
             this.onClosed = onClosed;
         }
 
@@ -70,7 +70,7 @@ public final class LootScreenTrigger implements ShowLootListener, CargoGainedLis
             if (done) {
                 return;
             }
-            if (currentCoreTab.get() != null) {
+            if (shown.getAsBoolean()) {
                 opened = true;
             } else if (opened) {
                 done = true;

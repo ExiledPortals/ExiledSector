@@ -1,6 +1,7 @@
 package exiledsector.charts.anomaly.convoy;
 
 import com.fs.starfarer.api.SettingsAPI;
+import com.fs.starfarer.api.campaign.BattleAPI;
 import com.fs.starfarer.api.campaign.CampaignClockAPI;
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import com.fs.starfarer.api.combat.StatBonus;
@@ -198,6 +199,21 @@ class ConvoyScriptTest {
         assertTrue(convoy().isHostile());
         script.advance(0.1f);
         verify(convoyFleet).goSlowOneFrame(true);
+    }
+
+    @Test
+    void onlyABattleThePlayerFoughtAgainstTheConvoyCountsAsThePlayerBeatingIt() {
+        CampaignFleetAPI convoy = mock(CampaignFleetAPI.class);
+        BattleAPI againstConvoy = mock(BattleAPI.class);
+        when(againstConvoy.isPlayerInvolved()).thenReturn(true);
+        BattleAPI besideConvoy = mock(BattleAPI.class);
+        when(besideConvoy.isPlayerInvolved()).thenReturn(true);
+        when(besideConvoy.onPlayerSide(convoy)).thenReturn(true);
+
+        assertTrue(ConvoyScript.playerBeat(convoy, againstConvoy));
+        assertFalse(ConvoyScript.playerBeat(convoy, besideConvoy));
+        assertFalse(ConvoyScript.playerBeat(convoy, mock(BattleAPI.class)));
+        assertFalse(ConvoyScript.playerBeat(convoy, null));
     }
 
 }

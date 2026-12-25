@@ -80,6 +80,9 @@ public class ChartRunScript implements EveryFrameScript {
         if (run.runState() == ChartRunState.INSIDE && !run.isObjectiveComplete() && run.hasBoss()) {
             ChartObjectives.reconcile(sector);
         }
+        if (run.runState() == ChartRunState.INSIDE) {
+            ChartObjectives.reconcileTwinBosses(sector);
+        }
         if (run.runState().isLive() && system != null) {
             ChartAnomalies.checkRun(sector, new AnomalyRun(run, system));
             DiyPlanetsCompat.keepBarQuestsOut(system);

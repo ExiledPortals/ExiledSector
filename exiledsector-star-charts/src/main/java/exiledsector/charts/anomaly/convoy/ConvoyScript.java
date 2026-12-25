@@ -210,8 +210,12 @@ public final class ConvoyScript extends AnomalyRunScript implements FleetEventLi
         ConvoyState convoy = convoyFlying(fleet);
         if (convoy != null) {
             recordLosses(convoy, ConvoyCargo.freighterPoints(fleet, convoy.countsCivilianOnly()), fleet.getLocation(),
-                    battle != null && battle.isPlayerInvolved());
+                    playerBeat(fleet, battle) && (primaryWinner == null || battle.onPlayerSide(primaryWinner)));
         }
+    }
+
+    static boolean playerBeat(CampaignFleetAPI convoyFleet, BattleAPI battle) {
+        return battle != null && battle.isPlayerInvolved() && !battle.onPlayerSide(convoyFleet);
     }
 
     @Override
@@ -221,7 +225,7 @@ public final class ConvoyScript extends AnomalyRunScript implements FleetEventLi
             return;
         }
         if (reason == FleetDespawnReason.DESTROYED_BY_BATTLE) {
-            recordLosses(convoy, 0f, fleet.getLocation(), param instanceof BattleAPI battle && battle.isPlayerInvolved());
+            recordLosses(convoy, 0f, fleet.getLocation(), param instanceof BattleAPI battle && playerBeat(fleet, battle));
         } else if (convoy.phase() != ConvoyState.Phase.DELIVERED) {
             convoy.setPhase(ConvoyState.Phase.LOST);
         }

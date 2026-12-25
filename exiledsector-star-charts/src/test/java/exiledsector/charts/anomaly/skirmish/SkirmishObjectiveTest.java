@@ -160,6 +160,40 @@ class SkirmishObjectiveTest {
     }
 
     @Test
+    void aFlagshipThePlayerDestroyedInAnOngoingBattleLeftWithoutALootScreenStillCountsAsBeatenOnceItIsMissed() {
+        ChartRun run = openSkirmishRun();
+        CampaignFleetAPI defenderEscorts = tags.tagged(TestFleet.of(TestMember.member("defender-escort").build()));
+        when(defenderEscorts.getId()).thenReturn(DEFENDER.fleetId());
+        defenderEscorts.getMemoryWithoutUpdate().set(ChartIds.SKIRMISH_SIDE_MEMORY_KEY, DEFENDER.side().key());
+        defenderEscorts.addTag(ChartIds.runTag(RUN_ID));
+        BattleLoot battle = new BattleLoot(new Random(1L), new Random(2L));
+        battle.setPlayerWon(true);
+        BossDefeatLootSource.INSTANCE.recordEngagement(battle, new BattleEngagement(member -> defenderEscorts, 1f, 0f,
+                List.of(TestMember.member(DEFENDER.flagshipId()).build())));
+        systemFleets.add(fleet(ATTACKER));
+        systemFleets.add(defenderEscorts);
+
+        assertTrue(ChartObjectives.reconcile(sector));
+
+        assertEquals(FlagshipFall.BEATEN_BY_PLAYER, SkirmishFlagships.of(run).defender().fall());
+        assertFalse(run.isObjectiveComplete());
+    }
+
+    @Test
+    void aFleetWhoseFlagshipThePlayerDestroyedEarlierStillCountsAsBeatenWhenItsRivalFinishesIt() {
+        ChartRun run = openSkirmishRun();
+        CampaignFleetAPI defender = fleet(DEFENDER);
+        BattleLoot battle = new BattleLoot(new Random(1L), new Random(2L));
+        battle.setPlayerWon(true);
+        BossDefeatLootSource.INSTANCE.recordEngagement(battle, new BattleEngagement(member -> defender, 1f, 0f,
+                defender.getFleetData().getMembersListCopy()));
+
+        assertTrue(ChartObjectives.fleetGone(sector, defender, FleetDespawnReason.DESTROYED_BY_BATTLE, battle(false)));
+
+        assertEquals(FlagshipFall.BEATEN_BY_PLAYER, SkirmishFlagships.of(run).defender().fall());
+    }
+
+    @Test
     void aFlagshipMissingFromTheSystemFellToItsRival() {
         ChartRun run = openSkirmishRun();
         systemFleets.add(fleet(ATTACKER));

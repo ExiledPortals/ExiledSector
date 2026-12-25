@@ -56,6 +56,9 @@ public final class ChartObjectives {
     }
 
     public static boolean fleetGone(SectorAPI sector, CampaignFleetAPI fleet, FleetDespawnReason reason, Object param) {
+        if (fleet != null && DEFEAT_REASONS.contains(reason)) {
+            dropAsPods(twinBossGone(fleet), fleet);
+        }
         ChartRun run = trackedRun();
         if (run == null || fleet == null || !DEFEAT_REASONS.contains(reason) || !ChartIds.belongsToRun(fleet, run.runId())) {
             return false;
@@ -100,6 +103,20 @@ public final class ChartObjectives {
         }
         completedOutsideBattle(sector, run, bossFleet);
         return true;
+    }
+
+    public static void reconcileTwinBosses(SectorAPI sector) {
+        ChartRun run = ChartRuns.live();
+        StarSystemAPI system = run == null || CurrentDialog.isOpen(sector) ? null : run.system(sector);
+        if (system == null) {
+            return;
+        }
+        for (CampaignFleetAPI fleet : system.getFleets()) {
+            String twinFlagshipId = ChartFleetMarks.twinBossFlagshipId(fleet);
+            if (twinFlagshipId != null && (fleet.isEmpty() || !holdsMember(fleet, twinFlagshipId))) {
+                dropAsPods(twinBossGone(fleet), fleet);
+            }
+        }
     }
 
     public static String flagshipIdOf(CampaignFleetAPI fleet) {
@@ -157,13 +174,27 @@ public final class ChartObjectives {
         if (twinFlagshipId == null || lostMembers.stream().noneMatch(member -> twinFlagshipId.equals(member.getId()))) {
             return Loot.NONE;
         }
-        ChartRun run = ChartFleetLedger.liveRunOf(sourceFleet);
-        MemoryAPI twinMemory = sourceFleet.getMemoryWithoutUpdate();
+        return twinBossGone(sourceFleet);
+    }
+
+    private static Loot twinBossGone(CampaignFleetAPI twinFleet) {
+        if (ChartFleetMarks.twinBossFlagshipId(twinFleet) == null) {
+            return Loot.NONE;
+        }
+        ChartRun run = ChartFleetLedger.liveRunOf(twinFleet);
+        MemoryAPI twinMemory = twinFleet.getMemoryWithoutUpdate();
         if (run == null || twinMemory.getBoolean(ChartIds.TWIN_BOSS_CHARTS_GIVEN_MEMORY_KEY)) {
             return Loot.NONE;
         }
         twinMemory.set(ChartIds.TWIN_BOSS_CHARTS_GIVEN_MEMORY_KEY, true);
         return guaranteedBossCharts(run, BOSS_CHARTS_SEED_PREFIX + run.runId() + TWIN_BOSS_CHARTS_SEED_SUFFIX);
+    }
+
+    static void fellInWonEngagement(CampaignFleetAPI sourceFleet, List<FleetMemberAPI> lostMembers) {
+        ChartRun run = trackedRun();
+        if (run != null && SkirmishObjective.tracks(run)) {
+            SkirmishObjective.fellInWonEngagement(run, sourceFleet, lostMembers);
+        }
     }
 
     static boolean skirmishFlagshipsFellInLostBattle(SectorAPI sector, Map<CampaignFleetAPI, List<FleetMemberAPI>> lostBySourceFleet) {

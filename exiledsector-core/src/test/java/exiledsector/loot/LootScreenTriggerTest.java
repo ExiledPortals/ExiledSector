@@ -14,7 +14,7 @@ class LootScreenTriggerTest {
 
     private final AtomicReference<CoreUITabId> shownTab = new AtomicReference<>();
     private final AtomicInteger closedCount = new AtomicInteger();
-    private final LootScreenTrigger.ClosingWatch watch = new LootScreenTrigger.ClosingWatch(shownTab::get, closedCount::incrementAndGet);
+    private final LootScreenTrigger.ClosingWatch watch = new LootScreenTrigger.ClosingWatch(() -> shownTab.get() != null, closedCount::incrementAndGet);
 
     @Test
     void theLootCountsAsTakenOnceTheOpenedLootScreenCloses() {
