@@ -405,4 +405,8 @@ public final class ChartRun {
     public void markCloseStepDone() {
         closeStepsDone++;
     }
+
+    public void restartCloseSteps() {
+        closeStepsDone = 0;
+    }
 }

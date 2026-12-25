@@ -88,13 +88,14 @@ public final class ChartRunCloser {
         private final CloseTarget target;
         private int ownStepsDone;
         private int failedSteps;
+        private boolean finished;
 
         private Closing(CloseTarget target) {
             this.target = target;
         }
 
         public boolean isDone() {
-            return stepsDone() >= STEPS.size();
+            return finished || stepsDone() >= STEPS.size();
         }
 
         private int stepsDone() {
@@ -129,8 +130,12 @@ public final class ChartRunCloser {
                 failedSteps++;
                 LOG.warn(ExiledSector.LOG_PREFIX + "Closing Star Chart run " + target.runId() + " could not " + step.name() + "; the remaining steps still run", e);
             }
-            if (isDone()) {
+            if (stepsDone() >= STEPS.size()) {
+                finished = true;
                 LOG.info(ExiledSector.LOG_PREFIX + "Closed Star Chart run " + target.runId() + (failedSteps == 0 ? "" : " with " + failedSteps + " failed step(s)"));
+                if (failedSteps > 0 && target.run() != null) {
+                    target.run().restartCloseSteps();
+                }
             }
         }
     }

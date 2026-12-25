@@ -52,6 +52,7 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.inOrder;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
@@ -355,6 +356,17 @@ class ChartRunCloserTest {
         assertNull(ChartRuns.currentOrNull());
     }
 
+    @Test
+    void aCloseWithAFailedStepRunsEveryStepAgainWhenRetried() {
+        doThrow(new IllegalStateException("engine changed")).doNothing().when(systemFleet).despawn(FleetDespawnReason.PLAYER_FAR_AWAY, null);
+
+        assertEquals(1, ChartRunCloser.close(sector, run));
+        assertEquals(0, ChartRunCloser.close(sector, run));
+        assertEquals(0, ChartRunCloser.close(sector, run));
+
+        verify(systemFleet, times(2)).despawn(FleetDespawnReason.PLAYER_FAR_AWAY, null);
+        verify(sector, times(2)).removeStarSystemNextFrame(system);
+    }
     @Test
     void aSystemAlreadyRemovedFromTheSectorIsNotRemovedAgain() {
         when(sector.getStarSystems()).thenReturn(List.of(realSystem));
