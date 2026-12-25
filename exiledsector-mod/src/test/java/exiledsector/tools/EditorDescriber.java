@@ -33,7 +33,7 @@ import exiledsector.skills.skilleffect.aura.AuraReservations;
 import exiledsector.skills.tags.ModCredit;
 import exiledsector.skills.tags.ThemeTagLine;
 import exiledsector.skills.tags.ThemeTags;
-import exiledsector.ui.atlas.AtlasTreeNodeText;
+import exiledsector.ui.atlas.tree.AtlasTreeNodeText;
 import org.json.CDL;
 import org.json.JSONArray;
 import org.json.JSONException;

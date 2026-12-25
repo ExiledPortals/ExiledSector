@@ -14,7 +14,7 @@ import java.awt.Color;
 import java.util.HashMap;
 import java.util.Map;
 
-final class AtlasRingPainter {
+public final class AtlasRingPainter {
 
     private static final String TEXTURE_CATEGORY = "misc";
     private static final float SLOT_WIDTH = 256f;
@@ -33,7 +33,7 @@ final class AtlasRingPainter {
     private final Map<Color, Color> ringColourByAnomaly = new HashMap<>();
     private final Vector2f bandCentre = new Vector2f();
 
-    void paint(AtlasPlanetRings rings, Color colour, float screenX, float screenY, float footprintRadius, Lighting lighting, float seconds,
+    public void paint(AtlasPlanetRings rings, Color colour, float screenX, float screenY, float footprintRadius, Lighting lighting, float seconds,
                float alpha) {
         if (rings == null || alpha <= 0f) {
             return;

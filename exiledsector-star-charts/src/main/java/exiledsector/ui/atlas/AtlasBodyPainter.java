@@ -26,9 +26,9 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-final class AtlasBodyPainter {
+public final class AtlasBodyPainter {
 
-    enum Lighting { DULL, AVAILABLE, LIT }
+    public enum Lighting { DULL, AVAILABLE, LIT }
 
     private static final Color DULL_TINT = new Color(78, 80, 88);
     private static final Color AVAILABLE_TINT = new Color(150, 152, 160);
@@ -94,11 +94,11 @@ final class AtlasBodyPainter {
     private final Map<String, Color> tintedCoronasByHex = new HashMap<>();
     private final Map<String, CategorySprite> cityLights = new HashMap<>();
 
-    record Placement(float screenX, float screenY, float screenRadius, float headingDegrees, float spinDegrees, float seedDegrees,
+    public record Placement(float screenX, float screenY, float screenRadius, float headingDegrees, float spinDegrees, float seedDegrees,
                      float stormSeconds) {
     }
 
-    void paint(AtlasBodyArt art, Color colour, Color siteLight, Placement placement, Lighting lighting, float seconds, float alpha) {
+    public void paint(AtlasBodyArt art, Color colour, Color siteLight, Placement placement, Lighting lighting, float seconds, float alpha) {
         if (art.kind() == AtlasBodyArt.Kind.STAR || alpha <= 0f) {
             return;
         }
@@ -252,7 +252,7 @@ final class AtlasBodyPainter {
         }
     }
 
-    void paintStarAurora(AtlasBodyArt art, StarAurora aurora, Placement placement, Lighting lighting, float alpha) {
+    public void paintStarAurora(AtlasBodyArt art, StarAurora aurora, Placement placement, Lighting lighting, float alpha) {
         PlanetSpecAPI spec = PlanetSpecs.byType(art.planetType());
         SpriteAPI texture = auroraTexture.get();
         if (spec == null || texture == null || alpha <= 0f || placement.screenRadius() < AURORA_MIN_PIXELS) {

@@ -1,7 +1,7 @@
 package exiledsector.harness;
 
 import exiledsector.ui.atlas.AtlasScreen;
-import exiledsector.ui.atlas.AtlasTreeScreen;
+import exiledsector.ui.atlas.tree.AtlasTreeScreen;
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;

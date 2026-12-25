@@ -3,7 +3,7 @@ package exiledsector.ui.atlas;
 import exiledsector.Seeds;
 import exiledsector.ui.atlas.AtlasBodyPainter.Lighting;
 
-final class StormWeather {
+public final class StormWeather {
 
     static final float FLASH_SHARE_OF_SLOT = 0.35f;
     static final float NO_BURST = -1f;
@@ -13,7 +13,7 @@ final class StormWeather {
     private StormWeather() {
     }
 
-    static float pace(Lighting lighting) {
+    public static float pace(Lighting lighting) {
         return switch (lighting) {
             case LIT -> 1f;
             case AVAILABLE -> 0.55f;

@@ -6,7 +6,7 @@ import exiledsector.ui.util.HoloBeams;
 
 import java.awt.Color;
 
-final class AtlasSpotlight {
+public final class AtlasSpotlight {
 
     static final int RING_COUNT = 3;
     static final float RING_SECONDS = 0.8f;
@@ -24,7 +24,7 @@ final class AtlasSpotlight {
     private AtlasCell cell;
     private float elapsedSeconds;
 
-    void start(AtlasCell target) {
+    public void start(AtlasCell target) {
         cell = target;
         elapsedSeconds = 0f;
     }

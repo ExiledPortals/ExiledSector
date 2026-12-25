@@ -13,7 +13,7 @@ import exiledsector.ui.util.UiClip;
 
 import java.awt.Color;
 
-final class AtlasOverlayFrame {
+public final class AtlasOverlayFrame {
 
     private static final float PANEL_MARGIN = AtlasScreen.PANEL_MARGIN;
     private static final float BORDER_INSET = AtlasScreen.BORDER_INSET;
@@ -22,22 +22,22 @@ final class AtlasOverlayFrame {
 
     private PositionAPI panelPosition;
 
-    static ButtonAPI addTopRightButton(CustomPanelAPI panel, String buttonText, Object buttonId, float buttonWidth) {
+    public static ButtonAPI addTopRightButton(CustomPanelAPI panel, String buttonText, Object buttonId, float buttonWidth) {
         return addTopRightButton(panel, buttonText, buttonId, buttonWidth, 0f);
     }
 
-    static ButtonAPI addTopRightButton(CustomPanelAPI panel, String buttonText, Object buttonId, float buttonWidth, float rightOffset) {
+    public static ButtonAPI addTopRightButton(CustomPanelAPI panel, String buttonText, Object buttonId, float buttonWidth, float rightOffset) {
         TooltipMakerAPI element = panel.createUIElement(buttonWidth, ChromeMetrics.CONTROL_HEIGHT, false);
         ButtonAPI button = element.addButton(buttonText, buttonId, buttonWidth, ChromeMetrics.CONTROL_HEIGHT, 0f);
         panel.addUIElement(element).inTL(panel.getPosition().getWidth() - PANEL_MARGIN - CHROME_PAD - rightOffset - buttonWidth, PANEL_MARGIN + CHROME_PAD);
         return button;
     }
 
-    void place(PositionAPI position) {
+    public void place(PositionAPI position) {
         panelPosition = position;
     }
 
-    float innerLeft() {
+    public float innerLeft() {
         return panelPosition.getX() + PANEL_MARGIN;
     }
 
@@ -45,7 +45,7 @@ final class AtlasOverlayFrame {
         return panelPosition.getY() + PANEL_MARGIN;
     }
 
-    float innerWidth() {
+    public float innerWidth() {
         return panelPosition.getWidth() - PANEL_MARGIN * 2f;
     }
 
@@ -61,23 +61,23 @@ final class AtlasOverlayFrame {
         return innerWidth() - BORDER_INSET * 2f;
     }
 
-    float chromeLeft() {
+    public float chromeLeft() {
         return innerLeft() + CHROME_PAD;
     }
 
-    float chromeRight() {
+    public float chromeRight() {
         return innerLeft() + innerWidth() - CHROME_PAD;
     }
 
-    float chromeBottom() {
+    public float chromeBottom() {
         return innerBottom() + CHROME_PAD;
     }
 
-    float chromeTop() {
+    public float chromeTop() {
         return innerBottom() + innerHeight() - CHROME_PAD;
     }
 
-    void drawBackdrop(float alpha, boolean withMargin) {
+    public void drawBackdrop(float alpha, boolean withMargin) {
         if (withMargin) {
             GLDraw.fillQuad(panelPosition, Color.BLACK, BACKDROP_ALPHA * alpha);
         }
@@ -89,7 +89,7 @@ final class AtlasOverlayFrame {
         GLDraw.fillQuad(innerLeft(), innerBottom(), innerWidth(), innerHeight(), fillColour, alpha);
     }
 
-    GlScope clipContent() {
+    public GlScope clipContent() {
         return UiClip.clipUi(contentLeft(), innerBottom(), contentWidth(), innerHeight());
     }
 }

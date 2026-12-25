@@ -7,9 +7,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
-final class AtlasPlanetRings {
+public final class AtlasPlanetRings {
 
-    enum Kind { NONE, GIANT_RINGS, ASTEROID_BELT }
+    public enum Kind { NONE, GIANT_RINGS, ASTEROID_BELT }
 
     static final String ICE_TEXTURE = "rings_ice0";
     static final String DUST_TEXTURE = "rings_dust0";
@@ -62,7 +62,7 @@ final class AtlasPlanetRings {
         this.rocks = List.copyOf(rocks);
     }
 
-    static Kind kindOf(boolean gasGiant, String siteLight, AtlasBodyArt.Field field) {
+    public static Kind kindOf(boolean gasGiant, String siteLight, AtlasBodyArt.Field field) {
         if (field != AtlasBodyArt.Field.NONE) {
             return Kind.NONE;
         }
@@ -72,7 +72,7 @@ final class AtlasPlanetRings {
         return siteLight != null ? Kind.ASTEROID_BELT : Kind.NONE;
     }
 
-    static AtlasPlanetRings of(Kind kind, boolean icy, long seed) {
+    public static AtlasPlanetRings of(Kind kind, boolean icy, long seed) {
         Random random = new Random(seed);
         return switch (kind) {
             case NONE -> null;
@@ -129,7 +129,7 @@ final class AtlasPlanetRings {
         return rocks;
     }
 
-    float bodyShare() {
+    public float bodyShare() {
         return kind == Kind.GIANT_RINGS ? RINGED_GIANT_BODY_SHARE : BELTED_PLANET_BODY_SHARE;
     }
 }

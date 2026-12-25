@@ -9,7 +9,7 @@ import java.util.List;
 import java.util.Random;
 import java.util.function.IntToDoubleFunction;
 
-final class AtlasConvoyTraffic {
+public final class AtlasConvoyTraffic {
 
     private record Convoy(int portIndex, ConvoyRun run, ConvoyLooks looks) {
     }
@@ -17,7 +17,7 @@ final class AtlasConvoyTraffic {
     private final List<Convoy> convoys = new ArrayList<>();
     private final ConvoyLongHauls longHauls;
 
-    AtlasConvoyTraffic(AtlasTreeBodies bodies) {
+    public AtlasConvoyTraffic(AtlasTreeBodies bodies) {
         for (Body port : bodies.bodies()) {
             List<List<String>> fleets = port.art().convoys();
             if (fleets.isEmpty() || port.wheel() == AtlasTreeBodies.NO_WHEEL) {
@@ -35,14 +35,14 @@ final class AtlasConvoyTraffic {
         this.longHauls = new ConvoyLongHauls(bodies, new Random());
     }
 
-    void advance(float amount, float seconds) {
+    public void advance(float amount, float seconds) {
         for (Convoy convoy : convoys) {
             convoy.looks().advance(amount, convoy.run().at(seconds).headingDegrees());
         }
         longHauls.advance(amount);
     }
 
-    void render(TreeViewport viewport, float seconds, IntToDoubleFunction portAlpha, float alpha) {
+    public void render(TreeViewport viewport, float seconds, IntToDoubleFunction portAlpha, float alpha) {
         if (alpha <= 0f) {
             return;
         }

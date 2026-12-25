@@ -22,6 +22,7 @@ import exiledsector.charts.officer.AtlasOfficer;
 import exiledsector.charts.officer.OfficerText;
 import exiledsector.items.crafting.material.MaterialItems;
 import exiledsector.ui.bench.BenchModeSupport;
+import exiledsector.ui.officerboard.OfficerBoardTooltip;
 
 import java.util.ArrayList;
 import java.util.List;

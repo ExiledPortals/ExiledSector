@@ -9,7 +9,7 @@ import exiledsector.i18n.RealCatalogue;
 import exiledsector.i18n.StyledText;
 import exiledsector.i18n.Translation;
 import exiledsector.skills.npc.build.RealSkillData;
-import exiledsector.ui.atlas.AtlasTreeNodeText;
+import exiledsector.ui.atlas.tree.AtlasTreeNodeText;
 import exiledsector.items.modifier.Luck;
 import org.json.JSONArray;
 import org.json.JSONObject;

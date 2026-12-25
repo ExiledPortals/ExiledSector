@@ -12,7 +12,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.function.Predicate;
 
-class TermSearch<K> implements SearchQuery {
+public class TermSearch<K> implements SearchQuery {
 
     static final float DIM_ALPHA = 0.2f;
     private static final String TERM_SEPARATOR = "\n";
@@ -25,7 +25,7 @@ class TermSearch<K> implements SearchQuery {
     private List<K> matchOrder = List.of();
     private int nextMatchIndex;
 
-    void index(Map<K, ? extends Collection<String>> searchTerms) {
+    public void index(Map<K, ? extends Collection<String>> searchTerms) {
         Map<K, String> indexed = new LinkedHashMap<>();
         searchTerms.forEach((key, terms) -> indexed.put(key, lowered(String.join(TERM_SEPARATOR, terms))));
         termsByKey = indexed;
@@ -47,37 +47,37 @@ class TermSearch<K> implements SearchQuery {
         }
     }
 
-    void focus(Predicate<K> focusedKeys) {
+    public void focus(Predicate<K> focusedKeys) {
         this.focusedKeys = focusedKeys;
         refreshMatches();
     }
 
-    void clearFocus() {
+    public void clearFocus() {
         focusedKeys = null;
         refreshMatches();
     }
 
-    boolean isActive() {
+    public boolean isActive() {
         return focusedKeys != null || !needle.isEmpty();
     }
 
-    boolean matches(K key) {
+    public boolean matches(K key) {
         return matchedKeys.contains(key);
     }
 
-    float alpha(K key) {
+    public float alpha(K key) {
         return !isActive() || matches(key) ? 1f : DIM_ALPHA;
     }
 
-    float linkAlpha(K from, K to) {
+    public float linkAlpha(K from, K to) {
         return !isActive() || (matches(from) && matches(to)) ? 1f : DIM_ALPHA;
     }
 
-    float backgroundAlpha() {
+    public float backgroundAlpha() {
         return isActive() ? DIM_ALPHA : 1f;
     }
 
-    K nextMatch() {
+    public K nextMatch() {
         if (matchOrder.isEmpty()) {
             return null;
         }

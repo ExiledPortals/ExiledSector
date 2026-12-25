@@ -33,6 +33,7 @@ import exiledsector.ui.node.WormholeArt;
 import exiledsector.ui.slipstream.SlipstreamProjection;
 import exiledsector.ui.slipstream.SlipstreamSky;
 import exiledsector.ui.util.SpriteDraw;
+import exiledsector.ui.officerboard.OfficerBoard;
 
 import java.awt.Color;
 import java.util.ArrayList;
@@ -48,7 +49,7 @@ import java.util.Set;
 import static exiledsector.ui.node.NodeBeams.DULL_ALPHA;
 import static exiledsector.ui.node.NodeBeams.DULL_LOOK;
 
-final class AtlasMapCanvas {
+public final class AtlasMapCanvas {
 
     static final float CELL_PIXELS = 2400f;
     static final float NODE_SCALE = 6f;
@@ -283,11 +284,11 @@ final class AtlasMapCanvas {
         return nodes.get(cell);
     }
 
-    AtlasGenerator generator() {
+    public AtlasGenerator generator() {
         return generator;
     }
 
-    AtlasState state() {
+    public AtlasState state() {
         return state;
     }
 
@@ -337,11 +338,11 @@ final class AtlasMapCanvas {
         return nodeKeys.computeIfAbsent(cell, key -> "atlas_" + key.pack());
     }
 
-    float displayX(AtlasCell cell) {
+    public float displayX(AtlasCell cell) {
         return displayed(cell.gridX(), generator.mapX(cell));
     }
 
-    float displayY(AtlasCell cell) {
+    public float displayY(AtlasCell cell) {
         return displayed(cell.gridY(), generator.mapY(cell));
     }
 

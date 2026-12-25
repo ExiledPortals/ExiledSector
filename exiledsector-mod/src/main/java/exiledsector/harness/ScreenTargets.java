@@ -20,7 +20,7 @@ import exiledsector.ui.ShownScreens;
 import exiledsector.ui.SkillTreeCanvasPlugin;
 import exiledsector.ui.SkillTreeRefitButton;
 import exiledsector.ui.atlas.AtlasScreen;
-import exiledsector.ui.atlas.AtlasTreeScreen;
+import exiledsector.ui.atlas.tree.AtlasTreeScreen;
 import exiledsector.ui.refit.UiReflection;
 import exiledsector.ui.bench.ItemCell;
 import org.lwjgl.util.vector.Vector2f;

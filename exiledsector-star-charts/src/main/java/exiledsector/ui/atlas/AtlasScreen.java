@@ -51,6 +51,10 @@ import exiledsector.ui.bench.BenchLayout;
 import exiledsector.ui.perf.ScreenPerformance;
 import exiledsector.ui.util.GlScope;
 import exiledsector.ui.util.TextLabel;
+import exiledsector.ui.atlas.tree.AtlasTreeButton;
+import exiledsector.ui.atlas.tree.AtlasTreeScreen;
+import exiledsector.ui.officerboard.OfficerBoardHost;
+import exiledsector.ui.officerboard.OfficerBoardTooltip;
 import org.lwjgl.input.Keyboard;
 import org.lwjgl.util.vector.Vector2f;
 
@@ -61,22 +65,22 @@ import java.util.concurrent.atomic.AtomicReference;
 
 public final class AtlasScreen extends BaseCustomUIPanelPlugin implements CampaignOverlay.Screen, ZoomableScreen {
 
-    static final float PANEL_MARGIN = 20f;
+    public static final float PANEL_MARGIN = 20f;
     static final float BORDER_INSET = 16f;
-    static final float CHROME_PAD = 24f;
-    static final float CLOSE_WIDTH = 120f;
-    static final float BORDERS_WIDTH = 160f;
-    static final float BIOMES_WIDTH = 120f;
-    static final float BUTTON_GAP = 10f;
-    static final float SEARCH_WIDTH = 280f;
-    static final float OPEN_SECONDS = 0.2f;
+    public static final float CHROME_PAD = 24f;
+    public static final float CLOSE_WIDTH = 120f;
+    public static final float BORDERS_WIDTH = 160f;
+    public static final float BIOMES_WIDTH = 120f;
+    public static final float BUTTON_GAP = 10f;
+    public static final float SEARCH_WIDTH = 280f;
+    public static final float OPEN_SECONDS = 0.2f;
     static final float BACKDROP_ALPHA = 0.8f;
     static final float FOCUS_SECONDS = 0.6f;
     static final float CHOOSE_WIDTH = 320f;
     static final float CHOOSE_HEIGHT = 50f;
-    static final Color HINT_COLOUR = new Color(150, 150, 150);
+    public static final Color HINT_COLOUR = new Color(150, 150, 150);
 
-    enum Control { CLOSE, BORDERS, BIOMES, TREE, FOCUS_SWITCH, DEBUG_COMPLETE, OFFICERS, OFFICERS_REPLAY }
+    public enum Control { CLOSE, BORDERS, BIOMES, TREE, FOCUS_SWITCH, DEBUG_COMPLETE, OFFICERS, OFFICERS_REPLAY }
 
     enum Overlay { NONE, FACTIONS, BIOMES }
 
@@ -126,7 +130,7 @@ public final class AtlasScreen extends BaseCustomUIPanelPlugin implements Campai
         this.host = host;
     }
 
-    static AtlasScreen create(CampaignOverlay.Host host) {
+    public static AtlasScreen create(CampaignOverlay.Host host) {
         return new AtlasScreen(host);
     }
 
@@ -222,7 +226,7 @@ public final class AtlasScreen extends BaseCustomUIPanelPlugin implements Campai
         return searchBarOpacity() > 0f && searchBar.contains(searchBarLeft(), searchBarBottom(), x, y);
     }
 
-    static float sidePanelTop() {
+    public static float sidePanelTop() {
         return PANEL_MARGIN + CHROME_PAD + ChromeMetrics.CONTROL_HEIGHT + BUTTON_GAP;
     }
 
