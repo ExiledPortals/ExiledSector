@@ -1034,11 +1034,7 @@ public final class CraftingBenchPanel extends HoloPanel {
         VanillaText.plainPara(element, recipeName(craftingItem), 0f, Misc.getBrightPlayerColor());
         TooltipTextSize.applyBodyFont(element);
         VanillaText.addPara(element, support().craftingItemDescription(craftingItem), GAP, Misc.getTextColor());
-        float linePad = GAP;
-        for (StyledText line : support().craftingItemLines(craftingItem)) {
-            VanillaText.addPara(element, line, linePad, Misc.getTextColor());
-            linePad = LINE_PAD;
-        }
+        VanillaText.addLines(element, support().craftingItemLines(craftingItem), GAP, Misc.getTextColor());
         for (String line : tooltipHints(craftingItem)) {
             VanillaText.plainPara(element, line, GAP, Misc.getGrayColor());
         }

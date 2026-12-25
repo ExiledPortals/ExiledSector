@@ -99,10 +99,7 @@ final class CraftingBenchDetails {
                 tooltip.addTitle(line.detailTitle());
                 detailPad = HoloPanel.GAP;
             }
-            for (StyledText detail : line.details()) {
-                VanillaText.addPara(tooltip, detail, detailPad, Misc.getTextColor());
-                detailPad = HoloPanel.LINE_PAD;
-            }
+            VanillaText.addLines(tooltip, line.details(), detailPad, Misc.getTextColor());
         }), TooltipMakerAPI.TooltipLocation.BELOW);
     }
 }
