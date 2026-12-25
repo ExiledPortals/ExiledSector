@@ -7,7 +7,6 @@ import com.fs.starfarer.api.combat.DamageAPI;
 import com.fs.starfarer.api.combat.DamageType;
 import com.fs.starfarer.api.combat.MutableShipStatsAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
-import com.fs.starfarer.api.combat.ShipHullSpecAPI;
 import com.fs.starfarer.api.combat.listeners.ApplyDamageResultAPI;
 import com.fs.starfarer.api.util.Misc;
 import org.lwjgl.util.vector.Vector2f;
@@ -87,8 +86,10 @@ final class WholeHitArmor {
         float wholeAfterReduction = wholeBeforeReduction
                 * reductionMult(hitStrength(wholeBeforeReduction * strengthPerDamage, damage), armor, stats);
         ArmorGridAPI grid = fighter.getArmorGrid();
-        restoreArmorBeforeHit(grid);
-        return spreadOverCells(grid, wholeAfterReduction) * hullScale;
+        giveBackKeptHit(grid, keptAfterReduction);
+        float wholeHull = spreadOverCells(grid, wholeAfterReduction) * hullScale;
+        fighter.syncWithArmorGridState();
+        return wholeHull;
     }
 
     private static int cellIndex(int columnStep, int rowStep) {
@@ -103,6 +104,10 @@ final class WholeHitArmor {
         return Math.abs(columnStep) < REACH && Math.abs(rowStep) < REACH;
     }
 
+    private static float cellShare(int columnStep, int rowStep) {
+        return isCore(columnStep, rowStep) ? CORE_CELL_SHARE : EDGE_CELL_SHARE;
+    }
+
     private float armorBeforeHit(ShipAPI fighter, MutableShipStatsAPI stats) {
         float pooledArmor = 0f;
         for (int columnStep = -REACH; columnStep <= REACH; columnStep++) {
@@ -114,13 +119,8 @@ final class WholeHitArmor {
             }
         }
         float effectiveArmor = stats.getEffectiveArmorBonus().computeEffective(pooledArmor);
-        float minimumArmor = armorRating(fighter, stats) * stats.getMinArmorFraction().getModifiedValue();
+        float minimumArmor = fighter.getArmorGrid().getArmorRating() * stats.getMinArmorFraction().getModifiedValue();
         return Math.max(0f, Math.max(effectiveArmor, minimumArmor));
-    }
-
-    private static float armorRating(ShipAPI fighter, MutableShipStatsAPI stats) {
-        ShipHullSpecAPI hullSpec = fighter.getHullSpec();
-        return hullSpec == null ? fighter.getArmorGrid().getArmorRating() : stats.getArmorBonus().computeEffective(hullSpec.getArmorRating());
     }
 
     private static float dpsStrengthPerDamage(ShipAPI fighter, DamageAPI damage, Object source) {
@@ -176,10 +176,17 @@ final class WholeHitArmor {
         return (low + high) * 0.5f;
     }
 
-    private void restoreArmorBeforeHit(ArmorGridAPI grid) {
+    private void giveBackKeptHit(ArmorGridAPI grid, float keptAfterReduction) {
+        float fullCell = grid.getMaxArmorInCell();
         for (int columnStep = -REACH; columnStep <= REACH; columnStep++) {
             for (int rowStep = -REACH; rowStep <= REACH; rowStep++) {
-                grid.setArmorValue(centreColumn + columnStep, centreRow + rowStep, armorBeforeHit[cellIndex(columnStep, rowStep)]);
+                if (!inReach(columnStep, rowStep)) {
+                    continue;
+                }
+                float takenByKeptHit = Math.min(armorBeforeHit[cellIndex(columnStep, rowStep)], keptAfterReduction * cellShare(columnStep, rowStep));
+                int column = centreColumn + columnStep;
+                int row = centreRow + rowStep;
+                grid.setArmorValue(column, row, Math.min(fullCell, grid.getArmorValue(column, row) + takenByKeptHit));
             }
         }
     }
@@ -191,7 +198,7 @@ final class WholeHitArmor {
                 if (!inReach(columnStep, rowStep)) {
                     continue;
                 }
-                float share = damageAfterReduction * (isCore(columnStep, rowStep) ? CORE_CELL_SHARE : EDGE_CELL_SHARE);
+                float share = damageAfterReduction * cellShare(columnStep, rowStep);
                 int column = centreColumn + columnStep;
                 int row = centreRow + rowStep;
                 float cellArmor = grid.getArmorValue(column, row);

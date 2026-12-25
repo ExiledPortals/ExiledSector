@@ -12,6 +12,7 @@ import com.fs.starfarer.api.combat.MutableShipStatsAPI;
 import com.fs.starfarer.api.combat.MutableStat;
 import com.fs.starfarer.api.combat.ShieldAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
+import com.fs.starfarer.api.combat.ShipHullSpecAPI;
 import com.fs.starfarer.api.combat.ShipSystemAPI;
 import com.fs.starfarer.api.combat.listeners.ApplyDamageResultAPI;
 import com.fs.starfarer.api.combat.listeners.CombatListenerManagerAPI;
@@ -633,6 +634,53 @@ class PhaseEntangledWingsListenerTest {
         verify(wingmate).setHitpoints(about(290f, 0.01f));
     }
 
+    @Test
+    void armorChangedByAnotherEffectDuringTheHitIsKept() {
+        ShipAPI hit = fighter(300f);
+        CellGrid grid = armored(hit);
+        ShipAPI wingmate = fighter(300f);
+        wingOf(hit, wingmate);
+        Object projectile = new Object();
+        Hit shell = new Hit(attachedTo(hit, 100f), hit, projectile, energyDamage(false));
+        int edgeColumn = HIT_COLUMN + 2;
+        int cornerColumn = HIT_COLUMN + 2;
+        int cornerRow = HIT_ROW + 2;
+
+        shell.strikes(false);
+        grid.spread(50f);
+        grid.setArmorValue(edgeColumn, HIT_ROW, grid.getArmorValue(edgeColumn, HIT_ROW) - 1f);
+        grid.setArmorValue(cornerColumn, cornerRow, 1f);
+        shell.listener().reportDamageApplied(projectile, hit, armorOnly(50f));
+
+        assertEquals(FULL_CELL - 200f * 2f / 3f / 30f - 1f, grid.getArmorValue(edgeColumn, HIT_ROW), 0.01f);
+        assertEquals(1f, grid.getArmorValue(cornerColumn, cornerRow), 0.01f);
+        verify(hit).syncWithArmorGridState();
+    }
+
+    @Test
+    void theMinimumArmorComesFromTheArmorGridsRating() {
+        ShipAPI hit = fighter(300f);
+        CellGrid grid = armored(hit);
+        for (float[] column : grid.getGrid()) {
+            Arrays.fill(column, 0f);
+        }
+        hit.getMutableStats().getMinArmorFraction().setBaseValue(0.5f);
+        ShipHullSpecAPI biggerRatedHull = mock(ShipHullSpecAPI.class);
+        when(biggerRatedHull.getArmorRating()).thenReturn(ARMOR_RATING * 10f);
+        when(hit.getHullSpec()).thenReturn(biggerRatedHull);
+        ShipAPI wingmate = fighter(300f);
+        wingOf(hit, wingmate);
+        Object projectile = new Object();
+        Hit shell = new Hit(attachedTo(hit, 100f), hit, projectile, energyDamage(false));
+        float minimumArmor = ARMOR_RATING * 0.5f;
+        float keptAfterArmor = 100f * 100f / (100f + minimumArmor);
+        float wholeAfterArmor = 200f * 200f / (200f + minimumArmor);
+
+        shell.strikes(false);
+        shell.applies(0f, keptAfterArmor);
+
+        verify(wingmate).setHitpoints(about(300f - wholeAfterArmor / 2f, 0.05f));
+    }
     @Test
     void aBeamTicksArmorDamageIsRestoredWithItsOwnHitStrength() {
         when(game.settings().getFloat(WholeHitArmor.DPS_HIT_STRENGTH_SETTING)).thenReturn(0.5f);
