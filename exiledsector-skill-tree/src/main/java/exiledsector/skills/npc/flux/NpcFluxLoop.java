@@ -1,7 +1,6 @@
 package exiledsector.skills.npc.flux;
 
 import com.fs.starfarer.api.combat.ShipVariantAPI;
-import com.fs.starfarer.api.loading.WeaponSlotAPI;
 import com.fs.starfarer.api.loading.WeaponSpecAPI;
 import exiledsector.SpecTraits;
 import exiledsector.skills.npc.identity.NpcWeaponFamily;
@@ -241,8 +240,8 @@ final class NpcFluxLoop {
             }
             float flux = meter.fluxPerSecond(offered);
             float cost = ordnance.weaponCost(offered, variant);
-            if (!Float.isFinite(flux) || cost * mounts >= candidate.cost() || flux * mounts >= candidate.flux() || !fitsEverySlot(candidate.unit(), offered)
-                    || !keepsRules(fitted, candidate, offered, ruleCheck)) {
+            if (!Float.isFinite(flux) || cost * mounts >= candidate.cost() || flux * mounts >= candidate.flux()
+                    || !candidate.unit().fitsEverySlot(variant, offered) || !keepsRules(fitted, candidate, offered, ruleCheck)) {
                 continue;
             }
             float valuePerFlux = flux > 0f ? judge.valueOf(offered) / flux : Float.MAX_VALUE;
@@ -265,16 +264,6 @@ final class NpcFluxLoop {
             shared = family;
         }
         return shared;
-    }
-
-    private boolean fitsEverySlot(NpcFluxUnit unit, WeaponSpecAPI weapon) {
-        for (String slotId : unit.slotIds()) {
-            WeaponSlotAPI slot = variant.getHullSpec().getWeaponSlotAPI(slotId);
-            if (slot == null || !slot.weaponFits(weapon)) {
-                return false;
-            }
-        }
-        return true;
     }
 
     private boolean keepsFocus(Reading candidate, WeaponSpecAPI replacement) {
@@ -394,7 +383,7 @@ final class NpcFluxLoop {
         List<WeaponSpecAPI> offered = new ArrayList<>();
         for (WeaponSpecAPI weapon : palette) {
             boolean clearedStray = judge.clearsStrays() && judge.standingOf(weapon) == NpcFluxStanding.STRAY;
-            if (!clearedStray && judge.valueOf(weapon) > 0f && Float.isFinite(meter.fluxPerSecond(weapon)) && fitsEverySlot(unit, weapon)) {
+            if (!clearedStray && judge.valueOf(weapon) > 0f && Float.isFinite(meter.fluxPerSecond(weapon)) && unit.fitsEverySlot(variant, weapon)) {
                 offered.add(weapon);
             }
         }

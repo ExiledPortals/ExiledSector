@@ -76,6 +76,16 @@ record NpcFluxUnit(List<String> slotIds) {
         return weapons;
     }
 
+    boolean fitsEverySlot(ShipVariantAPI variant, WeaponSpecAPI weapon) {
+        for (String slotId : slotIds) {
+            WeaponSlotAPI slot = variant.getHullSpec().getWeaponSlotAPI(slotId);
+            if (slot == null || !slot.weaponFits(weapon)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
     String key() {
         return slotIds.get(0);
     }

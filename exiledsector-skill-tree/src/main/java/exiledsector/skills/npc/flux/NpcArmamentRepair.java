@@ -1,7 +1,6 @@
 package exiledsector.skills.npc.flux;
 
 import com.fs.starfarer.api.combat.ShipVariantAPI;
-import com.fs.starfarer.api.loading.WeaponSlotAPI;
 import com.fs.starfarer.api.loading.WeaponSpecAPI;
 import exiledsector.SpecTraits;
 import exiledsector.skills.npc.inflate.NpcOrdnance;
@@ -69,7 +68,7 @@ final class NpcArmamentRepair {
         List<WeaponSpecAPI> offered = offeredFor(null, rule::favours);
         List<NpcFluxUnit> breaking = unitsByLeastValue(unit -> unit.weapons(variant).stream().noneMatch(rule::favours));
         for (NpcFluxUnit unit : breaking) {
-            List<WeaponSpecAPI> fitting = offered.stream().filter(weapon -> fitsEverySlot(unit, weapon)).toList();
+            List<WeaponSpecAPI> fitting = offered.stream().filter(weapon -> unit.fitsEverySlot(variant, weapon)).toList();
             if (replaceWithFirst(unit, fitting, (before, after) -> weaponRules.shortfall(after) < weaponRules.shortfall(before) - OP_ROUNDING)) {
                 return true;
             }
@@ -136,7 +135,7 @@ final class NpcArmamentRepair {
         List<NpcFluxUnit> pointDefenseLast = unitsByLeastValue(unit -> !carriesPointDefense(unit));
         pointDefenseLast.addAll(unitsByLeastValue(this::carriesPointDefense));
         for (NpcFluxUnit unit : pointDefenseLast) {
-            List<WeaponSpecAPI> fitting = offered.stream().filter(weapon -> fitsEverySlot(unit, weapon)).toList();
+            List<WeaponSpecAPI> fitting = offered.stream().filter(weapon -> unit.fitsEverySlot(variant, weapon)).toList();
             if (replaceWithFirst(unit, fitting, (before, after) -> keepsOtherAxes.holds(before, after) && !rules.mixMissing(after).contains(missingAxis))) {
                 return true;
             }
@@ -155,7 +154,7 @@ final class NpcArmamentRepair {
                     && rules.inWindow(weapon, anchor));
             boolean replaced = false;
             for (NpcFluxUnit unit : unitsByLeastValue(unit -> countsAgainstFocus(unit, fitted))) {
-                List<WeaponSpecAPI> fitting = offered.stream().filter(weapon -> fitsEverySlot(unit, weapon)).toList();
+                List<WeaponSpecAPI> fitting = offered.stream().filter(weapon -> unit.fitsEverySlot(variant, weapon)).toList();
                 if (replaceWithFirst(unit, fitting, (before, after) -> rules.keeps(before, after) && rules.focusShare(after) > rules.focusShare(before))) {
                     replaced = true;
                     break;
@@ -202,7 +201,7 @@ final class NpcArmamentRepair {
         List<WeaponSpecAPI> offered = new ArrayList<>();
         for (WeaponSpecAPI weapon : palette) {
             boolean clearedStray = judge.clearsStrays() && judge.standingOf(weapon) == NpcFluxStanding.STRAY;
-            if (!clearedStray && !SpecTraits.isPointDefense(weapon) && wanted.test(weapon) && (unit == null || fitsEverySlot(unit, weapon))) {
+            if (!clearedStray && !SpecTraits.isPointDefense(weapon) && wanted.test(weapon) && (unit == null || unit.fitsEverySlot(variant, weapon))) {
                 offered.add(weapon);
             }
         }
@@ -281,15 +280,5 @@ final class NpcArmamentRepair {
 
     private boolean isProtected(NpcFluxUnit unit) {
         return unit.slotIds().stream().anyMatch(protectedSlotIds::contains) || unit.weapons(variant).stream().anyMatch(judge::protects);
-    }
-
-    private boolean fitsEverySlot(NpcFluxUnit unit, WeaponSpecAPI weapon) {
-        for (String slotId : unit.slotIds()) {
-            WeaponSlotAPI slot = variant.getHullSpec().getWeaponSlotAPI(slotId);
-            if (slot == null || !slot.weaponFits(weapon)) {
-                return false;
-            }
-        }
-        return true;
     }
 }
