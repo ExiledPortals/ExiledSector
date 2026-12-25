@@ -7,7 +7,7 @@ import exiledsector.items.drop.SkillTreeLootSource;
 import exiledsector.items.ItemDefinition;
 import exiledsector.items.hull.SectionItemLootSource;
 import exiledsector.items.subroutine.Subroutine;
-import exiledsector.loot.FleetDifficulties;
+import exiledsector.fleet.FleetDifficulties;
 import exiledsector.loot.LootSources;
 import exiledsector.skills.SkillTreeDomain;
 import exiledsector.skills.SkillTreeSetting;

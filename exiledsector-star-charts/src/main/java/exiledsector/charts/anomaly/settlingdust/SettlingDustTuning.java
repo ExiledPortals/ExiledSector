@@ -1,4 +1,4 @@
-package exiledsector.charts.anomaly;
+package exiledsector.charts.anomaly.settlingdust;
 
 import exiledsector.charts.effect.ChartModifier;
 import exiledsector.charts.generation.ChartGenContext;

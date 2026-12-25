@@ -31,7 +31,7 @@ import exiledsector.loot.BattleEngagement;
 import exiledsector.loot.BattleLoot;
 import exiledsector.loot.DropOrigin;
 import exiledsector.loot.DropType;
-import exiledsector.loot.FleetDifficulty;
+import exiledsector.fleet.FleetDifficulty;
 import exiledsector.loot.Loot;
 import exiledsector.loot.LootDelivery;
 import exiledsector.loot.LootSource;

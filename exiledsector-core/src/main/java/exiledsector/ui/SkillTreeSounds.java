@@ -95,7 +95,7 @@ public final class SkillTreeSounds {
         play(soundId);
     }
 
-    static void play(String soundId) {
+    public static void play(String soundId) {
         ModSounds.playUi(soundId);
     }
 }

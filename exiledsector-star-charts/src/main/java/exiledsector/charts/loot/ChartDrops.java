@@ -17,7 +17,7 @@ import exiledsector.items.ItemType;
 import exiledsector.items.ItemTypes;
 import exiledsector.items.drop.DroppableDefinitions;
 import exiledsector.items.modifier.ItemRoll;
-import exiledsector.loot.FleetDifficulties;
+import exiledsector.fleet.FleetDifficulties;
 import exiledsector.loot.Loot;
 
 import java.util.ArrayList;

@@ -16,7 +16,7 @@ import exiledsector.effects.PlayerEngagement;
 import exiledsector.loot.BattleEngagement;
 import exiledsector.loot.BattleLoot;
 import exiledsector.loot.EncounterSalvage;
-import exiledsector.loot.FleetDifficulties;
+import exiledsector.fleet.FleetDifficulties;
 import exiledsector.loot.LootSources;
 import exiledsector.skills.skilleffect.logistics.ForgeSupplies;
 import exiledsector.skills.skilleffect.logistics.SalvagedArmaments;

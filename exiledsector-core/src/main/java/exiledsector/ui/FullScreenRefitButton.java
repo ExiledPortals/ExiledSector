@@ -11,6 +11,8 @@ import com.fs.starfarer.api.ui.PositionAPI;
 import exiledsector.i18n.Translation;
 import exiledsector.ui.refit.RefitButtonConfig;
 import exiledsector.ui.refit.RefitModuleTabs;
+import exiledsector.ui.refit.RefitPanelLauncher;
+import exiledsector.ui.refit.RefitShipSwitch;
 import lunalib.lunaRefit.BaseRefitButton;
 
 public abstract class FullScreenRefitButton extends BaseRefitButton {

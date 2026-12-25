@@ -3,6 +3,7 @@ package exiledsector.ui;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.input.InputEventAPI;
+import exiledsector.ui.refit.RefitPanelLauncher;
 import exiledsector.ui.socket.HullCraftingBench;
 import lunalib.lunaRefit.LunaRefitManager;
 

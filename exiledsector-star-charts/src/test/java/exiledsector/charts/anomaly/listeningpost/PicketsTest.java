@@ -6,7 +6,7 @@ import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.impl.campaign.procgen.SalvageEntityGenDataSpec.DropData;
 import exiledsector.charts.ChartIds;
-import exiledsector.charts.anomaly.SettlingDustFleets;
+import exiledsector.charts.anomaly.settlingdust.SettlingDustFleets;
 import exiledsector.charts.loot.ChartFleetLedger;
 import exiledsector.testkit.RecordedKitMocks;
 import exiledsector.testkit.TestFleet;

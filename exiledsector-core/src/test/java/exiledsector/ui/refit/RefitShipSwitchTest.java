@@ -1,8 +1,7 @@
-package exiledsector.ui;
+package exiledsector.ui.refit;
 
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
-import exiledsector.ui.refit.RefitFleetList;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;

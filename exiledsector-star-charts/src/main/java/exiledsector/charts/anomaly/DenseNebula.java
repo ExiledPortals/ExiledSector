@@ -1,6 +1,7 @@
 package exiledsector.charts.anomaly;
 
 import com.fs.starfarer.api.impl.campaign.procgen.StarSystemGenerator.StarSystemType;
+import exiledsector.charts.anomaly.settlingdust.SettlingDust;
 import exiledsector.i18n.StyledText;
 import exiledsector.i18n.Translation;
 

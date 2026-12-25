@@ -30,7 +30,7 @@ import exiledsector.loot.BattleEngagement;
 import exiledsector.loot.BattleLoot;
 import exiledsector.loot.BattleLootRates;
 import exiledsector.loot.DropOrigin;
-import exiledsector.loot.FleetDifficulties;
+import exiledsector.fleet.FleetDifficulties;
 import exiledsector.loot.FleetLootRules;
 import exiledsector.loot.Loot;
 import exiledsector.loot.LootDelivery;

@@ -56,7 +56,7 @@ import exiledsector.items.starchart.StarChartDataRules;
 import exiledsector.items.starchart.StarChartItems;
 import exiledsector.items.starchart.StarChartStore;
 import exiledsector.items.starchart.WormholeTechItems;
-import exiledsector.loot.FleetDifficulty;
+import exiledsector.fleet.FleetDifficulty;
 import exiledsector.loot.LootSource;
 import exiledsector.loot.LootTakenListener;
 import exiledsector.npc.grant.NpcGrantMigration;

@@ -1,4 +1,4 @@
-package exiledsector.ui;
+package exiledsector.ui.refit;
 
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.CampaignUIAPI;

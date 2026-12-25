@@ -38,7 +38,7 @@ import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillTree;
 import exiledsector.skills.SkillType;
 import exiledsector.loot.BattleLootRates;
-import exiledsector.loot.FleetFactions;
+import exiledsector.fleet.FleetFactions;
 import exiledsector.items.ItemData;
 import exiledsector.items.TestItemRows;
 import org.junit.jupiter.api.BeforeEach;

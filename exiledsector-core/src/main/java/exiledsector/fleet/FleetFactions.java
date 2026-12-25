@@ -1,4 +1,4 @@
-package exiledsector.loot;
+package exiledsector.fleet;
 
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;

@@ -41,7 +41,7 @@ import exiledsector.charts.generation.ChartTiers;
 import exiledsector.charts.loot.ChartFleetLedger;
 import exiledsector.charts.loot.ChartVanillaLoot;
 import exiledsector.loot.DropType;
-import exiledsector.loot.FleetFactions;
+import exiledsector.fleet.FleetFactions;
 import org.lwjgl.util.vector.Vector2f;
 
 import java.util.ArrayList;

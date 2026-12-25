@@ -5,7 +5,7 @@ import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.campaign.CargoAPI;
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import exiledsector.charts.anomaly.AnomalyRun;
-import exiledsector.charts.anomaly.SettlingDust;
+import exiledsector.charts.anomaly.settlingdust.SettlingDust;
 import exiledsector.charts.loot.ChartCraftingPools;
 import exiledsector.charts.loot.ChartLootContext;
 import exiledsector.items.crafting.material.Engram;

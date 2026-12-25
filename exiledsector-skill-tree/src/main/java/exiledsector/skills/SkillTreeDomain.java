@@ -93,7 +93,7 @@ import exiledsector.items.anchor.WormholeAnchor;
 import exiledsector.items.anchor.WormholeAnchorDataRules;
 import exiledsector.items.anchor.WormholeAnchorDefinitions;
 import exiledsector.items.anchor.WormholeAnchorLinks;
-import exiledsector.loot.FleetDifficulty;
+import exiledsector.fleet.FleetDifficulty;
 import exiledsector.loot.LootSource;
 import exiledsector.loot.LootTakenListener;
 import exiledsector.loot.MarketStock;

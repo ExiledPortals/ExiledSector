@@ -1,4 +1,4 @@
-package exiledsector.ui;
+package exiledsector.ui.refit;
 
 import com.fs.starfarer.api.EveryFrameScript;
 import com.fs.starfarer.api.Global;
@@ -6,14 +6,14 @@ import com.fs.starfarer.api.campaign.CampaignUIAPI;
 import com.fs.starfarer.api.campaign.InteractionDialogAPI;
 import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.util.Misc;
-import exiledsector.ui.refit.CoreUiDismissal;
+import exiledsector.ui.CampaignMessages;
 import lunalib.backend.ui.refit.RefitButtonAdder;
 import lunalib.lunaRefit.BaseRefitButton;
 
 import java.util.function.BooleanSupplier;
 import java.util.function.Predicate;
 
-final class RefitScreenExit implements EveryFrameScript {
+public final class RefitScreenExit implements EveryFrameScript {
 
     static final int MAX_WAIT_FRAMES = 300;
 
@@ -33,7 +33,7 @@ final class RefitScreenExit implements EveryFrameScript {
         this.coreDismisser = coreDismisser;
     }
 
-    static void leave(BaseRefitButton refitButton, String message) {
+    public static void leave(BaseRefitButton refitButton, String message) {
         if (refitButton != null) {
             refitButton.closePanel();
         }

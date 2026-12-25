@@ -1,18 +1,16 @@
-package exiledsector.ui;
+package exiledsector.ui.refit;
 
 import com.fs.starfarer.api.EveryFrameScript;
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
-import exiledsector.ui.refit.RefitFleetList;
-import exiledsector.ui.refit.RefitModuleTabs;
 import lunalib.backend.ui.refit.RefitButtonAdder;
 
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import java.util.function.Function;
 
-final class RefitShipSwitch implements EveryFrameScript {
+public final class RefitShipSwitch implements EveryFrameScript {
 
     static final int MAX_WAIT_FRAMES = 30;
 
@@ -23,7 +21,7 @@ final class RefitShipSwitch implements EveryFrameScript {
     private int waitedFrames;
     private boolean done;
 
-    RefitShipSwitch(FleetMemberAPI target, BooleanSupplier variantSyncPending, Function<FleetMemberAPI, RefitFleetList.Shown> selector,
+    public RefitShipSwitch(FleetMemberAPI target, BooleanSupplier variantSyncPending, Function<FleetMemberAPI, RefitFleetList.Shown> selector,
                     Consumer<RefitFleetList.Shown> switched) {
         this.target = target;
         this.variantSyncPending = variantSyncPending;
@@ -31,11 +29,11 @@ final class RefitShipSwitch implements EveryFrameScript {
         this.switched = switched;
     }
 
-    static RefitShipSwitch to(FleetMemberAPI target, Consumer<RefitFleetList.Shown> switched) {
+    public static RefitShipSwitch to(FleetMemberAPI target, Consumer<RefitFleetList.Shown> switched) {
         return new RefitShipSwitch(target, RefitButtonAdder::getRequiresVariantUpdate, RefitFleetList::select, switched);
     }
 
-    static boolean toModuleTabParent(Consumer<RefitFleetList.Shown> parentShown) {
+    public static boolean toModuleTabParent(Consumer<RefitFleetList.Shown> parentShown) {
         FleetMemberAPI parent = RefitFleetList.selectedMember();
         if (parent == null || RefitModuleTabs.isModuleTab(parent)) {
             return false;

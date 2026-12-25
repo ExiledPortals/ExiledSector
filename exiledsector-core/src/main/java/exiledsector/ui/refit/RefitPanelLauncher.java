@@ -1,4 +1,4 @@
-package exiledsector.ui;
+package exiledsector.ui.refit;
 
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.CustomUIPanelPlugin;
@@ -8,6 +8,7 @@ import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.input.InputEventAPI;
 import com.fs.starfarer.api.ui.CustomPanelAPI;
 import com.fs.starfarer.api.ui.UIPanelAPI;
+import exiledsector.ui.SkillTreeSounds;
 import lunalib.backend.ui.refit.RefitButtonAdder;
 import lunalib.lunaRefit.BaseRefitButton;
 import lunalib.lunaRefit.LunaRefitManager;
@@ -15,12 +16,12 @@ import lunalib.lunaRefit.LunaRefitManager;
 import java.util.function.Consumer;
 import java.util.function.Function;
 
-final class RefitPanelLauncher {
+public final class RefitPanelLauncher {
 
-    record Background(CustomUIPanelPlugin plugin, Consumer<CustomPanelAPI> attached) {
+    public record Background(CustomUIPanelPlugin plugin, Consumer<CustomPanelAPI> attached) {
     }
 
-    record Context(UIPanelAPI corePanel, FleetMemberAPI member, ShipVariantAPI variant, BaseRefitButton button) {
+    public record Context(UIPanelAPI corePanel, FleetMemberAPI member, ShipVariantAPI variant, BaseRefitButton button) {
     }
 
     private static final String CLICK_SOUND = "ui_button_pressed";
@@ -28,12 +29,12 @@ final class RefitPanelLauncher {
     private RefitPanelLauncher() {
     }
 
-    static boolean open(Class<? extends BaseRefitButton> buttonClass, InputEventAPI event, Function<Context, Background> backgroundFor) {
+    public static boolean open(Class<? extends BaseRefitButton> buttonClass, InputEventAPI event, Function<Context, Background> backgroundFor) {
         RefitButtonAdder adder = refitButtonAdder();
         return adder != null && open(buttonClass, event, adder.getMember(), adder.getVariant(), backgroundFor);
     }
 
-    static boolean open(Class<? extends BaseRefitButton> buttonClass, InputEventAPI event, FleetMemberAPI member, ShipVariantAPI variant,
+    public static boolean open(Class<? extends BaseRefitButton> buttonClass, InputEventAPI event, FleetMemberAPI member, ShipVariantAPI variant,
                         Function<Context, Background> backgroundFor) {
         RefitButtonAdder adder = refitButtonAdder();
         if (adder == null || adder.getActivePanel() != null || adder.getCorePanel() == null) return false;
@@ -67,7 +68,7 @@ final class RefitPanelLauncher {
         return true;
     }
 
-    static RefitButtonAdder refitButtonAdder() {
+    public static RefitButtonAdder refitButtonAdder() {
         for (Object script : Global.getSector().getTransientScripts()) {
             if (script instanceof RefitButtonAdder adder) {
                 return adder;

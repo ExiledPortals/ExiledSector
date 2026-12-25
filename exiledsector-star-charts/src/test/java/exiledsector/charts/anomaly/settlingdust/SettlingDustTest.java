@@ -1,6 +1,12 @@
-package exiledsector.charts.anomaly;
+package exiledsector.charts.anomaly.settlingdust;
 
 import com.fs.starfarer.api.campaign.StarSystemAPI;
+import exiledsector.charts.anomaly.AnomalyRun;
+import exiledsector.charts.anomaly.ChartAnomalies;
+import exiledsector.charts.anomaly.DenseNebula;
+import exiledsector.charts.anomaly.LiveAnomalyRuns;
+import exiledsector.charts.anomaly.MagneticStorm;
+import exiledsector.charts.anomaly.StellarFlares;
 import exiledsector.charts.anomaly.stormfront.StormFront;
 import exiledsector.charts.effect.ChartModifier;
 import exiledsector.charts.generation.ChartGenContext.AppliedEffect;

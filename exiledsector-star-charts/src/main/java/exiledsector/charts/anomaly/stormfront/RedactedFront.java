@@ -16,7 +16,7 @@ import exiledsector.PlayerFleet;
 import exiledsector.Seeds;
 import exiledsector.charts.anomaly.AnomalyRun;
 import exiledsector.charts.anomaly.debris.DebrisRules;
-import exiledsector.loot.FleetFactions;
+import exiledsector.fleet.FleetFactions;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
