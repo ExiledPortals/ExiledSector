@@ -163,6 +163,7 @@ public class ChartRunScript implements EveryFrameScript {
                 return;
             }
             closeArmed = false;
+            ChartObjectives.reconcileBeforeClosing(sector, run);
             closing = ChartRunCloser.beginClosing(sector, run);
         }
         if (closing.advance(System::nanoTime, CLOSE_BUDGET_NANOS)) {

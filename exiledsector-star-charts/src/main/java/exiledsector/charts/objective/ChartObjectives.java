@@ -76,7 +76,18 @@ public final class ChartObjectives {
 
     public static boolean reconcile(SectorAPI sector) {
         ChartRun run = trackedRun();
-        if (run == null || CurrentDialog.isOpen(sector)) {
+        return run != null && reconcile(sector, run, null);
+    }
+
+    public static boolean reconcileBeforeClosing(SectorAPI sector, ChartRun run) {
+        if (run == null || run.isObjectiveComplete() || SkirmishObjective.tracks(run) || bossFleet(sector, run) == null) {
+            return false;
+        }
+        return reconcile(sector, run, LootPods.Spot.of(sector.getPlayerFleet()));
+    }
+
+    private static boolean reconcile(SectorAPI sector, ChartRun run, LootPods.Spot rewardsAt) {
+        if (CurrentDialog.isOpen(sector)) {
             return false;
         }
         StarSystemAPI system = run.system(sector);
@@ -84,7 +95,9 @@ public final class ChartObjectives {
             return false;
         }
         if (SkirmishObjective.tracks(run)) {
-            return dropOutsideBattle(afterSkirmishFall(sector, run, SkirmishObjective.reconcile(sector, run, system), null), null);
+            SkirmishProgress progress = afterSkirmishFall(sector, run, SkirmishObjective.reconcile(sector, run, system), null);
+            dropAsPods(progress.loot(), rewardsAt);
+            return progress.flagshipFell();
         }
         boolean bossStanding = false;
         CampaignFleetAPI bossFleet = null;
@@ -101,7 +114,7 @@ public final class ChartObjectives {
         if (bossStanding) {
             return false;
         }
-        completedOutsideBattle(sector, run, bossFleet);
+        dropAsPods(completed(sector, run, bossFleet), rewardsAt != null ? rewardsAt : LootPods.Spot.of(bossFleet));
         return true;
     }
 
@@ -220,7 +233,11 @@ public final class ChartObjectives {
     }
 
     private static void dropAsPods(Loot loot, CampaignFleetAPI fallenFleet) {
-        LootDelivery.toPods(LootPods.Spot.of(fallenFleet), loot, DropOrigin.ANYWHERE);
+        dropAsPods(loot, LootPods.Spot.of(fallenFleet));
+    }
+
+    private static void dropAsPods(Loot loot, LootPods.Spot droppedAt) {
+        LootDelivery.toPods(droppedAt, loot, DropOrigin.ANYWHERE);
     }
 
     private static SkirmishProgress afterSkirmishFall(SectorAPI sector, ChartRun run, SkirmishProgress progress, CampaignFleetAPI fallenFleet) {

@@ -440,6 +440,49 @@ class ChartObjectivesTest {
         verify(game.cargo(), never()).addSpecial(Mockito.any(), anyFloat());
     }
 
+    @Test
+    void aBossThatFellBeforeThePlayersFleetWasWipedIsCreditedBeforeTheRunClosesWithItsRewardsBesideTheRespawnedFleet() throws Exception {
+        useGuaranteedBossChart();
+        ChartRun run = openBossRun("flagship");
+        CampaignFleetAPI boss = bossFleet("flagship", "escort");
+        BattleLoot battle = wonBattle();
+        BossDefeatLootSource.INSTANCE.recordEngagement(battle, engagementLosing(boss, List.of(boss.getFleetData().getMembersListCopy().get(0))));
+        battle.setPlayerWon(false);
+        BossDefeatLootSource.INSTANCE.engagementLost(battle, engagementLosing(boss, List.of()));
+        CampaignFleetAPI survivingEscort = bossFleet("escort");
+        systemFleets.add(survivingEscort);
+        LocationAPI respawnSystem = mock(LocationAPI.class);
+        CampaignFleetAPI respawnedFleet = game.playerFleet();
+        when(respawnedFleet.getContainingLocation()).thenReturn(respawnSystem);
+        when(respawnedFleet.getLocation()).thenReturn(new Vector2f(300f, 200f));
+        CargoAPI podCargo = podCargo();
+        CustomCampaignEntityAPI pods = podsLandIn(respawnSystem);
+        run.recordLeftSystem();
+        assertFalse(ChartObjectives.reconcile(sector));
+
+        assertTrue(ChartObjectives.reconcileBeforeClosing(sector, run));
+
+        assertTrue(run.isObjectiveComplete());
+        assertEquals(1, chartsAddedTo(podCargo));
+        assertEquals(new Vector2f(300f, 200f), pods.getLocation());
+        assertFalse(ChartIds.belongsToRun(pods, RUN_ID));
+        verify(game.cargo(), never()).addSpecial(Mockito.any(), anyFloat());
+        assertFalse(ChartObjectives.reconcileBeforeClosing(sector, run));
+        assertEquals(1, chartsAddedTo(podCargo));
+    }
+
+    @Test
+    void aClosingRunIsNotCreditedWhileItsBossStillFliesOrOnceItsFleetsAreGone() {
+        ChartRun run = openBossRun("flagship");
+        systemFleets.add(bossFleet("flagship", "escort"));
+        run.beginClosing();
+
+        assertFalse(ChartObjectives.reconcileBeforeClosing(sector, run));
+        systemFleets.clear();
+        assertFalse(ChartObjectives.reconcileBeforeClosing(sector, run));
+
+        assertFalse(run.isObjectiveComplete());
+    }
     private static int chartsIn(Loot loot) {
         return (int) loot.items().stream().filter(item -> item.toSpecialItem().getId().equals(ItemData.STAR_CHART_ITEM_ID)).count();
     }

@@ -4,6 +4,7 @@ import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.campaign.CampaignUIAPI;
 import com.fs.starfarer.api.campaign.CoreUITabId;
 import com.fs.starfarer.api.campaign.CustomCampaignEntityAPI;
+import com.fs.starfarer.api.campaign.FleetDataAPI;
 import com.fs.starfarer.api.campaign.LocationAPI;
 import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.campaign.StarSystemAPI;
@@ -11,6 +12,8 @@ import com.fs.starfarer.api.characters.AbilityPlugin;
 import com.fs.starfarer.api.impl.campaign.ids.Abilities;
 import exiledsector.testkit.FakeCampaignUiData;
 import exiledsector.charts.ChartIds;
+import exiledsector.charts.content.ChartBossType;
+import exiledsector.charts.content.ChartContent;
 import exiledsector.testkit.RecordedKitMocks;
 import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.BeforeEach;
@@ -203,6 +206,25 @@ class ChartRunScriptTest {
         assertNull(ChartRuns.currentOrNull());
     }
 
+    @Test
+    void aBossWhoseFlagshipFellBeforeThePlayersFleetWasWipedIsCreditedBeforeTheRunCloses() {
+        ChartRun run = storeRun(1);
+        run.recordContent(new ChartContent(7, "hegemony", "boss", ChartBossType.FLEET, 4, 6, List.of(), "flagship"));
+        CampaignFleetAPI bossFleet = mock(CampaignFleetAPI.class);
+        when(bossFleet.getId()).thenReturn("boss");
+        FleetDataAPI escortsLeft = mock(FleetDataAPI.class);
+        when(escortsLeft.getMembersListCopy()).thenReturn(List.of());
+        when(bossFleet.getFleetData()).thenReturn(escortsLeft);
+        when(system.getFleets()).thenReturn(List.of(bossFleet));
+        playerIn(system);
+        watchdog.advance(0.1f);
+        playerIn(hyperspace);
+
+        advanceUntilClosed();
+
+        assertTrue(run.isObjectiveComplete());
+        assertNull(ChartRuns.currentOrNull());
+    }
     @Test
     void anOpenCoreTabOrMenuHoldsTheCloseLikeADialog() {
         ChartRun run = storeRun(3);
