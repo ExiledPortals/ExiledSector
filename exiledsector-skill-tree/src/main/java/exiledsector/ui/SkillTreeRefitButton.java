@@ -14,7 +14,7 @@ import exiledsector.effects.ShipTreeSync;
 import exiledsector.i18n.I18n;
 import exiledsector.i18n.Translation;
 import exiledsector.items.schematic.MasterSchematic;
-import exiledsector.skills.SkillDataResolver;
+import exiledsector.skills.shiptree.SkillDataResolver;
 import exiledsector.skills.SkillTreeSetting;
 import exiledsector.skills.link.TreeLinks;
 import exiledsector.ui.hyperspace.HyperspaceCamera;

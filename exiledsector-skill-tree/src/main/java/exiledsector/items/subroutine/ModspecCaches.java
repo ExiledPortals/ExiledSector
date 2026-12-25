@@ -10,7 +10,7 @@ import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemDefinitions;
 import exiledsector.items.ItemIdAliases;
 import exiledsector.items.drop.FactionFleetDrops;
-import exiledsector.skills.ResearchStationNodes;
+import exiledsector.skills.shiptree.ResearchStationNodes;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillTree;

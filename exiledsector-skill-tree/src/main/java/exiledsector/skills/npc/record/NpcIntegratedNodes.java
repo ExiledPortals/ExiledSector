@@ -3,9 +3,9 @@ package exiledsector.skills.npc.record;
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.impl.campaign.fleets.DefaultFleetInflater;
-import exiledsector.skills.AllocatedNode;
-import exiledsector.skills.ResearchStationNodes;
-import exiledsector.skills.ShipSkillData;
+import exiledsector.skills.allocation.AllocatedNode;
+import exiledsector.skills.shiptree.ResearchStationNodes;
+import exiledsector.skills.shiptree.ShipSkillData;
 
 import java.util.ArrayList;
 import java.util.Collections;

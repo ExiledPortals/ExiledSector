@@ -12,7 +12,7 @@ import exiledsector.effects.ShipEffectContext;
 import exiledsector.effects.ShipEffectSource;
 import exiledsector.skills.EffectContribution;
 import exiledsector.skills.EffectTotals;
-import exiledsector.skills.ShipSkillData;
+import exiledsector.skills.shiptree.ShipSkillData;
 import exiledsector.skills.SkillTypeEffect;
 import exiledsector.skills.skilleffect.SkillEffect;
 

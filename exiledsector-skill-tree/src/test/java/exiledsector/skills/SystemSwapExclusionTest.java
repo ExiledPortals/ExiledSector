@@ -5,6 +5,10 @@ import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import exiledsector.skills.skilleffect.SkillEffect;
 import exiledsector.skills.skilleffect.SkillEffectNames;
 import exiledsector.skills.skilleffect.shipsystem.SystemSwapBacking;
+import exiledsector.skills.allocation.NodeEligibility;
+import exiledsector.skills.shiptree.ShipSkillData;
+import exiledsector.skills.shiptree.ShipTrees;
+import exiledsector.skills.shiptree.StartingRoots;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;

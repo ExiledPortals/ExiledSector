@@ -2,7 +2,7 @@ package exiledsector.items.subroutine;
 
 import exiledsector.items.ItemStore;
 import exiledsector.items.drop.NpcItems;
-import exiledsector.skills.NodeGrants;
+import exiledsector.skills.shiptree.NodeGrants;
 
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;

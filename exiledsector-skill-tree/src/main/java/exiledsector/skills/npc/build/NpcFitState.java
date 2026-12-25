@@ -1,6 +1,6 @@
 package exiledsector.skills.npc.build;
 
-import exiledsector.skills.AllocationCheck;
+import exiledsector.skills.allocation.AllocationCheck;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillType;
 

@@ -11,7 +11,7 @@ import exiledsector.compat.RandomAssortmentCompat;
 import exiledsector.compat.TaniaCompat;
 import exiledsector.compat.TaniaUnlocks;
 import exiledsector.items.anchor.AnchorJanusGate;
-import exiledsector.skills.ShipSkillData;
+import exiledsector.skills.shiptree.ShipSkillData;
 import exiledsector.skills.tags.VolumeToggles;
 
 import java.util.function.BiPredicate;

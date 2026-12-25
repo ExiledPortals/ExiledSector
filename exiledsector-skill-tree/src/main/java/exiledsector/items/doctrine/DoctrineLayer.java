@@ -1,6 +1,6 @@
 package exiledsector.items.doctrine;
 
-import exiledsector.skills.ShipSkillData;
+import exiledsector.skills.shiptree.ShipSkillData;
 import exiledsector.skills.SkillTree;
 import exiledsector.skills.radius.NodeRadiusCache;
 

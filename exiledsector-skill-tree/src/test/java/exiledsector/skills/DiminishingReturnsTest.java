@@ -10,6 +10,9 @@ import exiledsector.skills.skilleffect.weapon.ScopedWeaponEffect;
 import exiledsector.skills.skilleffect.weapon.WeaponScope;
 import exiledsector.skills.skilleffect.weapon.WeaponStatFamily;
 import exiledsector.effects.SkillTreeEffectSource;
+import exiledsector.skills.shiptree.ShipSkillData;
+import exiledsector.skills.shiptree.ShipTrees;
+import exiledsector.skills.shiptree.StartingRoots;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 

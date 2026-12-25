@@ -32,7 +32,7 @@ import exiledsector.skills.skilleffect.weapon.WeaponSlotConversion;
 import exiledsector.ExiledSector;
 import exiledsector.domain.ExiledSectorDomain;
 import exiledsector.persistence.ShipRecords;
-import exiledsector.skills.ShipSkillData;
+import exiledsector.skills.shiptree.ShipSkillData;
 
 import java.util.ArrayList;
 import java.util.List;

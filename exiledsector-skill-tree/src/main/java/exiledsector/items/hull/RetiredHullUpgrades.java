@@ -7,7 +7,7 @@ import exiledsector.items.ItemStore;
 import exiledsector.items.crafting.ItemDisassembly;
 import exiledsector.items.crafting.material.CraftingMaterials;
 import exiledsector.persistence.OneTimeLoadPass;
-import exiledsector.skills.ShipSkillData;
+import exiledsector.skills.shiptree.ShipSkillData;
 import org.apache.log4j.Logger;
 
 import java.util.ArrayList;

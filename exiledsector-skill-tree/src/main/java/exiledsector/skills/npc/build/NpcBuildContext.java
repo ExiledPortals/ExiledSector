@@ -1,10 +1,10 @@
 package exiledsector.skills.npc.build;
 
-import exiledsector.skills.AllocatedNode;
+import exiledsector.skills.allocation.AllocatedNode;
 import exiledsector.skills.LogisticsNodes;
-import exiledsector.skills.NodeEligibility;
-import exiledsector.skills.ShipSkillData;
-import exiledsector.skills.StartingRoots;
+import exiledsector.skills.allocation.NodeEligibility;
+import exiledsector.skills.shiptree.ShipSkillData;
+import exiledsector.skills.shiptree.StartingRoots;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillTree;

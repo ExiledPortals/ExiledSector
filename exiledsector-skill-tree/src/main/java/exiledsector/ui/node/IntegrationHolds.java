@@ -3,7 +3,7 @@ package exiledsector.ui.node;
 import exiledsector.i18n.Translation;
 import exiledsector.skills.integration.IntegratedNodes;
 import exiledsector.skills.integration.NodeIntegration;
-import exiledsector.skills.ResearchStationNodes;
+import exiledsector.skills.shiptree.ResearchStationNodes;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTree;
 import exiledsector.ui.SkillTreeSounds;

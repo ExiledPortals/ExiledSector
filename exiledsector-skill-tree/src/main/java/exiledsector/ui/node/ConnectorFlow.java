@@ -1,8 +1,8 @@
 package exiledsector.ui.node;
 
 import exiledsector.skills.ExoshipNodes;
-import exiledsector.skills.ShipSkillData;
-import exiledsector.skills.ShipTreeLinks;
+import exiledsector.skills.shiptree.ShipSkillData;
+import exiledsector.skills.shiptree.ShipTreeLinks;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTree;
 import exiledsector.skills.SkillTreeTopology;

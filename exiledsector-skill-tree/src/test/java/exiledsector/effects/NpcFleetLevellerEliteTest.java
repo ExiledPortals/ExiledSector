@@ -12,7 +12,7 @@ import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import exiledsector.ExiledSector;
 import exiledsector.ProjectFiles;
 import exiledsector.TestCsv;
-import exiledsector.skills.AllocatedNode;
+import exiledsector.skills.allocation.AllocatedNode;
 import exiledsector.skills.npc.build.NpcBuildStep;
 import exiledsector.skills.npc.build.NpcCohesionData;
 import exiledsector.skills.npc.build.NpcTreeBuild;

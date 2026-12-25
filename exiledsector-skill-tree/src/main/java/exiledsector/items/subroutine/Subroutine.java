@@ -30,7 +30,7 @@ import exiledsector.items.doctrine.DoctrineText;
 import exiledsector.skills.AffinitySteps;
 import exiledsector.skills.DescriptionLine;
 import exiledsector.skills.skilleffect.SkillEffect;
-import exiledsector.skills.NodeReplacements;
+import exiledsector.skills.shiptree.NodeReplacements;
 import exiledsector.skills.SkillTreeSetting;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTree;

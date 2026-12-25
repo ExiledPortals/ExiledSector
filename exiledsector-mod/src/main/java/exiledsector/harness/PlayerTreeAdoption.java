@@ -2,9 +2,9 @@ package exiledsector.harness;
 
 import exiledsector.effects.ShipTreeSync;
 import exiledsector.items.drop.NpcItems;
-import exiledsector.skills.ShipSkillData;
-import exiledsector.skills.ShipTrees;
-import exiledsector.skills.StartingRoots;
+import exiledsector.skills.shiptree.ShipSkillData;
+import exiledsector.skills.shiptree.ShipTrees;
+import exiledsector.skills.shiptree.StartingRoots;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTree;
 import exiledsector.skills.npc.record.NpcTreeTag;

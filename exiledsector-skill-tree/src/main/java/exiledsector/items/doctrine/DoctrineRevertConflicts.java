@@ -1,9 +1,9 @@
 package exiledsector.items.doctrine;
 
 import com.fs.starfarer.api.combat.ShipVariantAPI;
-import exiledsector.skills.AllocatedNode;
+import exiledsector.skills.allocation.AllocatedNode;
 import exiledsector.skills.hullmod.HullModNames;
-import exiledsector.skills.ShipSkillData;
+import exiledsector.skills.shiptree.ShipSkillData;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTree;
 import exiledsector.effects.HullModConflictResolver;

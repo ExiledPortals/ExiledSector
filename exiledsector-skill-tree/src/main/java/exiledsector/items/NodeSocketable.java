@@ -1,7 +1,7 @@
 package exiledsector.items;
 
 import exiledsector.items.custody.SocketPeers;
-import exiledsector.skills.ShipSkillData;
+import exiledsector.skills.shiptree.ShipSkillData;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
 import exiledsector.skills.tags.ShipProfile;

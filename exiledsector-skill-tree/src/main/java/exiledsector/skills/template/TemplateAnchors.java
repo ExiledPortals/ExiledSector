@@ -4,7 +4,7 @@ import exiledsector.items.Item;
 import exiledsector.items.ItemStore;
 import exiledsector.items.anchor.WormholeAnchor;
 import exiledsector.items.custody.SocketLimits;
-import exiledsector.skills.ShipSkillData;
+import exiledsector.skills.shiptree.ShipSkillData;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTree;
 

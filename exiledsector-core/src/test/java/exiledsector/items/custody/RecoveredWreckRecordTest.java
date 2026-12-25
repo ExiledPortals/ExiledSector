@@ -4,7 +4,7 @@ import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import exiledsector.items.ItemStore;
 import exiledsector.persistence.ShipRecords;
 import exiledsector.persistence.ShipSkillDataManager;
-import exiledsector.skills.ShipSkillData;
+import exiledsector.skills.shiptree.ShipSkillData;
 import exiledsector.testkit.TestGame;
 import exiledsector.testkit.TestMember;
 import org.junit.jupiter.api.Test;

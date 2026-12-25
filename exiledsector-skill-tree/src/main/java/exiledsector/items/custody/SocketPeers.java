@@ -3,7 +3,7 @@ package exiledsector.items.custody;
 import exiledsector.items.Item;
 import exiledsector.items.ItemStore;
 import exiledsector.items.UseVerdict;
-import exiledsector.skills.ShipSkillData;
+import exiledsector.skills.shiptree.ShipSkillData;
 
 import java.util.ArrayList;
 import java.util.HashMap;

@@ -20,7 +20,7 @@ import exiledsector.items.ItemStore;
 import exiledsector.persistence.SaveData;
 import exiledsector.persistence.ShipRecords;
 import exiledsector.persistence.ShipSkillDataManager;
-import exiledsector.skills.ShipSkillData;
+import exiledsector.skills.shiptree.ShipSkillData;
 import org.apache.log4j.Logger;
 
 import java.util.Collection;

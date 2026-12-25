@@ -6,8 +6,8 @@ import exiledsector.items.Item;
 import exiledsector.items.custody.HeldItem;
 import exiledsector.items.custody.SocketCustody;
 import exiledsector.persistence.ShipSkillDataManager;
-import exiledsector.skills.ShipSkillData;
-import exiledsector.skills.StartingRoots;
+import exiledsector.skills.shiptree.ShipSkillData;
+import exiledsector.skills.shiptree.StartingRoots;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTree;
 

@@ -4,7 +4,7 @@ import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import exiledsector.i18n.Translation;
 import exiledsector.skills.DiminishingReturns;
-import exiledsector.skills.ShipSkillData;
+import exiledsector.skills.shiptree.ShipSkillData;
 import exiledsector.skills.StatBaseline;
 import exiledsector.skills.skilleffect.aura.FluxReservation;
 import exiledsector.skills.skilleffect.special.SpecialSkillEffect;

@@ -10,7 +10,7 @@ import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import exiledsector.effects.ModuleParents;
 import exiledsector.effects.SkillTreeHullMod;
 import exiledsector.persistence.ShipRecords;
-import exiledsector.skills.ShipSkillData;
+import exiledsector.skills.shiptree.ShipSkillData;
 import exiledsector.skills.skilleffect.SkillEffect;
 import exiledsector.ui.refit.UiReflection;
 import org.json.JSONArray;

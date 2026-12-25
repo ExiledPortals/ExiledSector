@@ -14,7 +14,7 @@ import exiledsector.items.drop.HullItemDropSetting;
 import exiledsector.items.drop.ItemChances;
 import exiledsector.items.drop.SalvageSiteDrops;
 import exiledsector.loot.DropType;
-import exiledsector.skills.ResearchStationNodes;
+import exiledsector.skills.shiptree.ResearchStationNodes;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillTree;

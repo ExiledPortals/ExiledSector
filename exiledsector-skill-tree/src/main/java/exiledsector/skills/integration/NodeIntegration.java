@@ -3,7 +3,7 @@ package exiledsector.skills.integration;
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.characters.MutableCharacterStatsAPI;
 import exiledsector.i18n.Translation;
-import exiledsector.skills.ShipSkillData;
+import exiledsector.skills.shiptree.ShipSkillData;
 import exiledsector.skills.SkillNode;
 
 public final class NodeIntegration {

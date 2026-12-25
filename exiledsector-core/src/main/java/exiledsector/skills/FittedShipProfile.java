@@ -11,6 +11,7 @@ import exiledsector.skills.skilleffect.fighter.FighterSkillEffect;
 import exiledsector.skills.skilleffect.shield.ShieldSkillEffect;
 import exiledsector.ExiledSector;
 import exiledsector.skills.tags.ShipProfile;
+import exiledsector.skills.shiptree.ShipSkillData;
 
 import java.util.ArrayList;
 import java.util.List;

@@ -13,7 +13,7 @@ import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.impl.campaign.FleetEncounterContext;
 import com.fs.starfarer.api.ui.LabelAPI;
 import exiledsector.persistence.ShipSkillDataManager;
-import exiledsector.skills.ShipSkillData;
+import exiledsector.skills.shiptree.ShipSkillData;
 import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillTreeSetting;
 import exiledsector.skills.TestTrees;

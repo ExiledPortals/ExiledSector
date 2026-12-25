@@ -8,7 +8,7 @@ import exiledsector.i18n.Translation;
 import exiledsector.persistence.ShipSkillDataManager;
 import exiledsector.persistence.SkillTreeTemplateStore;
 import exiledsector.skills.ShipHullSizes;
-import exiledsector.skills.ShipSkillData;
+import exiledsector.skills.shiptree.ShipSkillData;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.link.HullTypes;
 import exiledsector.skills.template.AutoAllocateRun;

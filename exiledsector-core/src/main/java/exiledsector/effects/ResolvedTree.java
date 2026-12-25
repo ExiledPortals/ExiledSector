@@ -10,7 +10,7 @@ import exiledsector.skills.EffectTotals;
 import exiledsector.skills.SkillTypeEffect;
 import exiledsector.skills.StatBaseline;
 import exiledsector.skills.skilleffect.SkillEffect;
-import exiledsector.skills.ShipSkillData;
+import exiledsector.skills.shiptree.ShipSkillData;
 
 import java.util.ArrayList;
 import java.util.Collections;

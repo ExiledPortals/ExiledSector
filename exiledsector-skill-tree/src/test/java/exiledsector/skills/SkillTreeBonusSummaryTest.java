@@ -5,6 +5,9 @@ import exiledsector.skills.skilleffect.defense.DefenseSkillEffect;
 import exiledsector.skills.skilleffect.flux.FluxSkillEffect;
 import exiledsector.skills.SkillTreeBonusSummary.Summary;
 import exiledsector.skills.integration.IntegratedEffects;
+import exiledsector.skills.shiptree.ShipSkillData;
+import exiledsector.skills.shiptree.ShipTrees;
+import exiledsector.skills.shiptree.StartingRoots;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 

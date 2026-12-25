@@ -11,6 +11,7 @@ import exiledsector.skills.skilleffect.stationmodule.StationModuleSkillEffect;
 import exiledsector.skills.unlock.UnlockCondition;
 import exiledsector.skills.hullmod.HullModConflicts;
 import exiledsector.skills.integration.IntegratedEffects;
+import exiledsector.skills.allocation.SkillItemCost;
 
 import java.util.ArrayList;
 import java.util.Collection;

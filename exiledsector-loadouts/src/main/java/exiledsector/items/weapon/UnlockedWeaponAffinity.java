@@ -8,7 +8,7 @@ import exiledsector.items.ItemType;
 import exiledsector.items.unlocked.UnlockedItemLines;
 import exiledsector.items.unlocked.UnlockedItemLoan;
 import exiledsector.skills.EffectContribution;
-import exiledsector.skills.ShipSkillData;
+import exiledsector.skills.shiptree.ShipSkillData;
 import exiledsector.skills.SkillTypeEffect;
 import exiledsector.skills.skilleffect.SkillEffect;
 

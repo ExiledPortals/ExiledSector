@@ -6,6 +6,7 @@ import exiledsector.skills.tags.ShipProfile;
 import exiledsector.skills.unlock.BlueprintCategory;
 import exiledsector.skills.unlock.SkillTypeUnlockStatus;
 import exiledsector.skills.unlock.UnlockCondition;
+import exiledsector.skills.shiptree.ShipSkillData;
 
 import java.util.List;
 

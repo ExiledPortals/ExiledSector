@@ -6,7 +6,7 @@ import exiledsector.items.HullItemOrigin;
 import exiledsector.items.Item;
 import exiledsector.items.ItemStore;
 import exiledsector.items.UseVerdict;
-import exiledsector.skills.ShipSkillData;
+import exiledsector.skills.shiptree.ShipSkillData;
 import exiledsector.skills.skilleffect.shipsystem.SystemSwaps;
 
 import java.util.HashSet;

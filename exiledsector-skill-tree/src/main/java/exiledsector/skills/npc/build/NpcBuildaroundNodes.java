@@ -2,10 +2,10 @@ package exiledsector.skills.npc.build;
 
 import exiledsector.items.anchor.WormholeAnchorDefinitions;
 import exiledsector.items.drop.NpcItems;
-import exiledsector.skills.AllocatedNode;
+import exiledsector.skills.allocation.AllocatedNode;
 import exiledsector.skills.LogisticsNodes;
-import exiledsector.skills.ShipSkillData;
-import exiledsector.skills.ShipTrees;
+import exiledsector.skills.shiptree.ShipSkillData;
+import exiledsector.skills.shiptree.ShipTrees;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillTree;

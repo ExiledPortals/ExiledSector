@@ -4,7 +4,7 @@ import com.fs.starfarer.api.campaign.CargoAPI;
 import exiledsector.i18n.Translation;
 import exiledsector.items.schematic.LogisticsSchematic;
 import exiledsector.skills.LogisticsNodes;
-import exiledsector.skills.ShipSkillData;
+import exiledsector.skills.shiptree.ShipSkillData;
 
 import java.awt.Color;
 

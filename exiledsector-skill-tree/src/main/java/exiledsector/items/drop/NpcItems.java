@@ -4,7 +4,7 @@ import exiledsector.items.Item;
 import exiledsector.items.ItemCodec;
 import exiledsector.items.ItemData;
 import exiledsector.items.ItemType;
-import exiledsector.skills.ShipSkillData;
+import exiledsector.skills.shiptree.ShipSkillData;
 
 import java.util.ArrayList;
 import java.util.List;

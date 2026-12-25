@@ -7,6 +7,8 @@ import exiledsector.skills.skilleffect.SkillEffect;
 import exiledsector.skills.skilleffect.aura.FluxReservation;
 import exiledsector.effects.SkillTreeEffectSource;
 import exiledsector.skills.integration.IntegratedNodes;
+import exiledsector.skills.allocation.AllocatedNode;
+import exiledsector.skills.shiptree.ShipSkillData;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;

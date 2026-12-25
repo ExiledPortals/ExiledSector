@@ -4,7 +4,7 @@ import com.fs.starfarer.api.graphics.SpriteAPI;
 import com.fs.starfarer.api.ui.PositionAPI;
 import com.fs.starfarer.api.util.Misc;
 import exiledsector.Easing;
-import exiledsector.skills.ResearchStationNodes;
+import exiledsector.skills.shiptree.ResearchStationNodes;
 import exiledsector.skills.SkillNode;
 import exiledsector.ui.util.SpriteCache;
 import exiledsector.ui.decoration.ResearchStationOrbit;

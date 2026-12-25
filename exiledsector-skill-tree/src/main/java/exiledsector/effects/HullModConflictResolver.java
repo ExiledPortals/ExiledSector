@@ -3,7 +3,7 @@ package exiledsector.effects;
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import exiledsector.compat.MagicLibCompat;
-import exiledsector.skills.AllocatedNode;
+import exiledsector.skills.allocation.AllocatedNode;
 import exiledsector.skills.hullmod.InstalledHullMods;
 import exiledsector.skills.hullmod.PhantomHullModStatus;
 import exiledsector.skills.SkillType;

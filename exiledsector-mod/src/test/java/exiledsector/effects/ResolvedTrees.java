@@ -2,7 +2,7 @@ package exiledsector.effects;
 
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import exiledsector.skills.DiminishingReturns;
-import exiledsector.skills.ShipSkillData;
+import exiledsector.skills.shiptree.ShipSkillData;
 import exiledsector.skills.StatBaseline;
 
 import java.util.List;

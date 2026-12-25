@@ -1,11 +1,11 @@
 package exiledsector.skills.npc.build;
 
 import com.fs.starfarer.api.combat.ShieldAPI.ShieldType;
-import exiledsector.skills.AllocatedNode;
-import exiledsector.skills.AllocationCheck;
-import exiledsector.skills.NodeEligibility;
+import exiledsector.skills.allocation.AllocatedNode;
+import exiledsector.skills.allocation.AllocationCheck;
+import exiledsector.skills.allocation.NodeEligibility;
 import exiledsector.skills.ShipFacts;
-import exiledsector.skills.ShipSkillData;
+import exiledsector.skills.shiptree.ShipSkillData;
 import exiledsector.skills.npc.ship.NpcFreedOp;
 import exiledsector.skills.npc.ship.NpcHullMods;
 import exiledsector.skills.tags.ShipProfile;

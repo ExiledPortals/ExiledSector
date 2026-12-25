@@ -12,7 +12,7 @@ import exiledsector.charts.run.diagnostics.ChartCensus;
 import exiledsector.items.ItemStore;
 import exiledsector.items.starchart.StarChartStore;
 import exiledsector.persistence.ShipSkillDataManager;
-import exiledsector.skills.ShipSkillData;
+import exiledsector.skills.shiptree.ShipSkillData;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;

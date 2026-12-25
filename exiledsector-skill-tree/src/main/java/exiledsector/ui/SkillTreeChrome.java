@@ -6,7 +6,7 @@ import com.fs.starfarer.api.ui.PositionAPI;
 import com.fs.starfarer.api.ui.UIComponentAPI;
 import exiledsector.i18n.Translation;
 import exiledsector.persistence.ShipSkillDataManager;
-import exiledsector.skills.ShipTrees;
+import exiledsector.skills.shiptree.ShipTrees;
 import exiledsector.skills.progression.ShipLevelConfig;
 import exiledsector.skills.progression.ShipLevelSystem;
 import exiledsector.skills.progression.ShipOpBudget;

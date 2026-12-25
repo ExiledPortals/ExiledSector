@@ -18,7 +18,7 @@ import exiledsector.items.TestItemDefinition;
 import exiledsector.items.modifier.PoolEntry;
 import exiledsector.items.modifier.ModifierSlot;
 import exiledsector.skills.EffectContribution;
-import exiledsector.skills.ShipSkillData;
+import exiledsector.skills.shiptree.ShipSkillData;
 import exiledsector.skills.SkillTypeEffect;
 import exiledsector.skills.skilleffect.SkillEffect;
 import exiledsector.testkit.TestFleet;

@@ -4,7 +4,7 @@ import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import exiledsector.persistence.ShipSkillDataManager;
-import exiledsector.skills.ShipTrees;
+import exiledsector.skills.shiptree.ShipTrees;
 import exiledsector.skills.SkillTier;
 import exiledsector.skills.TestTrees;
 import exiledsector.skills.progression.SkillNodeOpCost;

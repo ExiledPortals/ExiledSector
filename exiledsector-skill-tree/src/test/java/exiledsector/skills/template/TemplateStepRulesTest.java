@@ -1,10 +1,10 @@
 package exiledsector.skills.template;
 
-import exiledsector.skills.AllocationCheck;
-import exiledsector.skills.ShipSkillData;
-import exiledsector.skills.ShipTrees;
-import exiledsector.skills.StartingRoots;
-import exiledsector.skills.SkillItemCost;
+import exiledsector.skills.allocation.AllocationCheck;
+import exiledsector.skills.shiptree.ShipSkillData;
+import exiledsector.skills.shiptree.ShipTrees;
+import exiledsector.skills.shiptree.StartingRoots;
+import exiledsector.skills.allocation.SkillItemCost;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillTree;

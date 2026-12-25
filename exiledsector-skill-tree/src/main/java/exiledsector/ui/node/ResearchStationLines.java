@@ -4,8 +4,8 @@ import exiledsector.i18n.StyledText;
 import exiledsector.i18n.Translation;
 import exiledsector.skills.DescriptionLine;
 import exiledsector.skills.ResearchStationAccess;
-import exiledsector.skills.ResearchStationNodes;
-import exiledsector.skills.ShipSkillData;
+import exiledsector.skills.shiptree.ResearchStationNodes;
+import exiledsector.skills.shiptree.ShipSkillData;
 import exiledsector.skills.SkillNode;
 
 import java.util.List;

@@ -2,7 +2,7 @@ package exiledsector.ui;
 
 import exiledsector.persistence.ShipSkillDataManager;
 import exiledsector.skills.ExoshipNodes;
-import exiledsector.skills.ResearchStationNodes;
+import exiledsector.skills.shiptree.ResearchStationNodes;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillTree;

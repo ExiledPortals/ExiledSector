@@ -10,7 +10,7 @@ import exiledsector.effects.ShipTreeSync;
 import exiledsector.skills.npc.grant.NpcGrantRecord;
 import exiledsector.skills.npc.grant.NpcGrants;
 import exiledsector.persistence.ShipSkillDataManager;
-import exiledsector.skills.ShipSkillData;
+import exiledsector.skills.shiptree.ShipSkillData;
 import exiledsector.skills.npc.record.NpcTreeTag;
 import org.json.JSONArray;
 import org.json.JSONException;

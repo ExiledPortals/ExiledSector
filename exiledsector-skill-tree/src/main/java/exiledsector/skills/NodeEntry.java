@@ -1,5 +1,7 @@
 package exiledsector.skills;
 
+import exiledsector.skills.shiptree.NodeReplacements;
+
 public record NodeEntry(String nodeId, String optionId) {
 
     private static final String OPTION_SEPARATOR = "=";

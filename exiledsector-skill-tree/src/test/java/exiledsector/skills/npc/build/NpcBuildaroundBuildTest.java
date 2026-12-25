@@ -3,7 +3,7 @@ package exiledsector.skills.npc.build;
 import com.fs.starfarer.api.combat.ShieldAPI.ShieldType;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import exiledsector.skills.LogisticsNodes;
-import exiledsector.skills.ShipSkillData;
+import exiledsector.skills.shiptree.ShipSkillData;
 import exiledsector.skills.SkillTier;
 import exiledsector.skills.TestTrees;
 import exiledsector.skills.tags.ShipProfile;

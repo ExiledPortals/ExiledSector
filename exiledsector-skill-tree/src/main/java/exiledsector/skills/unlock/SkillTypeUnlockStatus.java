@@ -1,7 +1,7 @@
 package exiledsector.skills.unlock;
 
 import exiledsector.ExiledSector;
-import exiledsector.skills.ShipSkillData;
+import exiledsector.skills.shiptree.ShipSkillData;
 import exiledsector.skills.SkillType;
 import org.apache.log4j.Logger;
 

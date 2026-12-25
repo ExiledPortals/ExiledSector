@@ -7,7 +7,7 @@ import exiledsector.DockedStorage;
 import exiledsector.i18n.Translation;
 import exiledsector.items.schematic.ShipSchematic;
 import exiledsector.persistence.ShipSkillDataManager;
-import exiledsector.skills.ShipSkillData;
+import exiledsector.skills.shiptree.ShipSkillData;
 import exiledsector.ui.util.SpriteCache;
 import org.lwjgl.input.Keyboard;
 

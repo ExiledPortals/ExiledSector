@@ -1,7 +1,7 @@
 package exiledsector.skills.radius;
 
 import exiledsector.skills.ExoshipNodes;
-import exiledsector.skills.ResearchStationNodes;
+import exiledsector.skills.shiptree.ResearchStationNodes;
 import exiledsector.skills.SkillNode;
 
 import java.util.ArrayList;

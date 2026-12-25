@@ -3,7 +3,7 @@ package exiledsector.items;
 import com.fs.starfarer.api.combat.ShipHullSpecAPI;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import exiledsector.skills.FittedShipProfile;
-import exiledsector.skills.ShipSkillData;
+import exiledsector.skills.shiptree.ShipSkillData;
 import exiledsector.skills.tags.ShipProfile;
 
 import java.util.Collection;

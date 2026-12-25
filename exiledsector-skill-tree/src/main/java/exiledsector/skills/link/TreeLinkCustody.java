@@ -5,7 +5,7 @@ import exiledsector.items.ItemStore;
 import exiledsector.items.custody.CargoRefund;
 import exiledsector.items.custody.ShipCustody;
 import exiledsector.items.custody.ShipPlace;
-import exiledsector.skills.ShipSkillData;
+import exiledsector.skills.shiptree.ShipSkillData;
 
 import java.util.HashSet;
 import java.util.List;

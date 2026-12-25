@@ -1,7 +1,7 @@
 package exiledsector.persistence;
 
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
-import exiledsector.skills.NodeReplacements;
+import exiledsector.skills.shiptree.NodeReplacements;
 import exiledsector.skills.SkillTier;
 import exiledsector.skills.TestTrees;
 import exiledsector.skills.template.SkillTreeTemplate;

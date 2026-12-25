@@ -1,5 +1,6 @@
 package exiledsector.skills;
 
+import exiledsector.skills.shiptree.ShipSkillData;
 import org.junit.jupiter.api.Test;
 
 import java.lang.reflect.Field;

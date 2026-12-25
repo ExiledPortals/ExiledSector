@@ -2,6 +2,7 @@ package exiledsector.skills;
 
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import exiledsector.testkit.TestVariant;
+import exiledsector.skills.shiptree.ShipSkillData;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 

@@ -5,7 +5,7 @@ import exiledsector.items.Item;
 import exiledsector.items.ItemStore;
 import exiledsector.items.NodeSocketable;
 import exiledsector.items.UseVerdict;
-import exiledsector.skills.ShipSkillData;
+import exiledsector.skills.shiptree.ShipSkillData;
 import org.apache.log4j.Logger;
 
 import java.util.List;

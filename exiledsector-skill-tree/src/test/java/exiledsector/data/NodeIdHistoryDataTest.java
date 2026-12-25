@@ -1,7 +1,7 @@
 package exiledsector.data;
 
 import exiledsector.ProjectFiles;
-import exiledsector.skills.NodeReplacements;
+import exiledsector.skills.shiptree.NodeReplacements;
 import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillTree;
 import exiledsector.skills.npc.build.RealSkillData;

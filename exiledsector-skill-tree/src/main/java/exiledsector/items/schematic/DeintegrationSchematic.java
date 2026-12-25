@@ -5,7 +5,7 @@ import com.fs.starfarer.api.campaign.SpecialItemData;
 import exiledsector.i18n.Translation;
 import exiledsector.skills.integration.IntegratedNodes;
 import exiledsector.skills.integration.NodeIntegration;
-import exiledsector.skills.ShipSkillData;
+import exiledsector.skills.shiptree.ShipSkillData;
 
 public enum DeintegrationSchematic implements ShipSchematic {
 

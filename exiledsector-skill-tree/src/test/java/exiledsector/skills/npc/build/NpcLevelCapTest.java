@@ -1,7 +1,7 @@
 package exiledsector.skills.npc.build;
 
-import exiledsector.skills.ShipSkillData;
-import exiledsector.skills.ShipTrees;
+import exiledsector.skills.shiptree.ShipSkillData;
+import exiledsector.skills.shiptree.ShipTrees;
 import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillTree;
 import org.junit.jupiter.api.BeforeEach;

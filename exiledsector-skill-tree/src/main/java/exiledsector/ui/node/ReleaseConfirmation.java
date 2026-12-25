@@ -5,9 +5,9 @@ import exiledsector.items.Item;
 import exiledsector.items.ItemStore;
 import exiledsector.items.doctrine.DoctrineArchive;
 import exiledsector.items.subroutine.SubroutineRadius;
-import exiledsector.skills.ShipSkillData;
-import exiledsector.skills.ShipTreeLinks;
-import exiledsector.skills.ShipTrees;
+import exiledsector.skills.shiptree.ShipSkillData;
+import exiledsector.skills.shiptree.ShipTreeLinks;
+import exiledsector.skills.shiptree.ShipTrees;
 import exiledsector.skills.SkillNode;
 
 import java.util.LinkedHashSet;

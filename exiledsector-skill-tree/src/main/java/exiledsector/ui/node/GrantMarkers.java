@@ -3,9 +3,9 @@ package exiledsector.ui.node;
 import exiledsector.items.Item;
 import exiledsector.items.ItemStore;
 import exiledsector.items.subroutine.NodeGrantStatus;
-import exiledsector.skills.NodeGrants;
-import exiledsector.skills.ShipSkillData;
-import exiledsector.skills.ShipTreeLinks;
+import exiledsector.skills.shiptree.NodeGrants;
+import exiledsector.skills.shiptree.ShipSkillData;
+import exiledsector.skills.shiptree.ShipTreeLinks;
 
 import java.awt.Color;
 import java.util.ArrayList;

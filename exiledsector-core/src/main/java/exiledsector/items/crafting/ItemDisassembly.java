@@ -5,7 +5,7 @@ import exiledsector.items.ItemStore;
 import exiledsector.items.crafting.material.CraftingMaterials;
 import exiledsector.items.custody.SocketCustody;
 import exiledsector.persistence.ShipSkillDataManager;
-import exiledsector.skills.ShipSkillData;
+import exiledsector.skills.shiptree.ShipSkillData;
 
 import java.util.Map;
 

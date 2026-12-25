@@ -3,7 +3,7 @@ package exiledsector.persistence;
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
-import exiledsector.skills.ShipSkillData;
+import exiledsector.skills.shiptree.ShipSkillData;
 import exiledsector.testkit.TestGame;
 import exiledsector.testkit.TestMember;
 import org.junit.jupiter.api.AfterEach;

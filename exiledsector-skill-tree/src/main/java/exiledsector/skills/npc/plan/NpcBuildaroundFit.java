@@ -15,7 +15,7 @@ import exiledsector.GameSpecs;
 import exiledsector.compat.SecretsOfTheFrontierCompat;
 import exiledsector.effects.NpcFleetLeveller;
 import exiledsector.items.anchor.WormholeAnchorDefinitions;
-import exiledsector.skills.NodeEligibility;
+import exiledsector.skills.allocation.NodeEligibility;
 import exiledsector.skills.ShipFacts;
 import exiledsector.skills.progression.ShipLevelConfig;
 import exiledsector.skills.ShipSystemCharges;

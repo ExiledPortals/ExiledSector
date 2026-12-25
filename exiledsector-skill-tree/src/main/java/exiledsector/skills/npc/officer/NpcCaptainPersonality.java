@@ -1,7 +1,7 @@
 package exiledsector.skills.npc.officer;
 
 import com.fs.starfarer.api.impl.campaign.ids.Personalities;
-import exiledsector.skills.AllocatedNode;
+import exiledsector.skills.allocation.AllocatedNode;
 import exiledsector.skills.npc.build.NpcTreeBuild;
 import exiledsector.skills.npc.identity.NpcRangeBand;
 import exiledsector.skills.npc.inflate.NpcShipJobs;

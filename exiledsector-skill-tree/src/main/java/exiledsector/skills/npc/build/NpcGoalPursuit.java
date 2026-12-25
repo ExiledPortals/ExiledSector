@@ -1,8 +1,8 @@
 package exiledsector.skills.npc.build;
 
 import exiledsector.data.WeightedPick;
-import exiledsector.skills.AllocatedNode;
-import exiledsector.skills.ShipSkillData;
+import exiledsector.skills.allocation.AllocatedNode;
+import exiledsector.skills.shiptree.ShipSkillData;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillTree;

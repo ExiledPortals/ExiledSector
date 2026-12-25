@@ -10,9 +10,9 @@ import exiledsector.compat.SecondInCommandCompat;
 import exiledsector.effects.ResolvedTree;
 import exiledsector.items.HullItemOrigin;
 import exiledsector.items.subroutine.RadiusLineOrigin;
-import exiledsector.skills.AllocatedNode;
+import exiledsector.skills.allocation.AllocatedNode;
 import exiledsector.skills.hullmod.HullModNames;
-import exiledsector.skills.ShipSkillData;
+import exiledsector.skills.shiptree.ShipSkillData;
 import exiledsector.skills.skilleffect.aura.FluxReservation;
 
 import java.util.HashMap;

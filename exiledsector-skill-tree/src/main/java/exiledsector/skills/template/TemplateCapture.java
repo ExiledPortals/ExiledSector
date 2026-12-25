@@ -1,12 +1,12 @@
 package exiledsector.skills.template;
 
-import exiledsector.skills.ResearchStationNodes;
-import exiledsector.skills.ShipSkillData;
-import exiledsector.skills.ShipTreeLinks;
-import exiledsector.skills.TreeReach;
+import exiledsector.skills.shiptree.ResearchStationNodes;
+import exiledsector.skills.shiptree.ShipSkillData;
+import exiledsector.skills.shiptree.ShipTreeLinks;
+import exiledsector.skills.shiptree.TreeReach;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTree;
-import exiledsector.skills.WormholePartners;
+import exiledsector.skills.shiptree.WormholePartners;
 
 import java.util.ArrayList;
 import java.util.Collection;

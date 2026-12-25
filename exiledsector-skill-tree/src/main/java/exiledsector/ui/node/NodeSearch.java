@@ -5,7 +5,7 @@ import exiledsector.i18n.StyledText;
 import exiledsector.items.doctrine.DoctrineOverrides;
 import exiledsector.skills.DescriptionLine;
 import exiledsector.skills.LogisticsNodes;
-import exiledsector.skills.ShipSkillData;
+import exiledsector.skills.shiptree.ShipSkillData;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTree;
 import exiledsector.skills.SkillType;

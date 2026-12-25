@@ -3,6 +3,9 @@ package exiledsector.skills;
 import exiledsector.skills.layout.SkillNodeDecoration;
 import exiledsector.skills.radius.NodeRadii;
 import exiledsector.skills.skilleffect.SkillEffect;
+import exiledsector.skills.shiptree.ShipSkillData;
+import exiledsector.skills.shiptree.ShipTrees;
+import exiledsector.skills.shiptree.StartingRoots;
 import org.json.JSONException;
 import org.json.JSONObject;
 

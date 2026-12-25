@@ -2,7 +2,7 @@ package exiledsector.skills.npc.build;
 
 import exiledsector.data.WeightedPick;
 import exiledsector.skills.AffinitySteps;
-import exiledsector.skills.NodeEligibility;
+import exiledsector.skills.allocation.NodeEligibility;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTree;
 import exiledsector.skills.SkillType;

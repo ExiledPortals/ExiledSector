@@ -1,6 +1,6 @@
 package exiledsector.ui.node;
 
-import exiledsector.skills.AllocationPath;
+import exiledsector.skills.allocation.AllocationPath;
 import exiledsector.skills.integration.IntegrationLines;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillType;

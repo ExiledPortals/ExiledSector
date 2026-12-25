@@ -2,8 +2,8 @@ package exiledsector.skills.integration;
 
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import exiledsector.items.doctrine.DoctrineArchives;
-import exiledsector.skills.ResearchStationNodes;
-import exiledsector.skills.ShipSkillData;
+import exiledsector.skills.shiptree.ResearchStationNodes;
+import exiledsector.skills.shiptree.ShipSkillData;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillType;
 import exiledsector.skills.SkillTypeEffect;

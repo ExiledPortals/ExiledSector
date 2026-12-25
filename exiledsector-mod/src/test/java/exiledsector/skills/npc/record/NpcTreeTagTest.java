@@ -1,10 +1,10 @@
 package exiledsector.skills.npc.record;
 
-import exiledsector.skills.NodeReplacements;
+import exiledsector.skills.shiptree.NodeReplacements;
 import exiledsector.skills.integration.IntegratedEffects;
-import exiledsector.skills.ShipSkillData;
-import exiledsector.skills.ShipTreeLinks;
-import exiledsector.skills.ShipTrees;
+import exiledsector.skills.shiptree.ShipSkillData;
+import exiledsector.skills.shiptree.ShipTreeLinks;
+import exiledsector.skills.shiptree.ShipTrees;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillTree;

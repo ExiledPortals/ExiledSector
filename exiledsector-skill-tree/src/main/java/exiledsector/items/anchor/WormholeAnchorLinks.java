@@ -3,7 +3,7 @@ package exiledsector.items.anchor;
 import com.fs.starfarer.api.Global;
 import exiledsector.items.ItemStore;
 import exiledsector.items.drop.NpcItems;
-import exiledsector.skills.AnchorLinks;
+import exiledsector.skills.shiptree.AnchorLinks;
 
 import java.util.concurrent.atomic.AtomicInteger;
 

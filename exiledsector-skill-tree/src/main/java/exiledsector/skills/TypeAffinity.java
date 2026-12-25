@@ -17,7 +17,7 @@ public final class TypeAffinity {
         return null;
     }
 
-    static boolean same(SkillType first, SkillType second) {
+    public static boolean same(SkillType first, SkillType second) {
         SkillTypeEffect firstAffinity = of(first);
         SkillTypeEffect secondAffinity = of(second);
         return firstAffinity != null && secondAffinity != null && firstAffinity.effect() == secondAffinity.effect();

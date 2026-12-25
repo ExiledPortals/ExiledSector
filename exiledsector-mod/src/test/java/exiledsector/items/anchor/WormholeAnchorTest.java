@@ -34,7 +34,7 @@ import exiledsector.items.drop.SalvageSiteDrops;
 import exiledsector.items.modifier.ItemRarity;
 import exiledsector.loot.Loot;
 import exiledsector.loot.LootMultipliers;
-import exiledsector.skills.ShipSkillData;
+import exiledsector.skills.shiptree.ShipSkillData;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillTree;

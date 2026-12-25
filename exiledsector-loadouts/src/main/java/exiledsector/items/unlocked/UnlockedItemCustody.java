@@ -11,7 +11,7 @@ import exiledsector.items.custody.CargoRefund;
 import exiledsector.items.custody.ShipCustody;
 import exiledsector.items.custody.ShipPlace;
 import exiledsector.items.custody.SocketCustody;
-import exiledsector.skills.ShipSkillData;
+import exiledsector.skills.shiptree.ShipSkillData;
 
 import java.util.Collection;
 import java.util.HashSet;

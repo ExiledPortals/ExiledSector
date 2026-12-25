@@ -1,8 +1,8 @@
 package exiledsector.skills.template;
 
-import exiledsector.skills.AllocationCheck;
-import exiledsector.skills.AllocationPath;
-import exiledsector.skills.NodeReplacements;
+import exiledsector.skills.allocation.AllocationCheck;
+import exiledsector.skills.allocation.AllocationPath;
+import exiledsector.skills.shiptree.NodeReplacements;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTree;
 import exiledsector.skills.SkillTreeTopology;

@@ -11,7 +11,7 @@ import exiledsector.loot.LootCurve;
 import exiledsector.loot.LootMultipliers;
 import exiledsector.skills.integration.IntegratedNodes;
 import exiledsector.skills.LogisticsNodes;
-import exiledsector.skills.ShipSkillData;
+import exiledsector.skills.shiptree.ShipSkillData;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;

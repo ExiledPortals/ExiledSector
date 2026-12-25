@@ -2,7 +2,7 @@ package exiledsector.skills.npc.build;
 
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import exiledsector.data.WeightedPick;
-import exiledsector.skills.AllocatedNode;
+import exiledsector.skills.allocation.AllocatedNode;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.npc.elite.NpcAuraReservation;
 import exiledsector.skills.npc.level.NpcBuildQuality;

@@ -1,6 +1,6 @@
 package exiledsector.skills.npc.build;
 
-import exiledsector.skills.AllocatedNode;
+import exiledsector.skills.allocation.AllocatedNode;
 import exiledsector.skills.SkillType;
 import exiledsector.skills.TreeSearch;
 

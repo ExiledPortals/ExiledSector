@@ -5,7 +5,7 @@ import exiledsector.ExiledSector;
 import exiledsector.items.Item;
 import exiledsector.items.ItemStore;
 import exiledsector.items.subroutine.NodeGrantStatus;
-import exiledsector.skills.ShipSkillData;
+import exiledsector.skills.shiptree.ShipSkillData;
 import exiledsector.persistence.OneTimeLoadPass;
 import org.apache.log4j.Logger;
 

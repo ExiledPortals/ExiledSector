@@ -1,6 +1,6 @@
 package exiledsector.skills.npc.build;
 
-import exiledsector.skills.ShipSkillData;
+import exiledsector.skills.shiptree.ShipSkillData;
 import exiledsector.skills.SkillNode;
 
 import java.util.List;

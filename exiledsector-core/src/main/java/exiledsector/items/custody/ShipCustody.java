@@ -2,7 +2,7 @@ package exiledsector.items.custody;
 
 import exiledsector.items.Item;
 import exiledsector.items.ItemStore;
-import exiledsector.skills.ShipSkillData;
+import exiledsector.skills.shiptree.ShipSkillData;
 
 import java.util.List;
 import java.util.Map;

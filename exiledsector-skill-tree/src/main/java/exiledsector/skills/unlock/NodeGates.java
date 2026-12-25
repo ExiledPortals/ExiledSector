@@ -3,7 +3,7 @@ package exiledsector.skills.unlock;
 import com.fs.starfarer.api.Global;
 import exiledsector.ExiledSector;
 import exiledsector.data.EnumKeys;
-import exiledsector.skills.ShipSkillData;
+import exiledsector.skills.shiptree.ShipSkillData;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.loader.SkillTypeLoader;
 import org.apache.log4j.Logger;

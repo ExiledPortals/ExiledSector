@@ -4,7 +4,7 @@ import com.fs.starfarer.api.combat.ShipVariantAPI;
 import exiledsector.i18n.Style;
 import exiledsector.i18n.StyledText;
 import exiledsector.i18n.Translation;
-import exiledsector.skills.ShipSkillData;
+import exiledsector.skills.shiptree.ShipSkillData;
 import exiledsector.skills.skilleffect.aura.FluxReservation;
 
 import java.util.ArrayList;

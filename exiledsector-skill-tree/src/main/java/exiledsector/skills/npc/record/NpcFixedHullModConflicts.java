@@ -1,10 +1,10 @@
 package exiledsector.skills.npc.record;
 
-import exiledsector.skills.AllocatedNode;
-import exiledsector.skills.RespecPlan;
-import exiledsector.skills.ShipSkillData;
-import exiledsector.skills.ShipTrees;
-import exiledsector.skills.StartingRoots;
+import exiledsector.skills.allocation.AllocatedNode;
+import exiledsector.skills.allocation.RespecPlan;
+import exiledsector.skills.shiptree.ShipSkillData;
+import exiledsector.skills.shiptree.ShipTrees;
+import exiledsector.skills.shiptree.StartingRoots;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTree;
 import exiledsector.skills.SkillTreeTopology;

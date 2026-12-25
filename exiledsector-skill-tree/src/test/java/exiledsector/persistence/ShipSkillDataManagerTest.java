@@ -1,11 +1,11 @@
 package exiledsector.persistence;
 
-import exiledsector.skills.ItemCostLedger;
-import exiledsector.skills.ShipSkillData;
-import exiledsector.skills.ShipTreeRepairs;
-import exiledsector.skills.ShipTrees;
-import exiledsector.skills.StartingRoots;
-import exiledsector.skills.SkillItemCost;
+import exiledsector.skills.shiptree.ItemCostLedger;
+import exiledsector.skills.shiptree.ShipSkillData;
+import exiledsector.skills.shiptree.ShipTreeRepairs;
+import exiledsector.skills.shiptree.ShipTrees;
+import exiledsector.skills.shiptree.StartingRoots;
+import exiledsector.skills.allocation.SkillItemCost;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillType;

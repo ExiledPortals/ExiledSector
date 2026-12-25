@@ -2,7 +2,7 @@ package exiledsector.skills.template;
 
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import exiledsector.skills.NodeEntry;
-import exiledsector.skills.NodeReplacements;
+import exiledsector.skills.shiptree.NodeReplacements;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillTree;

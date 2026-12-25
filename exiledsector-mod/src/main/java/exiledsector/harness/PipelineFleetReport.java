@@ -11,7 +11,7 @@ import exiledsector.skills.npc.grant.NpcGrantRecord;
 import exiledsector.skills.npc.grant.NpcGrantSet;
 import exiledsector.skills.npc.grant.NpcGrants;
 import exiledsector.skills.npc.grant.NpcShipGrants;
-import exiledsector.skills.ShipSkillData;
+import exiledsector.skills.shiptree.ShipSkillData;
 import exiledsector.skills.skilleffect.SkillEffect;
 import exiledsector.skills.npc.identity.NpcConvertedHangar;
 import exiledsector.skills.npc.inflate.NpcShipJobs;

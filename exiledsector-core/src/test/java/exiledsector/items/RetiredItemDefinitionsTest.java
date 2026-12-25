@@ -3,7 +3,7 @@ package exiledsector.items;
 import com.fs.starfarer.api.campaign.SpecialItemData;
 import exiledsector.ExiledSector;
 import exiledsector.TestCsv;
-import exiledsector.skills.ShipSkillData;
+import exiledsector.skills.shiptree.ShipSkillData;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.junit.jupiter.api.Test;

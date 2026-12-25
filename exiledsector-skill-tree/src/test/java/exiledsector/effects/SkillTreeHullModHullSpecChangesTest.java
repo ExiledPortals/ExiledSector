@@ -15,7 +15,7 @@ import exiledsector.skills.skilleffect.shipsystem.ShipSystemSwap;
 import exiledsector.skills.skilleffect.weapon.RetypableTestSlot;
 import exiledsector.skills.skilleffect.weapon.WeaponSkillEffect;
 import exiledsector.persistence.ShipSkillDataManager;
-import exiledsector.skills.ShipTrees;
+import exiledsector.skills.shiptree.ShipTrees;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
 import exiledsector.testkit.TestGame;

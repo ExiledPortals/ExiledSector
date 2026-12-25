@@ -23,7 +23,7 @@ import exiledsector.skills.DescriptionLine;
 import exiledsector.skills.hullmod.HullModConflicts;
 import exiledsector.skills.integration.IntegratedNodes;
 import exiledsector.skills.integration.IntegrationLines;
-import exiledsector.skills.ShipSkillData;
+import exiledsector.skills.shiptree.ShipSkillData;
 import exiledsector.skills.NodeDescription;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTree;

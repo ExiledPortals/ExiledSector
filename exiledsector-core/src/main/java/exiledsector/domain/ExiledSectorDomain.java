@@ -23,7 +23,7 @@ import exiledsector.loot.LootTakenListener;
 import exiledsector.loot.MarketStock;
 import exiledsector.skills.npc.grant.NpcGrantMigration;
 import exiledsector.skills.npc.grant.NpcGrantOrigin;
-import exiledsector.skills.ShipSkillData;
+import exiledsector.skills.shiptree.ShipSkillData;
 import exiledsector.skills.SkillTypeEffect;
 import exiledsector.skills.skilleffect.damage.WeaponMixSource;
 import exiledsector.ui.cargo.ItemIconLooks;

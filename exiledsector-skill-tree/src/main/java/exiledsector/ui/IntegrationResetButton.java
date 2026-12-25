@@ -3,7 +3,7 @@ package exiledsector.ui;
 import com.fs.starfarer.api.campaign.CargoAPI;
 import exiledsector.i18n.Translation;
 import exiledsector.items.schematic.DeintegrationSchematic;
-import exiledsector.skills.ShipSkillData;
+import exiledsector.skills.shiptree.ShipSkillData;
 
 final class IntegrationResetButton extends SchematicButton {
 

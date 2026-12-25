@@ -9,7 +9,7 @@ import exiledsector.PlayerFleet;
 import exiledsector.persistence.SaveData;
 import exiledsector.persistence.ShipRecords;
 import exiledsector.persistence.ShipSkillDataManager;
-import exiledsector.skills.ShipSkillData;
+import exiledsector.skills.shiptree.ShipSkillData;
 
 import java.util.ArrayList;
 import java.util.HashMap;

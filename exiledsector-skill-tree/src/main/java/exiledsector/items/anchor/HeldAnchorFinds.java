@@ -9,7 +9,7 @@ import com.fs.starfarer.api.impl.campaign.ids.Submarkets;
 import exiledsector.SectorMarkets;
 import exiledsector.items.ItemData;
 import exiledsector.persistence.OneTimeLoadPass;
-import exiledsector.skills.ShipSkillData;
+import exiledsector.skills.shiptree.ShipSkillData;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTree;
 import exiledsector.skills.unlock.AnchorFinds;

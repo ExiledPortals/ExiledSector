@@ -1,14 +1,14 @@
 package exiledsector.ui.node;
 
-import exiledsector.skills.AllocationPath;
+import exiledsector.skills.allocation.AllocationPath;
 import exiledsector.skills.integration.IntegratedNodes;
-import exiledsector.skills.ResearchStationNodes;
-import exiledsector.skills.RespecPlan;
-import exiledsector.skills.ShipDataCache;
-import exiledsector.skills.ShipSkillData;
-import exiledsector.skills.ShipTreeLinks;
-import exiledsector.skills.ShipTrees;
-import exiledsector.skills.TreeReach;
+import exiledsector.skills.shiptree.ResearchStationNodes;
+import exiledsector.skills.allocation.RespecPlan;
+import exiledsector.skills.shiptree.ShipDataCache;
+import exiledsector.skills.shiptree.ShipSkillData;
+import exiledsector.skills.shiptree.ShipTreeLinks;
+import exiledsector.skills.shiptree.ShipTrees;
+import exiledsector.skills.shiptree.TreeReach;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTree;
 import exiledsector.skills.SkillType;

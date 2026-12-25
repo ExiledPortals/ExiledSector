@@ -62,7 +62,7 @@ import exiledsector.items.drop.UniqueSourceCheck;
 import exiledsector.skills.npc.grant.NpcGrantInflationListener;
 import exiledsector.officers.OfficerSkills;
 import exiledsector.persistence.ShipSkillDataManager;
-import exiledsector.skills.ShipSkillData;
+import exiledsector.skills.shiptree.ShipSkillData;
 import exiledsector.skills.SkillTreeDomain;
 import exiledsector.skills.tags.ThemeTags;
 import exiledsector.ui.ExiledSectorSettings;

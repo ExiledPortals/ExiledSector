@@ -8,7 +8,7 @@ import exiledsector.ExiledSector;
 import exiledsector.VariantTags;
 import exiledsector.compat.WeaponTooltipPreviewCompat;
 import exiledsector.domain.ExiledSectorDomain;
-import exiledsector.skills.ShipSkillData;
+import exiledsector.skills.shiptree.ShipSkillData;
 
 import java.util.Map;
 import java.util.WeakHashMap;

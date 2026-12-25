@@ -1,10 +1,10 @@
 package exiledsector.items.custody;
 
 import exiledsector.items.ItemStore;
-import exiledsector.skills.NodeGrants;
-import exiledsector.skills.ShipSkillData;
-import exiledsector.skills.ShipTrees;
-import exiledsector.skills.StartingRoots;
+import exiledsector.skills.shiptree.NodeGrants;
+import exiledsector.skills.shiptree.ShipSkillData;
+import exiledsector.skills.shiptree.ShipTrees;
+import exiledsector.skills.shiptree.StartingRoots;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
 import org.junit.jupiter.api.BeforeEach;

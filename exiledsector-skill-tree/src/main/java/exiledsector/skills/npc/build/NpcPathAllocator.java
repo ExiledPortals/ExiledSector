@@ -1,8 +1,8 @@
 package exiledsector.skills.npc.build;
 
-import exiledsector.skills.AllocatedNode;
-import exiledsector.skills.ShipSkillData;
-import exiledsector.skills.ShipTrees;
+import exiledsector.skills.allocation.AllocatedNode;
+import exiledsector.skills.shiptree.ShipSkillData;
+import exiledsector.skills.shiptree.ShipTrees;
 import exiledsector.skills.SkillType;
 import exiledsector.skills.npc.scoring.NpcGoalTier;
 import exiledsector.skills.npc.scoring.NpcNodeTags;

@@ -1,6 +1,6 @@
 package exiledsector.skills.npc.build;
 
-import exiledsector.skills.ShipTrees;
+import exiledsector.skills.shiptree.ShipTrees;
 import exiledsector.skills.npc.scoring.NpcMomentum;
 import exiledsector.skills.npc.ship.NpcFreedOp;
 

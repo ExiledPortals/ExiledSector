@@ -1,9 +1,9 @@
 package exiledsector.skills.template;
 
 import exiledsector.items.doctrine.DoctrineOverrides;
-import exiledsector.skills.AllocationCheck;
-import exiledsector.skills.NodeEligibility;
-import exiledsector.skills.ShipSkillData;
+import exiledsector.skills.allocation.AllocationCheck;
+import exiledsector.skills.allocation.NodeEligibility;
+import exiledsector.skills.shiptree.ShipSkillData;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTree;
 import exiledsector.skills.SkillType;

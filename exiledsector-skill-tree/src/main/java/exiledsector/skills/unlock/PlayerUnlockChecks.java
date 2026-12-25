@@ -6,7 +6,7 @@ import com.fs.starfarer.api.campaign.CharacterDataAPI;
 import com.fs.starfarer.api.characters.PersonAPI;
 import exiledsector.SectorMemory;
 import exiledsector.items.blueprint.NodeBlueprints;
-import exiledsector.skills.ShipSkillData;
+import exiledsector.skills.shiptree.ShipSkillData;
 
 final class PlayerUnlockChecks {
 

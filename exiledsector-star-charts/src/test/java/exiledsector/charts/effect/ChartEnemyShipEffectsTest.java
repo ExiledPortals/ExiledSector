@@ -37,7 +37,7 @@ import exiledsector.skills.npc.grant.NpcGrantSet;
 import exiledsector.skills.npc.grant.NpcGrantSource;
 import exiledsector.skills.npc.grant.NpcGrants;
 import exiledsector.skills.EffectContribution;
-import exiledsector.skills.ShipSkillData;
+import exiledsector.skills.shiptree.ShipSkillData;
 import exiledsector.skills.SkillTypeEffect;
 import exiledsector.skills.skilleffect.damage.HitMix;
 import exiledsector.skills.skilleffect.damage.MixedHitBlender;

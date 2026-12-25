@@ -6,7 +6,7 @@ import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import exiledsector.ProjectFiles;
 import exiledsector.compat.NightcrossCompat;
 import exiledsector.skills.DescriptionLine;
-import exiledsector.skills.SkillItemCost;
+import exiledsector.skills.allocation.SkillItemCost;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillTree;

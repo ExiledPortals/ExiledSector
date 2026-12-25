@@ -1,13 +1,13 @@
 package exiledsector.skills.template;
 
-import exiledsector.skills.ShipSkillData;
-import exiledsector.skills.ShipTrees;
-import exiledsector.skills.StartingRoots;
+import exiledsector.skills.shiptree.ShipSkillData;
+import exiledsector.skills.shiptree.ShipTrees;
+import exiledsector.skills.shiptree.StartingRoots;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillTree;
 import exiledsector.skills.SkillType;
-import exiledsector.skills.WormholePartners;
+import exiledsector.skills.shiptree.WormholePartners;
 import exiledsector.skills.npc.build.RealSkillData;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

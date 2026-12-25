@@ -4,9 +4,9 @@ import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import exiledsector.items.custody.CargoRefund;
 import exiledsector.items.subroutine.NodeGrantStatus;
 import exiledsector.persistence.ShipSkillDataManager;
-import exiledsector.skills.ItemCostLedger;
-import exiledsector.skills.ShipSkillData;
-import exiledsector.skills.ShipTrees;
+import exiledsector.skills.shiptree.ItemCostLedger;
+import exiledsector.skills.shiptree.ShipSkillData;
+import exiledsector.skills.shiptree.ShipTrees;
 import org.lazywizard.console.Console;
 
 import java.util.List;

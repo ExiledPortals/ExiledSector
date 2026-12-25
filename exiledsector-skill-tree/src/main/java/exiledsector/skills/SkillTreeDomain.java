@@ -149,6 +149,12 @@ import exiledsector.skills.hullmod.LearnedPhantomConflicts;
 import exiledsector.skills.integration.IntegrationCostSetting;
 import exiledsector.skills.integration.IntegrationHoldSetting;
 import exiledsector.skills.integration.NodeIntegration;
+import exiledsector.skills.allocation.AllocatedSkillEffects;
+import exiledsector.skills.shiptree.NodeReplacements;
+import exiledsector.skills.shiptree.OptionRenames;
+import exiledsector.skills.shiptree.ShipSkillData;
+import exiledsector.skills.shiptree.ShipTreeRepairs;
+import exiledsector.skills.shiptree.SkillDataResolver;
 
 import java.util.ArrayList;
 import java.util.LinkedHashSet;

@@ -4,7 +4,7 @@ import com.thoughtworks.xstream.XStream;
 import exiledsector.ModTestSaves;
 import exiledsector.items.schematic.DeintegrationSchematic;
 import exiledsector.testkit.TestGame;
-import exiledsector.skills.ShipSkillData;
+import exiledsector.skills.shiptree.ShipSkillData;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
 

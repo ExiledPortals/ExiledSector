@@ -4,8 +4,8 @@ import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import exiledsector.persistence.ShipSkillDataManager;
 
-import exiledsector.skills.ShipSkillData;
-import exiledsector.skills.FreeAllocations;
+import exiledsector.skills.shiptree.ShipSkillData;
+import exiledsector.skills.shiptree.FreeAllocations;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTree;
 import java.util.ArrayList;

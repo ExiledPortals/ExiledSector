@@ -1,7 +1,7 @@
 package exiledsector.skills.unlock;
 
-import exiledsector.skills.NodeEligibility;
-import exiledsector.skills.ShipSkillData;
+import exiledsector.skills.allocation.NodeEligibility;
+import exiledsector.skills.shiptree.ShipSkillData;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillType;

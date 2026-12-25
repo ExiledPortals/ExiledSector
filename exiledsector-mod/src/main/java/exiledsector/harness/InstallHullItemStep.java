@@ -14,7 +14,7 @@ import exiledsector.items.UseVerdict;
 import exiledsector.items.custody.SocketLimits;
 import exiledsector.persistence.ShipRecords;
 import exiledsector.persistence.ShipSkillDataManager;
-import exiledsector.skills.ShipSkillData;
+import exiledsector.skills.shiptree.ShipSkillData;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTree;
 import exiledsector.ui.refit.ShipEditSession;

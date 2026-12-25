@@ -11,6 +11,9 @@ import exiledsector.skills.tags.SkillTags;
 import exiledsector.skills.hullmod.HullModNames;
 import exiledsector.skills.hullmod.KnownHullMods;
 import exiledsector.skills.hullmod.VanillaHullModLines;
+import exiledsector.skills.allocation.NodeEligibility;
+import exiledsector.skills.allocation.SkillItemCost;
+import exiledsector.skills.shiptree.ShipSkillData;
 
 import java.util.ArrayList;
 import java.util.Collections;

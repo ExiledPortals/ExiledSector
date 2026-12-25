@@ -1,7 +1,7 @@
 package exiledsector.skills.npc.build;
 
 import exiledsector.skills.AffinitySteps;
-import exiledsector.skills.AllocatedNode;
+import exiledsector.skills.allocation.AllocatedNode;
 import exiledsector.skills.SkillTree;
 import exiledsector.skills.SkillType;
 import exiledsector.skills.SkillTypeEffect;

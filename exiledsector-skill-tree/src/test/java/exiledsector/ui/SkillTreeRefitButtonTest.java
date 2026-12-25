@@ -11,7 +11,7 @@ import com.fs.starfarer.api.ui.UIPanelAPI;
 import exiledsector.items.schematic.MasterSchematic;
 import exiledsector.persistence.ShipRecords;
 import exiledsector.persistence.ShipSkillDataManager;
-import exiledsector.skills.ShipSkillData;
+import exiledsector.skills.shiptree.ShipSkillData;
 import exiledsector.testkit.TestGame;
 import exiledsector.testkit.TestMember;
 import exiledsector.testkit.TestVariant;

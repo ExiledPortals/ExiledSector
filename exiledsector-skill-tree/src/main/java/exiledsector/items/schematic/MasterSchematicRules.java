@@ -1,7 +1,7 @@
 package exiledsector.items.schematic;
 
 import exiledsector.items.ItemStore;
-import exiledsector.skills.ShipSkillData;
+import exiledsector.skills.shiptree.ShipSkillData;
 
 public final class MasterSchematicRules {
 

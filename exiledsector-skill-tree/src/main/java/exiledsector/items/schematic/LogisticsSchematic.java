@@ -3,7 +3,7 @@ package exiledsector.items.schematic;
 import com.fs.starfarer.api.campaign.CargoAPI;
 import com.fs.starfarer.api.campaign.SpecialItemData;
 import exiledsector.i18n.Translation;
-import exiledsector.skills.ShipSkillData;
+import exiledsector.skills.shiptree.ShipSkillData;
 
 public enum LogisticsSchematic implements ShipSchematic {
 
