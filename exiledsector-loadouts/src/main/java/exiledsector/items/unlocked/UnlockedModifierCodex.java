@@ -4,6 +4,7 @@ import exiledsector.i18n.StyledText;
 import exiledsector.i18n.Translation;
 import exiledsector.items.modifier.PoolEntry;
 import exiledsector.ui.inspect.CodexModifierTable;
+import exiledsector.items.unlocked.spec.SpecRequirements;
 
 import java.util.ArrayList;
 import java.util.List;

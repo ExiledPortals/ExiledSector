@@ -1,4 +1,4 @@
-package exiledsector.items.unlocked;
+package exiledsector.items.unlocked.spec;
 
 import org.junit.jupiter.api.Test;
 

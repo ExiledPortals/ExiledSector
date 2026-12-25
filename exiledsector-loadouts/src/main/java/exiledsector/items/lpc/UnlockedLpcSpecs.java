@@ -8,9 +8,9 @@ import exiledsector.i18n.StyledText;
 import exiledsector.i18n.Translation;
 import exiledsector.items.ItemType;
 import exiledsector.items.modifier.ItemRarity;
-import exiledsector.items.unlocked.GameSpecTable;
-import exiledsector.items.unlocked.PrivateSpecs;
-import exiledsector.items.unlocked.SpecRegistry;
+import exiledsector.items.unlocked.spec.GameSpecTable;
+import exiledsector.items.unlocked.spec.PrivateSpecs;
+import exiledsector.items.unlocked.spec.SpecRegistry;
 import exiledsector.items.unlocked.UnlockedItemLines;
 
 import java.util.List;

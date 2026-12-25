@@ -5,7 +5,7 @@ import com.fs.starfarer.api.campaign.CargoStackAPI;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.loading.FighterWingSpecAPI;
 import exiledsector.items.unlocked.PrivateFitting;
-import exiledsector.items.unlocked.PrivateSpecs;
+import exiledsector.items.unlocked.spec.PrivateSpecs;
 
 import java.util.LinkedHashMap;
 import java.util.List;

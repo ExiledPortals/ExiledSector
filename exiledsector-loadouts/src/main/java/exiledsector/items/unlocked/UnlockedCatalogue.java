@@ -11,6 +11,7 @@ import exiledsector.items.modifier.ItemRarity;
 import exiledsector.loot.DropType;
 import exiledsector.loot.FleetFittings;
 import exiledsector.items.modifier.Modifier;
+import exiledsector.items.unlocked.spec.PrivateSpecs;
 
 import java.util.List;
 import java.util.Map;

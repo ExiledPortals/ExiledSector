@@ -1,7 +1,7 @@
 package exiledsector.items.weapon;
 
 import exiledsector.ExiledSector;
-import exiledsector.items.unlocked.SpecFields;
+import exiledsector.items.unlocked.spec.SpecFields;
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.combat.ShipHullSpecAPI;
 import com.fs.starfarer.api.loading.MissileSpecAPI;

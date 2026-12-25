@@ -8,8 +8,8 @@ import com.fs.starfarer.api.loading.FighterWingSpecAPI;
 import com.fs.starfarer.api.loading.WeaponSpecAPI;
 import com.fs.starfarer.api.loading.WingRole;
 import exiledsector.SpecTraits;
-import exiledsector.items.unlocked.SpecCondition;
-import exiledsector.items.unlocked.SpecRequirements;
+import exiledsector.items.unlocked.spec.SpecCondition;
+import exiledsector.items.unlocked.spec.SpecRequirements;
 
 import java.util.List;
 import java.util.function.Predicate;

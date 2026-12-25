@@ -1,6 +1,6 @@
 package exiledsector;
 
-import exiledsector.items.unlocked.GameSpecTable;
+import exiledsector.items.unlocked.spec.GameSpecTable;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;

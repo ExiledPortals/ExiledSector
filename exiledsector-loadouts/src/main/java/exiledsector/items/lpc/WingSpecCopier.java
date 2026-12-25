@@ -1,7 +1,7 @@
 package exiledsector.items.lpc;
 
 import com.fs.starfarer.api.loading.FighterWingSpecAPI;
-import exiledsector.items.unlocked.SpecFields;
+import exiledsector.items.unlocked.spec.SpecFields;
 import exiledsector.ui.refit.UiReflection;
 import exiledsector.ui.refit.UiReflection.DeclaredField;
 

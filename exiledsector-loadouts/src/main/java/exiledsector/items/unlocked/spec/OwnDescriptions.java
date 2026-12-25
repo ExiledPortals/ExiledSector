@@ -1,4 +1,4 @@
-package exiledsector.items.unlocked;
+package exiledsector.items.unlocked.spec;
 
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.SettingsAPI;

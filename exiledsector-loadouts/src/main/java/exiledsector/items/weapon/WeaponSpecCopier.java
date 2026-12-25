@@ -1,7 +1,7 @@
 package exiledsector.items.weapon;
 
-import exiledsector.items.unlocked.OwnDescriptions;
-import exiledsector.items.unlocked.SpecFields;
+import exiledsector.items.unlocked.spec.OwnDescriptions;
+import exiledsector.items.unlocked.spec.SpecFields;
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.SettingsAPI;
 import com.fs.starfarer.api.combat.WeaponAPI.DerivedWeaponStatsAPI;

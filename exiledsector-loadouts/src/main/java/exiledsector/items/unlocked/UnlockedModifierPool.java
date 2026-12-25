@@ -11,6 +11,8 @@ import exiledsector.items.modifier.PoolEntry;
 import exiledsector.items.modifier.Modifier;
 import exiledsector.items.modifier.ModifierLine;
 import exiledsector.items.modifier.ModifierSlot;
+import exiledsector.items.unlocked.spec.SpecCondition;
+import exiledsector.items.unlocked.spec.SpecRequirements;
 import org.apache.log4j.Logger;
 import org.json.JSONArray;
 import org.json.JSONException;

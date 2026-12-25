@@ -6,7 +6,7 @@ import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.loading.WeaponGroupSpec;
 import com.fs.starfarer.api.loading.WeaponSpecAPI;
 import exiledsector.items.unlocked.PrivateFitting;
-import exiledsector.items.unlocked.PrivateSpecs;
+import exiledsector.items.unlocked.spec.PrivateSpecs;
 
 import java.util.LinkedHashMap;
 import java.util.Map;

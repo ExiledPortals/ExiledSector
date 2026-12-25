@@ -3,6 +3,7 @@ package exiledsector.items.unlocked;
 import com.fs.starfarer.api.campaign.CargoAPI;
 import com.fs.starfarer.api.campaign.CargoStackAPI;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
+import exiledsector.items.unlocked.spec.PrivateSpecs;
 
 import java.util.Map;
 

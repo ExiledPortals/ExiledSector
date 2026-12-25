@@ -4,7 +4,7 @@ import com.fs.starfarer.api.SettingsAPI;
 import com.fs.starfarer.api.combat.WeaponAPI.DerivedWeaponStatsAPI;
 import com.fs.starfarer.api.loading.ProjectileWeaponSpecAPI;
 import com.fs.starfarer.api.loading.Description;
-import exiledsector.items.unlocked.OwnDescriptions;
+import exiledsector.items.unlocked.spec.OwnDescriptions;
 import com.fs.starfarer.api.loading.WeaponSpecAPI;
 import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.BeforeEach;

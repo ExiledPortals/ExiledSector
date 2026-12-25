@@ -5,7 +5,7 @@ import com.fs.starfarer.api.combat.WeaponAPI.AIHints;
 import com.fs.starfarer.api.combat.WeaponAPI.WeaponSize;
 import com.fs.starfarer.api.combat.WeaponAPI.WeaponType;
 import com.fs.starfarer.api.loading.WeaponSpecAPI;
-import exiledsector.items.unlocked.SpecRequirements;
+import exiledsector.items.unlocked.spec.SpecRequirements;
 import exiledsector.testkit.TestWeaponSpec;
 import org.junit.jupiter.api.Test;
 

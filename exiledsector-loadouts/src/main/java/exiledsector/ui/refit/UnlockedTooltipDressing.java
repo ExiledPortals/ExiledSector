@@ -17,7 +17,7 @@ import exiledsector.items.ItemStore;
 import exiledsector.items.ItemTooltip;
 import exiledsector.items.lpc.UnlockedLpcSpecs;
 import exiledsector.items.modifier.ItemRarity;
-import exiledsector.items.unlocked.SpecFields;
+import exiledsector.items.unlocked.spec.SpecFields;
 import exiledsector.items.unlocked.UnlockedItem;
 import exiledsector.items.weapon.UnlockedWeaponSpecs;
 

@@ -8,9 +8,9 @@ import com.fs.starfarer.api.impl.campaign.ids.Tags;
 import com.fs.starfarer.api.loading.Description;
 import com.fs.starfarer.api.loading.FighterWingSpecAPI;
 import exiledsector.ExiledSector;
-import exiledsector.items.unlocked.GameSpecTable;
-import exiledsector.items.unlocked.OwnDescriptions;
-import exiledsector.items.unlocked.SpecRegistry;
+import exiledsector.items.unlocked.spec.GameSpecTable;
+import exiledsector.items.unlocked.spec.OwnDescriptions;
+import exiledsector.items.unlocked.spec.SpecRegistry;
 import exiledsector.ui.refit.InjectionGuard;
 
 import java.lang.invoke.MethodHandles;

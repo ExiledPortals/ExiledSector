@@ -3,7 +3,7 @@ package exiledsector.items.weapon;
 import com.fs.starfarer.api.loading.MissileSpecAPI;
 import exiledsector.ExiledSector;
 import exiledsector.compat.FirstFailureLog;
-import exiledsector.items.unlocked.SpecFields;
+import exiledsector.items.unlocked.spec.SpecFields;
 import exiledsector.ui.refit.UiReflection;
 import exiledsector.ui.refit.UiReflection.DeclaredField;
 import org.apache.log4j.Logger;

@@ -6,6 +6,7 @@ import exiledsector.items.TestItemDefinition;
 import exiledsector.items.modifier.Modifier;
 import exiledsector.items.modifier.ModifierLine;
 import exiledsector.items.modifier.ModifierSlot;
+import exiledsector.items.unlocked.spec.SpecRegistry;
 
 import java.util.LinkedHashMap;
 import java.util.Map;

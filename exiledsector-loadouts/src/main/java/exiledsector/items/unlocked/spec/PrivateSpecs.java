@@ -1,9 +1,11 @@
-package exiledsector.items.unlocked;
+package exiledsector.items.unlocked.spec;
 
 import exiledsector.ExiledSector;
 import exiledsector.items.Item;
 import exiledsector.items.ItemType;
 import exiledsector.ui.refit.InjectionGuard;
+import exiledsector.items.unlocked.UnlockedItem;
+import exiledsector.items.unlocked.UnlockedItemIndex;
 import org.apache.log4j.Logger;
 
 import java.io.IOException;

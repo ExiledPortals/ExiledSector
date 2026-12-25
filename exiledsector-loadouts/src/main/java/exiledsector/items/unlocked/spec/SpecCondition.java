@@ -1,4 +1,4 @@
-package exiledsector.items.unlocked;
+package exiledsector.items.unlocked.spec;
 
 public interface SpecCondition<S> {
 

@@ -10,6 +10,7 @@ import exiledsector.items.modifier.RolledModifier;
 import exiledsector.items.name.ItemName;
 import exiledsector.items.modifier.Modifier;
 import exiledsector.items.modifier.ModifierLine;
+import exiledsector.items.unlocked.spec.PrivateSpecs;
 
 import java.awt.Color;
 import java.util.ArrayList;

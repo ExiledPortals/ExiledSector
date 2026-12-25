@@ -1,4 +1,4 @@
-package exiledsector.items.unlocked;
+package exiledsector.items.unlocked.spec;
 
 import exiledsector.ui.refit.UiReflection;
 import exiledsector.ui.refit.UiReflection.DeclaredField;
