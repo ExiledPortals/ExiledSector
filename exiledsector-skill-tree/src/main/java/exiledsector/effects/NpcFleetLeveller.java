@@ -249,7 +249,7 @@ public final class NpcFleetLeveller {
         private String applyTreeAndSettleFlux(FleetMemberAPI member, String memberRecord) {
             NpcFluxSettling fluxSettling = NpcFluxBalance.settlingFor(npcFleet, member);
             boolean levelled = NpcTreeRecords.isLevelled(memberRecord);
-            String appliedRecord = levelled ? apply(member, memberRecord) : memberRecord;
+            String appliedRecord = levelled ? apply(fleetContext().fleetMemory(), member, memberRecord) : memberRecord;
             if (levelled) {
                 NpcOfficers.refresh(npcFleet, member);
                 if (!NpcLevelCaps.hasTag(member.getVariant())) {
@@ -652,7 +652,7 @@ public final class NpcFleetLeveller {
         return tree == null || member.getHullSpec() == null ? 0 : ShipTrees.getSpentOp(tree, SkillNodeOpCost.perNode(member.getHullSpec()));
     }
 
-    static String apply(FleetMemberAPI member, String treeTag) {
+    static String apply(MemoryAPI fleetMemory, FleetMemberAPI member, String treeTag) {
         ShipVariantAPI currentVariant = member.getVariant();
         if (currentVariant.hasHullMod(SkillTreeHullMod.ID) && treeTag.equals(NpcTreeTag.find(currentVariant))) {
             return treeTag;
@@ -662,7 +662,7 @@ public final class NpcFleetLeveller {
         NpcTreeTag.removeAll(ownedVariant);
         ownedVariant.addTag(appliedTag);
         stripConflictingHullMods(ownedVariant, SkillDataResolver.resolve(member, ownedVariant));
-        stripImpossibleSafetyOverrides(member, ownedVariant);
+        stripImpossibleSafetyOverrides(fleetMemory, member, ownedVariant);
         if (!ownedVariant.hasHullMod(SkillTreeHullMod.ID)) {
             ownedVariant.addMod(SkillTreeHullMod.ID);
         }
@@ -671,12 +671,11 @@ public final class NpcFleetLeveller {
         return appliedTag;
     }
 
-    private static void stripImpossibleSafetyOverrides(FleetMemberAPI member, ShipVariantAPI variant) {
+    private static void stripImpossibleSafetyOverrides(MemoryAPI fleetMemory, FleetMemberAPI member, ShipVariantAPI variant) {
         if (!variant.hasHullMod(HullMods.SAFETYOVERRIDES) || !NpcHullMods.of(variant).removable().contains(HullMods.SAFETYOVERRIDES)) {
             return;
         }
-        ShipProfile profile = ShipProfile.of(member);
-        if (!NpcSafetyOverrides.possibleOn(profile, NpcHullFrame.of(member, profile))) {
+        if (!NpcSafetyOverrides.possibleOn(fleetMemory, member)) {
             variant.removeMod(HullMods.SAFETYOVERRIDES);
         }
     }

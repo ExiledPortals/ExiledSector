@@ -76,7 +76,7 @@ final class NpcBuildContext {
         this.identity = NpcBuildIdentity.focusOf(weaponShare, request.hullFrame());
         this.eliteModifiers = request.eliteModifiers();
         this.fastHull = NpcFastHulls.fast(request.hullId());
-        this.safetyOverridesPossible = NpcSafetyOverrides.possibleOn(profile, request.hullFrame()) && !eliteModifiers.auraShip();
+        this.safetyOverridesPossible = NpcSafetyOverrides.possibleOn(profile, request.hullFrame(), eliteModifiers);
     }
 
     boolean fastHull() {

@@ -187,7 +187,7 @@ final class NpcWeaponStep {
         String jobId = NpcShipJobs.jobFor(fleet, member, doctrine);
         boolean asymmetric = NpcSymmetry.shipIsAsymmetric(fleetAllowsAsymmetry, NpcFleetLeveller.shipRandom(fleet, member, SYMMETRY_SEED));
         boolean slotSafetyOverrides = slot != null && slot.requires(NpcSafetyOverrides.TYPE_ID, member.getHullSpec())
-                && safetyOverridesPossible(member);
+                && NpcSafetyOverrides.possibleOn(fleetMemory, member);
         Random convertedHangarRandom = NpcFleetLeveller.shipRandom(fleet, member, CONVERTED_HANGAR_SEED);
         boolean convertedHangar = slot == null ? NpcConvertedHangar.rolls(member, template, strikecraftLean, convertedHangarRandom)
                 : slot.requires(NpcConvertedHangar.TYPE_ID, member.getHullSpec()) && NpcConvertedHangar.possibleOn(member, template);
@@ -205,11 +205,6 @@ final class NpcWeaponStep {
         if (slot.jobId() != null && NpcShipJobs.stored(fleetMemory, member) == null) {
             NpcShipJobs.store(fleetMemory, member, slot.jobId());
         }
-    }
-
-    private static boolean safetyOverridesPossible(FleetMemberAPI member) {
-        ShipProfile profile = ShipProfile.of(member);
-        return member.getHullSpec() != null && NpcSafetyOverrides.possibleOn(profile, NpcHullFrame.of(member, profile));
     }
 
     private NpcFleetPlan fleetPlan() {

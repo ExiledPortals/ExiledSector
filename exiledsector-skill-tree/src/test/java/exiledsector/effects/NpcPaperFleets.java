@@ -26,6 +26,7 @@ import exiledsector.ProjectFiles;
 import exiledsector.Seeds;
 import exiledsector.TestCsv;
 import exiledsector.npc.combat.PaperShip;
+import exiledsector.npc.grant.NpcGrants;
 import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.npc.audit.NpcAuditRepair;
 import exiledsector.skills.npc.audit.NpcFleetAuditReport;
@@ -570,10 +571,15 @@ public final class NpcPaperFleets implements AutoCloseable {
         return pipeline(factionId, seed, weaponsFrom, (shipName, member, options) -> {
             String treeTag = treeTagsByShip.get(shipName);
             if (treeTag != null) {
-                NpcFleetLeveller.apply(member, treeTag);
+                NpcFleetLeveller.apply(fleetMemoryOf(member), member, treeTag);
             }
             return options;
         }).ships();
+    }
+
+    private static MemoryAPI fleetMemoryOf(FleetMemberAPI member) {
+        CampaignFleetAPI fleet = NpcGrants.sourceFleetOf(member);
+        return fleet == null ? null : fleet.getMemoryWithoutUpdate();
     }
 
     public List<PaperShip> untreedWithVanillaHullMods(String factionId, long seed, Build weaponsFrom) {
