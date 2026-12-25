@@ -114,7 +114,7 @@ class AtlasSystemArtTest {
 
         assertEquals(4, order.size());
         int[] expectedPieces = {0, 1, 2, 1};
-        int[] expectedParts = {0, AtlasSystemArt.RELAY_SPRITE_PART, AtlasSystemArt.RELAY_SPRITE_PART, AtlasSystemArt.RELAY_LINK_PART};
+        int[] expectedParts = {0, RelayAnomalyArt.RELAY_SPRITE_PART, RelayAnomalyArt.RELAY_SPRITE_PART, RelayAnomalyArt.RELAY_LINK_PART};
         for (int rank = 0; rank < order.size(); rank++) {
             assertEquals(AtlasSystemPreview.Layer.ANOMALY, order.kind(rank));
             assertEquals(expectedPieces[rank], order.index(rank), "piece at rank " + rank);
