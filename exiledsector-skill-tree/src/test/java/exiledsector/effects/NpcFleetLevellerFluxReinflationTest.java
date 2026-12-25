@@ -44,6 +44,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
 import org.lwjgl.util.vector.Vector2f;
+import exiledsector.skills.npc.fleet.NpcFleetInflationListener;
 
 import java.util.ArrayList;
 import java.util.HashMap;

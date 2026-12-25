@@ -73,6 +73,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
 import org.lwjgl.util.vector.Vector2f;
 import org.mockito.Mockito;
+import exiledsector.skills.npc.fleet.NpcFleetInflationListener;
 
 import java.util.ArrayList;
 import java.util.LinkedHashSet;

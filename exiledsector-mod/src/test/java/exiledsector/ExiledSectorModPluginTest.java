@@ -12,7 +12,7 @@ import exiledsector.skills.skilleffect.aura.Aura;
 import exiledsector.skills.skilleffect.aura.AuraReservations;
 import exiledsector.skills.skilleffect.logistics.FleetCrewLedger;
 import exiledsector.effects.NpcFleetDialogListener;
-import exiledsector.effects.NpcFleetInflationListener;
+import exiledsector.skills.npc.fleet.NpcFleetInflationListener;
 import exiledsector.effects.NpcFleetSweepScript;
 import exiledsector.effects.PlayerEngagementPipeline;
 import exiledsector.effects.SkillTreeInstaller;
