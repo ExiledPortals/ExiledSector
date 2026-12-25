@@ -128,11 +128,18 @@ public final class ExcavationDeliveries {
     }
 
     static void addShips(CampaignFleetAPI guardians, List<FleetMemberAPI> ships) {
+        MemoryAPI guardianMemory = guardians.getMemoryWithoutUpdate();
+        boolean ledgerStarted = ChartFleetLedger.recordedOwnStart(guardianMemory);
         for (FleetMemberAPI member : ships) {
             guardians.getFleetData().addFleetMember(member);
+            if (ledgerStarted) {
+                ChartFleetLedger.raiseStart(guardianMemory, member.getFleetPointCost(), member.getDeploymentPointsCost());
+            }
         }
         guardians.getFleetData().sort();
-        ChartFleetLedger.recordStart(guardians);
+        if (!ledgerStarted) {
+            ChartFleetLedger.recordStart(guardians);
+        }
     }
 
     @SuppressWarnings("unchecked") // only this class writes the waiting ships list

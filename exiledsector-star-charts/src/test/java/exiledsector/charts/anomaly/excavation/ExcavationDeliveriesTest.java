@@ -7,6 +7,7 @@ import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.campaign.rules.Memory;
+import exiledsector.charts.ChartIds;
 import exiledsector.charts.anomaly.LiveAnomalyRuns;
 import exiledsector.charts.effect.ChartModifier;
 import exiledsector.charts.generation.ChartGenContext;
@@ -78,6 +79,21 @@ class ExcavationDeliveriesTest {
         verify(guardians.getFleetData(), never()).addFleetMember(cruiser);
         verify(guardians.getFleetData()).sort();
         assertEquals(List.of(), ExcavationDeliveries.takeShaftShips(null, ExcavationRules.MAX_SHIP_SIZE));
+    }
+
+    @Test
+    void shipsDeliveredToGuardiansThatAlreadyLostShipsAddOnlyTheirOwnShareToTheLootLedger() {
+        FleetMemberAPI survivor = TestMember.member().hullSize(HullSize.DESTROYER).deploymentPoints(60f).fleetPoints(6).build();
+        CampaignFleetAPI guardians = TestFleet.of(survivor);
+        MemoryAPI ledger = guardians.getMemoryWithoutUpdate();
+        ledger.set(ChartIds.START_DP_MEMORY_KEY, 100f);
+        ledger.set(ChartIds.START_FP_MEMORY_KEY, 10f);
+        FleetMemberAPI delivered = TestMember.member().hullSize(HullSize.FRIGATE).deploymentPoints(10f).fleetPoints(1).build();
+
+        ExcavationDeliveries.addShips(guardians, List.of(delivered));
+
+        assertEquals(110f, ledger.getFloat(ChartIds.START_DP_MEMORY_KEY), 0.001f);
+        assertEquals(11f, ledger.getFloat(ChartIds.START_FP_MEMORY_KEY), 0.001f);
     }
 
     @Test
