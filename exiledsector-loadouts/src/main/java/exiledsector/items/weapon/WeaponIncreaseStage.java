@@ -5,6 +5,7 @@ import com.fs.starfarer.api.combat.MutableStat;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.StatBonus;
 import com.fs.starfarer.api.combat.WeaponAPI;
+import exiledsector.skills.skilleffect.WeaponTypeStats;
 
 final class WeaponIncreaseStage {
 
@@ -19,34 +20,17 @@ final class WeaponIncreaseStage {
     static float damagePercent(ShipAPI ship, WeaponAPI weapon) {
         MutableShipStatsAPI stats = ship.getMutableStats();
         float percent = weapon.isBeam() ? stats.getBeamWeaponDamageMult().getPercentMod() : 0f;
-        MutableStat typed = switch (weapon.getType()) {
-            case BALLISTIC -> stats.getBallisticWeaponDamageMult();
-            case ENERGY -> stats.getEnergyWeaponDamageMult();
-            case MISSILE -> stats.getMissileWeaponDamageMult();
-            default -> null;
-        };
+        MutableStat typed = WeaponTypeStats.damage(stats, weapon.getType());
         return typed == null ? percent : percent + typed.getPercentMod();
     }
 
     static float ammoPercent(ShipAPI ship, WeaponAPI weapon) {
-        MutableShipStatsAPI stats = ship.getMutableStats();
-        StatBonus typed = switch (weapon.getType()) {
-            case BALLISTIC -> stats.getBallisticAmmoBonus();
-            case ENERGY -> stats.getEnergyAmmoBonus();
-            case MISSILE -> stats.getMissileAmmoBonus();
-            default -> null;
-        };
+        StatBonus typed = WeaponTypeStats.ammo(ship.getMutableStats(), weapon.getType());
         return typed == null ? 0f : typed.getPercentMod();
     }
 
     static float ammoRegenerationPercent(ShipAPI ship, WeaponAPI weapon) {
-        MutableShipStatsAPI stats = ship.getMutableStats();
-        MutableStat typed = switch (weapon.getType()) {
-            case BALLISTIC -> stats.getBallisticAmmoRegenMult();
-            case ENERGY -> stats.getEnergyAmmoRegenMult();
-            case MISSILE -> stats.getMissileAmmoRegenMult();
-            default -> null;
-        };
+        MutableStat typed = WeaponTypeStats.ammoRegeneration(ship.getMutableStats(), weapon.getType());
         return typed == null ? 0f : typed.getPercentMod();
     }
 }

@@ -1,12 +1,13 @@
 package exiledsector.skills.skilleffect.weapon;
 
 import com.fs.starfarer.api.combat.AmmoTrackerAPI;
-import com.fs.starfarer.api.combat.MutableShipStatsAPI;
+import com.fs.starfarer.api.combat.MutableStat;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.WeaponAPI;
 import com.fs.starfarer.api.combat.WeaponAPI.WeaponType;
 import com.fs.starfarer.api.loading.WeaponSlotAPI;
 import com.fs.starfarer.api.loading.WeaponSpecAPI;
+import exiledsector.skills.skilleffect.WeaponTypeStats;
 
 import java.util.List;
 
@@ -63,12 +64,7 @@ final class SynergyWeapons {
         if (ship == null || spec == null) {
             return 1f;
         }
-        MutableShipStatsAPI stats = ship.getMutableStats();
-        return switch (spec.getType()) {
-            case BALLISTIC -> stats.getBallisticAmmoRegenMult().getModifiedValue();
-            case ENERGY -> stats.getEnergyAmmoRegenMult().getModifiedValue();
-            case MISSILE -> stats.getMissileAmmoRegenMult().getModifiedValue();
-            default -> 1f;
-        };
+        MutableStat ammoRegeneration = WeaponTypeStats.ammoRegeneration(ship.getMutableStats(), spec.getType());
+        return ammoRegeneration == null ? 1f : ammoRegeneration.getModifiedValue();
     }
 }

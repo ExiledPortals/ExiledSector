@@ -40,12 +40,8 @@ public final class WeaponMixes {
         if (shipStats == null || spec.isBeam()) {
             return 1f;
         }
-        return switch (spec.getType()) {
-            case BALLISTIC -> shipStats.getBallisticRoFMult().getModifiedValue();
-            case ENERGY -> shipStats.getEnergyRoFMult().getModifiedValue();
-            case MISSILE -> shipStats.getMissileRoFMult().getModifiedValue();
-            default -> 1f;
-        };
+        MutableStat rateOfFire = WeaponTypeStats.rateOfFire(shipStats, spec.getType());
+        return rateOfFire == null ? 1f : rateOfFire.getModifiedValue();
     }
 
     static DamageMix of(WeaponMixContext context, List<WeaponMixSource> domainSources) {
@@ -66,12 +62,7 @@ public final class WeaponMixes {
         if (shipStats == null) {
             return damageStats;
         }
-        MutableStat categoryStat = switch (spec.getType()) {
-            case BALLISTIC -> shipStats.getBallisticWeaponDamageMult();
-            case ENERGY -> shipStats.getEnergyWeaponDamageMult();
-            case MISSILE -> shipStats.getMissileWeaponDamageMult();
-            default -> null;
-        };
+        MutableStat categoryStat = WeaponTypeStats.damage(shipStats, spec.getType());
         if (categoryStat != null) {
             damageStats.add(categoryStat);
         }

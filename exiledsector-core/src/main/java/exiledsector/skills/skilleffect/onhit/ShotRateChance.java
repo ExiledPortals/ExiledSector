@@ -1,8 +1,10 @@
 package exiledsector.skills.skilleffect.onhit;
 
 import com.fs.starfarer.api.combat.MutableShipStatsAPI;
+import com.fs.starfarer.api.combat.MutableStat;
 import com.fs.starfarer.api.combat.WeaponAPI.DerivedWeaponStatsAPI;
 import com.fs.starfarer.api.combat.WeaponAPI.WeaponType;
+import exiledsector.skills.skilleffect.WeaponTypeStats;
 
 public final class ShotRateChance {
 
@@ -26,14 +28,10 @@ public final class ShotRateChance {
     }
 
     static float rateOfFireMult(MutableShipStatsAPI shipStats, WeaponType weaponType) {
-        if (shipStats == null || weaponType == null) {
+        if (shipStats == null) {
             return 1f;
         }
-        return switch (weaponType) {
-            case BALLISTIC -> shipStats.getBallisticRoFMult().getModifiedValue();
-            case ENERGY -> shipStats.getEnergyRoFMult().getModifiedValue();
-            case MISSILE -> shipStats.getMissileRoFMult().getModifiedValue();
-            default -> 1f;
-        };
+        MutableStat rateOfFire = WeaponTypeStats.rateOfFire(shipStats, weaponType);
+        return rateOfFire == null ? 1f : rateOfFire.getModifiedValue();
     }
 }
