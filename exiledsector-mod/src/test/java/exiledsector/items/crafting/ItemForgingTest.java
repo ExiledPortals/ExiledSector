@@ -73,6 +73,19 @@ class ItemForgingTest {
     }
 
     @Test
+    void perfectNeverOffersNorChangesAnImmutableModifier() {
+        Item item = plate(new RolledLine("FLUX_CAPACITY_MULT", 5f), new RolledLine("ARMOR_PERCENT", 7f));
+        RolledModifier immutableFlux = item.explicits().get(0).asImmutable();
+        RolledModifier armor = item.explicits().get(1);
+        item.replaceExplicits(List.of(immutableFlux, armor));
+
+        assertEquals(List.of(ForgeChoice.modifier(armor)), ForgeOperation.PERFECT.choices(item));
+        assertNull(ForgeOperation.PERFECT.forge(item, ForgeChoice.modifier(immutableFlux), ForgeInfusions.Source.NONE, new Random(1L)));
+        assertEquals(immutableFlux, item.explicits().get(0));
+        assertEquals(5f, RolledModifier.lines(item.explicits()).get(0).magnitude());
+    }
+
+    @Test
     void perfectingAHarmfulModifierMakesItAsMildAsItsRangeAllows() {
         Item item = TestItems.withLines("drawback", DRAWBACK, 1L, List.of(new RolledLine("WEAPON_DAMAGE_PERCENT", -8f)));
 

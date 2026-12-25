@@ -72,6 +72,9 @@ public final class TreeAllocationSession {
     private SkillNode choicePickerNode;
     private SkillTreeTemplate template;
     private Set<String> templateNodeIds = Set.of();
+    private NodeAllocator.Snapshot slotCountSnapshot;
+    private Set<String> slotCountTemplateNodeIds;
+    private int plannedNodeSlotCount;
     private List<SkillType> templateSelections = List.of();
     private AutoAllocateRun.Summary lastRunSummary;
 
@@ -292,9 +295,19 @@ public final class TreeAllocationSession {
     }
 
     public int plannedNodeSlots() {
-        ShipSkillData data = snapshot().skillData();
+        NodeAllocator.Snapshot liveSnapshot = snapshot();
+        Set<String> plannedTemplateNodeIds = templateNodeIds();
+        if (liveSnapshot != slotCountSnapshot || plannedTemplateNodeIds != slotCountTemplateNodeIds) {
+            slotCountSnapshot = liveSnapshot;
+            slotCountTemplateNodeIds = plannedTemplateNodeIds;
+            plannedNodeSlotCount = countPlannedNodeSlots(liveSnapshot.skillData(), plannedTemplateNodeIds);
+        }
+        return plannedNodeSlotCount;
+    }
+
+    private static int countPlannedNodeSlots(ShipSkillData data, Set<String> plannedTemplateNodeIds) {
         Set<String> plannedNodeIds = new HashSet<>();
-        for (String nodeId : templateNodeIds()) {
+        for (String nodeId : plannedTemplateNodeIds) {
             SkillNode node = SkillTree.get(nodeId);
             if (node != null && !data.isAllocated(nodeId) && !ResearchStationNodes.isStationNode(node)
                     && !plannedNodeIds.contains(WormholePartners.pairedWith(node))) {
@@ -380,7 +393,7 @@ public final class TreeAllocationSession {
         boolean holdsGrant = ShipTreeLinks.grantedNodesBySocket(allocation.skillData()).containsKey(node.getId());
         boolean holdsRadiusSubroutine = ReleaseConfirmation.holdsRadiusSubroutine(allocation.skillData(), node);
         if ((anchorLinked || holdsGrant || holdsRadiusSubroutine) && allocation.gate().deallocation(node).allowed()
-                && !confirmRelease(ReleaseConfirmation.DEALLOCATE_ACTION, node, planned -> ShipTrees.deallocate(planned, node))) {
+                && !confirmRelease(ReleaseConfirmation.DEALLOCATE_ACTION, node, planned -> ShipTrees.releaseNode(planned, SkillTree.topology(), node))) {
             return;
         }
         Set<String> allocatedBefore = allocatedNodeIds();

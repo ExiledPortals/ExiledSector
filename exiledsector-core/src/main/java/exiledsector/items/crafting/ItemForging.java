@@ -86,12 +86,12 @@ public final class ItemForging {
     }
 
     public static List<RolledModifier> perfectible(Item item) {
-        return item.explicits().stream().filter(rolled -> !perfected(item, rolled).equals(rolled)).toList();
+        return item.explicits().stream().filter(rolled -> !rolled.immutable() && !perfected(item, rolled).equals(rolled)).toList();
     }
 
     public static boolean perfect(Item item, RolledModifier chosen) {
         int index = item.explicits().indexOf(chosen);
-        if (index < 0) {
+        if (index < 0 || chosen.immutable()) {
             return false;
         }
         RolledModifier perfected = perfected(item, chosen);

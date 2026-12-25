@@ -11,8 +11,10 @@ import exiledsector.charts.anomaly.forge.ForgeTexts;
 import exiledsector.charts.run.ChartRun;
 import exiledsector.items.crafting.material.CraftingMaterials;
 import exiledsector.items.crafting.material.CraftingInhibitor;
+import exiledsector.items.crafting.CorruptionOutcome;
 import exiledsector.items.crafting.ForgeChoice;
 import exiledsector.items.crafting.ForgeResult;
+import exiledsector.items.modifier.ItemRarity;
 import exiledsector.data.EnumKeys;
 import exiledsector.items.Item;
 import exiledsector.items.crafting.material.CraftingMaterialFamily;
@@ -37,6 +39,7 @@ public final class ForgeCraftingBench implements BenchModeSupport {
     public static final ForgeCraftingBench DERELICT_FORGE = new ForgeCraftingBench(ForgeSite.DERELICT_FORGE);
     public static final ForgeCraftingBench ABYSSAL_RESEARCH_COMPLEX = new ForgeCraftingBench(ForgeSite.ABYSSAL_RESEARCH_COMPLEX);
     static final String RAN_PREFIX = "chart.anomaly.derelict_forge.ran.";
+    static final String BECAME_COMMON_SUFFIX = ".became_common";
     private static final OpenTexts OPEN_TEXTS = new OpenTexts("chart.anomaly.derelict_forge.bench.run", "chart.anomaly.derelict_forge.bench.run.tooltip", "chart.anomaly.derelict_forge.bench.confirm.title",
             null, null, "chart.anomaly.derelict_forge.bench.confirm.yes", "chart.anomaly.derelict_forge.bench.confirm.no");
 
@@ -184,7 +187,13 @@ public final class ForgeCraftingBench implements BenchModeSupport {
 
     static String ranMessageKey(ForgePrograms.Program program, ForgeResult result) {
         String key = RAN_PREFIX + program.operation().id();
-        return result.twiceCorruption() == null ? key : key + "." + EnumKeys.key(result.twiceCorruption());
+        if (result.twiceCorruption() == null) {
+            return key;
+        }
+        if (result.twiceCorruption() == CorruptionOutcome.BECAME_RARE && result.item().rarity() == ItemRarity.COMMON) {
+            return key + BECAME_COMMON_SUFFIX;
+        }
+        return key + "." + EnumKeys.key(result.twiceCorruption());
     }
 
     @Override

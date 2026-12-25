@@ -227,7 +227,7 @@ public final class ShipTrees {
     }
 
     public static ReleasedNodes release(ShipSkillData data, SkillTreeTopology topology, String satisfiedRootId, Collection<SkillNode> nodes) {
-        return releaseWithStranded(data, topology, satisfiedRootId, () -> nodes.forEach(node -> releaseNode(data, node)));
+        return releaseWithStranded(data, topology, satisfiedRootId, () -> nodes.forEach(node -> releaseNode(data, topology, node)));
     }
 
     public static ReleasedNodes releaseWithStranded(ShipSkillData data, SkillTreeTopology topology, String satisfiedRootId, Runnable deallocation) {
@@ -241,11 +241,12 @@ public final class ShipTrees {
         return takeReleased(data, allocatedBefore);
     }
 
-    private static void releaseNode(ShipSkillData data, SkillNode node) {
-        if (ShipTreeLinks.anchorSocket(data, node.getId()) != null) {
-            deallocateAnchorExit(data, node.getId());
-        } else if (data.isAllocated(node.getId())) {
-            deallocate(data, node);
+    public static void releaseNode(ShipSkillData data, SkillTreeTopology topology, SkillNode node) {
+        String anchorSocketId = ShipTreeLinks.anchorSocket(data, node.getId());
+        SkillNode anchorSocket = anchorSocketId == null ? null : topology.node(anchorSocketId);
+        SkillNode released = anchorSocket != null ? anchorSocket : node;
+        if (data.isAllocated(released.getId())) {
+            deallocate(data, released);
         }
     }
 
@@ -386,17 +387,6 @@ public final class ShipTrees {
         if (socketedItemId != null) {
             data.ghostItem(node.getId(), socketedItemId);
         }
-    }
-
-    private static boolean deallocateAnchorExit(ShipSkillData data, String exitNodeId) {
-        if (!data.allocatedNodeIds.contains(exitNodeId)) {
-            return false;
-        }
-        data.revision++;
-        ItemCostLedger.ensure(data);
-        data.allocatedNodeIds.remove(exitNodeId);
-        data.release(exitNodeId);
-        return true;
     }
 
     public static List<String> resetAllocations(ShipSkillData data) {

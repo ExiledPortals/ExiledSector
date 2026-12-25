@@ -207,6 +207,20 @@ class WormholeAnchorLinksTest {
     }
 
     @Test
+    void releasingTheExitReleasesItsSocketSoTheWormholeStaysClosedAsThePreviewSaid() {
+        ShipSkillData data = shipWithOpenVolume();
+        Set<String> previewed = ShipTrees.previewRelease(data, topology, "root", planned -> ShipTrees.releaseNode(planned, topology, exit));
+
+        ReleasedNodes released = ShipTrees.release(data, topology, "root", List.of(exit));
+
+        assertEquals(Set.of("socket", "exit", "vol_a", "vol_b"), previewed);
+        assertEquals(previewed, Set.copyOf(released.nodeIds()));
+        assertEquals(ANCHOR, data.getGhostedItem("socket"));
+        assertEquals(List.of(), ShipTrees.openAnchorWormholes(data, 100));
+        assertFalse(data.isAllocated("exit"));
+    }
+
+    @Test
     void anOrdinaryNodeThatWouldStrandTheVolumeIsStillRefused() {
         ShipSkillData data = shipWithOpenVolume();
 

@@ -26,7 +26,7 @@ public final class NodeIntegration {
         String logText = Translation.msg("node.integration.log").arg("node", node.resolveEffectiveType(data).getDisplayName())
                 .arg("ship", shipName).text();
         stats.spendStoryPoints(cost, true, null, true, logText);
-        return data.integrate(node.getId());
+        return data.integrate(node.getId(), cost);
     }
 
     public static void refundStoryPoints(int storyPoints) {

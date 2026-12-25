@@ -131,6 +131,16 @@ class UnlockedWeaponCorruptionTest {
     }
 
     @Test
+    void aCommonWithoutModifiersGainsEnoughToBecomeRare() {
+        UnlockedWeapon weapon = common("aaa");
+
+        UnlockedWeapon became = (UnlockedWeapon) UnlockedItemReforging.becomeRare(store, weapon, new Random(1L));
+
+        assertEquals(ItemRarity.RARE, became.rarity());
+        assertEquals(3, became.explicits().size());
+    }
+
+    @Test
     void aRareBecomesCommonKeepingOnePrefixAndOneSuffix() {
         UnlockedWeapon weapon = rare("aaa", prefix(0), prefix(1), suffix(0), suffix(1));
 

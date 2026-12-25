@@ -23,6 +23,7 @@ import exiledsector.skills.AllocationCheck;
 import exiledsector.skills.HullForms;
 import exiledsector.skills.HullModNames;
 import exiledsector.skills.ItemCostLedger;
+import exiledsector.skills.LogisticsNodes;
 import exiledsector.skills.NodeEligibility;
 import exiledsector.skills.NodeIntegration;
 import exiledsector.skills.ReleasedNodes;
@@ -493,6 +494,21 @@ final class NodeAllocator {
         });
     }
 
+
+    String socketEditLogisticsRefusal(Consumer<ShipSkillData> socketChange) {
+        if (LogisticsDocking.canChangeNow()) {
+            return null;
+        }
+        ShipSkillData skillData = data();
+        String rootId = satisfiedRootId();
+        Set<String> released = previewRelease(socketChange.andThen(planned -> ShipTrees.releaseUngrantedFreeNodes(planned, SkillTree.topology(), rootId)));
+        for (String releasedId : released) {
+            if (LogisticsNodes.isLogistics(SkillTree.get(releasedId), skillData)) {
+                return Translation.text("socketable.logisticsUndocked");
+            }
+        }
+        return null;
+    }
 
     void rememberRefusal(String refusal) {
         if (refusal != null) {

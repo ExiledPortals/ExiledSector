@@ -34,6 +34,7 @@ class ModFilesDataTest {
     private static final List<String> SPEC_FILES = List.of(SPECIAL_ITEMS, COMMODITIES, "data/campaign/abilities.csv",
             "data/campaign/industries.csv", "data/campaign/market_conditions.csv", HULL_MODS, "data/hulls/ship_data.csv", WEAPONS);
     private static final Set<String> SWEPT_FILES = Set.of(SPECIAL_ITEMS, COMMODITIES, WEAPONS);
+    private static final String NODE_BLUEPRINT_LISTING_ID = "exiledSector_node_blueprint_listing";
 
     @Test
     void theVersionFileMatchesModInfo() throws Exception {
@@ -122,7 +123,7 @@ class ModFilesDataTest {
 
     @Test
     void everyCurrentSpecialItemExceptHullItemsHasAVanillaCodexEntry() throws Exception {
-        Set<String> ownCodexIds = Set.of(ItemData.ITEM_ID, ItemData.LISTING_ITEM_ID);
+        Set<String> ownCodexIds = Set.of(ItemData.ITEM_ID, ItemData.LISTING_ITEM_ID, NODE_BLUEPRINT_LISTING_ID);
         List<String> violations = new ArrayList<>();
         JSONArray rows = ProjectFiles.csvRows(SPECIAL_ITEMS);
         for (int index = 0; index < rows.length(); index++) {

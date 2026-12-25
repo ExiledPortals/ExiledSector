@@ -31,7 +31,7 @@ public final class UnlockedItemReforging {
     private static Item commonBecameRare(ItemStore store, UnlockedItem item, Random random) {
         Item replacement = Item.create(item.id(), item.catalogue().rareId(), item.seed(), item.explicits());
         replacement.copyTraitsFrom(item);
-        for (int added = 0; added < MODIFIERS_ADDED_BECOMING_RARE; added++) {
+        for (int added = 0; added < MODIFIERS_ADDED_BECOMING_RARE || replacement.rarity() != ItemRarity.RARE; added++) {
             if (ItemCrafting.augment(replacement, random, TagWeights.NONE) == null) {
                 return null;
             }

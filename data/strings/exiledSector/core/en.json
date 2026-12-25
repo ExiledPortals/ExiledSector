@@ -454,7 +454,7 @@
     "ui.forge.refused.twice_corrupt": "This item can't be corrupted a second time.",
     "ui.forge.refused.graft": "This item has no room for a modifier the forge can graft.",
     "ui.forge.refused.excise": "This item has no modifier the forge can remove.",
-    "ui.forge.refused.perfect": "Every modifier on this item is already at the top of its range.",
+    "ui.forge.refused.perfect": "This item has no modifier the forge can improve.",
     "ui.forge.refused.infuse.unique": "Unique items can't take an abyssal modifier.",
     "ui.forge.refused.infuse.none": "This kind of hull item has no abyssal modifier.",
     "ui.forge.refused.infuse.present": "This item already has its abyssal modifier.",

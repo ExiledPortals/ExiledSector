@@ -1,6 +1,7 @@
 package exiledsector.skills;
 
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
+import exiledsector.items.schematic.DeintegrationSchematic;
 import exiledsector.skills.skilleffect.defense.DefenseSkillEffect;
 import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.BeforeEach;
@@ -15,6 +16,7 @@ import static exiledsector.skills.TestTrees.node;
 import static exiledsector.skills.TestTrees.type;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class IntegratedNodesTest {
@@ -136,6 +138,47 @@ class IntegratedNodesTest {
         useCostMode(IntegrationCostSetting.STATIC);
         assertEquals(4, IntegratedNodes.costOfLast(3, 2));
         assertEquals(6, IntegratedNodes.costOfLast(3, 3));
+    }
+
+    @Test
+    void refundsTheStoryPointsSpentEvenAfterTheCostModeChanges() {
+        useCostMode(IntegrationCostSetting.STATIC);
+        ShipSkillData data = new ShipSkillData();
+        for (String nodeId : List.of("a_1", "b_1", "c_1", "d_1", "e_1", "f_1")) {
+            data.integrate(nodeId, IntegratedNodes.nextCost(data));
+        }
+
+        useCostMode(IntegrationCostSetting.EXPONENTIAL);
+
+        assertEquals(12, DeintegrationSchematic.refundFor(data));
+        assertEquals(2, IntegratedNodes.refundFor(data, Set.of("c_1")));
+    }
+
+    @Test
+    void integrationsFromBeforeCostsWereRecordedAreRefundedAtTodaysPrices() {
+        ShipSkillData data = new ShipSkillData();
+        data.integrate("old_1");
+        data.integrate("old_2");
+        data.integrate("new_1", 5);
+
+        assertEquals(1 + 2 + 5, IntegratedNodes.refundFor(data, data.getIntegratedNodeIds()));
+        assertEquals(2, IntegratedNodes.refundFor(data, Set.of("old_1")));
+        assertEquals(5, IntegratedNodes.refundFor(data, Set.of("new_1")));
+    }
+
+    @Test
+    void forgettingOrClearingIntegrationsDropsTheirRecordedCost() {
+        ShipSkillData data = new ShipSkillData();
+        data.integrate("a_1", 4);
+        data.integrate("b_1", 8);
+
+        data.forgetIntegration("a_1");
+        ShipSkillData copy = data.fullCopy();
+        data.clearIntegrations();
+
+        assertNull(data.storyPointsSpentIntegrating("b_1"));
+        assertNull(copy.storyPointsSpentIntegrating("a_1"));
+        assertEquals(8, copy.storyPointsSpentIntegrating("b_1"));
     }
 
     @Test

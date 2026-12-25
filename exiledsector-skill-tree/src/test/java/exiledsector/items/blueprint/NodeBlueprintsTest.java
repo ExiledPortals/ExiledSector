@@ -126,9 +126,7 @@ class NodeBlueprintsTest {
         blueprintNode("rationing", UnlockCondition.blueprint(BlueprintCategory.NODE, "rationing"));
         blueprintNode("telemetry_uplink", UnlockCondition.blueprint(BlueprintCategory.NODE, "telemetry_uplink"));
         NodeBlueprints.learn("rationing");
-        CargoStackAPI oldListing = mock(CargoStackAPI.class);
-        when(oldListing.isSpecialStack()).thenReturn(true);
-        when(oldListing.getSpecialDataIfSpecial()).thenReturn(NodeBlueprints.item("rationing"));
+        CargoStackAPI oldListing = specialStack(NodeBlueprints.marketListing("rationing"), 1f);
         SubmarketAPI military = restockedSubmarket(Submarkets.GENERIC_MILITARY, oldListing);
         game.clock();
         Random alwaysLists = mock(Random.class);
@@ -138,7 +136,41 @@ class NodeBlueprintsTest {
 
         CargoAPI cargo = military.getCargo();
         verify(cargo).removeStack(oldListing);
-        verify(cargo).addSpecial(NodeBlueprints.item("telemetry_uplink"), 1f);
+        verify(cargo).addSpecial(NodeBlueprints.marketListing("telemetry_uplink"), 1f);
+    }
+
+    @Test
+    void aRestockKeepsBlueprintsThePlayerSoldToTheMarket() {
+        blueprintNode("rationing", UnlockCondition.blueprint(BlueprintCategory.NODE, "rationing"));
+        CargoStackAPI soldByPlayer = specialStack(NodeBlueprints.item("rationing"), 1f);
+        SubmarketAPI military = restockedSubmarket(Submarkets.GENERIC_MILITARY, soldByPlayer);
+        game.clock();
+
+        new NodeBlueprintStock(new Random(0)).reportSubmarketCargoAndShipsUpdated(military);
+
+        verify(military.getCargo(), never()).removeStack(soldByPlayer);
+    }
+
+    @Test
+    void aBoughtBlueprintListingBecomesAnOrdinaryBlueprintInThePlayersCargo() {
+        CargoStackAPI bought = specialStack(NodeBlueprints.marketListing("rationing"), 2f);
+        CargoStackAPI owned = specialStack(NodeBlueprints.item("rationing"), 1f);
+        CargoAPI playerCargo = mock(CargoAPI.class);
+        when(playerCargo.getStacksCopy()).thenReturn(List.of(bought, owned));
+
+        NodeBlueprintStock.unlistBought(playerCargo);
+
+        verify(playerCargo).removeStack(bought);
+        verify(playerCargo, never()).removeStack(owned);
+        verify(playerCargo).addSpecial(NodeBlueprints.item("rationing"), 2f);
+    }
+
+    private static CargoStackAPI specialStack(SpecialItemData special, float size) {
+        CargoStackAPI stack = mock(CargoStackAPI.class);
+        when(stack.isSpecialStack()).thenReturn(true);
+        when(stack.getSpecialDataIfSpecial()).thenReturn(special);
+        when(stack.getSize()).thenReturn(size);
+        return stack;
     }
 
     @Test
