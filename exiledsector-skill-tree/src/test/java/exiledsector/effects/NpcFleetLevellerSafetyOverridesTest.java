@@ -4,7 +4,7 @@ import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.impl.campaign.ids.HullMods;
-import exiledsector.npc.grant.NpcGrants;
+import exiledsector.skills.npc.grant.NpcGrants;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.TestTrees;
 import exiledsector.skills.npc.elite.NpcEliteShips;

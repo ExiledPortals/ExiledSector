@@ -27,7 +27,7 @@ import exiledsector.compat.RandomAssortmentCompat;
 import exiledsector.compat.SymbioticVoidCreaturesCompat;
 import exiledsector.compat.TaniaCompat;
 import exiledsector.domain.ExiledSectorDomain;
-import exiledsector.npc.grant.NpcGrantOrigin;
+import exiledsector.skills.npc.grant.NpcGrantOrigin;
 import exiledsector.items.anchor.AlphaSiteOmegaCache;
 import exiledsector.effects.CombatXpAward;
 import exiledsector.items.anchor.GateRewardAnchors;

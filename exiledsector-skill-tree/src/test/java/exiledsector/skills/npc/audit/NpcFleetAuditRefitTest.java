@@ -21,7 +21,7 @@ import com.fs.starfarer.api.loading.WeaponSpecAPI;
 import exiledsector.ProjectFiles;
 import exiledsector.TestCsv;
 import exiledsector.effects.SkillTreeHullMod;
-import exiledsector.npc.grant.NpcGrants;
+import exiledsector.skills.npc.grant.NpcGrants;
 import exiledsector.skills.npc.elite.NpcEliteShips;
 import exiledsector.skills.npc.identity.NpcBuildIdentity;
 import exiledsector.skills.npc.identity.NpcWeaponFamily;

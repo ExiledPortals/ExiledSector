@@ -8,7 +8,7 @@ import exiledsector.ExiledSector;
 import exiledsector.ProjectFiles;
 import exiledsector.TestCsv;
 import exiledsector.data.CsvRows;
-import exiledsector.npc.grant.NpcGrants;
+import exiledsector.skills.npc.grant.NpcGrants;
 import exiledsector.skills.npc.inflate.NpcShipJobs;
 import exiledsector.skills.npc.level.NpcBuildQuality;
 import exiledsector.skills.npc.level.TestLevelCaps;

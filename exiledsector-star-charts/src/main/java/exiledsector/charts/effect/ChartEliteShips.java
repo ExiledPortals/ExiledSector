@@ -1,7 +1,7 @@
 package exiledsector.charts.effect;
 
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
-import exiledsector.npc.grant.NpcGrantSource;
+import exiledsector.skills.npc.grant.NpcGrantSource;
 import exiledsector.skills.NotableEffectScaling;
 import exiledsector.skills.skilleffect.special.SpecialSkillEffect;
 

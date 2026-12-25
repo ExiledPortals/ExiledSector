@@ -58,7 +58,7 @@ import exiledsector.items.custody.SocketCustody;
 import exiledsector.items.custody.SocketFitRepair;
 import exiledsector.items.custody.SocketLossListener;
 import exiledsector.items.drop.UniqueSourceCheck;
-import exiledsector.npc.grant.NpcGrantInflationListener;
+import exiledsector.skills.npc.grant.NpcGrantInflationListener;
 import exiledsector.officers.OfficerSkills;
 import exiledsector.persistence.ShipSkillDataManager;
 import exiledsector.skills.ShipSkillData;

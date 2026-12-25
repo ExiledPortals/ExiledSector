@@ -26,7 +26,7 @@ import exiledsector.ProjectFiles;
 import exiledsector.Seeds;
 import exiledsector.TestCsv;
 import exiledsector.npc.combat.PaperShip;
-import exiledsector.npc.grant.NpcGrants;
+import exiledsector.skills.npc.grant.NpcGrants;
 import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.npc.audit.NpcAuditFacts;
 import exiledsector.skills.npc.audit.NpcAuditRepair;

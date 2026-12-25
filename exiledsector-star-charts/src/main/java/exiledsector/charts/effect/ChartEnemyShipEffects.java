@@ -17,10 +17,10 @@ import exiledsector.effects.ResolvedTree;
 import exiledsector.effects.ShipEffectContext;
 import exiledsector.effects.ShipEffectSource;
 import exiledsector.effects.SkillTreeHullMod;
-import exiledsector.npc.grant.NpcGrantOrigin;
-import exiledsector.npc.grant.NpcGrantSet;
-import exiledsector.npc.grant.NpcGrantWriter;
-import exiledsector.npc.grant.NpcGrants;
+import exiledsector.skills.npc.grant.NpcGrantOrigin;
+import exiledsector.skills.npc.grant.NpcGrantSet;
+import exiledsector.skills.npc.grant.NpcGrantWriter;
+import exiledsector.skills.npc.grant.NpcGrants;
 import exiledsector.skills.skilleffect.SkillEffectSupport;
 import org.apache.log4j.Logger;
 

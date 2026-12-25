@@ -1,4 +1,4 @@
-package exiledsector.npc.grant;
+package exiledsector.skills.npc.grant;
 
 import exiledsector.domain.DomainContributions;
 import exiledsector.domain.ExiledSectorDomain;

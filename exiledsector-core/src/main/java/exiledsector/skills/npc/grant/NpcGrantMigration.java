@@ -1,4 +1,4 @@
-package exiledsector.npc.grant;
+package exiledsector.skills.npc.grant;
 
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 

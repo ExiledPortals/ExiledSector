@@ -12,7 +12,7 @@ import exiledsector.i18n.StyledText;
 import exiledsector.i18n.Translation;
 import exiledsector.loot.DropType;
 import exiledsector.modifiers.ModifierEffect;
-import exiledsector.npc.grant.NpcGrantAuras;
+import exiledsector.skills.npc.grant.NpcGrantAuras;
 import exiledsector.skills.skilleffect.SkillEffect;
 import exiledsector.skills.skilleffect.aura.AuraSkillEffect;
 import exiledsector.skills.skilleffect.defense.DefenseSkillEffect;

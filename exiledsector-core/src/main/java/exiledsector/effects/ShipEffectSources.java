@@ -3,7 +3,7 @@ package exiledsector.effects;
 
 import exiledsector.domain.DomainContributions;
 import exiledsector.domain.ExiledSectorDomain;
-import exiledsector.npc.grant.NpcGrantSource;
+import exiledsector.skills.npc.grant.NpcGrantSource;
 import exiledsector.officers.OfficerSkillEffectSource;
 
 import java.util.ArrayList;

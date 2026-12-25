@@ -3,10 +3,10 @@ package exiledsector.charts.effect;
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import exiledsector.ExiledSector;
 import exiledsector.charts.ChartIds;
-import exiledsector.npc.grant.NpcGrantMigration;
-import exiledsector.npc.grant.NpcGrantSet;
-import exiledsector.npc.grant.NpcGrantWriter;
-import exiledsector.npc.grant.NpcGrants;
+import exiledsector.skills.npc.grant.NpcGrantMigration;
+import exiledsector.skills.npc.grant.NpcGrantSet;
+import exiledsector.skills.npc.grant.NpcGrantWriter;
+import exiledsector.skills.npc.grant.NpcGrants;
 import exiledsector.skills.skilleffect.SkillEffect;
 import org.apache.log4j.Logger;
 

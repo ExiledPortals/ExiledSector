@@ -2,8 +2,8 @@ package exiledsector.skills.npc.flux;
 
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
-import exiledsector.npc.grant.NpcGrantSet;
-import exiledsector.npc.grant.NpcGrants;
+import exiledsector.skills.npc.grant.NpcGrantSet;
+import exiledsector.skills.npc.grant.NpcGrants;
 import exiledsector.skills.AllocatedNode;
 import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.npc.elite.NpcAuraReservation;

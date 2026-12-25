@@ -1,9 +1,9 @@
 package exiledsector.harness;
 
-import exiledsector.npc.grant.NpcGrantOrigin;
-import exiledsector.npc.grant.NpcGrantRecord;
-import exiledsector.npc.grant.NpcGrantSet;
-import exiledsector.npc.grant.NpcShipGrants;
+import exiledsector.skills.npc.grant.NpcGrantOrigin;
+import exiledsector.skills.npc.grant.NpcGrantRecord;
+import exiledsector.skills.npc.grant.NpcGrantSet;
+import exiledsector.skills.npc.grant.NpcShipGrants;
 import exiledsector.skills.skilleffect.SkillEffect;
 import org.json.JSONException;
 import org.json.JSONObject;

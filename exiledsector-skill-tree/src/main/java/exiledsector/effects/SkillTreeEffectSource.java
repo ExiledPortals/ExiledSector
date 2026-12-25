@@ -21,7 +21,7 @@ import exiledsector.items.doctrine.DoctrineOverrides;
 import exiledsector.items.schematic.MasterSchematic;
 import exiledsector.items.subroutine.RadiusLineOrigin;
 import exiledsector.items.subroutine.RadiusUniques;
-import exiledsector.npc.grant.NpcGrantSource;
+import exiledsector.skills.npc.grant.NpcGrantSource;
 import exiledsector.persistence.ShipRecords;
 import exiledsector.skills.AllocatedNode;
 import exiledsector.skills.AllocatedSkillEffects;

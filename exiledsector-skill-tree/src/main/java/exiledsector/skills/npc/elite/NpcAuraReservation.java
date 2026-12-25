@@ -1,7 +1,7 @@
 package exiledsector.skills.npc.elite;
 
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
-import exiledsector.npc.grant.NpcGrantAuras;
+import exiledsector.skills.npc.grant.NpcGrantAuras;
 import exiledsector.skills.SkillType;
 import exiledsector.skills.SkillTypeEffect;
 import exiledsector.skills.skilleffect.SkillEffect;
