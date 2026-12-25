@@ -26,6 +26,7 @@ import java.util.List;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 
 class FrozenDoctrineNodesSaveTest {
 
@@ -95,6 +96,8 @@ class FrozenDoctrineNodesSaveTest {
 
         assertHoldsBoth(loaded);
         assertEquals(saved, xstream.toXML(loaded));
+        assertFalse(saved.contains("defined-in"), saved);
+        assertFalse(saved.contains("exiledsector."), saved);
     }
 
     @Test
