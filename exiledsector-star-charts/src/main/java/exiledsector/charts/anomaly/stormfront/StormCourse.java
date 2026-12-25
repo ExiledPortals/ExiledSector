@@ -8,7 +8,11 @@ sealed interface StormCourse permits StormPath, StormOrbit {
 
     float bandLength();
 
-    Vector2f centre(float travelledDays);
+    Vector2f centre(float travelledDays, Vector2f into);
+
+    default Vector2f centre(float travelledDays) {
+        return centre(travelledDays, new Vector2f());
+    }
 
     float facingDegrees(float travelledDays);
 

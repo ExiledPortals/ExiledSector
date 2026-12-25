@@ -7,6 +7,7 @@ import com.fs.starfarer.api.impl.campaign.FleetEncounterContext;
 import com.fs.starfarer.api.impl.campaign.FleetInteractionDialogPluginImpl;
 import com.fs.starfarer.api.impl.campaign.FleetInteractionDialogPluginImpl.BaseFIDDelegate;
 import com.fs.starfarer.api.impl.campaign.FleetInteractionDialogPluginImpl.FIDConfig;
+import exiledsector.charts.anomaly.stormfront.StormFront;
 import exiledsector.i18n.Translation;
 
 import java.util.function.Consumer;
@@ -59,6 +60,7 @@ public final class AnomalyEncounters {
     }
 
     public static void engage(InteractionDialogAPI dialog, CampaignFleetAPI opponent, FleetInteractionDialogPluginImpl encounter) {
+        StormFront.reinforce(opponent);
         dialog.setInteractionTarget(opponent);
         dialog.setPlugin(encounter);
         encounter.init(dialog);

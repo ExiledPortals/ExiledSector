@@ -360,7 +360,8 @@ class RamPilotListenerTest {
 
     @Test
     void theInterceptPointLeadsAMovingTargetByUpToThreeSeconds() {
-        Vector2f aim = RamPilotListener.interceptPoint(new Vector2f(), new Vector2f(), 200f, new Vector2f(1000f, 0f), new Vector2f(0f, 100f));
+        Vector2f aim = RamPilotListener.interceptPoint(new Vector2f(), new Vector2f(), 200f, new Vector2f(1000f, 0f), new Vector2f(0f, 100f),
+                new Vector2f());
 
         assertEquals(1000f, aim.x, 0.001f);
         assertEquals(300f, aim.y, 0.001f);

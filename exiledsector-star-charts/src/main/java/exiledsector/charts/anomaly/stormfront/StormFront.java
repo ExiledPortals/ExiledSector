@@ -18,6 +18,7 @@ import exiledsector.charts.anomaly.LootShaper;
 import exiledsector.charts.anomaly.RunParticipant;
 import exiledsector.charts.anomaly.StarAnomalies;
 import exiledsector.charts.anomaly.StellarFlares;
+import exiledsector.charts.anomaly.debris.DormantFleets;
 import exiledsector.charts.generation.ChartGenContext;
 import exiledsector.items.ItemData;
 import exiledsector.items.modifier.RolledModifier;
@@ -92,11 +93,24 @@ public final class StormFront implements ContentPlacer, RunParticipant, LootShap
 
     @Override
     public InteractionDialogPlugin dialogFor(AnomalyRun run, SectorEntityToken target) {
-        StormFrontTerrainPlugin front = StormBattles.playerFront();
-        if (target instanceof CampaignFleetAPI fleet && front != null && run.runId().equals(front.runId())) {
-            RedactedFront.reinforce(run, fleet);
+        if (target instanceof CampaignFleetAPI fleet) {
+            reinforce(run, fleet);
         }
         return null;
+    }
+
+    public static void reinforce(CampaignFleetAPI engagedFleet) {
+        AnomalyRun run = engagedFleet == null ? null : AnomalyRun.in(engagedFleet.getContainingLocation());
+        if (run != null) {
+            reinforce(run, engagedFleet);
+        }
+    }
+
+    private static void reinforce(AnomalyRun run, CampaignFleetAPI engagedFleet) {
+        StormFrontTerrainPlugin front = StormBattles.playerFront();
+        if (front != null && run.runId() != null && run.runId().equals(front.runId()) && !DormantFleets.isDormant(engagedFleet)) {
+            RedactedFront.reinforce(run, engagedFleet);
+        }
     }
 
     @Override

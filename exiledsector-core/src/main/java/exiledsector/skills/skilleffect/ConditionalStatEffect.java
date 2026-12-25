@@ -3,6 +3,7 @@ package exiledsector.skills.skilleffect;
 import com.fs.starfarer.api.combat.ShipAPI;
 import exiledsector.i18n.StyledText;
 
+import java.util.HashMap;
 import java.util.Map;
 import java.util.function.Predicate;
 
@@ -10,6 +11,7 @@ public record ConditionalStatEffect(StatMode mode, StatTarget target, String sta
                                     boolean lowerIsBetter) implements EffectBacking {
 
     private static final String ACTIVE_KEY_PREFIX = "exiledSector_conditionalActive_";
+    private static final Map<String, String> ACTIVE_KEYS_BY_MOD_ID = new HashMap<>();
 
     public ConditionalStatEffect(StatMode mode, StatTarget target, String statKey, Predicate<ShipAPI> condition) {
         this(mode, target, statKey, condition, false, false);
@@ -33,7 +35,7 @@ public record ConditionalStatEffect(StatMode mode, StatTarget target, String sta
         if (customData == null) {
             return true;
         }
-        String key = ACTIVE_KEY_PREFIX + modId;
+        String key = ACTIVE_KEYS_BY_MOD_ID.computeIfAbsent(modId, id -> ACTIVE_KEY_PREFIX + id);
         if (customData.get(key) instanceof Boolean wasActive && wasActive == active) {
             return false;
         }

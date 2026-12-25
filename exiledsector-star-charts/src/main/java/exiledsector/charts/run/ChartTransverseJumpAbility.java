@@ -34,15 +34,6 @@ public class ChartTransverseJumpAbility extends FractureJumpAbility {
         well = null;
     }
 
-    void cancelCharge() {
-        if (ping != null) {
-            Global.getSector().removeScript(ping);
-            ping = null;
-        }
-        primed = null;
-        well = null;
-    }
-
     private void chargeJumpCost(CampaignFleetAPI fleet) {
         float crCostFleetMult = getCRCostMult(fleet);
         if (crCostFleetMult > 0f) {

@@ -7,9 +7,14 @@ import com.fs.starfarer.api.campaign.GenericPluginManagerAPI.GenericPlugin;
 import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.campaign.SectorEntityToken;
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
+import com.fs.starfarer.api.impl.campaign.ids.MemFlags;
 import com.fs.starfarer.api.impl.campaign.rulecmd.salvage.SalvageGenFromSeed.SDMParams;
 import com.fs.starfarer.api.impl.campaign.rulecmd.salvage.SalvageGenFromSeed.SalvageDefenderModificationPlugin;
 import exiledsector.charts.ChartIds;
+import exiledsector.charts.content.ChartAnomalyFleets;
+import exiledsector.charts.run.ChartRun;
+import exiledsector.charts.run.ChartRunEffects;
+import exiledsector.charts.run.ChartRuns;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -71,6 +76,14 @@ public final class ChartDefenderTallies implements SalvageDefenderModificationPl
         if (delegate != null) {
             delegate.modifyFleet(p, fleet, random, withOverride);
         }
+        ChartRun run = p == null || fleet == null ? null : ChartRuns.liveOwning(p.entity);
+        if (run != null) {
+            ChartAnomalyFleets.prepare(fleet, run.runId(), run.tier(), seedOf(p.entity), false, ChartRunEffects.contextOf(run));
+        }
+    }
+
+    static long seedOf(SectorEntityToken site) {
+        return site.getMemoryWithoutUpdate().get(MemFlags.SALVAGE_SEED) instanceof Number stored ? stored.longValue() : Objects.hashCode(site.getId());
     }
 
     @Override

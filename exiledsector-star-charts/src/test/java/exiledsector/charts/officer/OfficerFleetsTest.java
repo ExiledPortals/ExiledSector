@@ -1,13 +1,20 @@
 package exiledsector.charts.officer;
 
+import com.fs.starfarer.api.campaign.CampaignFleetAPI;
+import com.fs.starfarer.api.campaign.FactionAPI;
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import com.fs.starfarer.api.characters.PersonAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
+import exiledsector.charts.ChartIds;
+import exiledsector.charts.content.FakeChartContentEngine;
 import exiledsector.charts.effect.ChartFleetDifficulty;
+import exiledsector.charts.loot.ChartFleetLedger;
 import exiledsector.charts.officer.scar.ScarMemory;
 import exiledsector.charts.officer.scar.Scars;
+import exiledsector.testkit.TestFleet;
 import exiledsector.testkit.TestMember;
 import exiledsector.testkit.TestPerson;
+import exiledsector.testkit.TestVariant;
 import org.junit.jupiter.api.Test;
 
 import java.util.Map;
@@ -79,6 +86,48 @@ class OfficerFleetsTest {
         assertEquals(0, OfficerFleets.flagshipExtraLevels(scarMemory(null, "veteran:1"), member("flagship-1")));
         assertEquals(0, OfficerFleets.flagshipExtraLevels(null, member("flagship-1")));
         assertEquals(0, OfficerFleets.flagshipExtraLevels(scarMemory("flagship-1", "veteran:1"), null));
+    }
+
+    private static AtlasOfficer officerWithFlagship() {
+        return AtlasOfficer.waiting(7, "hegemony", OfficerRanks.lowest().id(), "steady", new AtlasOfficer.OfficerSeeds(1L, 2L, 3L, 4L),
+                new FlagshipCatalogue.Flagship("onslaught", "onslaught_Elite"));
+    }
+
+    private static CampaignFleetAPI fleetGainingAFlagship(FleetMemberAPI escort, FleetMemberAPI officerFlagship) {
+        CampaignFleetAPI fleet = TestFleet.fleet().members(escort).build();
+        when(fleet.getFlagship()).thenReturn(escort, officerFlagship);
+        return fleet;
+    }
+
+    @Test
+    void theOfficersAddedFlagshipRaisesTheLootLedgerStartOfAFleetThatHasOne() {
+        FakeChartContentEngine.install(new FakeChartContentEngine());
+        FleetMemberAPI escort = TestMember.member("escort").deploymentPoints(30f).fleetPoints(15).build();
+        FleetMemberAPI officerFlagship = TestMember.member("officer-flagship").variant(TestVariant.variant().build())
+                .deploymentPoints(20f).fleetPoints(12).build();
+        CampaignFleetAPI fleet = fleetGainingAFlagship(escort, officerFlagship);
+        when(fleet.getFleetPoints()).thenReturn(15);
+        ChartFleetLedger.recordStart(fleet);
+
+        OfficerFleets.dress(fleet, officerWithFlagship(), mock(FactionAPI.class), 0);
+
+        MemoryAPI memory = fleet.getMemoryWithoutUpdate();
+        assertEquals(50f, memory.getFloat(ChartIds.START_DP_MEMORY_KEY), 0.001f);
+        assertEquals(27f, ChartFleetLedger.recordedStartFleetPoints(memory), 0.001f);
+    }
+
+    @Test
+    void theOfficersAddedFlagshipGivesNoLedgerToAFleetWithout() {
+        FakeChartContentEngine.install(new FakeChartContentEngine());
+        FleetMemberAPI escort = TestMember.member("escort").deploymentPoints(30f).fleetPoints(15).build();
+        FleetMemberAPI officerFlagship = TestMember.member("officer-flagship").variant(TestVariant.variant().build())
+                .deploymentPoints(20f).fleetPoints(12).build();
+        CampaignFleetAPI fleet = fleetGainingAFlagship(escort, officerFlagship);
+
+        OfficerFleets.dress(fleet, officerWithFlagship(), mock(FactionAPI.class), 0);
+
+        assertFalse(ChartFleetLedger.hasLootLedger(fleet));
+        assertFalse(fleet.getMemoryWithoutUpdate().contains(ChartIds.START_FP_MEMORY_KEY));
     }
 
     @Test

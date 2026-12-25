@@ -91,7 +91,7 @@ public enum ForgeOperation {
             if (item.twiceCorrupted()) {
                 return UseVerdict.refused(REFUSAL_PREFIX + "twiceCorrupted");
             }
-            return SocketCustody.isInstalled(item) ? UseVerdict.refused(REFUSAL_PREFIX + "installed") : UseVerdict.ALLOW;
+            return SocketCustody.isInstalledRightNow(item) ? UseVerdict.refused(REFUSAL_PREFIX + "installed") : UseVerdict.ALLOW;
         }
 
         @Override
@@ -157,7 +157,7 @@ public enum ForgeOperation {
     }
 
     public ForgeResult forge(Item item, ForgeChoice choice, ForgeInfusions.Source infusion, Random random) {
-        if (!verdict(item, infusion).allowed() || choice == null || !choices(item, infusion).contains(choice) || SocketCustody.isMountedRightNow(item)) {
+        if (!verdict(item, infusion).allowed() || choice == null || !choices(item, infusion).contains(choice)) {
             return null;
         }
         return run(item, choice, infusion, random);

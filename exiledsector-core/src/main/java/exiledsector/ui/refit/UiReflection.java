@@ -48,12 +48,16 @@ public final class UiReflection {
     private static final Map<Class<?>, Map<Class<?>, Object[]>> METHODS_BY_RETURN_TYPE = new HashMap<>();
     private static final Map<Class<?>, Map<String, List<Object>>> FIELDS_WITH_METHOD = new HashMap<>();
     private static final String APP_DRIVER = "com.fs.state.AppDriver";
+    private static Class<?> appDriverClass;
 
     private UiReflection() {
     }
 
     public static Object currentAppState() throws Throwable {
-        return call(callStatic(Class.forName(APP_DRIVER), "getInstance"), "getCurrentState");
+        if (appDriverClass == null) {
+            appDriverClass = Class.forName(APP_DRIVER);
+        }
+        return call(callStatic(appDriverClass, "getInstance"), "getCurrentState");
     }
 
     public static List<Object> fieldValuesWithMethod(Object target, String methodName, int parameterCount) throws Throwable {

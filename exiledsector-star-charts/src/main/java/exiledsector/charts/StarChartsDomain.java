@@ -236,7 +236,17 @@ public final class StarChartsDomain implements ExiledSectorDomain {
 
     @Override
     public void beforeGameSave() {
-        ChartTransverseJump.restoreBeforeSave(PlayerFleet.orNull());
+        ChartTransverseJump.setAsideForSave(PlayerFleet.orNull());
+    }
+
+    @Override
+    public void afterGameSave() {
+        ChartTransverseJump.putBackAfterSave();
+    }
+
+    @Override
+    public void onGameSaveFailed() {
+        ChartTransverseJump.putBackAfterSave();
     }
 
     @Override

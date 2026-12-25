@@ -44,18 +44,21 @@ final class WeaponSpecCopier {
 
     private static void copyDescription(String baseId, String copyId) {
         SettingsAPI settings = Global.getSettings();
-        if (settings.getSpec(Description.class, OwnDescriptions.key(copyId, Description.Type.WEAPON), true) != null
-                || !(settings.getSpec(Description.class, OwnDescriptions.key(baseId, Description.Type.WEAPON), true) instanceof Description baseDescription)) {
+        if (!(settings.getSpec(Description.class, OwnDescriptions.key(baseId, Description.Type.WEAPON), true) instanceof Description baseDescription)) {
             return;
         }
-        Description copiedDescription = new Description(copyId, Description.Type.WEAPON);
+        String copyKey = OwnDescriptions.key(copyId, Description.Type.WEAPON);
+        Description copiedDescription = settings.getSpec(Description.class, copyKey, true) instanceof Description earlierCopy ? earlierCopy : null;
+        if (copiedDescription == null) {
+            copiedDescription = new Description(copyId, Description.Type.WEAPON);
+            settings.putSpec(Description.class, copyKey, copiedDescription);
+        }
         copiedDescription.setText1(baseDescription.getText1());
         copiedDescription.setText2(baseDescription.getText2());
         copiedDescription.setText3(baseDescription.getText3());
         copiedDescription.setText4(baseDescription.getText4());
         copiedDescription.setText5(baseDescription.getText5());
         copiedDescription.setSourceMod(baseDescription.getSourceMod());
-        settings.putSpec(Description.class, OwnDescriptions.key(copyId, Description.Type.WEAPON), copiedDescription);
     }
 
     private static void writeId(WeaponSpecAPI copiedSpec, String baseId, String copyId) throws Throwable {

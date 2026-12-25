@@ -429,6 +429,24 @@ class OfficerTurnTest {
     }
 
     @Test
+    void aSkirmishLoserThePlayerBeatIsPunishedOnlyOnceForThatDefeat() {
+        AtlasState state = borderingTerritories();
+        update(state, PIRATE_OFFICER, officer -> officer.withRenown(6));
+        Intent challenge = Intent.challenge(HEGEMONY_OFFICER, PIRATE_OFFICER);
+        declare(state, challenge);
+        state.decideContest(challenge.encode(), true, true);
+
+        TurnResult result = take(state, TurnCause.officerDefeated(PIRATE_OFFICER), setup(DEFENDER_WINS));
+
+        AtlasOfficer loser = state.officer(PIRATE_OFFICER);
+        assertTrue(resolved(result, IntentKind.CHALLENGE).succeeded());
+        assertEquals(3, loser.renown());
+        assertTrue(loser.lastChance());
+        assertEquals(List.of(LossKind.BEATEN_BY_PLAYER), result.losses().stream().map(OfficerLoss::kind).toList());
+        assertEquals(OfficerTurn.CHALLENGE_WON_HISTORY, OfficerText.latestEntry(state.officer(HEGEMONY_OFFICER)).event());
+    }
+
+    @Test
     void aChallengeDecidedInASkirmishStandsWhenThePlayerThenBeatsItsWinner() {
         AtlasState state = borderingTerritories();
         update(state, HEGEMONY_OFFICER, officer -> officer.withRenown(50));

@@ -315,6 +315,23 @@ class PhantomHullModRefitHiderTest {
     }
 
     @Test
+    void phantomRowsThatCannotBeHiddenStillLeaveRefitPassesForTheButtonColumn() {
+        game.global().when(Global::getCurrentState).thenReturn(GameState.CAMPAIGN);
+        doReturn(CoreUITabId.REFIT).when(campaignState).getCurrentCoreTab();
+        ShipVariantAPI unreadableVariant = mock(ShipVariantAPI.class);
+        when(unreadableVariant.hasTag(any())).thenThrow(new IllegalStateException("changed variant class"));
+        core.tab.refitPanel.shipDisplay.variant = unreadableVariant;
+        refitMods().list.items.add(row("safetyoverrides"));
+        new PhantomHullModRefitHider().reportRefreshedCharacterStatEffects();
+
+        PhantomHullModRefitHider.requestRefresh();
+
+        assertTrue(RefitButtonColumn.working());
+        assertEquals(1, refitMods().list.items.size());
+        verify(sector).addTransientScript(any());
+    }
+
+    @Test
     void nothingIsScheduledOutsideTheCampaign() {
         game.global().when(Global::getCurrentState).thenReturn(GameState.COMBAT);
 

@@ -109,6 +109,18 @@ class NotableEffectScalingTest {
     }
 
     @Test
+    void notablesWithNothingTheBoostCanRaiseAreNeverChosen() {
+        List<EffectContribution> contributions = new ArrayList<>();
+        for (String nodeId : List.of("listener1", "listener2", "listener3", "listener4")) {
+            contributions.add(EffectContribution.scaledPermanent(new Node(nodeId, true), nodeId + "_",
+                    List.of(new SkillTypeEffect(DefenseSkillEffect.MISSILE_EJECTION_CHANCE_PERCENT, 30f))));
+        }
+        contributions.add(node("stat", true, 10f));
+
+        assertEquals(Set.of("stat"), NotableEffectScaling.chosenNotables(contributions, 3));
+    }
+
+    @Test
     void theBoostLeavesProcAndListenerMagnitudesAlone() {
         SkillEffect listenerEffect = DefenseSkillEffect.MISSILE_EJECTION_CHANCE_PERCENT;
 

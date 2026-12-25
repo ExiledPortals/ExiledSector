@@ -2,6 +2,7 @@ package exiledsector.ui.refit;
 
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.BaseCustomUIPanelPlugin;
+import com.fs.starfarer.api.campaign.CampaignUIAPI;
 import com.fs.starfarer.api.ui.Alignment;
 import com.fs.starfarer.api.ui.ButtonAPI;
 import com.fs.starfarer.api.ui.CustomPanelAPI;
@@ -52,6 +53,23 @@ public final class RefitButtonColumn {
         List<ButtonSpec> buttons = new ArrayList<>(DOMAIN_BUTTONS.all());
         buttons.add(BENCH_BUTTON);
         return buttons;
+    }
+
+    public static boolean working() {
+        return !GUARD.failed();
+    }
+
+    public static void attachToRefitScreen(CampaignUIAPI campaignUI) {
+        if (GUARD.failed()) return;
+        Object refitMods;
+        try {
+            Object refitPanel = call(call(UiReflection.coreUI(campaignUI), "getCurrentTab"), "getRefitPanel");
+            refitMods = call(call(refitPanel, "getModDisplay"), "getMods");
+        } catch (Throwable e) {
+            GUARD.disable(e);
+            return;
+        }
+        attach(refitMods);
     }
 
     public static void attach(Object modWidget) {

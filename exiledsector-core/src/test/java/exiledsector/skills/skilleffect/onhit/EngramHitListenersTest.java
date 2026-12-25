@@ -102,6 +102,28 @@ class EngramHitListenersTest {
     }
 
     @Test
+    void weakerHitsNeverStretchAStrongerSnarePastItsOwnSeconds() {
+        ShipAPI target = ship(1, null, 0f);
+        List<TimedTargetDebuff> attached = new ArrayList<>();
+        when(target.getListeners(TimedTargetDebuff.class)).thenReturn(attached);
+        doAnswer(invocation -> attached.add(invocation.getArgument(0))).when(target).addListener(any(TimedTargetDebuff.class));
+        float halfSnare = MissileSnareListener.SNARE_SECONDS / 2f;
+
+        TimedTargetDebuff.refresh(target, MissileSnareListener.SNARE, 50f);
+        attached.get(0).advance(halfSnare);
+        TimedTargetDebuff.refresh(target, MissileSnareListener.SNARE, 10f);
+        assertEquals(50f, target.getMutableStats().getMaxSpeed().getModifiedValue(), 1e-3f);
+        attached.get(0).advance(halfSnare + 0.01f);
+
+        assertEquals(90f, target.getMutableStats().getMaxSpeed().getModifiedValue(), 1e-3f);
+        TimedTargetDebuff.refresh(target, MissileSnareListener.SNARE, 30f);
+        assertEquals(70f, target.getMutableStats().getMaxSpeed().getModifiedValue(), 1e-3f);
+        attached.get(0).advance(MissileSnareListener.SNARE_SECONDS);
+        assertEquals(100f, target.getMutableStats().getMaxSpeed().getModifiedValue(), 1e-3f);
+        verify(target).removeListener(attached.get(0));
+    }
+
+    @Test
     void theKillingBlowVentsTheKillersFluxOnce() {
         ShipAPI killer = ship(0, KillFluxVentListener.MAX_FLUX_PERCENT_KEY, 20f);
         FluxTrackerAPI flux = mock(FluxTrackerAPI.class);

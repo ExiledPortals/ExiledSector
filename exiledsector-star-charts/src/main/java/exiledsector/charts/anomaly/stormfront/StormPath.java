@@ -43,9 +43,10 @@ record StormPath(float angleDegrees, float edgeRadius, float bandWidth, float cr
     }
 
     @Override
-    public Vector2f centre(float elapsedDays) {
+    public Vector2f centre(float elapsedDays, Vector2f into) {
         float offset = offset(elapsedDays);
-        return new Vector2f(directionX() * offset, directionY() * offset);
+        into.set(directionX() * offset, directionY() * offset);
+        return into;
     }
 
     float along(Vector2f point) {

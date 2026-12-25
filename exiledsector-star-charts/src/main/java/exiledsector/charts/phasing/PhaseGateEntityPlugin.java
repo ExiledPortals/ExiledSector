@@ -69,6 +69,8 @@ public class PhaseGateEntityPlugin extends BaseCustomEntityPlugin {
     private transient Random effectRandom;
     private transient float arcBudget;
     private transient float spinDegrees;
+    private transient float[] ghostLight;
+    private transient Vector2f loopSource;
 
     record GateSprites(SpriteAPI frame, SpriteAPI starfield, SpriteAPI ring, SpriteAPI rays, SpriteAPI concentric, SpriteAPI innerWhirl,
                        SpriteAPI outerWhirl, SpriteAPI arcFringe, SpriteAPI arcCore) {
@@ -76,6 +78,8 @@ public class PhaseGateEntityPlugin extends BaseCustomEntityPlugin {
 
     record ArrivalLevels(float phaseIn, float settle) {
     }
+
+    private static final ArrivalLevels BEFORE_ARRIVAL = new ArrivalLevels(0f, 1f);
 
     @Override
     public void init(SectorEntityToken entity, Object pluginParams) {
@@ -91,6 +95,8 @@ public class PhaseGateEntityPlugin extends BaseCustomEntityPlugin {
         starfieldWarp = null;
         arcs = new PhaseArcs();
         effectRandom = new Random();
+        ghostLight = new float[3];
+        loopSource = new Vector2f();
         return this;
     }
 
@@ -133,7 +139,7 @@ public class PhaseGateEntityPlugin extends BaseCustomEntityPlugin {
 
     static ArrivalLevels arrivalLevels(float seconds) {
         if (seconds < 0f) {
-            return new ArrivalLevels(0f, 1f);
+            return BEFORE_ARRIVAL;
         }
         float phaseIn = Math.min(1f, seconds / PHASE_IN_SECONDS);
         float settle = 1f - Easing.unit((seconds - PHASE_IN_SECONDS) / (ARRIVAL_SECONDS - PHASE_IN_SECONDS));
@@ -224,10 +230,16 @@ public class PhaseGateEntityPlugin extends BaseCustomEntityPlugin {
             return;
         }
         Global.getSector().getCampaignUI().suppressMusic(closeness);
-        Vector2f source = Misc.getUnitVectorAtDegreeAngle(Misc.getAngleInDegrees(playerFleet.getLocation(), entity.getLocation()));
-        source.scale(SOUND_SOURCE_DISTANCE);
-        Vector2f.add(entity.getLocation(), source, source);
-        Global.getSoundPlayer().playLoop(LOOP_SOUND, entity, 1f, (float) Math.sqrt(closeness), source, Misc.ZERO);
+        Vector2f gateLocation = entity.getLocation();
+        float awayX = gateLocation.x - playerFleet.getLocation().x;
+        float awayY = gateLocation.y - playerFleet.getLocation().y;
+        float awayLength = (float) Math.sqrt(awayX * awayX + awayY * awayY);
+        if (awayLength > 0f) {
+            loopSource.set(gateLocation.x + awayX / awayLength * SOUND_SOURCE_DISTANCE, gateLocation.y + awayY / awayLength * SOUND_SOURCE_DISTANCE);
+        } else {
+            loopSource.set(gateLocation.x + SOUND_SOURCE_DISTANCE, gateLocation.y);
+        }
+        Global.getSoundPlayer().playLoop(LOOP_SOUND, entity, 1f, (float) Math.sqrt(closeness), loopSource, Misc.ZERO);
     }
 
     @Override
@@ -284,9 +296,9 @@ public class PhaseGateEntityPlugin extends BaseCustomEntityPlugin {
     private float[] lightDirection(Vector2f location) {
         SectorEntityToken light = entity.getLightSource();
         if (light == null || light.getLocation() == null) {
-            return PhasedPlanetGhost.lightDirection(0f, 0f);
+            return PhasedPlanetGhost.lightDirection(0f, 0f, ghostLight);
         }
-        return PhasedPlanetGhost.lightDirection(light.getLocation().x - location.x, light.getLocation().y - location.y);
+        return PhasedPlanetGhost.lightDirection(light.getLocation().x - location.x, light.getLocation().y - location.y, ghostLight);
     }
 
     private void renderStarfield(SpriteAPI starfield, float centreX, float centreY, float alpha) {

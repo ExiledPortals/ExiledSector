@@ -3,19 +3,30 @@ package exiledsector.charts.anomaly.stormfront;
 import com.fs.starfarer.api.campaign.CampaignClockAPI;
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.campaign.CampaignTerrainAPI;
+import com.fs.starfarer.api.campaign.FactionAPI;
 import com.fs.starfarer.api.campaign.PlanetAPI;
 import com.fs.starfarer.api.campaign.StarSystemAPI;
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
+import com.fs.starfarer.api.combat.ShipAPI.HullSize;
+import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.combat.StatBonus;
 import com.fs.starfarer.api.fleet.MutableFleetStatsAPI;
+import com.fs.starfarer.api.impl.campaign.ids.ShipRoles;
+import exiledsector.charts.ChartIds;
 import exiledsector.charts.ChartTables;
 import exiledsector.charts.anomaly.AnomalyContentSite;
 import exiledsector.charts.anomaly.AnomalyRun;
+import exiledsector.charts.anomaly.LiveAnomalyRuns;
 import exiledsector.charts.anomaly.StarAnomalies;
 import exiledsector.charts.anomaly.StellarFlares;
+import exiledsector.charts.anomaly.debris.DormantFleets;
 import exiledsector.charts.effect.ChartModifier;
 import exiledsector.charts.generation.ChartGenContext;
+import exiledsector.charts.run.ChartRun;
+import exiledsector.charts.run.ChartRuns;
+import exiledsector.testkit.TestFleet;
 import exiledsector.testkit.TestGame;
+import exiledsector.testkit.TestVariant;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
@@ -25,6 +36,7 @@ import org.mockito.ArgumentCaptor;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -45,11 +57,14 @@ import static org.mockito.Mockito.when;
 
 class StormFrontTest {
 
+    private static final String FRIGATE_VARIANT = "glimmer_Assault";
+
     @RegisterExtension
     final TestGame game = TestGame.inCampaign();
     private StarSystemAPI system;
     private float elapsedDays;
     private final List<CampaignTerrainAPI> terrain = new ArrayList<>();
+    private final List<String> joinedVariants = new ArrayList<>();
 
     @BeforeEach
     void setUp() {
@@ -290,5 +305,61 @@ class StormFrontTest {
         }
         assertEquals(1f, StormFrontTerrainPlugin.endFade(0f, path.bandLength()));
         assertEquals(0f, StormFrontTerrainPlugin.endFade(path.bandLength() / 2f, path.bandLength()));
+    }
+
+    private CampaignFleetAPI fleetFightingInTheFront(String... tags) {
+        ChartRun run = LiveAnomalyRuns.run(LiveAnomalyRuns.SITE_TIER, StormFront.ANOMALY_ID);
+        run.recordAtlasTreeLines(List.of(new ChartGenContext.AppliedEffect(ChartModifier.CHART_STORM_FRONT_REDACTED_FRIGATES, 1f)));
+        ChartRuns.replace(run);
+        when(system.getOptionalUniqueId()).thenReturn(ChartIds.systemId(LiveAnomalyRuns.RUN_ID));
+        StormFrontTerrainPlugin front = front(new StormPath(0f, 10000f, 3000f, 30f));
+        CampaignFleetAPI playerFleet = game.playerFleet();
+        when(playerFleet.getLocation()).thenReturn(new Vector2f(0f, 0f));
+        when(playerFleet.getContainingLocation()).thenReturn(system);
+        elapsedDays = 15f;
+        front.advance(0.1f);
+        FactionAPI remnant = mock(FactionAPI.class);
+        when(remnant.getVariantsForRole(ShipRoles.COMBAT_SMALL)).thenReturn(Set.of(FRIGATE_VARIANT));
+        when(game.sector().getFaction(RedactedFront.FACTION_ID)).thenReturn(remnant);
+        ShipVariantAPI frigate = TestVariant.of(HullSize.FRIGATE);
+        when(game.settings().doesVariantExist(FRIGATE_VARIANT)).thenReturn(true);
+        when(game.settings().getVariant(FRIGATE_VARIANT)).thenReturn(frigate);
+        CampaignFleetAPI engaged = TestFleet.fleet().build();
+        when(engaged.getId()).thenReturn("engaged");
+        when(engaged.getContainingLocation()).thenReturn(system);
+        when(engaged.isHostileTo(playerFleet)).thenReturn(true);
+        when(engaged.getFleetData().addFleetMember(anyString())).thenAnswer(call -> {
+            joinedVariants.add(call.getArgument(0));
+            return null;
+        });
+        for (String tag : tags) {
+            when(engaged.hasTag(tag)).thenReturn(true);
+        }
+        return engaged;
+    }
+
+    @Test
+    void everyFightInsideTheFrontDrawsTheRedactedFrigatesOnlyOnce() {
+        CampaignFleetAPI engaged = fleetFightingInTheFront();
+
+        StormFront.reinforce(engaged);
+        StormFront.INSTANCE.dialogFor(AnomalyRun.in(system), engaged);
+        StormFront.reinforce(engaged);
+
+        assertEquals(List.of(FRIGATE_VARIANT), joinedVariants);
+        assertTrue(engaged.getMemoryWithoutUpdate().getBoolean(RedactedFront.JOINED_MEMORY_KEY));
+    }
+
+    @Test
+    void aDormantFleetWaitsForItsCorruptionBeforeTheFrigatesJoin() {
+        CampaignFleetAPI dormant = fleetFightingInTheFront(DormantFleets.FLEET_TAG);
+        dormant.getMemoryWithoutUpdate().set(DormantFleets.DORMANT_KEY, true);
+
+        StormFront.INSTANCE.dialogFor(AnomalyRun.in(system), dormant);
+        assertTrue(joinedVariants.isEmpty());
+
+        dormant.getMemoryWithoutUpdate().unset(DormantFleets.DORMANT_KEY);
+        StormFront.reinforce(dormant);
+        assertEquals(List.of(FRIGATE_VARIANT), joinedVariants);
     }
 }

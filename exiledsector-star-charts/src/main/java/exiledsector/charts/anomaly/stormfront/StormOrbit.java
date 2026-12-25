@@ -23,9 +23,10 @@ record StormOrbit(float holeX, float holeY, float innerRadius, float outerRadius
     }
 
     @Override
-    public Vector2f centre(float travelledDays) {
+    public Vector2f centre(float travelledDays, Vector2f into) {
         double spoke = Math.toRadians(spokeDegrees(travelledDays));
-        return new Vector2f(holeX + (float) Math.cos(spoke) * midRadius(), holeY + (float) Math.sin(spoke) * midRadius());
+        into.set(holeX + (float) Math.cos(spoke) * midRadius(), holeY + (float) Math.sin(spoke) * midRadius());
+        return into;
     }
 
     @Override

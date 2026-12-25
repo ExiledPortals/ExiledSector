@@ -84,13 +84,31 @@ class UnlockedWeaponForgeTest {
     }
 
     @Test
-    void theForgeRefusesAWeaponFoundOnAnOwnedShipEvenWhenItsRecordSaysStored() {
+    void theForgeNeverCorruptsAWeaponFoundOnAnOwnedShipASecondTimeEvenWhenItsRecordSaysStored() {
         UnlockedWeapon weapon = storedWeapon("aaa");
         weapon.corrupt(CorruptionOutcome.NOTHING);
+        mountOnOwnedShip(weapon);
+
+        assertFalse(ForgeOperation.TWICE_CORRUPT.verdict(weapon, null).allowed());
+        assertNull(ForgeOperation.TWICE_CORRUPT.forge(weapon, ForgeChoice.WHOLE_ITEM, null, new Random(3L)));
+        assertNotNull(ItemStore.get().find(weapon.id()));
+    }
+
+    @Test
+    void theForgeChangesAMountedWeaponJustAsItChangesAStoredOne() {
+        UnlockedWeapon weapon = storedWeapon("aaa");
+        mountOnOwnedShip(weapon);
+        weapon.mountOn("ship");
+
+        ForgeResult result = ForgeOperation.EXCISE.forge(weapon, ForgeChoice.modifier(weapon.explicits().get(0)), null, new Random(3L));
+
+        assertNotNull(result);
+        assertTrue(weapon.explicits().isEmpty());
+    }
+
+    private void mountOnOwnedShip(UnlockedWeapon weapon) {
         ShipVariantAPI variant = TestVariant.variant().weapon("WS0", TestWeaponSpec.weapon(weapon.specId()).build()).build();
         FleetMemberAPI ship = TestMember.member("ship").variant(variant).build();
         when(game.playerFleetData().getMembersListCopy()).thenReturn(List.of(ship));
-
-        assertNull(ForgeOperation.TWICE_CORRUPT.forge(weapon, ForgeChoice.WHOLE_ITEM, null, new Random(3L)));
     }
 }

@@ -27,6 +27,7 @@ final class RamPilotListener extends ShipCombatListener implements AdvanceableLi
             ShipCommand.ACCELERATE_BACKWARDS, ShipCommand.STRAFE_LEFT, ShipCommand.STRAFE_RIGHT};
 
     private final IntervalUtil retargetInterval = new IntervalUtil(0.9f, 1.1f);
+    private final Vector2f aimPoint = new Vector2f();
     private ShipAPI rammedShip;
     private boolean hasSearched;
 
@@ -74,8 +75,7 @@ final class RamPilotListener extends ShipCombatListener implements AdvanceableLi
     }
 
     private void steerInto(ShipAPI target) {
-        Vector2f aimPoint = interceptPoint(ownerShip.getLocation(), ownerShip.getVelocity(), ownerShip.getMaxSpeed(),
-                target.getLocation(), target.getVelocity());
+        interceptPoint(ownerShip.getLocation(), ownerShip.getVelocity(), ownerShip.getMaxSpeed(), target.getLocation(), target.getVelocity(), aimPoint);
         float angleToAim = angleToAim(ownerShip.getLocation(), ownerShip.getFacing(), aimPoint);
         ShipCommand turn = turnCommand(angleToAim, ownerShip.getAngularVelocity(), ownerShip.getTurnAcceleration());
         ShipCommand throttle = Math.abs(angleToAim) <= THRUST_ARC_DEGREES ? ShipCommand.ACCELERATE : ShipCommand.DECELERATE;
@@ -135,17 +135,18 @@ final class RamPilotListener extends ShipCombatListener implements AdvanceableLi
     }
 
     static Vector2f interceptPoint(Vector2f ownLocation, Vector2f ownVelocity, float ownMaxSpeed,
-                                   Vector2f targetLocation, Vector2f targetVelocity) {
+                                   Vector2f targetLocation, Vector2f targetVelocity, Vector2f into) {
         float offsetX = targetLocation.x - ownLocation.x;
         float offsetY = targetLocation.y - ownLocation.y;
         float distance = (float) Math.sqrt(offsetX * offsetX + offsetY * offsetY);
         if (distance < 1f) {
-            return new Vector2f(targetLocation);
+            return into.set(targetLocation);
         }
         float closingSpeed = ((ownVelocity.x - targetVelocity.x) * offsetX + (ownVelocity.y - targetVelocity.y) * offsetY) / distance;
         float assumedClosingSpeed = Math.max(closingSpeed, Math.max(ownMaxSpeed * MIN_CLOSING_SPEED_FRACTION, 1f));
         float leadSeconds = Math.min(MAX_LEAD_SECONDS, distance / assumedClosingSpeed);
-        return new Vector2f(targetLocation.x + targetVelocity.x * leadSeconds, targetLocation.y + targetVelocity.y * leadSeconds);
+        into.set(targetLocation.x + targetVelocity.x * leadSeconds, targetLocation.y + targetVelocity.y * leadSeconds);
+        return into;
     }
 
     static float angleToAim(Vector2f ownLocation, float facing, Vector2f aimPoint) {
