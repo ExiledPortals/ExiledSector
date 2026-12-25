@@ -7,9 +7,7 @@ import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.ui.UIPanelAPI;
 
 import java.util.ArrayList;
-import java.util.EnumSet;
 import java.util.List;
-import java.util.Set;
 import java.util.function.Supplier;
 
 public final class RefitPickerWatch implements EveryFrameScript {
@@ -17,7 +15,6 @@ public final class RefitPickerWatch implements EveryFrameScript {
     private static final RefitPicker[] PICKERS = RefitPicker.values();
 
     private final List<Listener> listeners = new ArrayList<>();
-    private final Set<RefitPicker> unloadablePickers = EnumSet.noneOf(RefitPicker.class);
     private boolean inRefit;
     private Object dialogParent;
     private boolean pickerScanned;
@@ -113,10 +110,6 @@ public final class RefitPickerWatch implements EveryFrameScript {
         return scannedPicker;
     }
 
-    public boolean loads(RefitPicker picker) {
-        return !unloadablePickers.contains(picker);
-    }
-
     // java:S1181: the refit screen is reached by reflection; any failure is handed to each listener, which decides what to turn off
     @SuppressWarnings("java:S1181")
     private Throwable enterRefit(CampaignUIAPI campaignUI) {
@@ -171,13 +164,13 @@ public final class RefitPickerWatch implements EveryFrameScript {
     }
 
     private boolean isShowing(RefitPicker picker, Object child) throws ClassNotFoundException {
-        if (unloadablePickers.contains(picker)) {
+        if (!picker.loads()) {
             return false;
         }
         try {
             return picker.dialogClass().isInstance(child);
         } catch (ClassNotFoundException | LinkageError e) {
-            unloadablePickers.add(picker);
+            picker.markUnloadable();
             throw e;
         }
     }

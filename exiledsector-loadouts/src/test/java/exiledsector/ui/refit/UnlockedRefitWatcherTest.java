@@ -60,8 +60,7 @@ class UnlockedRefitWatcherTest {
         assertFalse(UnlockedRefitWatcher.pickerWorking(FighterPickerKind.INSTANCE));
     }
 
-    @Test
-    void aPickerClassThatFailsToLoadTurnsOffOnlyThatPickersList() {
+    private void showRefitWithAPanelOpen() {
         RefitPickerWatchTest.Core core = new RefitPickerWatchTest.Core();
         core.children.add(mock(UIPanelAPI.class));
         RefitPickerWatchTest.CampaignState campaignState = mock(RefitPickerWatchTest.CampaignState.class, withSettings().defaultAnswer(CALLS_REAL_METHODS));
@@ -69,11 +68,28 @@ class UnlockedRefitWatcherTest {
         doReturn(null).when(campaignState).getCurrentInteractionDialog();
         doReturn(CoreUITabId.REFIT).when(campaignState).getCurrentCoreTab();
         when(game.sector().getCampaignUI()).thenReturn(campaignState);
+    }
+
+    @Test
+    void aPickerClassThatFailsToLoadTurnsOffOnlyThatPickersList() {
+        showRefitWithAPanelOpen();
 
         watch.advance(0.016f);
 
         assertFalse(UnlockedRefitWatcher.pickerWorking(WeaponPickerKind.INSTANCE));
         assertTrue(UnlockedRefitWatcher.pickerWorking(FighterPickerKind.INSTANCE));
+    }
+
+    @Test
+    void aPickerClassThatFailedToLoadIsNotRetriedAfterASaveLoads() {
+        showRefitWithAPanelOpen();
+        watch.advance(0.016f);
+        RefitPickerWatch afterLoad = new RefitPickerWatch();
+        afterLoad.listen(UnlockedRefitWatcher.class, UnlockedRefitWatcher::new);
+
+        afterLoad.advance(0.016f);
+
+        assertFalse(UnlockedRefitWatcher.GUARD.failed());
     }
 
     @Test

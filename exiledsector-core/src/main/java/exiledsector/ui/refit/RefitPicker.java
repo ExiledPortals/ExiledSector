@@ -1,9 +1,14 @@
 package exiledsector.ui.refit;
 
+import java.util.EnumSet;
+import java.util.Set;
+
 public enum RefitPicker {
 
     WEAPONS("com.fs.starfarer.coreui.refit.WeaponPickerDialog"),
     FIGHTERS("com.fs.starfarer.coreui.refit.FighterPickerDialog");
+
+    private static final Set<RefitPicker> UNLOADABLE = EnumSet.noneOf(RefitPicker.class);
 
     private final String dialogClassName;
     private Class<?> dialogClass;
@@ -14,6 +19,14 @@ public enum RefitPicker {
 
     public String dialogClassName() {
         return dialogClassName;
+    }
+
+    public boolean loads() {
+        return !UNLOADABLE.contains(this);
+    }
+
+    void markUnloadable() {
+        UNLOADABLE.add(this);
     }
 
     public Class<?> dialogClass() throws ClassNotFoundException {

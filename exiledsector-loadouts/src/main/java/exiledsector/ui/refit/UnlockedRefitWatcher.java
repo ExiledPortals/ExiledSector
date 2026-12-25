@@ -84,7 +84,7 @@ public final class UnlockedRefitWatcher implements RefitPickerWatch.Listener {
                 pickerOpened(openDialog, openKind);
             }
         } catch (Throwable e) {
-            PickerKind<?> unloadableKind = newlyUnloadableKind(watch);
+            PickerKind<?> unloadableKind = newlyUnloadableKind();
             if (unloadableKind != null) {
                 unloadableKind.guard().disable(e);
             } else if (trackedTabs != null) {
@@ -96,10 +96,10 @@ public final class UnlockedRefitWatcher implements RefitPickerWatch.Listener {
         }
     }
 
-    private static PickerKind<?> newlyUnloadableKind(RefitPickerWatch watch) {
+    private static PickerKind<?> newlyUnloadableKind() {
         for (int index = 0; index < PICKER_KINDS.size(); index++) {
             PickerKind<?> kind = PICKER_KINDS.get(index);
-            if (!kind.guard().failed() && !watch.loads(kind.picker())) {
+            if (!kind.guard().failed() && !kind.picker().loads()) {
                 return kind;
             }
         }
