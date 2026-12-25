@@ -16,7 +16,7 @@ import exiledsector.items.modifier.SlottedLine;
 import exiledsector.items.name.ItemName;
 import exiledsector.items.starchart.StarChart;
 import exiledsector.ui.atlas.AtlasNodeText;
-import exiledsector.ui.socket.AtlasAnomalyPanel.Entry;
+import exiledsector.ui.bench.AtlasAnomalyPanel.Entry;
 
 import java.util.ArrayList;
 import java.util.List;

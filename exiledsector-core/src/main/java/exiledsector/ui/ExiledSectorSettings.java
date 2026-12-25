@@ -16,7 +16,7 @@ import exiledsector.domain.ExiledSectorDomain;
 import exiledsector.items.crafting.material.CraftingMaterials;
 import exiledsector.ui.cargo.ItemAnimationSetting;
 import exiledsector.ui.combat.AutopilotByDefaultPlugin;
-import exiledsector.ui.market.MarketBench;
+import exiledsector.ui.bench.MarketBench;
 import exiledsector.ui.refit.RefitButtonConfig;
 import exiledsector.ui.refit.filter.PickerFilterSettings;
 import exiledsector.ui.tutorial.TutorialsSeen;

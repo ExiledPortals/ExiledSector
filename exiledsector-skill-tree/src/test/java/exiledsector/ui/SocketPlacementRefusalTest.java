@@ -10,7 +10,7 @@ import exiledsector.testkit.TestGame;
 import exiledsector.ui.node.NodeSearch;
 import exiledsector.ui.node.SocketActions;
 import exiledsector.ui.node.TreeAllocationSession;
-import exiledsector.ui.socket.ItemStoragePanel;
+import exiledsector.ui.bench.ItemStoragePanel;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

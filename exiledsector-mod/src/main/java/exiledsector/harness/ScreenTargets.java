@@ -22,7 +22,7 @@ import exiledsector.ui.SkillTreeRefitButton;
 import exiledsector.ui.atlas.AtlasScreen;
 import exiledsector.ui.atlas.AtlasTreeScreen;
 import exiledsector.ui.refit.UiReflection;
-import exiledsector.ui.socket.ItemCell;
+import exiledsector.ui.bench.ItemCell;
 import org.lwjgl.util.vector.Vector2f;
 
 import java.util.ArrayList;

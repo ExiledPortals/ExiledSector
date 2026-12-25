@@ -15,8 +15,8 @@ import exiledsector.ExiledSector;
 import exiledsector.compat.ExoticaCompat;
 import exiledsector.domain.DomainContributions;
 import exiledsector.i18n.Translation;
-import exiledsector.ui.CraftingBenchRefitButton;
-import exiledsector.ui.socket.HullCraftingBench;
+import exiledsector.ui.bench.CraftingBenchRefitButton;
+import exiledsector.ui.bench.HullCraftingBench;
 
 import java.util.ArrayList;
 import java.util.List;

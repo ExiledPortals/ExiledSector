@@ -18,7 +18,7 @@ import exiledsector.items.modifier.SlottedLine;
 import exiledsector.items.starchart.StarChart;
 import exiledsector.items.starchart.StarChartFixtures;
 import exiledsector.testkit.TestGame;
-import exiledsector.ui.socket.AtlasAnomalyPanel.Entry;
+import exiledsector.ui.bench.AtlasAnomalyPanel.Entry;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;

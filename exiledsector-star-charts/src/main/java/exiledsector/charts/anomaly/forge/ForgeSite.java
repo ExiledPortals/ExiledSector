@@ -4,7 +4,7 @@ import com.fs.starfarer.api.campaign.SectorEntityToken;
 import exiledsector.charts.anomaly.GuardedStation;
 import exiledsector.charts.run.ChartRun;
 import exiledsector.charts.run.ChartRunEffects;
-import exiledsector.ui.socket.BenchMode;
+import exiledsector.ui.bench.BenchMode;
 
 public enum ForgeSite {
     DERELICT_FORGE(DerelictForge.STATION, new BenchMode("graphics/exiledSector/ui/bench_derelict_forge.png", 165f, 88f, 58f, 42f), DerelictForge.COST_KEY),

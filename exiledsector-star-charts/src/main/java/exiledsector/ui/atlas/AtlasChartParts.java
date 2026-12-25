@@ -11,13 +11,13 @@ import exiledsector.charts.atlas.AtlasCell;
 import exiledsector.i18n.Translation;
 import exiledsector.items.Item;
 import exiledsector.items.crafting.material.CraftingMaterials;
-import exiledsector.ui.chart.StarChartCraftingBench;
-import exiledsector.ui.socket.AtlasAnomalyPanel;
-import exiledsector.ui.socket.BenchLayout;
-import exiledsector.ui.socket.BenchModeSupport;
-import exiledsector.ui.socket.CraftingBenchPanel;
-import exiledsector.ui.socket.GameTextTooltip;
-import exiledsector.ui.socket.SocketPanelPlacement;
+import exiledsector.ui.bench.StarChartCraftingBench;
+import exiledsector.ui.bench.AtlasAnomalyPanel;
+import exiledsector.ui.bench.BenchLayout;
+import exiledsector.ui.bench.BenchModeSupport;
+import exiledsector.ui.bench.CraftingBenchPanel;
+import exiledsector.ui.bench.GameTextTooltip;
+import exiledsector.ui.bench.SocketPanelPlacement;
 
 import java.util.function.Consumer;
 

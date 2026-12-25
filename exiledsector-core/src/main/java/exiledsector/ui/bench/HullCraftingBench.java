@@ -1,0 +1,191 @@
+package exiledsector.ui.bench;
+
+import com.fs.starfarer.api.campaign.SectorAPI;
+import exiledsector.domain.DomainContributions;
+import exiledsector.domain.ExiledSectorDomain;
+import exiledsector.i18n.StyledText;
+import exiledsector.items.Item;
+import exiledsector.items.ItemDefinition;
+import exiledsector.items.ItemStore;
+import exiledsector.items.ItemType;
+import exiledsector.items.ItemTypeSupport;
+import exiledsector.items.UseVerdict;
+import exiledsector.items.crafting.ItemCrafting;
+import exiledsector.items.crafting.material.CraftingInhibitor;
+import exiledsector.items.crafting.material.CraftingMaterialFamily;
+import exiledsector.items.crafting.material.CraftingMaterials;
+import exiledsector.items.crafting.material.MaterialItems;
+import exiledsector.items.crafting.material.Nanoswarm;
+import exiledsector.items.custody.SocketCustody;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Random;
+import java.util.Set;
+import java.util.function.Predicate;
+
+public final class HullCraftingBench implements BenchModeSupport {
+
+    public static final HullCraftingBench INSTANCE = new HullCraftingBench();
+    private static final UseVerdict LOAD_FIRST = UseVerdict.refused("ui.craftingBench.notice.loadFirst");
+    private static final UseVerdict CANNOT_USE = UseVerdict.refused("ui.craftingBench.notice.cannotUse");
+    private static final DomainContributions<BenchTray> DOMAIN_TRAYS = new DomainContributions<>(ExiledSectorDomain::hullCraftingBenchTrays);
+    private static final DomainContributions<ItemTypeSupport> ENABLED_ITEM_TYPES = new DomainContributions<>(ExiledSectorDomain::itemTypes);
+
+    private HullCraftingBench() {
+    }
+
+    public static boolean offered() {
+        for (ItemTypeSupport support : ENABLED_ITEM_TYPES.all()) {
+            if (support.takesCraftingItem() && BenchModes.modeFor(support.type()) == BenchMode.HULL_ITEMS) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    @Override
+    public BenchMode mode() {
+        return BenchMode.HULL_ITEMS;
+    }
+
+    @Override
+    public ItemType itemType() {
+        return null;
+    }
+
+    @Override
+    public boolean accepts(Item item) {
+        return item != null && BenchModes.modeFor(item.type()) == BenchMode.HULL_ITEMS;
+    }
+
+    @Override
+    public ItemStore store() {
+        return ItemStore.get();
+    }
+
+    @Override
+    public String titleKey() {
+        return "ui.craftingBench.title";
+    }
+
+    @Override
+    public String emptyKey() {
+        return "ui.craftingBench.empty";
+    }
+
+    @Override
+    public String useHintKey() {
+        return "ui.craftingBench.tile.use";
+    }
+
+    @Override
+    public PickerSession pickerSession() {
+        return null;
+    }
+
+    @Override
+    public List<CraftingMaterialFamily> craftingItems() {
+        return List.of(Nanoswarm.values());
+    }
+
+    @Override
+    public List<BenchTray> trays() {
+        return hullCraftingBenchTrays(DOMAIN_TRAYS.all());
+    }
+
+    static List<BenchTray> hullCraftingBenchTrays(List<BenchTray> domainTrays) {
+        List<BenchTray> trays = new ArrayList<>();
+        trays.add(InhibitorTray.INSTANCE);
+        trays.addAll(domainTrays);
+        return trays;
+    }
+
+    @Override
+    public boolean inOrbit(CraftingMaterialFamily craftingItem) {
+        return craftingItem instanceof Nanoswarm;
+    }
+
+    @Override
+    public String craftingItemDescriptionKey(CraftingMaterialFamily craftingItem) {
+        return MaterialItems.descriptionKey(craftingItem.itemId());
+    }
+
+    @Override
+    public StyledText craftingItemDescription(CraftingMaterialFamily craftingItem) {
+        return craftingItem.description();
+    }
+
+    @Override
+    public List<StyledText> craftingItemLines(CraftingMaterialFamily craftingItem) {
+        return craftingItem.grantedLines();
+    }
+
+    @Override
+    public Refusal refusal(CraftingMaterialFamily craftingItem, Item loaded, ItemStore store, CraftingMaterials materials, Predicate<ItemDefinition> allowedUniques,
+                           Set<CraftingInhibitor> inhibitors) {
+        if (materials.count(craftingItem.itemId()) < 1) {
+            return new Refusal(UseVerdict.refused(craftingItem.growable() ? "ui.craftingBench.notice.noneOwned" : "ui.craftingBench.notice.noneFound"), false);
+        }
+        if (loaded == null) {
+            return new Refusal(LOAD_FIRST, false);
+        }
+        return new Refusal(ItemCrafting.verdict(craftingItem, loaded, allowedUniques, inhibitors), true);
+    }
+
+    @Override
+    public Use use(CraftingMaterialFamily craftingItem, Item loaded, ItemStore store, CraftingMaterials materials, Random random,
+                   Predicate<ItemDefinition> allowedUniques, Set<CraftingInhibitor> inhibitors) {
+        Item result = ItemCrafting.use(craftingItem, loaded, materials, store, random, allowedUniques, inhibitors);
+        if (result == null) {
+            return null;
+        }
+        SocketCustody.itemChanged(result);
+        if (craftingItem.mayChangeDefinition()) {
+            SocketCustody.unsocketIfMisfit(result);
+        }
+        return new Use(result, craftingItem.createsCopy() ? loaded : result);
+    }
+
+    @Override
+    public UseVerdict cannotUse() {
+        return CANNOT_USE;
+    }
+
+    @Override
+    public StyledText flavourLine(Item item) {
+        return null;
+    }
+
+    @Override
+    public List<StyledText> headerLines(Item item) {
+        List<StyledText> lines = new ArrayList<>(item.conditionLines());
+        lines.addAll(item.kindLines());
+        return lines;
+    }
+
+    @Override
+    public List<StyledText> detailLines(Item item) {
+        return List.of();
+    }
+
+    @Override
+    public OpenTexts openTexts() {
+        return null;
+    }
+
+    @Override
+    public OpenCheck openCheck(SectorAPI sector, ItemStore store, Item loaded) {
+        return new OpenCheck(false, null);
+    }
+
+    @Override
+    public int openEntries(Item loaded) {
+        return 0;
+    }
+
+    @Override
+    public OpenOutcome open(SectorAPI sector, ItemStore store, Item loaded, int entries, Random random) {
+        return new OpenOutcome(false, null);
+    }
+}

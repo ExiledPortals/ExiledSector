@@ -49,6 +49,7 @@ import exiledsector.items.modifier.ModifierIdAliases;
 import exiledsector.items.name.ItemNames;
 import exiledsector.items.ItemIdAliases;
 import exiledsector.items.ItemSaveAliases;
+import exiledsector.persistence.MovedClassAliases;
 import exiledsector.items.ItemStore;
 import exiledsector.items.crafting.material.MaterialItems;
 import exiledsector.items.RetiredItemDefinitions;
@@ -65,8 +66,8 @@ import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.SkillTreeDomain;
 import exiledsector.skills.tags.ThemeTags;
 import exiledsector.ui.ExiledSectorSettings;
-import exiledsector.ui.CraftingBenchRefitButton;
-import exiledsector.ui.market.MarketBench;
+import exiledsector.ui.bench.CraftingBenchRefitButton;
+import exiledsector.ui.bench.MarketBench;
 import exiledsector.ui.refit.TooltipWatcher;
 import exiledsector.ui.refit.filter.PickerFilters;
 import exiledsector.ui.ShownScreens;
@@ -157,6 +158,7 @@ public class ExiledSectorModPlugin extends BaseModPlugin {
 
     @Override
     public void configureXStream(XStream xStream) {
+        MovedClassAliases.register(xStream);
         ItemSaveAliases.register(xStream);
         DOMAINS.forEach(domain -> domain.configureXStream(xStream));
         xStream.alias(SHIP_SKILL_DATA_ALIAS, ShipSkillData.class);

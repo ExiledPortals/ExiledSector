@@ -41,7 +41,7 @@ import exiledsector.ui.decoration.DecorationScene;
 import exiledsector.ui.decoration.StarfieldRenderer;
 import exiledsector.ui.decoration.TreeDecorations;
 import exiledsector.ui.perf.ScreenPerformance;
-import exiledsector.ui.socket.GameTextTooltip;
+import exiledsector.ui.bench.GameTextTooltip;
 import exiledsector.ui.util.GlScope;
 import exiledsector.ui.util.Rects;
 import exiledsector.ui.util.TextLabel;

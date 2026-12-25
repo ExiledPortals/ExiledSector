@@ -17,7 +17,7 @@ import exiledsector.i18n.I18n;
 import exiledsector.i18n.Translation;
 import exiledsector.ui.util.SpriteCache;
 import exiledsector.ui.UiFonts;
-import exiledsector.ui.socket.GameTextTooltip;
+import exiledsector.ui.bench.GameTextTooltip;
 import exiledsector.ui.util.GlScope;
 import exiledsector.ui.util.TextLabel;
 import org.lazywizard.lazylib.ui.LazyFont;

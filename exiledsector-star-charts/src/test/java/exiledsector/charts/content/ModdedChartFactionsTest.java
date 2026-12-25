@@ -7,7 +7,7 @@ import exiledsector.charts.anomaly.convoy.ConvoyRules;
 import exiledsector.charts.anomaly.debris.DormantFleets;
 import exiledsector.charts.anomaly.RunFactionDress;
 import exiledsector.testkit.TestGame;
-import exiledsector.ui.market.MarketBench;
+import exiledsector.ui.bench.MarketBench;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.junit.jupiter.api.BeforeEach;

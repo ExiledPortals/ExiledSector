@@ -12,7 +12,7 @@ import exiledsector.charts.atlas.AtlasTraits;
 import exiledsector.charts.run.ChartRun;
 import exiledsector.i18n.StyledText;
 import exiledsector.items.UseVerdict;
-import exiledsector.ui.socket.BenchModeSupport;
+import exiledsector.ui.bench.BenchModeSupport;
 
 import java.util.List;
 

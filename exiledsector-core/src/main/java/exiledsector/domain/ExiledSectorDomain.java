@@ -31,8 +31,8 @@ import exiledsector.ui.inspect.CodexModifierPage;
 import exiledsector.ui.inspect.CodexModifierTable;
 import exiledsector.ui.refit.RefitButtonColumn;
 import exiledsector.ui.refit.TooltipDresser;
-import exiledsector.ui.socket.BenchModeSupport;
-import exiledsector.ui.socket.BenchTray;
+import exiledsector.ui.bench.BenchModeSupport;
+import exiledsector.ui.bench.BenchTray;
 
 import java.util.List;
 import java.util.Map;

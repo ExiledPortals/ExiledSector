@@ -4,7 +4,7 @@ import com.fs.starfarer.api.Global;
 import exiledsector.items.Item;
 import exiledsector.items.ItemStore;
 import exiledsector.items.weapon.UnlockedWeapon;
-import exiledsector.ui.CraftingBenchCargoLauncher;
+import exiledsector.ui.bench.CraftingBenchCargoLauncher;
 
 final class OpenCraftingBenchStep implements HarnessStep {
 

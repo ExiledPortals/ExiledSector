@@ -1,0 +1,1050 @@
+package exiledsector.ui.bench;
+
+import com.fs.starfarer.api.Global;
+import com.fs.starfarer.api.ui.ButtonAPI;
+import com.fs.starfarer.api.ui.CustomPanelAPI;
+import com.fs.starfarer.api.ui.Fonts;
+import com.fs.starfarer.api.ui.PositionAPI;
+import com.fs.starfarer.api.ui.TooltipMakerAPI;
+import com.fs.starfarer.api.ui.UIComponentAPI;
+import com.fs.starfarer.api.util.Misc;
+import exiledsector.i18n.I18n;
+import exiledsector.i18n.StyledText;
+import exiledsector.i18n.Translation;
+import exiledsector.items.Item;
+import exiledsector.items.HullItemType;
+import exiledsector.items.ItemStore;
+import exiledsector.items.ItemType;
+import exiledsector.items.ItemTypes;
+import exiledsector.items.crafting.ItemDisassembly;
+import exiledsector.items.crafting.material.CraftingMaterials;
+import exiledsector.items.custody.HeldItem;
+import exiledsector.items.custody.SocketCustody;
+import exiledsector.ui.ScreenRect;
+import exiledsector.ui.SkillTreeSounds;
+import exiledsector.ui.VanillaText;
+import exiledsector.ui.cargo.CargoIconLooks;
+import exiledsector.ui.util.GLDraw;
+import exiledsector.ui.util.ScrollMemory;
+
+import java.awt.Color;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.EnumSet;
+import java.util.List;
+import java.util.Set;
+import java.util.function.Consumer;
+import java.util.function.Function;
+import java.util.function.Predicate;
+
+public final class ItemStoragePanel extends HoloPanel {
+
+    public interface Listener {
+
+        void selected(Item item);
+
+        void closed();
+
+        void pressedInside();
+
+        default void disassembled() {
+        }
+
+        default void hovered(Item item) {
+        }
+    }
+
+    public interface TransferOffer {
+
+        HeldItem heldItem(Item item);
+
+        boolean offered(Item item);
+
+        default boolean awaitsDocking(Item item) {
+            return false;
+        }
+
+        default String unequipWarning(Item item) {
+            return null;
+        }
+    }
+
+    private static final float NOTICE_HEIGHT = 38f;
+    private static final float FOOTER_HEIGHT = 24f;
+    private static final int COMPACT_COLUMNS = 5;
+    private static final int TREE_COLUMNS = 6;
+    public static final float COMPACT_WIDTH = widthFor(COMPACT_COLUMNS);
+    public static final float WIDTH = widthFor(TREE_COLUMNS);
+    private static final float CRAFTING_BENCH_GAP = 12f;
+    private static final float CRAFTING_BENCH_EDGE_MARGIN = 16f;
+    private static final float BUTTON_TEXT_PADDING = 30f;
+    private static final float TRANSFER_CONFIRM_HEIGHT = 160f;
+    private static final float TRANSFER_WARNING_CONFIRM_HEIGHT = 210f;
+    private static final ItemCell.Look CELL_LOOK = new ItemCell.Look(7f, true, 1f);
+
+    private enum Control {CLOSE, CRAFTING_BENCH, DISASSEMBLY_MODE}
+
+    private final Listener storageListener;
+    private final ItemStorageFilter storageFilter = ItemStorageFilter.SESSION;
+    private final ItemStorageFilterBar filterBar = new ItemStorageFilterBar(this, storageFilter);
+
+    private Function<Item, String> installedShipLookup;
+    private CraftingBenchPanel craftingBenchPanel;
+    private CraftingBenchPanel fadingCraftingBenchPanel;
+    private float gridTop;
+    private UIComponentAPI headerElement;
+    private UIComponentAPI feedstockElement;
+    private AdvancedSearchRoom advancedSearchRoom;
+    private AdvancedSearchPane advancedSearchPane;
+    private boolean advancedSearchOpening;
+    private TooltipMakerAPI gridElement;
+    private boolean keepGridScroll;
+    private UIComponentAPI noticeElement;
+    private UIComponentAPI footerElement;
+    private ButtonAPI craftingBenchButton;
+    private List<ItemStorageRow> storageRows = List.of();
+    private Item selectedItem;
+    private Item spotlightItem;
+    private Item craftedItem;
+    private String placingHint;
+    private String socketRefusalNotice;
+    private boolean targetingSocket;
+    private final DisassemblySelection disassembly = new DisassemblySelection(this, DisassemblySelection.ITEM_TEXTS, new DisassemblyHost());
+    private int movedFromCargo;
+    private String materialsNotice;
+    private String disassembledNotice;
+    private final boolean hullItemsOnly;
+    private Predicate<Item> targetedSocketHolds;
+    private boolean pickerMode;
+    private boolean sectionItemsOnly;
+    private TransferOffer transferOffer;
+    private String transferNotice;
+
+    private ItemStoragePanel(CustomPanelAPI hostPanel, Function<Item, String> installedShipLookup, Listener storageListener,
+                               boolean hullItemsOnly) {
+        super(hostPanel);
+        this.hullItemsOnly = hullItemsOnly;
+        this.installedShipLookup = installedShipLookup;
+        this.storageListener = storageListener;
+    }
+
+    public static ItemStoragePanel openHullItems(CustomPanelAPI hostPanel, SocketPanelPlacement placement,
+                                                 Function<Item, String> installedShipLookup, Listener storageListener) {
+        ItemStoragePanel storagePanel = new ItemStoragePanel(hostPanel, installedShipLookup, storageListener, true);
+        storagePanel.attachFresh(placement);
+        return storagePanel;
+    }
+
+    public static ItemStoragePanel openPicker(CustomPanelAPI hostPanel, SocketPanelPlacement placement, Function<Item, String> installedShipLookup,
+                                              Listener storageListener, boolean sectionItemsOnly) {
+        ItemStoragePanel storagePanel = new ItemStoragePanel(hostPanel, installedShipLookup, storageListener, false);
+        storagePanel.pickerMode = true;
+        storagePanel.sectionItemsOnly = sectionItemsOnly;
+        storagePanel.attachFresh(placement);
+        return storagePanel;
+    }
+
+    public static ItemStoragePanel openDocked(CustomPanelAPI hostPanel, SocketPanelPlacement placement, VanillaLook look,
+                                              Function<Item, String> installedShipLookup, Listener storageListener) {
+        ItemStoragePanel storagePanel = new ItemStoragePanel(hostPanel, installedShipLookup, storageListener, false);
+        storagePanel.pickerMode = true;
+        storagePanel.hideCloseButton();
+        storagePanel.useVanillaLook(look);
+        storagePanel.attachFresh(placement);
+        return storagePanel;
+    }
+
+    private void attachFresh(SocketPanelPlacement placement) {
+        movedFromCargo = ItemStore.get().absorbPlayerCargo();
+        materialsNotice = settleMaterials();
+        advancedSearchRoom = hullItemsOnly ? new BesidePanelSearchRoom() : placement.advancedSearchRoom();
+        attach(placement);
+    }
+
+    public void offerTransfers(TransferOffer offer) {
+        transferOffer = offer;
+    }
+
+    public void showNotice(String notice) {
+        transferNotice = notice;
+        socketRefusalNotice = null;
+        queue(this::rebuildFooter);
+    }
+
+    private String cargoNotice() {
+        String movedText = movedFromCargo > 0
+                ? Translation.msg("ui.socketStorage.moved").count(movedFromCargo).arg("count", movedFromCargo).text() : null;
+        if (movedText == null || materialsNotice == null) {
+            return movedText == null ? materialsNotice : movedText;
+        }
+        return movedText + Translation.text("ui.socketStorage.noticeSeparator") + materialsNotice;
+    }
+
+    private static String settleMaterials() {
+        CraftingMaterials materials = playerMaterials();
+        return materialsNotice(materials.settle(), materials.isStoring());
+    }
+
+    static String materialsNotice(int movedCount, boolean storing) {
+        if (movedCount <= 0) {
+            return null;
+        }
+        String key = storing ? "ui.socketStorage.materialsStored" : "ui.socketStorage.materialsReturned";
+        return I18n.forGameText(() -> Translation.msg(key).count(movedCount).arg("count", movedCount).text());
+    }
+
+    @Override
+    protected void onClose() {
+        forgetHover();
+        filterBar.closeMenu();
+        closeAdvancedSearch();
+        if (craftingBenchPanel != null) {
+            craftingBenchPanel.close();
+        }
+        storageListener.closed();
+    }
+
+    @Override
+    protected UIComponentAPI[] chromeComponents() {
+        return new UIComponentAPI[]{headerElement, filterBar.searchRowElement(), feedstockElement};
+    }
+
+    @Override
+    protected UIComponentAPI[] contentComponents() {
+        return new UIComponentAPI[]{filterBar.controlsElement(), placedComponent(gridElement), noticeElement, footerElement, filterBar.menuPanel()};
+    }
+
+    public void setSelected(Item item) {
+        setSelected(item, null);
+    }
+
+    public void showRefusal(String refusal) {
+        socketRefusalNotice = refusal;
+        transferNotice = null;
+        queue(this::rebuildFooter);
+    }
+
+    public void clearRefusal() {
+        if (socketRefusalNotice == null && transferNotice == null) {
+            return;
+        }
+        socketRefusalNotice = null;
+        transferNotice = null;
+        queue(this::rebuildFooter);
+    }
+
+    public void spotlight(Item item) {
+        spotlightItem = item;
+        queue(() -> {
+            if (item != null && ItemTypes.stacksInStorage(item)) {
+                reloadRows();
+            }
+            rebuildGrid();
+        });
+    }
+
+    public void setSelected(Item item, String hint) {
+        selectedItem = item;
+        placingHint = hint;
+        socketRefusalNotice = null;
+        transferNotice = null;
+        if (item != null) {
+            disassembly.leave();
+        }
+        queue(this::rebuildFooter);
+    }
+
+    public void setTargetingSocket(boolean targeting) {
+        if (targeting == targetingSocket) {
+            clearRefusal();
+            return;
+        }
+        socketRefusalNotice = null;
+        targetingSocket = targeting;
+        if (targeting) {
+            disassembly.leave();
+        }
+        queue(this::rebuildFooter);
+    }
+
+    public void showOnlyItemsFitting(Predicate<Item> socketHolds) {
+        if (socketHolds == targetedSocketHolds) {
+            return;
+        }
+        targetedSocketHolds = socketHolds;
+        queue(() -> {
+            filterBar.closeMenu();
+            reloadRows();
+            rebuildControls();
+        });
+    }
+
+    public void refresh(Function<Item, String> installedShipLookup) {
+        this.installedShipLookup = installedShipLookup;
+        queue(() -> {
+            disassembly.closeConfirmIfGone(SocketCustody::isInstalled);
+            reloadRows();
+            disassembly.forget(item -> SocketCustody.isInstalled(item) || !ItemStore.get().owned().contains(item));
+            rebuildFeedstock();
+            rebuildGridKeepingScroll();
+            if (craftingBenchPanel != null) {
+                craftingBenchPanel.refresh();
+            }
+        });
+    }
+
+    public boolean escape() {
+        if (filterBar.menuOpen()) {
+            queue(filterBar::closeMenu);
+            return true;
+        }
+        if (isConfirmOpen()) {
+            queue(this::closeConfirm);
+            return true;
+        }
+        if (advancedSearchPane != null && advancedSearchPane.escape()) {
+            return true;
+        }
+        if (advancedSearchOpening) {
+            queue(this::closeAdvancedSearch);
+            return true;
+        }
+        if (disassembly.active()) {
+            queue(() -> {
+                disassembly.leave();
+                rebuildGridKeepingScroll();
+            });
+            return true;
+        }
+        if (craftingBenchPanel != null && craftingBenchPanel.escape()) {
+            return true;
+        }
+        if (craftingBenchPanel != null) {
+            queue(craftingBenchPanel::close);
+            return true;
+        }
+        return false;
+    }
+
+    private final class DisassemblyHost implements DisassemblySelection.Host {
+
+        @Override
+        public void marksChanged() {
+            rebuildFooter();
+        }
+
+        @Override
+        public void disassemble(List<Item> requested, boolean leaveMode) {
+            List<Item> targets = requested.stream().filter(item -> !SocketCustody.isInstalled(item)
+                    && ItemStore.get().owned().contains(item)).toList();
+            if (targets.isEmpty()) {
+                return;
+            }
+            if (selectedItem != null && targets.contains(selectedItem)) {
+                storageListener.selected(null);
+            }
+            CraftingMaterials materials = playerMaterials();
+            String notice = disassembly.disassemble(targets, item -> ItemDisassembly.disassemble(item, materials), leaveMode);
+            if (notice != null) {
+                disassembledNotice = notice;
+            }
+            if (craftingBenchPanel != null) {
+                craftingBenchPanel.refresh();
+            }
+            storageListener.disassembled();
+            reloadRows();
+            rebuildFeedstock();
+            keepGridScroll = true;
+            rebuildControls();
+        }
+    }
+
+    @Override
+    protected void onPressInside() {
+        storageListener.pressedInside();
+    }
+
+    @Override
+    protected void advanceOpen(float amount) {
+        super.advanceOpen(amount);
+        filterBar.advanceSearch(amount);
+    }
+
+    @Override
+    public void buttonPressed(Object id) {
+        queue(() -> handleButton(id));
+    }
+
+    private void handleButton(Object id) {
+        if (isConfirmOpen()) {
+            return;
+        }
+        if (id == Control.CLOSE) {
+            close();
+        } else if (id == Control.CRAFTING_BENCH) {
+            toggleCraftingBench(null);
+        } else if (id == Control.DISASSEMBLY_MODE) {
+            disassemblyModePressed();
+        } else {
+            filterBar.buttonPressed(id);
+        }
+    }
+
+    boolean offersAdvancedSearch() {
+        return advancedSearchRoom != null;
+    }
+
+    boolean advancedSearchShown() {
+        return advancedSearchPane != null || advancedSearchOpening;
+    }
+
+    public boolean isTyping() {
+        return filterBar.isTyping() || (advancedSearchPane != null && advancedSearchPane.isTyping());
+    }
+
+    public boolean advancedSearchContains(float x, float y) {
+        return advancedSearchPane != null && advancedSearchPane.contains(x, y);
+    }
+
+    void toggleAdvancedSearch() {
+        if (advancedSearchPane != null || advancedSearchOpening) {
+            closeAdvancedSearch();
+            return;
+        }
+        if (!offersAdvancedSearch()) {
+            return;
+        }
+        filterBar.closeMenu();
+        forgetHover();
+        advancedSearchOpening = true;
+        filterBar.syncAdvancedSearchButton();
+        advancedSearchRoom.open(area -> queue(() -> openAdvancedSearchIn(area)));
+    }
+
+    private void openAdvancedSearchIn(FreeArea area) {
+        if (!advancedSearchOpening) {
+            return;
+        }
+        advancedSearchOpening = false;
+        advancedSearchPane = AdvancedSearchPane.open(hostPanel, AdvancedSearchLayout.in(area), storageFilter, new AdvancedSearchHost());
+        filterBar.syncAdvancedSearchButton();
+    }
+
+    public void closeAdvancedSearchPane() {
+        queue(() -> {
+            if (advancedSearchPane != null || advancedSearchOpening) {
+                closeAdvancedSearch();
+            }
+        });
+    }
+
+    private void closeAdvancedSearch() {
+        AdvancedSearchPane closingPane = advancedSearchPane;
+        advancedSearchPane = null;
+        if (closingPane != null) {
+            closingPane.close();
+        } else if (advancedSearchOpening) {
+            advancedSearchOpening = false;
+            if (!isClosing()) {
+                advancedSearchRoom.closed();
+            }
+        }
+        filterBar.syncAdvancedSearchButton();
+    }
+
+    void refreshAdvancedSearch() {
+        if (advancedSearchPane != null) {
+            advancedSearchPane.refresh();
+        }
+    }
+
+    private final class BesidePanelSearchRoom implements AdvancedSearchRoom {
+
+        private CraftingBenchPanel contractedBench;
+
+        @Override
+        public void open(Consumer<FreeArea> ready) {
+            CraftingBenchPanel bench = craftingBenchPanel;
+            if (bench == null) {
+                ready.accept(besidePanel(panelLeft + panelWidth + CRAFTING_BENCH_GAP + WIDTH));
+                return;
+            }
+            contractedBench = bench;
+            bench.contract(true, () -> ready.accept(besidePanel(bench.panelLeft - CRAFTING_BENCH_GAP)));
+        }
+
+        @Override
+        public void closed() {
+            if (contractedBench != null && contractedBench == craftingBenchPanel) {
+                contractedBench.contract(false, null);
+            }
+            contractedBench = null;
+        }
+
+        private FreeArea besidePanel(float searchRight) {
+            float searchLeft = panelLeft + panelWidth + CRAFTING_BENCH_GAP;
+            float hostRight = hostPanel.getPosition().getWidth() - CRAFTING_BENCH_EDGE_MARGIN;
+            return new FreeArea(searchLeft, panelTop, Math.min(searchRight, hostRight) - searchLeft, panelHeight);
+        }
+    }
+
+    private final class AdvancedSearchHost implements AdvancedSearchPane.Host {
+
+        @Override
+        public List<StorageType> typeChoices() {
+            return ItemStoragePanel.this.typeChoices();
+        }
+
+        @Override
+        public Collection<HullItemType> rollableKinds() {
+            return noTypeChosen() ? chipTypes() : chipTypes().stream().filter(storageFilter.hullItemTypes::contains).toList();
+        }
+
+        @Override
+        public Collection<ItemType> rollableItemTypes() {
+            return noTypeChosen() ? chipItemTypes() : chosenItemTypes();
+        }
+
+        @Override
+        public void filtersPicked(boolean typesChanged) {
+            queue(() -> {
+                closeConfirm();
+                if (typesChanged) {
+                    reloadRows();
+                }
+                filterBar.filtersChanged();
+            });
+        }
+
+        @Override
+        public void searchApplied() {
+            queue(() -> {
+                closeConfirm();
+                rebuildGrid();
+            });
+        }
+
+        @Override
+        public void pressedInside() {
+            forgetHover();
+            storageListener.pressedInside();
+        }
+
+        @Override
+        public void closed() {
+            advancedSearchPane = null;
+            filterBar.syncAdvancedSearchButton();
+            if (!isClosing()) {
+                advancedSearchRoom.closed();
+            }
+        }
+
+        @Override
+        public boolean wantsEnter() {
+            return isConfirmOpen() || filterBar.isTyping();
+        }
+    }
+
+    private void disassemblyModePressed() {
+        if (!disassembly.active() && selectedItem != null) {
+            storageListener.selected(null);
+        }
+        disassembly.modePressed();
+    }
+
+    private void cellClicked(ItemStorageRow row) {
+        if (opensOnBench(ctrlHeld() && shiftHeld(), pickerMode, craftingBenchPanel != null, disassembly.active(), isConfirmOpen())) {
+            queue(() -> toggleCraftingBench(row.item()));
+            return;
+        }
+        if (!isConfirmOpen() && offersTransfer(row)) {
+            queue(() -> {
+                if (row.item() == selectedItem) {
+                    storageListener.selected(null);
+                } else {
+                    openTransferConfirm(row.item());
+                }
+            });
+            return;
+        }
+        if (isConfirmOpen() || !clickable(row.installed(), loadsIntoBench(), disassembly.active())) {
+            return;
+        }
+        if (disassembly.clicked(row.item())) {
+            return;
+        }
+        if (craftingBenchPanel != null) {
+            craftingBenchPanel.load(row.item() == craftingBenchPanel.loaded() ? null : row.item());
+            return;
+        }
+        queue(() -> storageListener.selected(row.item() == selectedItem ? null : row.item()));
+    }
+
+    private boolean loadsIntoBench() {
+        return pickerMode || craftingBenchPanel != null;
+    }
+
+    static boolean opensOnBench(boolean shortcutHeld, boolean pickerMode, boolean benchOpen, boolean disassembling, boolean confirmOpen) {
+        return shortcutHeld && !pickerMode && !benchOpen && !disassembling && !confirmOpen;
+    }
+
+    static boolean clickable(boolean installed, boolean loadsIntoBench, boolean disassembling) {
+        return !installed || (loadsIntoBench && !disassembling);
+    }
+
+    private boolean offersTransfer(ItemStorageRow row) {
+        return row.installed() && transferOffer != null && !loadsIntoBench() && !disassembly.active() && transferOffer.offered(row.item());
+    }
+
+    private HeldItem heldOutsideFleet(ItemStorageRow row) {
+        HeldItem heldItem = row.installed() && transferOffer != null ? transferOffer.heldItem(row.item()) : null;
+        return heldItem != null && heldItem.outsideFleet() ? heldItem : null;
+    }
+
+    private void openTransferConfirm(Item item) {
+        HeldItem heldItem = transferOffer.heldItem(item);
+        if (heldItem == null || isConfirmOpen()) {
+            return;
+        }
+        String warning = transferOffer.unequipWarning(item);
+        openConfirm(warning == null ? TRANSFER_CONFIRM_HEIGHT : TRANSFER_WARNING_CONFIRM_HEIGHT, element -> {
+            VanillaText.plainPara(element, item.name(), 0f, item.rarity().color());
+            VanillaText.plainPara(element, HeldItemText.whereabouts(heldItem), LINE_PAD * 2f, Misc.getTextColor());
+            if (warning != null) {
+                VanillaText.plainPara(element, warning, LINE_PAD * 2f, Misc.getNegativeHighlightColor());
+            }
+            VanillaText.plainPara(element, Translation.text("ui.socketStorage.transfer.question"), LINE_PAD * 2f, Misc.getTextColor());
+        }, "ui.socketStorage.transfer.confirm", "ui.socketStorage.confirm.cancel", () -> storageListener.selected(item));
+    }
+
+    public boolean isCraftingBenchOpen() {
+        return craftingBenchPanel != null || (fadingCraftingBenchPanel != null && fadingCraftingBenchPanel.isVisible());
+    }
+
+    private void toggleCraftingBench(Item benchItem) {
+        if (craftingBenchPanel != null) {
+            craftingBenchPanel.close();
+            return;
+        }
+        if (selectedItem != null) {
+            storageListener.selected(null);
+        }
+        filterBar.closeMenu();
+        if (advancedSearchPane != null || advancedSearchOpening) {
+            closeAdvancedSearch();
+        }
+        SkillTreeSounds.panelOpened();
+        float benchLeft = panelLeft + panelWidth + CRAFTING_BENCH_GAP;
+        float benchWidth = hostPanel.getPosition().getWidth() - benchLeft - CRAFTING_BENCH_EDGE_MARGIN;
+        CraftingBenchTutorial benchTutorial = new CraftingBenchTutorial(hostPanel, () -> isClosing() || craftingBenchPanel == null,
+                new InlineBenchTutorialScreen());
+        craftingBenchPanel = CraftingBenchPanel.open(hostPanel, new SocketPanelPlacement(benchLeft, panelTop, benchWidth, panelHeight, false), false,
+                new CraftingBenchPanel.Listener() {
+                    @Override
+                    public void changed(Item loaded) {
+                        if (loaded != null) {
+                            craftedItem = loaded;
+                        }
+                        List<Item> owned = ItemStore.get().owned();
+                        disassembly.refreshConfirm(item -> !owned.contains(item));
+                        disassembly.forget(item -> !owned.contains(item));
+                        reloadRows();
+                        rebuildFeedstock();
+                        rebuildGridKeepingScroll();
+                    }
+
+                    @Override
+                    public void closed() {
+                        benchTutorial.stop();
+                        fadingCraftingBenchPanel = craftingBenchPanel;
+                        craftingBenchPanel = null;
+                        if (advancedSearchOpening) {
+                            closeAdvancedSearch();
+                        }
+                        Item benchItem = craftedItem;
+                        craftedItem = null;
+                        if (benchItem != null && !isClosing()) {
+                            queue(() -> backFromBench(benchItem));
+                        }
+                    }
+
+                    @Override
+                    public void pressedInside() {
+                        storageListener.pressedInside();
+                    }
+
+                    @Override
+                    public void opened() {
+                        if (!isClosing()) {
+                            benchTutorial.benchOpened(BenchMode.HULL_ITEMS);
+                        }
+                    }
+
+                    @Override
+                    public boolean offersTutorial() {
+                        return true;
+                    }
+
+                    @Override
+                    public void replayTutorial() {
+                        if (!isClosing()) {
+                            benchTutorial.replay();
+                        }
+                    }
+                });
+        if (benchItem != null) {
+            craftingBenchPanel.load(benchItem);
+        }
+    }
+
+    private final class InlineBenchTutorialScreen implements CraftingBenchTutorial.Screen {
+
+        @Override
+        public boolean storageBeside() {
+            return true;
+        }
+
+        @Override
+        public ScreenRect loadingBounds() {
+            return screenBounds();
+        }
+
+        @Override
+        public CraftingBenchPanel bench() {
+            return craftingBenchPanel;
+        }
+    }
+
+    private void cellRightClicked(ItemStorageRow row) {
+        if (!row.installed()) {
+            disassembly.rightClicked(row.item());
+        }
+    }
+
+    private static float widthFor(int columns) {
+        return PAD * 2f + ItemGrid.SCROLLBAR_ROOM + columns * ItemGrid.MIN_CELL_SIZE + (columns - 1) * GAP;
+    }
+
+    @Override
+    public void renderBelow(float alphaMult) {
+        super.renderBelow(alphaMult);
+        if (looksVanilla() && panelPosition != null && gridElement != null) {
+            float lineWidth = panelWidth - 2f - ItemGrid.SCROLLBAR_ROOM;
+            GLDraw.fillQuad(panelPosition.getX() + 1f, panelPosition.getY() + panelHeight - gridTop - 1f, lineWidth, 1f, vanillaLook().grid(),
+                    alphaMult * contentAlpha());
+        }
+    }
+
+    @Override
+    protected void build() {
+        rebuildHeader();
+        filterBar.buildSearch();
+        reloadRows();
+        rebuildControls();
+    }
+
+    @Override
+    protected void rebuildHeader() {
+        closeConfirm();
+        if (looksVanilla()) {
+            return;
+        }
+        headerElement = finishHeader(startHeader("ui.socketStorage.title", "ui.socketStorage.close", Control.CLOSE), headerElement);
+        rebuildFeedstock();
+    }
+
+    private void rebuildFeedstock() {
+        if (looksVanilla()) {
+            return;
+        }
+        TooltipMakerAPI element = panelRoot.createUIElement(FEEDSTOCK_ROOM, HEADER_HEIGHT, false);
+        addFeedstockCount(element, 0f);
+        feedstockElement = replaceElement(feedstockElement, element, PAD + innerWidth() - closeButtonRoom() - FEEDSTOCK_ROOM, PAD);
+        refreshOpacity();
+    }
+
+    private static float craftingBenchButtonWidth() {
+        return Global.getSettings().computeStringWidth(Translation.text("ui.socketStorage.craftingBench"), Fonts.ORBITRON_20AA) + BUTTON_TEXT_PADDING;
+    }
+
+    private void backFromBench(Item item) {
+        if (!ItemStore.get().owned().contains(item)) {
+            return;
+        }
+        spotlightItem = item;
+        rebuildGrid();
+        if (!SocketCustody.isInstalled(item) && !targetingSocket && !pickerMode) {
+            storageListener.selected(item);
+        }
+    }
+
+    void reloadRows() {
+        Set<ItemType> chosenItemTypes = chosenItemTypes();
+        storageRows = ItemStorageStacks.rows(ItemStore.get().owned(), item -> showsItem(item, chosenItemTypes), installedShipLookup,
+                this::preferredInStack);
+    }
+
+    private boolean preferredInStack(Item item) {
+        return item == selectedItem || item == spotlightItem || disassembly.isMarked(item)
+                || (craftingBenchPanel != null && item == craftingBenchPanel.loaded());
+    }
+
+    private boolean showsItem(Item item, Set<ItemType> chosenItemTypes) {
+        return showsItem(item, hullItemsOnly, sectionItemsOnly, storageFilter.hullItemTypes, chosenItemTypes)
+                && (targetedSocketHolds == null || targetedSocketHolds.test(item));
+    }
+
+    static boolean showsItem(Item item, boolean hullItemsOnly, boolean sectionItemsOnly, Set<HullItemType> chosenHullItemTypes,
+                             Set<ItemType> chosenItemTypes) {
+        HullItemType hullItemType = item.hullItemType();
+        if (hullItemsOnly && hullItemType == null) {
+            return false;
+        }
+        if (sectionItemsOnly && (hullItemType == null || !hullItemType.isSection())) {
+            return false;
+        }
+        boolean typeChosen = chipTypes(sectionItemsOnly).stream().anyMatch(chosenHullItemTypes::contains) || !chosenItemTypes.isEmpty();
+        return !typeChosen || hullItemType != null && chosenHullItemTypes.contains(hullItemType) || chosenItemTypes.contains(item.type());
+    }
+
+    List<StorageType> typeChoices() {
+        return StorageType.choices(chipTypes(), chipItemTypes());
+    }
+
+    private boolean noTypeChosen() {
+        return chipTypes().stream().noneMatch(storageFilter.hullItemTypes::contains) && chosenItemTypes().isEmpty();
+    }
+
+    private List<ItemType> chipItemTypes() {
+        return hullItemsOnly || sectionItemsOnly ? List.of() : StorageType.chipItemTypes(Global.getSector());
+    }
+
+    private Set<ItemType> chosenItemTypes() {
+        Set<ItemType> chosen = EnumSet.noneOf(ItemType.class);
+        chipItemTypes().stream().filter(storageFilter.itemTypes::contains).forEach(chosen::add);
+        return chosen;
+    }
+
+    private List<HullItemType> chipTypes() {
+        return chipTypes(sectionItemsOnly);
+    }
+
+    private static List<HullItemType> chipTypes(boolean sectionItemsOnly) {
+        return sectionItemsOnly ? HullItemType.sections() : List.of(HullItemType.values());
+    }
+
+    void rebuildControls() {
+        float barBottom = filterBar.rebuild();
+        gridTop = looksVanilla() ? barBottom : barBottom + NOTICE_HEIGHT;
+        rebuildGrid();
+    }
+
+    private void rebuildVanillaModeButton() {
+        float modeRoom = DisassemblySelection.widestModeButton();
+        float fieldHeight = ItemStorageFilterBar.FIELD_HEIGHT;
+        TooltipMakerAPI modeElement = panelRoot.createUIElement(modeRoom, fieldHeight, false);
+        disassembly.addModeButton(modeElement, Control.DISASSEMBLY_MODE, fieldHeight, storageRows.stream().anyMatch(row -> !row.installed()));
+        footerElement = replaceElement(footerElement, modeElement, PAD + innerWidth() - modeRoom, headerBottom() + GAP);
+        filterBar.raiseMenu();
+    }
+
+    static Color typeColor(HullItemType hullItemType) {
+        Color kindColor = CargoIconLooks.kindColor(hullItemType);
+        return kindColor != null ? kindColor : Misc.getBasePlayerColor();
+    }
+
+    private void rebuildGridKeepingScroll() {
+        keepGridScroll = true;
+        rebuildGrid();
+    }
+
+    void rebuildGrid() {
+        float restoredScroll = keepGridScroll ? ScrollMemory.offsetOf(gridElement) : 0f;
+        keepGridScroll = false;
+        forgetHover();
+        filterBar.syncResetButton();
+        List<ItemStorageRow> matching = spotlightFirst(ItemStorageQuery.apply(storageRows, storageFilter, offersAdvancedSearch()));
+        TooltipMakerAPI element;
+        float gridHeight;
+        if (looksVanilla()) {
+            gridHeight = Math.max(VANILLA_CELL_SIZE, panelHeight - gridTop - 1f);
+            element = ItemGrid.buildVanillaCells(panelRoot, panelWidth - 2f, gridHeight, matching, this::cellFor,
+                    row -> row.stacked() ? String.valueOf(row.stackSize()) : null, vanillaLook().grid());
+            gridElement = replaceElement(placedComponent(gridElement), element, 1f, gridTop);
+        } else {
+            int columns = ItemGrid.columnsFor(panelWidth);
+            gridHeight = Math.max(ItemGrid.cellSize(innerWidth(), columns), panelHeight - PAD - FOOTER_HEIGHT - GAP - gridTop);
+            element = ItemGrid.build(panelRoot, innerWidth(), gridHeight, columns, matching, this::cellFor,
+                    row -> row.stacked() ? String.valueOf(row.stackSize()) : null, emptyText());
+            gridElement = replaceElement(placedComponent(gridElement), element, PAD, gridTop);
+        }
+        ScrollMemory.restore(element, restoredScroll, gridHeight);
+        rebuildFooter();
+    }
+
+    private List<ItemStorageRow> spotlightFirst(List<ItemStorageRow> matching) {
+        ItemStorageRow spotlightRow = storageRows.stream().filter(row -> row.item() == spotlightItem && !row.installed()).findFirst().orElse(null);
+        if (spotlightRow == null) {
+            spotlightItem = null;
+            return matching;
+        }
+        List<ItemStorageRow> ordered = new ArrayList<>(matching.size() + 1);
+        ordered.add(spotlightRow);
+        matching.stream().filter(row -> row != spotlightRow).forEach(ordered::add);
+        return ordered;
+    }
+
+    private String emptyText() {
+        return Translation.text(storageRows.isEmpty() && noTypeChosen() ? "ui.socketStorage.empty"
+                : "ui.socketStorage.noMatches");
+    }
+
+    private void rebuildFooter() {
+        if (looksVanilla()) {
+            rebuildVanillaModeButton();
+            return;
+        }
+        TooltipMakerAPI newNotice = panelRoot.createUIElement(innerWidth(), NOTICE_HEIGHT, false);
+        if (disassembly.active()) {
+            VanillaText.plainPara(newNotice, disassembly.hint(), 0f, Misc.getNegativeHighlightColor());
+        } else if (socketRefusalNotice != null) {
+            VanillaText.plainPara(newNotice, socketRefusalNotice, 0f, Misc.getNegativeHighlightColor());
+        } else if (selectedItem != null && !pickerMode) {
+            VanillaText.plainPara(newNotice,
+                    placingHint != null ? placingHint : Translation.msg("ui.socketStorage.placingHint").arg("name", selectedItem.name()).text(),
+                    0f, Misc.getPositiveHighlightColor());
+        } else if (transferNotice != null) {
+            VanillaText.plainPara(newNotice, transferNotice, 0f, Misc.getPositiveHighlightColor());
+        } else if (targetingSocket) {
+            VanillaText.plainPara(newNotice, Translation.text("ui.socketStorage.targetHint"), 0f, Misc.getPositiveHighlightColor());
+        } else if (disassembledNotice != null) {
+            VanillaText.plainPara(newNotice, disassembledNotice, 0f, Misc.getPositiveHighlightColor());
+        } else if (movedFromCargo > 0 || materialsNotice != null) {
+            VanillaText.plainPara(newNotice, cargoNotice(), 0f, Misc.getPositiveHighlightColor());
+        }
+        noticeElement = replaceElement(noticeElement, newNotice, PAD, gridTop - NOTICE_HEIGHT);
+
+        TooltipMakerAPI newFooter = panelRoot.createUIElement(innerWidth(), FOOTER_HEIGHT, false);
+        craftingBenchButton = null;
+        if (!pickerMode && !disassembly.active()) {
+            craftingBenchButton = newFooter.addButton(Translation.text("ui.socketStorage.craftingBench"), Control.CRAFTING_BENCH,
+                    craftingBenchButtonWidth(), FOOTER_HEIGHT, 0f);
+            craftingBenchButton.getPosition().inTL(0f, 0f);
+        }
+        disassembly.addModeButton(newFooter, Control.DISASSEMBLY_MODE, FOOTER_HEIGHT, storageRows.stream().anyMatch(row -> !row.installed()));
+        footerElement = replaceElement(footerElement, newFooter, PAD, panelHeight - PAD - FOOTER_HEIGHT);
+        filterBar.raiseMenu();
+    }
+
+    @Override
+    protected void onConfirmOpening() {
+        filterBar.closeMenu();
+    }
+
+    private List<StyledText> cellFooter(ItemStorageRow row, boolean expanded) {
+        HeldItem heldOutsideFleet = heldOutsideFleet(row);
+        if (heldOutsideFleet != null) {
+            List<StyledText> heldLines = new ArrayList<>();
+            heldLines.add(StyledText.of(HeldItemText.whereabouts(heldOutsideFleet)));
+            if (offersTransfer(row)) {
+                heldLines.add(Translation.styled("ui.socketStorage.held.use"));
+            } else if (transferOffer.awaitsDocking(row.item())) {
+                heldLines.add(StyledText.of(HeldItemText.dockFirst(heldOutsideFleet)));
+            }
+            return heldLines;
+        }
+        if (row.installed()) {
+            return List.of(Translation.msg(ItemTypes.supportOf(row.item()).installedLineKey()).arg("ship", row.installedShipName()).styled());
+        }
+        if (disassembly.active()) {
+            return List.of(disassembly.cellLine(row.item()));
+        }
+        List<StyledText> footerLines = new ArrayList<>();
+        if (row.stacked()) {
+            footerLines.add(Translation.msg("ui.socketStorage.cell.stack").arg("count", row.stackSize()).styled());
+        }
+        if (craftingBenchPanel == null && !pickerMode) {
+            footerLines.add(installHint(row));
+        }
+        if (expanded) {
+            footerLines.add(DisassemblySelection.disassembleHint(row.item()));
+        }
+        return footerLines;
+    }
+
+    private StyledText installHint(ItemStorageRow row) {
+        if (targetingSocket) {
+            return Translation.styled("ui.socketStorage.cell.freeTarget");
+        }
+        return Translation.styled("ui.socketStorage.cell.free");
+    }
+
+    private ItemCell cellFor(ItemStorageRow row) {
+        return new ItemCell(row.item(), CELL_LOOK, new ItemCell.Listener() {
+            @Override
+            public void hovered(PositionAPI cellPosition) {
+                cellHovered(row, cellPosition);
+            }
+
+            @Override
+            public void left() {
+                cellLeft(row);
+            }
+
+            @Override
+            public boolean clicked() {
+                cellClicked(row);
+                return true;
+            }
+
+            @Override
+            public boolean rightClicked() {
+                cellRightClicked(row);
+                return true;
+            }
+
+            @Override
+            public boolean selected() {
+                return row.item() == selectedItem || (craftingBenchPanel != null && row.item() == craftingBenchPanel.loaded());
+            }
+
+            @Override
+            public boolean marked() {
+                return disassembly.isMarked(row.item());
+            }
+
+            @Override
+            public boolean dimmed() {
+                return !clickable(row.installed(), loadsIntoBench(), disassembly.active()) && !offersTransfer(row);
+            }
+        });
+    }
+
+    private void cellHovered(ItemStorageRow row, PositionAPI cellPosition) {
+        storageListener.hovered(row.item());
+        queueHoverTooltip(() -> showHoverTooltip(row, cellPosition));
+    }
+
+    private void cellLeft(ItemStorageRow row) {
+        storageListener.hovered(null);
+        queueHoverLeave(row);
+    }
+
+    private void showHoverTooltip(ItemStorageRow row, PositionAPI cellPosition) {
+        if (filterBar.menuOpen()) {
+            return;
+        }
+        hoverTooltip.show(row, row.item(), expanded -> cellFooter(row, expanded), cellPosition);
+    }
+
+    @Override
+    protected void onScrollInside() {
+        storageListener.hovered(null);
+        super.onScrollInside();
+    }
+
+    void forgetHover() {
+        hoverTooltip.hide();
+        storageListener.hovered(null);
+    }
+}

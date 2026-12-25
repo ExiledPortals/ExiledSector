@@ -144,7 +144,7 @@ import exiledsector.ui.inspect.SkillTreeCodexListener;
 import exiledsector.ui.refit.PhantomHullModRefitHider;
 import exiledsector.ui.refit.RefitButtonColumn;
 import exiledsector.ui.section.SectionIconLooks;
-import exiledsector.ui.socket.ItemCodexLink;
+import exiledsector.ui.bench.ItemCodexLink;
 
 import java.util.ArrayList;
 import java.util.LinkedHashSet;

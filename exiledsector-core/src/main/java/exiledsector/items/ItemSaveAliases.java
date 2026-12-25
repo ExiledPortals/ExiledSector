@@ -20,8 +20,6 @@ public final class ItemSaveAliases {
             "exiledSector.RolledModifier", RolledModifier.class,
             "exiledSector.ModifierSlot", ModifierSlot.class,
             "exiledSector.FrozenDoctrineNodes", FrozenDoctrineNodes.class);
-    static final Map<String, Class<?>> MOVED_CLASSES = Map.of(
-            "exiledsector.modifiers.ModifierSlot", ModifierSlot.class);
     static final List<FieldAlias> FIELD_ALIASES = List.of(new FieldAlias("locked", RolledModifier.class, "immutable"),
             new FieldAlias("chartQuality", UnresolvedItem.class, "chartQuantity"));
 
@@ -33,7 +31,6 @@ public final class ItemSaveAliases {
 
     public static void register(XStream xstream) {
         xstream.alias(UNRESOLVED_ITEM_ALIAS, UnresolvedItem.class);
-        MOVED_CLASSES.forEach(xstream::alias);
         ALIASES.forEach(xstream::alias);
         FIELD_ALIASES.forEach(alias -> xstream.aliasField(alias.savedName(), alias.definedIn(), alias.fieldName()));
         ItemTypes.all().forEach(support -> xstream.alias(support.saveAlias(), support.itemClass()));

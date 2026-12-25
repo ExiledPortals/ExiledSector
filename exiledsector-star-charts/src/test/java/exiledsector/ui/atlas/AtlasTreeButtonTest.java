@@ -1,7 +1,7 @@
 package exiledsector.ui.atlas;
 
 import exiledsector.ui.ChromeMetrics;
-import exiledsector.ui.socket.WormholeButtonFx;
+import exiledsector.ui.bench.WormholeButtonFx;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;

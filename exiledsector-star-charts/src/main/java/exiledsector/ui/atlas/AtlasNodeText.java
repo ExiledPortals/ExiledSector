@@ -21,7 +21,7 @@ import exiledsector.charts.atlas.AtlasState;
 import exiledsector.charts.officer.AtlasOfficer;
 import exiledsector.charts.officer.OfficerText;
 import exiledsector.items.crafting.material.MaterialItems;
-import exiledsector.ui.socket.BenchModeSupport;
+import exiledsector.ui.bench.BenchModeSupport;
 
 import java.util.ArrayList;
 import java.util.List;

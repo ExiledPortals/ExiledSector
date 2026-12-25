@@ -8,7 +8,7 @@ import exiledsector.i18n.RealCatalogue;
 import exiledsector.skills.tags.ThemeTags;
 import exiledsector.skills.tags.ThemeTagsExtension;
 import exiledsector.ui.UiFonts;
-import exiledsector.ui.socket.SocketPanelStringKeys;
+import exiledsector.ui.bench.SocketPanelStringKeys;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 

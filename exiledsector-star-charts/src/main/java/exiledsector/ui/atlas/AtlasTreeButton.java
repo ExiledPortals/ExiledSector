@@ -9,7 +9,7 @@ import com.fs.starfarer.api.ui.TooltipMakerAPI;
 import exiledsector.charts.atlas.AtlasState;
 import exiledsector.charts.tree.AtlasTree;
 import exiledsector.ui.ChromeMetrics;
-import exiledsector.ui.socket.WormholeButtonFx;
+import exiledsector.ui.bench.WormholeButtonFx;
 
 final class AtlasTreeButton {
 

@@ -17,10 +17,10 @@ import exiledsector.ui.node.HeldSocketEditor;
 import exiledsector.ui.node.NodeSearch;
 import exiledsector.ui.node.SocketActions;
 import exiledsector.ui.node.TreeAllocationSession;
-import exiledsector.ui.socket.HeldItemText;
-import exiledsector.ui.socket.SocketPanelPlacement;
-import exiledsector.ui.socket.ItemStoragePanel;
-import exiledsector.ui.socket.StoragePlacement;
+import exiledsector.ui.bench.HeldItemText;
+import exiledsector.ui.bench.SocketPanelPlacement;
+import exiledsector.ui.bench.ItemStoragePanel;
+import exiledsector.ui.bench.StoragePlacement;
 import org.lwjgl.util.vector.Vector2f;
 
 import java.util.List;

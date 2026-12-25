@@ -17,7 +17,7 @@ import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemDefinitions;
 import exiledsector.items.ItemUnlock;
 import exiledsector.ui.VanillaText;
-import exiledsector.ui.socket.ItemCodexLink;
+import exiledsector.ui.bench.ItemCodexLink;
 import org.apache.log4j.Logger;
 
 import java.io.IOException;

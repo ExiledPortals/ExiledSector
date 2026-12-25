@@ -13,7 +13,7 @@ import exiledsector.compat.ExoticaCompat;
 import exiledsector.items.unlocked.UnlockedItemsSettings;
 import exiledsector.skills.SkillTreeSetting;
 import exiledsector.testkit.TestGame;
-import exiledsector.ui.CraftingBenchRefitButton;
+import exiledsector.ui.bench.CraftingBenchRefitButton;
 import exiledsector.ui.SkillTreeRefitButton;
 import lunalib.lunaRefit.BaseRefitButton;
 import org.junit.jupiter.api.AfterEach;

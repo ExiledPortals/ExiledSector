@@ -9,7 +9,7 @@ import exiledsector.ui.util.SpriteCache;
 import exiledsector.ui.SkillTreePanelStyle;
 import exiledsector.ui.TitleBodyTooltip;
 import exiledsector.ui.UiFonts;
-import exiledsector.ui.socket.AtlasAnomalyPanel.Entry;
+import exiledsector.ui.bench.AtlasAnomalyPanel.Entry;
 import exiledsector.ui.util.BorderedPanel;
 import exiledsector.ui.util.GLDraw;
 import exiledsector.ui.util.GlScope;
