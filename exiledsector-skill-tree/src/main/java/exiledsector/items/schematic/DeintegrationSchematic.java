@@ -3,8 +3,8 @@ package exiledsector.items.schematic;
 import com.fs.starfarer.api.campaign.CargoAPI;
 import com.fs.starfarer.api.campaign.SpecialItemData;
 import exiledsector.i18n.Translation;
-import exiledsector.skills.IntegratedNodes;
-import exiledsector.skills.NodeIntegration;
+import exiledsector.skills.integration.IntegratedNodes;
+import exiledsector.skills.integration.NodeIntegration;
 import exiledsector.skills.ShipSkillData;
 
 public enum DeintegrationSchematic implements ShipSchematic {

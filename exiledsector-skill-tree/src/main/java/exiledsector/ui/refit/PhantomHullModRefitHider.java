@@ -12,8 +12,8 @@ import com.fs.starfarer.api.ui.PositionAPI;
 import com.fs.starfarer.api.ui.UIComponentAPI;
 import exiledsector.ExiledSector;
 import exiledsector.effects.SkillTreeHullMod;
-import exiledsector.skills.InstalledHullMods;
-import exiledsector.skills.PhantomHullModStatus;
+import exiledsector.skills.hullmod.InstalledHullMods;
+import exiledsector.skills.hullmod.PhantomHullModStatus;
 
 import java.util.ArrayList;
 import java.util.List;

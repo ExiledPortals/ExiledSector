@@ -6,7 +6,7 @@ import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.impl.campaign.ids.Tags;
 import com.fs.starfarer.api.loading.HullModSpecAPI;
 import exiledsector.effects.SkillTreeHullMod;
-import exiledsector.skills.InstalledHullMods;
+import exiledsector.skills.hullmod.InstalledHullMods;
 import exiledsector.skills.npc.ship.NpcHullMods;
 
 import java.util.Collections;

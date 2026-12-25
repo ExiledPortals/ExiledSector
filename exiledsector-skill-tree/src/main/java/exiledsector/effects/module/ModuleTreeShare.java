@@ -15,7 +15,7 @@ import exiledsector.skills.skilleffect.StatMode;
 import exiledsector.skills.skilleffect.defense.DefenseSkillEffect;
 import exiledsector.skills.skilleffect.stationmodule.StationModuleSkillEffect;
 import exiledsector.skills.AllocatedNode;
-import exiledsector.skills.InstalledHullMods;
+import exiledsector.skills.hullmod.InstalledHullMods;
 import exiledsector.effects.ModuleLinks;
 import exiledsector.effects.ResolvedTree;
 import exiledsector.effects.ShipEffectContext;

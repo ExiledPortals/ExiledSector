@@ -17,7 +17,7 @@ import com.fs.starfarer.api.combat.WeaponAPI.WeaponType;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.impl.campaign.ids.Stats;
 import exiledsector.effects.SkillTreeHullMod;
-import exiledsector.skills.InstalledHullMods;
+import exiledsector.skills.hullmod.InstalledHullMods;
 import exiledsector.skills.skilleffect.weapon.CriticalHits;
 import exiledsector.testkit.TestStats;
 

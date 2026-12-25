@@ -1,7 +1,7 @@
 package exiledsector.skills.npc.ship;
 
 import com.fs.starfarer.api.combat.ShipVariantAPI;
-import exiledsector.skills.InstalledHullMods;
+import exiledsector.skills.hullmod.InstalledHullMods;
 
 import java.util.Collection;
 import java.util.Collections;

@@ -22,7 +22,7 @@ import exiledsector.ProjectFiles;
 import exiledsector.TestCsv;
 import exiledsector.effects.SkillTreeHullMod;
 import exiledsector.skills.npc.grant.NpcGrants;
-import exiledsector.skills.InstalledHullMods;
+import exiledsector.skills.hullmod.InstalledHullMods;
 import exiledsector.skills.SkillTreeDomain;
 import exiledsector.skills.npc.elite.NpcEliteShips;
 import exiledsector.skills.npc.elite.TestEliteAuras;

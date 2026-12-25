@@ -11,7 +11,7 @@ import exiledsector.effects.ResolvedTree;
 import exiledsector.items.HullItemOrigin;
 import exiledsector.items.subroutine.RadiusLineOrigin;
 import exiledsector.skills.AllocatedNode;
-import exiledsector.skills.HullModNames;
+import exiledsector.skills.hullmod.HullModNames;
 import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.skilleffect.aura.FluxReservation;
 

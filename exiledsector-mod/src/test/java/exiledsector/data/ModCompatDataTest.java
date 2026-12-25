@@ -3,7 +3,7 @@ package exiledsector.data;
 import exiledsector.ProjectFiles;
 import exiledsector.compat.LostSectorCompat;
 import exiledsector.compat.NightcrossCompat;
-import exiledsector.skills.HullModConflicts;
+import exiledsector.skills.hullmod.HullModConflicts;
 import exiledsector.skills.npc.build.RealSkillData;
 import org.json.JSONArray;
 import org.json.JSONException;

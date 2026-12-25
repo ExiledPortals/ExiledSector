@@ -34,7 +34,7 @@ import exiledsector.items.schematic.MasterSchematic;
 import exiledsector.skills.npc.grant.NpcGrantSet;
 import exiledsector.skills.npc.grant.NpcGrants;
 import exiledsector.persistence.ShipSkillDataManager;
-import exiledsector.skills.IntegratedEffects;
+import exiledsector.skills.integration.IntegratedEffects;
 import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.ShipTreeLinks;
 import exiledsector.skills.ShipTrees;

@@ -13,7 +13,7 @@ import exiledsector.compat.CompatTarget;
 import exiledsector.compat.EmergentThreatsCompat;
 import exiledsector.skills.AllocatedNode;
 import exiledsector.skills.HullForms;
-import exiledsector.skills.InstalledHullMods;
+import exiledsector.skills.hullmod.InstalledHullMods;
 import exiledsector.skills.ResearchStationNodes;
 import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.ShipTrees;

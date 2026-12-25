@@ -8,7 +8,7 @@ import com.fs.starfarer.api.loading.HullModSpecAPI;
 import exiledsector.ExiledSector;
 import exiledsector.effects.SkillTreeHullMod;
 import exiledsector.skills.AllocatedNode;
-import exiledsector.skills.PhantomHullModStatus;
+import exiledsector.skills.hullmod.PhantomHullModStatus;
 import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.SkillDataResolver;
 import org.apache.log4j.Logger;

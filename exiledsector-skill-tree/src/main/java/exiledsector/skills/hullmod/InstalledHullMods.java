@@ -1,4 +1,4 @@
-package exiledsector.skills;
+package exiledsector.skills.hullmod;
 
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 

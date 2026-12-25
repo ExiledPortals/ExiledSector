@@ -13,6 +13,7 @@ import exiledsector.items.NodeSocketable;
 import exiledsector.items.subroutine.RadiusUniques;
 import exiledsector.items.subroutine.RootConduits;
 import exiledsector.items.subroutine.Subroutine;
+import exiledsector.skills.integration.IntegratedNodes;
 
 import java.util.ArrayList;
 import java.util.Collections;

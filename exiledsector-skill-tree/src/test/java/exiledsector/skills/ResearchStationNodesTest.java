@@ -4,6 +4,8 @@ import exiledsector.skills.npc.record.NpcStationSubsystem;
 import exiledsector.skills.npc.record.NpcTreeTag;
 import exiledsector.skills.tags.SkillTags;
 import exiledsector.testkit.TestGame;
+import exiledsector.skills.integration.IntegratedEffects;
+import exiledsector.skills.integration.IntegratedNodes;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;

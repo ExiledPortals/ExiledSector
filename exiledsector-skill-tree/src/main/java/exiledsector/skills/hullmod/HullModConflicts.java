@@ -1,4 +1,4 @@
-package exiledsector.skills;
+package exiledsector.skills.hullmod;
 
 import exiledsector.ExiledSector;
 import exiledsector.ModCsv;

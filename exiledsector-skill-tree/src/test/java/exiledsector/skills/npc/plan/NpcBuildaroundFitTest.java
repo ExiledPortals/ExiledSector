@@ -6,7 +6,7 @@ import com.fs.starfarer.api.combat.ShipHullSpecAPI;
 import com.fs.starfarer.api.impl.campaign.ids.HullMods;
 import exiledsector.items.anchor.AnchorRows;
 import exiledsector.items.anchor.WormholeAnchorDefinitions;
-import exiledsector.skills.IntegratedEffects;
+import exiledsector.skills.integration.IntegratedEffects;
 import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillTree;
 import exiledsector.skills.SkillType;

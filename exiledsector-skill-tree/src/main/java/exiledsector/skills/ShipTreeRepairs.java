@@ -2,6 +2,7 @@ package exiledsector.skills;
 
 import exiledsector.ExiledSector;
 import exiledsector.persistence.ShipSkillDataManager;
+import exiledsector.skills.integration.IntegratedNodes;
 import org.apache.log4j.Logger;
 
 import java.util.List;

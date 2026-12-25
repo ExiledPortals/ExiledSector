@@ -1,4 +1,4 @@
-package exiledsector.skills;
+package exiledsector.skills.integration;
 
 import org.junit.jupiter.api.Test;
 

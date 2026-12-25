@@ -15,7 +15,7 @@ import com.fs.starfarer.api.loading.VariantSource;
 import exiledsector.items.anchor.WormholeAnchorDefinitions;
 import exiledsector.items.anchor.WormholeAnchorLinks;
 import exiledsector.persistence.ShipSkillDataManager;
-import exiledsector.skills.PhantomHullModStatus;
+import exiledsector.skills.hullmod.PhantomHullModStatus;
 import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.ShipTreeLinks;
 import exiledsector.skills.ShipTrees;

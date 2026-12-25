@@ -145,6 +145,10 @@ import exiledsector.ui.refit.PhantomHullModRefitHider;
 import exiledsector.ui.refit.RefitButtonColumn;
 import exiledsector.ui.cargo.SectionIconLooks;
 import exiledsector.ui.codex.ItemCodexLink;
+import exiledsector.skills.hullmod.LearnedPhantomConflicts;
+import exiledsector.skills.integration.IntegrationCostSetting;
+import exiledsector.skills.integration.IntegrationHoldSetting;
+import exiledsector.skills.integration.NodeIntegration;
 
 import java.util.ArrayList;
 import java.util.LinkedHashSet;

@@ -1,9 +1,15 @@
-package exiledsector.skills;
+package exiledsector.skills.integration;
 
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import exiledsector.i18n.Style;
 import exiledsector.i18n.StyledText;
 import exiledsector.i18n.Translation;
+import exiledsector.skills.DescriptionLine;
+import exiledsector.skills.NodeDescription;
+import exiledsector.skills.ResearchStationNodes;
+import exiledsector.skills.ShipSkillData;
+import exiledsector.skills.SkillNode;
+import exiledsector.skills.SkillType;
 
 import java.util.ArrayList;
 import java.util.Comparator;

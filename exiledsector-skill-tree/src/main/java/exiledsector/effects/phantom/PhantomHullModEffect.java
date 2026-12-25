@@ -19,7 +19,7 @@ import exiledsector.effects.WrappingHullModEffect;
 import exiledsector.i18n.I18n;
 import exiledsector.i18n.StyledText;
 import exiledsector.i18n.Translation;
-import exiledsector.skills.InstalledHullMods;
+import exiledsector.skills.hullmod.InstalledHullMods;
 import exiledsector.ui.VanillaText;
 import exiledsector.ui.refit.PhantomHullModRefitHider;
 

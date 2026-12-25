@@ -6,6 +6,7 @@ import exiledsector.i18n.Translation;
 import exiledsector.skills.skilleffect.SkillEffect;
 import exiledsector.skills.skilleffect.aura.FluxReservation;
 import exiledsector.effects.SkillTreeEffectSource;
+import exiledsector.skills.integration.IntegratedNodes;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;

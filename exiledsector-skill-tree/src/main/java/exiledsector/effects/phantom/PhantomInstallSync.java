@@ -1,7 +1,7 @@
 package exiledsector.effects.phantom;
 
 import com.fs.starfarer.api.combat.ShipVariantAPI;
-import exiledsector.skills.InstalledHullMods;
+import exiledsector.skills.hullmod.InstalledHullMods;
 
 import java.util.ArrayList;
 import java.util.Set;

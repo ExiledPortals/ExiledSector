@@ -1,7 +1,7 @@
 package exiledsector.data;
 
 import exiledsector.ProjectFiles;
-import exiledsector.skills.HullModConflicts;
+import exiledsector.skills.hullmod.HullModConflicts;
 import exiledsector.skills.SkillTree;
 import exiledsector.skills.SkillType;
 import exiledsector.skills.npc.build.RealSkillData;

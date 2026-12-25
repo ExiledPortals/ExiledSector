@@ -26,7 +26,7 @@ import exiledsector.persistence.ShipRecords;
 import exiledsector.skills.AllocatedNode;
 import exiledsector.skills.AllocatedSkillEffects;
 import exiledsector.skills.EffectContribution;
-import exiledsector.skills.HullModNames;
+import exiledsector.skills.hullmod.HullModNames;
 import exiledsector.skills.HullForms;
 import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.SkillDataResolver;

@@ -6,6 +6,7 @@ import exiledsector.skills.skilleffect.movement.MovementSkillEffect;
 import exiledsector.skills.skilleffect.shield.ShieldSkillEffect;
 import exiledsector.skills.skilleffect.stationmodule.StationModuleSkillEffect;
 import exiledsector.skills.skilleffect.special.SpecialSkillEffect;
+import exiledsector.skills.integration.IntegratedEffects;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;

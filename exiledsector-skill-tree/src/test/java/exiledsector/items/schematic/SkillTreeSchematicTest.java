@@ -9,7 +9,7 @@ import exiledsector.loot.FleetLoss;
 import exiledsector.loot.FleetLootRules;
 import exiledsector.loot.LootCurve;
 import exiledsector.loot.LootMultipliers;
-import exiledsector.skills.IntegratedNodes;
+import exiledsector.skills.integration.IntegratedNodes;
 import exiledsector.skills.LogisticsNodes;
 import exiledsector.skills.ShipSkillData;
 import org.junit.jupiter.api.Test;

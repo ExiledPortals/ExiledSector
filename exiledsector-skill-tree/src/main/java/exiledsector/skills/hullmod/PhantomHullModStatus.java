@@ -1,4 +1,4 @@
-package exiledsector.skills;
+package exiledsector.skills.hullmod;
 
 import java.util.HashSet;
 import java.util.Set;

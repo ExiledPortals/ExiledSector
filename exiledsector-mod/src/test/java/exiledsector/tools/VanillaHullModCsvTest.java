@@ -2,7 +2,7 @@ package exiledsector.tools;
 
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import exiledsector.i18n.StyledText;
-import exiledsector.skills.VanillaHullModLines;
+import exiledsector.skills.hullmod.VanillaHullModLines;
 import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;

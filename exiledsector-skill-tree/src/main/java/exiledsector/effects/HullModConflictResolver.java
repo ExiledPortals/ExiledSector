@@ -4,8 +4,8 @@ import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import exiledsector.compat.MagicLibCompat;
 import exiledsector.skills.AllocatedNode;
-import exiledsector.skills.InstalledHullMods;
-import exiledsector.skills.PhantomHullModStatus;
+import exiledsector.skills.hullmod.InstalledHullMods;
+import exiledsector.skills.hullmod.PhantomHullModStatus;
 import exiledsector.skills.SkillType;
 import org.magiclib.util.MagicIncompatibleHullmods;
 

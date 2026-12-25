@@ -1,6 +1,6 @@
 package exiledsector.harness;
 
-import exiledsector.skills.IntegratedEffects;
+import exiledsector.skills.integration.IntegratedEffects;
 import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillTypeEffect;

@@ -11,7 +11,7 @@ import com.fs.starfarer.api.impl.codex.CodexEntryPlugin;
 import com.fs.starfarer.api.impl.codex.CodexEntryV2;
 import exiledsector.i18n.Catalogue;
 import exiledsector.i18n.I18n;
-import exiledsector.skills.PhantomHullModStatus;
+import exiledsector.skills.hullmod.PhantomHullModStatus;
 import exiledsector.skills.SkillTier;
 import exiledsector.skills.TestTrees;
 import exiledsector.testkit.TestGame;

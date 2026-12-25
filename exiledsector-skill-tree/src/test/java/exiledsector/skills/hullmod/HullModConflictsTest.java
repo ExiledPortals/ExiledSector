@@ -1,5 +1,8 @@
-package exiledsector.skills;
+package exiledsector.skills.hullmod;
 
+import exiledsector.skills.SkillTier;
+import exiledsector.skills.SkillType;
+import exiledsector.skills.TestTrees;
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;

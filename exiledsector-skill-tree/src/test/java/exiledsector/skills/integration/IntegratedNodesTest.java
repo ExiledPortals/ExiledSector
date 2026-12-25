@@ -1,9 +1,18 @@
-package exiledsector.skills;
+package exiledsector.skills.integration;
 
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import exiledsector.items.schematic.DeintegrationSchematic;
 import exiledsector.skills.skilleffect.defense.DefenseSkillEffect;
 import exiledsector.testkit.TestGame;
+import exiledsector.skills.AllocatedNode;
+import exiledsector.skills.AllocatedSkillEffects;
+import exiledsector.skills.HullSizeSkillEffect;
+import exiledsector.skills.ShipSkillData;
+import exiledsector.skills.ShipTreeRenames;
+import exiledsector.skills.ShipTrees;
+import exiledsector.skills.SkillNode;
+import exiledsector.skills.SkillTier;
+import exiledsector.skills.SkillTypeEffect;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;

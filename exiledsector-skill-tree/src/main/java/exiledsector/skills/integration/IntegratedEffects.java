@@ -1,6 +1,8 @@
-package exiledsector.skills;
+package exiledsector.skills.integration;
 
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
+import exiledsector.skills.HullSizeSkillEffect;
+import exiledsector.skills.SkillTypeEffect;
 
 import java.util.ArrayList;
 import java.util.List;

@@ -1,10 +1,19 @@
-package exiledsector.skills;
+package exiledsector.skills.integration;
 
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import exiledsector.i18n.Style;
 import exiledsector.i18n.StyledText;
 import exiledsector.skills.skilleffect.defense.DefenseSkillEffect;
 import exiledsector.skills.skilleffect.flux.FluxSkillEffect;
+import exiledsector.skills.DescriptionLine;
+import exiledsector.skills.HullSizeSkillEffect;
+import exiledsector.skills.NodeDescription;
+import exiledsector.skills.SkillNode;
+import exiledsector.skills.SkillTier;
+import exiledsector.skills.SkillType;
+import exiledsector.skills.SkillTypeEffect;
+import exiledsector.skills.TestTrees;
+import exiledsector.skills.hullmod.KnownHullMods;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;

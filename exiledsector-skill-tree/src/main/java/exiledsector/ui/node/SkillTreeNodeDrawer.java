@@ -8,7 +8,7 @@ import exiledsector.items.ItemStore;
 import exiledsector.items.doctrine.DoctrineOverrides;
 import exiledsector.items.doctrine.DoctrineRewrite;
 import exiledsector.skills.ExoshipNodes;
-import exiledsector.skills.IntegratedNodes;
+import exiledsector.skills.integration.IntegratedNodes;
 import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;

@@ -14,7 +14,7 @@ import exiledsector.effects.phantom.PhantomInstallSync;
 import exiledsector.persistence.ShipRecords;
 import exiledsector.persistence.ShipSkillDataManager;
 import exiledsector.skills.AllocatedNode;
-import exiledsector.skills.InstalledHullMods;
+import exiledsector.skills.hullmod.InstalledHullMods;
 import exiledsector.skills.ResearchStationAccess;
 import exiledsector.skills.ResearchStationNodes;
 import exiledsector.skills.ShipSkillData;

@@ -21,7 +21,7 @@ import exiledsector.persistence.ShipRecords;
 import exiledsector.persistence.ShipSkillDataManager;
 import exiledsector.skills.AllocatedNode;
 import exiledsector.skills.DamageTakenCaps;
-import exiledsector.skills.PhantomHullModStatus;
+import exiledsector.skills.hullmod.PhantomHullModStatus;
 import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.ShipTrees;
 import exiledsector.skills.SkillDataResolver;

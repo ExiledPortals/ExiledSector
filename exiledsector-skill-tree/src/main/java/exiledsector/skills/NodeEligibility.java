@@ -12,6 +12,7 @@ import exiledsector.skills.tags.ShipProfile;
 import exiledsector.skills.tags.ShipRequirement;
 import exiledsector.skills.unlock.NodeGates;
 import exiledsector.skills.unlock.SkillTypeUnlockStatus;
+import exiledsector.skills.hullmod.LearnedPhantomConflicts;
 
 import java.util.HashSet;
 import java.util.List;

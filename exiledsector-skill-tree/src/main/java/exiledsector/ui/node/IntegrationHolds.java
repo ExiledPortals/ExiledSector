@@ -1,8 +1,8 @@
 package exiledsector.ui.node;
 
 import exiledsector.i18n.Translation;
-import exiledsector.skills.IntegratedNodes;
-import exiledsector.skills.NodeIntegration;
+import exiledsector.skills.integration.IntegratedNodes;
+import exiledsector.skills.integration.NodeIntegration;
 import exiledsector.skills.ResearchStationNodes;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTree;

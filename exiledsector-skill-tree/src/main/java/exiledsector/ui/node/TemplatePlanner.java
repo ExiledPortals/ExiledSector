@@ -1,7 +1,7 @@
 package exiledsector.ui.node;
 
 import exiledsector.skills.AllocationPath;
-import exiledsector.skills.IntegratedNodes;
+import exiledsector.skills.integration.IntegratedNodes;
 import exiledsector.skills.ResearchStationNodes;
 import exiledsector.skills.RespecPlan;
 import exiledsector.skills.ShipDataCache;

@@ -8,6 +8,9 @@ import exiledsector.items.doctrine.DoctrineOverrides;
 import exiledsector.skills.layout.SkillNodeDecoration;
 import exiledsector.skills.layout.TreeNode;
 import exiledsector.skills.tags.SkillTags;
+import exiledsector.skills.hullmod.HullModNames;
+import exiledsector.skills.hullmod.KnownHullMods;
+import exiledsector.skills.hullmod.VanillaHullModLines;
 
 import java.util.ArrayList;
 import java.util.Collections;

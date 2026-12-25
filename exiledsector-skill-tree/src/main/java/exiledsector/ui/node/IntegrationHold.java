@@ -1,6 +1,6 @@
 package exiledsector.ui.node;
 
-import exiledsector.skills.IntegrationHoldSetting;
+import exiledsector.skills.integration.IntegrationHoldSetting;
 
 import java.util.function.DoubleSupplier;
 
