@@ -9,9 +9,9 @@ import com.fs.starfarer.api.impl.campaign.fleets.DefaultFleetInflater;
 import com.fs.starfarer.api.impl.campaign.fleets.DefaultFleetInflaterParams;
 import com.fs.starfarer.api.loading.WeaponSpecAPI;
 import com.fs.starfarer.api.plugins.AutofitPlugin.AvailableWeapon;
-import exiledsector.effects.NpcFleetLeveller;
 import exiledsector.skills.npc.splash.NpcKindredWeapons;
 import exiledsector.skills.npc.splash.NpcSplashPool;
+import exiledsector.skills.npc.fleet.NpcFleetSeeds;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -74,7 +74,7 @@ final class NpcKindredPalette {
         Set<String> listedWeaponIds = new HashSet<>();
         palette.forEach(available -> listedWeaponIds.add(available.getId()));
         int room = NpcKindredWeapons.roomBeside(listedWeaponIds.size());
-        Random random = NpcFleetLeveller.shipRandom(fleet, member, KINDRED_SEED);
+        Random random = NpcFleetSeeds.shipRandom(fleet, member, KINDRED_SEED);
         List<AvailableWeapon> withKindred = new ArrayList<>(palette);
         for (NpcSplashPool.Candidate candidate : kindred) {
             WeaponSpecAPI spec = candidate.spec();

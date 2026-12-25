@@ -50,7 +50,7 @@ class NpcFleetLevellerQualityTest {
     }
 
     private static NpcBuildQuality levellerQualityOf(CampaignFleetAPI fleet) {
-        return NpcFleetLeveller.FleetLevelContext.of(fleet, NpcLevelLimit.UNCAPPED).buildQuality();
+        return FleetLevelContext.of(fleet, NpcLevelLimit.UNCAPPED).buildQuality();
     }
 
     @Test
@@ -97,8 +97,8 @@ class NpcFleetLevellerQualityTest {
             CampaignFleetAPI alreadyDecided = routeFleet("decided_" + index, routeSeed);
             alreadyDecided.getMemoryWithoutUpdate().set(NpcBuildQuality.MEMORY_KEY, NpcBuildQuality.LOW.name());
 
-            NpcFleetLeveller.FleetLevelContext rollingContext = NpcFleetLeveller.FleetLevelContext.of(rolling, NpcLevelLimit.UNCAPPED);
-            NpcFleetLeveller.FleetLevelContext decidedContext = NpcFleetLeveller.FleetLevelContext.of(alreadyDecided, NpcLevelLimit.UNCAPPED);
+            FleetLevelContext rollingContext = FleetLevelContext.of(rolling, NpcLevelLimit.UNCAPPED);
+            FleetLevelContext decidedContext = FleetLevelContext.of(alreadyDecided, NpcLevelLimit.UNCAPPED);
             NpcFleetDoctrine rollingDoctrine = rollingContext.doctrine();
 
             assertEquals(NpcBuildQuality.LOW, decidedContext.buildQuality());

@@ -11,6 +11,7 @@ import exiledsector.skills.npc.elitefleet.TestElitePlans;
 import exiledsector.testkit.TestFleet;
 import exiledsector.testkit.TestGame;
 import exiledsector.testkit.TestMember;
+import exiledsector.skills.npc.fleet.NpcFleetSeeds;
 import org.json.JSONArray;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -46,7 +47,7 @@ class NpcFleetLevellerElitePlanTest {
             fleet.getMemoryWithoutUpdate().set(NpcElitePlanRecord.SEED_MEMORY_KEY, Long.toString(index, Character.MAX_RADIX));
             fleet.getMemoryWithoutUpdate().set(NpcElitePlanRecord.PLAN_MEMORY_KEY, SCREEN_PLAN);
 
-            NpcFleetLeveller.FleetLevelContext context = NpcFleetLeveller.FleetLevelContext.of(fleet, NpcLevelLimit.UNCAPPED);
+            FleetLevelContext context = FleetLevelContext.of(fleet, NpcLevelLimit.UNCAPPED);
 
             assertEquals("support", context.doctrine().doctrineRoleId(), fleet.getId());
         }
@@ -56,7 +57,7 @@ class NpcFleetLevellerElitePlanTest {
     void aFleetLevelledBeforeTheSpawnListenerReachesItDecidesItsPlanFirst() {
         CampaignFleetAPI fleet = TestElitePlans.spawnedFleet(game, "hegemony", TestElitePlans.PATROL_LARGE, "fleet_from_an_old_save");
 
-        NpcFleetLeveller.FleetLevelContext.of(fleet, NpcLevelLimit.UNCAPPED);
+        FleetLevelContext.of(fleet, NpcLevelLimit.UNCAPPED);
 
         assertTrue(NpcElitePlanRecord.isRolled(fleet.getMemoryWithoutUpdate()));
     }
@@ -88,11 +89,11 @@ class NpcFleetLevellerElitePlanTest {
         Set<String> seedTexts = new HashSet<>();
 
         for (int memberIndex = 0; memberIndex < firstMembers.size(); memberIndex++) {
-            String firstSeed = NpcFleetLeveller.FleetSeeds.of(first).memberSeedText(firstMembers, memberIndex);
-            assertEquals(firstSeed, NpcFleetLeveller.FleetSeeds.of(second).memberSeedText(secondMembers, memberIndex));
-            assertNotEquals(firstSeed, NpcFleetLeveller.FleetSeeds.of(otherRoute).memberSeedText(otherRouteMembers, memberIndex));
+            String firstSeed = NpcFleetSeeds.of(first).memberSeedText(firstMembers, memberIndex);
+            assertEquals(firstSeed, NpcFleetSeeds.of(second).memberSeedText(secondMembers, memberIndex));
+            assertNotEquals(firstSeed, NpcFleetSeeds.of(otherRoute).memberSeedText(otherRouteMembers, memberIndex));
             assertEquals(Seeds.random(firstSeed).nextLong(),
-                    NpcFleetLeveller.FleetLevelContext.of(second, NpcLevelLimit.UNCAPPED).randomFor(secondMembers, memberIndex).nextLong());
+                    FleetLevelContext.of(second, NpcLevelLimit.UNCAPPED).randomFor(secondMembers, memberIndex).nextLong());
             seedTexts.add(firstSeed);
         }
         assertEquals(firstMembers.size(), seedTexts.size());
@@ -105,8 +106,8 @@ class NpcFleetLevellerElitePlanTest {
         List<FleetMemberAPI> firstMembers = first.getFleetData().getMembersListCopy();
         List<FleetMemberAPI> secondMembers = second.getFleetData().getMembersListCopy();
 
-        assertNotEquals(NpcFleetLeveller.FleetSeeds.of(first).memberSeedText(firstMembers, 0),
-                NpcFleetLeveller.FleetSeeds.of(second).memberSeedText(secondMembers, 0));
+        assertNotEquals(NpcFleetSeeds.of(first).memberSeedText(firstMembers, 0),
+                NpcFleetSeeds.of(second).memberSeedText(secondMembers, 0));
     }
 
     private CampaignFleetAPI crewedFleet(String fleetId, String memberIdPrefix, String routeSeed) {
@@ -132,6 +133,6 @@ class NpcFleetLevellerElitePlanTest {
     }
 
     private static NpcFleetDoctrine doctrineOf(CampaignFleetAPI fleet) {
-        return NpcFleetLeveller.FleetLevelContext.of(fleet, NpcLevelLimit.UNCAPPED).doctrine();
+        return FleetLevelContext.of(fleet, NpcLevelLimit.UNCAPPED).doctrine();
     }
 }

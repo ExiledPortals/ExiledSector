@@ -10,7 +10,6 @@ import com.fs.starfarer.api.characters.PersonAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.impl.campaign.ids.MemFlags;
 import com.fs.starfarer.api.util.Misc;
-import exiledsector.effects.NpcFleetLeveller;
 import exiledsector.fleet.FleetDifficulties;
 import exiledsector.fleet.FleetFactions;
 import exiledsector.skills.npc.build.NpcTreeBuild;
@@ -25,6 +24,7 @@ import exiledsector.skills.npc.elitefleet.NpcFleetIdentity;
 import exiledsector.skills.npc.elitefleet.NpcElitePlan;
 import exiledsector.skills.npc.elitefleet.NpcElitePlanRecord;
 import exiledsector.skills.tags.ShipProfile;
+import exiledsector.skills.npc.fleet.NpcFleetSeeds;
 
 import java.util.List;
 import java.util.Map;
@@ -62,8 +62,8 @@ public final class NpcOfficers {
     }
 
     static String basePersonality(CampaignFleetAPI fleet, FleetMemberAPI member) {
-        int aggression = NpcFleetLeveller.aggressionOf(fleet, FleetFactions.realFactionIdOf(fleet));
-        return NpcPersonalities.forAggression(aggression, NpcFleetLeveller.shipRandom(fleet, member, PERSONALITY_SEED));
+        int aggression = NpcPersonalities.aggressionOf(fleet, FleetFactions.realFactionIdOf(fleet));
+        return NpcPersonalities.forAggression(aggression, NpcFleetSeeds.shipRandom(fleet, member, PERSONALITY_SEED));
     }
 
     public static void refresh(CampaignFleetAPI fleet, FleetMemberAPI member) {
@@ -117,10 +117,10 @@ public final class NpcOfficers {
         Map<String, Float> fleetSkillWeights = slotBuild != null ? slotBuild.officerSkills() : elitePlan == null ? Map.of() : elitePlan.officerSkills();
         NpcOfficerBuild officerBuild = NpcOfficerBuild.of(fit, roleOf(fit.roleId()), NpcShipJobs.stored(fleetMemory, member), ShipProfile.of(member),
                 fleetSkillWeights, skillIds(doctrine == null ? null : doctrine.getOfficerSkills()), slotBuild == null ? List.of() : slotBuild.officerSkillIds());
-        NpcOfficerSkills.repick(captain.getStats(), officerBuild, NpcFleetLeveller.shipRandom(fleet, member, OFFICER_SEED));
+        NpcOfficerSkills.repick(captain.getStats(), officerBuild, NpcFleetSeeds.shipRandom(fleet, member, OFFICER_SEED));
         if (captain == fleet.getCommander()) {
             NpcCommanderSkills.lean(captain.getStats(), elitePlan, skillIds(doctrine == null ? null : doctrine.getCommanderSkills()),
-                    NpcFleetLeveller.shipRandom(fleet, member, COMMANDER_SEED));
+                    NpcFleetSeeds.shipRandom(fleet, member, COMMANDER_SEED));
         }
     }
 

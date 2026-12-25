@@ -4,7 +4,6 @@ import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
-import exiledsector.effects.NpcFleetLeveller;
 import exiledsector.skills.npc.identity.NpcBuildIdentity;
 import exiledsector.skills.npc.role.NpcFleetDoctrine;
 import exiledsector.skills.npc.role.NpcRole;
@@ -12,6 +11,7 @@ import exiledsector.skills.npc.role.NpcRoles;
 import exiledsector.skills.npc.ship.NpcHullFrame;
 import exiledsector.skills.npc.ship.NpcWeaponShare;
 import exiledsector.skills.tags.ShipProfile;
+import exiledsector.skills.npc.fleet.NpcFleetSeeds;
 
 import java.util.HashMap;
 import java.util.List;
@@ -44,7 +44,7 @@ public final class NpcShipJobs {
             return storedJobId;
         }
         List<FleetMemberAPI> fleetMembers = fleet.getFleetData() == null ? List.of(member) : fleet.getFleetData().getMembersListCopy();
-        String jobId = assign(member, fleetMembers, frameOf(member), doctrine, NpcFleetLeveller.shipRandom(fleet, member, JOB_SEED));
+        String jobId = assign(member, fleetMembers, frameOf(member), doctrine, NpcFleetSeeds.shipRandom(fleet, member, JOB_SEED));
         if (fleetMemory != null) {
             of(fleetMemory).put(member.getId(), jobId);
         }

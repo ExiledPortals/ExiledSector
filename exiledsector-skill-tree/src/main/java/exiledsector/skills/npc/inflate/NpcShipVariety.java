@@ -8,10 +8,10 @@ import com.fs.starfarer.api.loading.WeaponSlotAPI;
 import com.fs.starfarer.api.loading.WeaponSpecAPI;
 import com.fs.starfarer.api.plugins.AutofitPlugin.AvailableWeapon;
 import exiledsector.data.WeightedPick;
-import exiledsector.effects.NpcFleetLeveller;
 import exiledsector.skills.npc.splash.NpcAutofitRules;
 import exiledsector.skills.npc.splash.NpcAutofitTags;
 import exiledsector.skills.npc.weapon.NpcArmamentRules;
+import exiledsector.skills.npc.fleet.NpcFleetSeeds;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -66,7 +66,7 @@ final class NpcShipVariety {
             if (close.size() < 2) {
                 continue;
             }
-            Random random = NpcFleetLeveller.shipRandom(fleet, firstOfHull, VARIETY_SEED + "|" + group.key());
+            Random random = NpcFleetSeeds.shipRandom(fleet, firstOfHull, VARIETY_SEED + "|" + group.key());
             WeaponSpecAPI pick = weightedPick(close, shipFit.burstLean(), random.nextFloat(), hullIndex);
             if (!pick.getWeaponId().equals(group.fitted().getWeaponId())) {
                 NpcSlotSwap.swap(ordnance, variant, pick, group.slots());

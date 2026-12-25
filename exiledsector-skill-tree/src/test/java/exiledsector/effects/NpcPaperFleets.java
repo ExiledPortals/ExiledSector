@@ -82,6 +82,7 @@ import exiledsector.testkit.TestStats;
 import exiledsector.testkit.TestVariant;
 import exiledsector.skills.npc.faction.NpcPersonalities;
 import exiledsector.skills.npc.ship.NpcFastHulls;
+import exiledsector.skills.npc.fleet.NpcFleetSeeds;
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -871,7 +872,7 @@ public final class NpcPaperFleets implements AutoCloseable {
         float shipChance = NpcSplashRates.scaledByLoadedWeapons(rate.shipChance(), NpcSplashPool.eligibleCount());
         int rolls = 0;
         for (FleetMemberAPI member : members) {
-            if (NpcFleetLeveller.shipRandom(fleet, member, SPLASH_PURPOSE).nextFloat() < shipChance) {
+            if (NpcFleetSeeds.shipRandom(fleet, member, SPLASH_PURPOSE).nextFloat() < shipChance) {
                 rolls++;
             }
         }

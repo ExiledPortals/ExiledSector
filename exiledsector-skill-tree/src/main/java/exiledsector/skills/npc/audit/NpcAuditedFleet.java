@@ -5,7 +5,6 @@ import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.impl.campaign.ids.HullMods;
-import exiledsector.effects.NpcFleetLeveller;
 import exiledsector.skills.npc.inflate.NpcFitRoles;
 import exiledsector.skills.npc.inflate.NpcShipJobs;
 import exiledsector.skills.npc.inflate.NpcTemplateHullMods;
@@ -18,6 +17,7 @@ import exiledsector.skills.npc.ship.NpcWeaponShare;
 import exiledsector.skills.npc.elitefleet.NpcElitePlan;
 import exiledsector.skills.npc.elitefleet.NpcElitePlanRecord;
 import exiledsector.skills.tags.ShipProfile;
+import exiledsector.skills.npc.fleet.NpcFleetIdentity;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -75,7 +75,7 @@ public record NpcAuditedFleet(List<NpcAuditShip> ships, List<String> neededRoleI
 
     private static boolean isCombatShip(FleetMemberAPI member) {
         return member.getHullSpec() != null && member.getVariant() != null && !member.isCivilian() && !member.isFighterWing() && !member.isStation()
-                && !NpcFleetLeveller.isPlayerShip(member);
+                && !NpcFleetIdentity.isPlayerShip(member);
     }
 
     static NpcAuditShip shipOf(MemoryAPI fleetMemory, FleetMemberAPI member, String treeRecord, boolean refittable) {

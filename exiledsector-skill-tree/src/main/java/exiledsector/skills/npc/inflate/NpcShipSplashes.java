@@ -11,7 +11,6 @@ import com.fs.starfarer.api.impl.campaign.fleets.DefaultFleetInflaterParams;
 import com.fs.starfarer.api.impl.campaign.ids.MemFlags;
 import com.fs.starfarer.api.loading.WeaponSlotAPI;
 import com.fs.starfarer.api.loading.WeaponSpecAPI;
-import exiledsector.effects.NpcFleetLeveller;
 import exiledsector.fleet.FleetFactions;
 import exiledsector.skills.npc.level.NpcBuildQuality;
 import exiledsector.skills.npc.splash.NpcSplashPool;
@@ -19,6 +18,7 @@ import exiledsector.skills.npc.splash.NpcSplashRates;
 import exiledsector.skills.npc.splash.NpcSplashes;
 import exiledsector.skills.npc.elitefleet.NpcElitePlanRecord;
 import exiledsector.skills.npc.weapon.NpcArmamentRules;
+import exiledsector.skills.npc.fleet.NpcFleetSeeds;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -66,7 +66,7 @@ final class NpcShipSplashes {
         }
         for (NpcWeaponStep.ShipFit shipFit : shipFits) {
             if (hasRoom(shipFit, candidates, rate.maxTier())) {
-                Random random = NpcFleetLeveller.shipRandom(fleet, shipFit.member(), SPLASH_SEED);
+                Random random = NpcFleetSeeds.shipRandom(fleet, shipFit.member(), SPLASH_SEED);
                 if (random.nextFloat() < shipChance) {
                     splashShip(shipFit, candidates, rate.maxTier(), random);
                 }
