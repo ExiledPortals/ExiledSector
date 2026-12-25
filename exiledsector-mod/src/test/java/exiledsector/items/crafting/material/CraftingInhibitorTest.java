@@ -10,7 +10,7 @@ import exiledsector.items.crafting.ItemCrafting;
 import exiledsector.items.modifier.RolledLine;
 import exiledsector.items.modifier.RolledModifier;
 import exiledsector.items.name.ItemNames;
-import exiledsector.modifiers.ModifierSlot;
+import exiledsector.items.modifier.ModifierSlot;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.junit.jupiter.api.BeforeEach;

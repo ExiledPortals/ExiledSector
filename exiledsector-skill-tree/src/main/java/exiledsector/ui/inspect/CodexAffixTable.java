@@ -9,10 +9,10 @@ import exiledsector.i18n.StyledText;
 import exiledsector.i18n.Translation;
 import exiledsector.items.modifier.ItemModifiers;
 import exiledsector.items.modifier.RolledLine;
-import exiledsector.modifiers.Modifier;
-import exiledsector.modifiers.ModifierEffects;
-import exiledsector.modifiers.ModifierLine;
-import exiledsector.modifiers.ModifierSlot;
+import exiledsector.items.modifier.Modifier;
+import exiledsector.items.modifier.ModifierEffects;
+import exiledsector.items.modifier.ModifierLine;
+import exiledsector.items.modifier.ModifierSlot;
 import exiledsector.skills.tags.ThemeTagLine;
 import exiledsector.ui.VanillaText;
 

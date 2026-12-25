@@ -3,8 +3,8 @@ package exiledsector.items.weapon;
 import com.fs.starfarer.api.combat.MutableShipStatsAPI;
 import com.fs.starfarer.api.loading.WeaponSpecAPI;
 import exiledsector.i18n.StyledText;
-import exiledsector.modifiers.ModifierEffect;
-import exiledsector.modifiers.ModifierEffects;
+import exiledsector.items.modifier.ModifierEffect;
+import exiledsector.items.modifier.ModifierEffects;
 
 import java.util.List;
 

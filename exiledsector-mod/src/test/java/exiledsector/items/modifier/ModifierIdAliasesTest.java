@@ -5,7 +5,6 @@ import exiledsector.ProjectFiles;
 import exiledsector.TestCsv;
 import exiledsector.items.ItemCodec;
 import exiledsector.items.ItemFixtures;
-import exiledsector.modifiers.ModifierSlot;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.junit.jupiter.api.Test;

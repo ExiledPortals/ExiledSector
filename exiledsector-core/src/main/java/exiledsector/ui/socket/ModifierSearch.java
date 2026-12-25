@@ -1,7 +1,7 @@
 package exiledsector.ui.socket;
 
 import exiledsector.items.ItemStatTotals;
-import exiledsector.modifiers.ModifierCategory;
+import exiledsector.items.modifier.ModifierCategory;
 
 import java.util.ArrayList;
 import java.util.Collections;

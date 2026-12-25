@@ -7,7 +7,7 @@ import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemDefinitions;
 import exiledsector.items.TestItemDefinition;
 import exiledsector.items.modifier.PoolEntry;
-import exiledsector.modifiers.ModifierSlot;
+import exiledsector.items.modifier.ModifierSlot;
 import exiledsector.testkit.TestMember;
 import org.json.JSONArray;
 import org.json.JSONObject;

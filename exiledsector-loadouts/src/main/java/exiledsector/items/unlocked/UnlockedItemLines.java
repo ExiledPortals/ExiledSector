@@ -1,9 +1,9 @@
 package exiledsector.items.unlocked;
 
 import exiledsector.items.modifier.SlottedRoll;
-import exiledsector.modifiers.ModifierEffect;
-import exiledsector.modifiers.ModifierEffects;
-import exiledsector.modifiers.ScaleContext;
+import exiledsector.items.modifier.ModifierEffect;
+import exiledsector.items.modifier.ModifierEffects;
+import exiledsector.items.modifier.ScaleContext;
 
 import java.util.ArrayList;
 import java.util.List;

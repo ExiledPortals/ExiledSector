@@ -1,7 +1,6 @@
 package exiledsector.items.modifier;
 
 import exiledsector.items.ItemDefinition;
-import exiledsector.modifiers.TierRange;
 import exiledsector.skills.tags.TagWeights;
 
 import java.util.LinkedHashMap;

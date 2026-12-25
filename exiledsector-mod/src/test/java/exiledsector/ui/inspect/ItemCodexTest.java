@@ -1,7 +1,7 @@
 package exiledsector.ui.inspect;
 
 import exiledsector.items.TestItemDefinition;
-import exiledsector.modifiers.ModifierSlot;
+import exiledsector.items.modifier.ModifierSlot;
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.SectorAPI;
 import exiledsector.items.modifier.PoolEntry;

@@ -36,7 +36,7 @@ import exiledsector.items.drop.CraftingDrops;
 import exiledsector.items.modifier.PoolEntry;
 import exiledsector.loot.Loot;
 import exiledsector.loot.LootMultipliers;
-import exiledsector.modifiers.ModifierSlot;
+import exiledsector.items.modifier.ModifierSlot;
 import exiledsector.testkit.TestFleet;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

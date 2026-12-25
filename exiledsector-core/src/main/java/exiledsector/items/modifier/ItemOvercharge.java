@@ -3,8 +3,6 @@ package exiledsector.items.modifier;
 import exiledsector.items.Item;
 import exiledsector.items.ItemData;
 import exiledsector.items.crafting.ItemForging;
-import exiledsector.modifiers.Modifier;
-import exiledsector.modifiers.ModifierLine;
 
 import java.util.ArrayList;
 import java.util.List;

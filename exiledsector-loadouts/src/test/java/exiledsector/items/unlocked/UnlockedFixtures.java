@@ -3,9 +3,9 @@ package exiledsector.items.unlocked;
 import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemType;
 import exiledsector.items.TestItemDefinition;
-import exiledsector.modifiers.Modifier;
-import exiledsector.modifiers.ModifierLine;
-import exiledsector.modifiers.ModifierSlot;
+import exiledsector.items.modifier.Modifier;
+import exiledsector.items.modifier.ModifierLine;
+import exiledsector.items.modifier.ModifierSlot;
 
 import java.util.LinkedHashMap;
 import java.util.Map;

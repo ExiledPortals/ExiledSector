@@ -12,9 +12,9 @@ import exiledsector.items.modifier.CorruptionTier;
 import exiledsector.items.modifier.ItemRoll;
 import exiledsector.items.modifier.ItemRoller;
 import exiledsector.items.modifier.RolledModifier;
-import exiledsector.modifiers.Modifier;
-import exiledsector.modifiers.ModifierLine;
-import exiledsector.modifiers.ModifierSlot;
+import exiledsector.items.modifier.Modifier;
+import exiledsector.items.modifier.ModifierLine;
+import exiledsector.items.modifier.ModifierSlot;
 
 import java.util.ArrayList;
 import java.util.EnumSet;

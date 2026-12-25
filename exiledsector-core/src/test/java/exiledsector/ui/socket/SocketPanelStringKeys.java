@@ -4,7 +4,7 @@ import exiledsector.items.Item;
 import exiledsector.items.crafting.material.CraftingInhibitor;
 import exiledsector.items.crafting.material.MaterialItems;
 import exiledsector.items.crafting.material.Nanoswarm;
-import exiledsector.modifiers.ModifierSlot;
+import exiledsector.items.modifier.ModifierSlot;
 
 import java.util.ArrayList;
 import java.util.List;

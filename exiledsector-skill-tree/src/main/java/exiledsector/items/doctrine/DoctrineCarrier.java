@@ -6,8 +6,8 @@ import exiledsector.items.UnresolvedItem;
 import exiledsector.items.modifier.CorruptionTier;
 import exiledsector.items.modifier.RolledModifier;
 import exiledsector.items.subroutine.SubroutineImplicits;
-import exiledsector.modifiers.Modifier;
-import exiledsector.modifiers.ModifierLine;
+import exiledsector.items.modifier.Modifier;
+import exiledsector.items.modifier.ModifierLine;
 
 import java.util.List;
 import java.util.Random;

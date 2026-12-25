@@ -6,7 +6,7 @@ import exiledsector.items.crafting.ItemCorruption;
 import exiledsector.items.crafting.ItemCrafting;
 import exiledsector.items.modifier.ItemRarity;
 import exiledsector.items.modifier.RolledModifier;
-import exiledsector.modifiers.ModifierSlot;
+import exiledsector.items.modifier.ModifierSlot;
 import exiledsector.skills.tags.TagWeights;
 
 import java.util.ArrayList;

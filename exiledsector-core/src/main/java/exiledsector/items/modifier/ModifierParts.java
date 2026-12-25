@@ -3,7 +3,6 @@ package exiledsector.items.modifier;
 import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemDefinitions;
 import exiledsector.items.HullItemType;
-import exiledsector.modifiers.Modifier;
 
 import java.util.Collection;
 import java.util.Collections;

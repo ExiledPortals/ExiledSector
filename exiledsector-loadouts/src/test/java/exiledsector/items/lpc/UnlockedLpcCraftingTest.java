@@ -19,7 +19,7 @@ import exiledsector.items.modifier.ItemRarity;
 import exiledsector.items.modifier.RolledLine;
 import exiledsector.items.modifier.RolledModifier;
 import exiledsector.items.unlocked.UnlockedItemReforging;
-import exiledsector.modifiers.ModifierSlot;
+import exiledsector.items.modifier.ModifierSlot;
 import exiledsector.testkit.TestGame;
 import exiledsector.testkit.TestMember;
 import exiledsector.testkit.TestVariant;

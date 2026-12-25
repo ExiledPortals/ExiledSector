@@ -5,10 +5,6 @@ import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemEffects;
 import exiledsector.items.ItemType;
 import exiledsector.items.ItemTypes;
-import exiledsector.modifiers.ModifierEffects;
-import exiledsector.modifiers.ModifierLine;
-import exiledsector.modifiers.ModifierSlot;
-import exiledsector.modifiers.TierRange;
 import exiledsector.skills.tags.TagWeights;
 
 import java.util.ArrayList;

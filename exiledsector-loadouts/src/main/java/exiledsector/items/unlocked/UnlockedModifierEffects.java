@@ -2,8 +2,8 @@ package exiledsector.items.unlocked;
 
 import exiledsector.items.ItemEffects;
 import exiledsector.items.ItemType;
-import exiledsector.modifiers.ModifierEffect;
-import exiledsector.modifiers.ModifierEffects;
+import exiledsector.items.modifier.ModifierEffect;
+import exiledsector.items.modifier.ModifierEffects;
 
 import java.util.List;
 import java.util.Map;

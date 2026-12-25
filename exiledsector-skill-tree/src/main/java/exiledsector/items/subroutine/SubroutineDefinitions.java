@@ -9,7 +9,7 @@ import exiledsector.items.ItemVolumes;
 import exiledsector.items.drop.UniqueSource;
 import exiledsector.items.modifier.ModifierScope;
 import exiledsector.items.modifier.PoolEntry;
-import exiledsector.modifiers.ModifierSlot;
+import exiledsector.items.modifier.ModifierSlot;
 import org.json.JSONObject;
 
 import java.util.List;

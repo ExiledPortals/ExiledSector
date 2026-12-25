@@ -1,8 +1,5 @@
 package exiledsector.items.modifier;
 
-import exiledsector.modifiers.Modifier;
-import exiledsector.modifiers.ModifierLine;
-import exiledsector.modifiers.ModifierSlot;
 
 import java.util.ArrayList;
 import java.util.Collections;

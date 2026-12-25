@@ -3,7 +3,7 @@ package exiledsector.ui.socket;
 import exiledsector.items.crafting.material.CraftingMaterials;
 import exiledsector.items.crafting.material.Engram;
 import exiledsector.items.crafting.material.Engrams;
-import exiledsector.modifiers.ModifierSlot;
+import exiledsector.items.modifier.ModifierSlot;
 
 import java.util.ArrayList;
 import java.util.List;

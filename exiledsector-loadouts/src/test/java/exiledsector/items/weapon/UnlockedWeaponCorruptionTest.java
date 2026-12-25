@@ -12,7 +12,7 @@ import exiledsector.items.modifier.ItemModifiers;
 import exiledsector.items.modifier.ItemRarity;
 import exiledsector.items.modifier.RolledModifier;
 import exiledsector.items.unlocked.UnlockedItemReforging;
-import exiledsector.modifiers.ModifierSlot;
+import exiledsector.items.modifier.ModifierSlot;
 import exiledsector.testkit.TestWeaponSpec;
 import org.json.JSONArray;
 import org.json.JSONObject;

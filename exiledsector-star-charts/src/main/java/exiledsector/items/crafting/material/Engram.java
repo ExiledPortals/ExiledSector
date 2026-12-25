@@ -16,11 +16,11 @@ import exiledsector.items.modifier.ModifierPool;
 import exiledsector.items.modifier.PoolEntry;
 import exiledsector.items.modifier.RolledLine;
 import exiledsector.items.modifier.RolledModifier;
-import exiledsector.modifiers.ModifierEffects;
-import exiledsector.modifiers.Modifier;
-import exiledsector.modifiers.ModifierLine;
-import exiledsector.modifiers.ModifierSlot;
-import exiledsector.modifiers.TierRange;
+import exiledsector.items.modifier.ModifierEffects;
+import exiledsector.items.modifier.Modifier;
+import exiledsector.items.modifier.ModifierLine;
+import exiledsector.items.modifier.ModifierSlot;
+import exiledsector.items.modifier.TierRange;
 import exiledsector.skills.tags.TagWeights;
 
 import java.awt.Color;

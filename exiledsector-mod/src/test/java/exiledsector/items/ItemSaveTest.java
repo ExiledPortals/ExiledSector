@@ -8,7 +8,7 @@ import exiledsector.items.modifier.RolledLine;
 import exiledsector.items.modifier.RolledModifier;
 import exiledsector.items.name.FrozenName;
 import exiledsector.skills.skilleffect.EffectAliases;
-import exiledsector.modifiers.ModifierSlot;
+import exiledsector.items.modifier.ModifierSlot;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.junit.jupiter.api.Test;
@@ -125,5 +125,13 @@ class ItemSaveTest {
         assertEquals(new RolledLine("HULL_MULT", 5f), loadedEffect);
         assertEquals("HULL_MULT", loadedName.prefixModifierId());
         assertEquals("HULL_MULT", loadedName.suffixModifierId());
+    }
+
+    @Test
+    void aModifierSlotSavedUnderItsOldPackageLoadsAndIsSavedAgainUnderItsStableName() {
+        Object loaded = TestSaves.withItemAliases().fromXML("<exiledsector.modifiers.ModifierSlot>SUFFIX</exiledsector.modifiers.ModifierSlot>");
+
+        assertEquals(ModifierSlot.SUFFIX, loaded);
+        assertEquals("<exiledSector.ModifierSlot>SUFFIX</exiledSector.ModifierSlot>", TestSaves.withItemAliases().toXML(loaded));
     }
 }

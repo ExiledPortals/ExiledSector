@@ -3,7 +3,6 @@ package exiledsector.items.modifier;
 import exiledsector.Seeds;
 import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemTypes;
-import exiledsector.modifiers.TierRange;
 import exiledsector.skills.tags.TagWeights;
 
 import java.util.ArrayList;

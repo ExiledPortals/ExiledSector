@@ -4,7 +4,7 @@ import com.fs.starfarer.api.combat.MutableShipStatsAPI;
 import com.fs.starfarer.api.combat.ShieldAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import exiledsector.i18n.StyledText;
-import exiledsector.modifiers.ModifierEffect;
+import exiledsector.items.modifier.ModifierEffect;
 import exiledsector.skills.AffinityScaling;
 import exiledsector.skills.ShipFacts;
 import exiledsector.skills.SocketedItemScaling;

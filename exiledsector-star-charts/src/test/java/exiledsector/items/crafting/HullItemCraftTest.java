@@ -5,7 +5,7 @@ import exiledsector.items.UseVerdict;
 import exiledsector.items.crafting.material.CraftingInhibitor;
 import exiledsector.items.crafting.material.CraftingMaterials;
 import exiledsector.items.crafting.material.TestCraftingMaterials;
-import exiledsector.modifiers.ModifierSlot;
+import exiledsector.items.modifier.ModifierSlot;
 import org.junit.jupiter.api.Test;
 
 import java.util.Collection;

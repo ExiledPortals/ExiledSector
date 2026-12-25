@@ -1,10 +1,6 @@
 package exiledsector.items.modifier;
 
 import exiledsector.items.ItemEffects;
-import exiledsector.modifiers.ModifierEffect;
-import exiledsector.modifiers.ModifierEffects;
-import exiledsector.modifiers.ModifierLine;
-import exiledsector.modifiers.ValueScaling;
 import exiledsector.i18n.StyledText;
 import exiledsector.i18n.Translation;
 import exiledsector.skills.DescriptionLine;

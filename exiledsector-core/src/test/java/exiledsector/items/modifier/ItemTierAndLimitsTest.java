@@ -9,9 +9,6 @@ import exiledsector.items.HullItemType;
 import exiledsector.items.ItemStore;
 import exiledsector.items.ItemTypes;
 import exiledsector.items.TestItemDefinition;
-import exiledsector.modifiers.ModifierSlot;
-import exiledsector.modifiers.ScaleContext;
-import exiledsector.modifiers.TierRange;
 import org.junit.jupiter.api.Test;
 
 import java.util.HashSet;

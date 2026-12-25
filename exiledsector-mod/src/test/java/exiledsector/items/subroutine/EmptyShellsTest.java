@@ -12,7 +12,7 @@ import exiledsector.items.crafting.ItemCrafting;
 import exiledsector.items.crafting.material.Nanoswarm;
 import exiledsector.items.modifier.RolledLine;
 import exiledsector.items.modifier.RolledModifier;
-import exiledsector.modifiers.ModifierSlot;
+import exiledsector.items.modifier.ModifierSlot;
 import exiledsector.skills.SkillTypeEffect;
 import exiledsector.skills.skilleffect.SkillEffect;
 import exiledsector.skills.skilleffect.special.SpecialSkillEffect;

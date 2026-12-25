@@ -6,7 +6,7 @@ import exiledsector.items.ItemStore;
 import exiledsector.items.modifier.RolledModifier;
 import exiledsector.items.starchart.StarChart;
 import exiledsector.items.starchart.StarChartFixtures;
-import exiledsector.modifiers.ModifierSlot;
+import exiledsector.items.modifier.ModifierSlot;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 

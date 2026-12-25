@@ -5,9 +5,6 @@ import exiledsector.items.Item;
 import exiledsector.items.ItemData;
 import exiledsector.items.ItemTraits;
 import exiledsector.items.crafting.ItemForging;
-import exiledsector.modifiers.Modifier;
-import exiledsector.modifiers.ModifierLine;
-import exiledsector.modifiers.ScaleContext;
 
 import java.util.ArrayList;
 import java.util.List;

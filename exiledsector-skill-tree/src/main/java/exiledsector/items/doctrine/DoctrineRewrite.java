@@ -3,11 +3,11 @@ package exiledsector.items.doctrine;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import exiledsector.items.ItemEffects;
 import exiledsector.items.ItemType;
-import exiledsector.modifiers.ModifierEffect;
+import exiledsector.items.modifier.ModifierEffect;
 import exiledsector.skills.SkillTypeEffect;
 import exiledsector.skills.skilleffect.SkillEffect;
-import exiledsector.modifiers.ScaleContext;
-import exiledsector.modifiers.TierRange;
+import exiledsector.items.modifier.ScaleContext;
+import exiledsector.items.modifier.TierRange;
 import exiledsector.skills.SkillType;
 
 import java.util.ArrayList;

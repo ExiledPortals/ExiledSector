@@ -4,7 +4,7 @@ import exiledsector.ModSettings;
 import exiledsector.i18n.Translation;
 import exiledsector.domain.DomainSwitch;
 import exiledsector.items.starchart.StarChart;
-import exiledsector.modifiers.TierGroup;
+import exiledsector.items.modifier.TierGroup;
 
 import java.util.List;
 

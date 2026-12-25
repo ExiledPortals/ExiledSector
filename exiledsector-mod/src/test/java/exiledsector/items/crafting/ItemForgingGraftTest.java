@@ -8,7 +8,7 @@ import exiledsector.items.HullItemType;
 import exiledsector.items.modifier.ItemModifiers;
 import exiledsector.items.modifier.ModifierSources;
 import exiledsector.items.modifier.RolledModifier;
-import exiledsector.modifiers.ModifierSlot;
+import exiledsector.items.modifier.ModifierSlot;
 import org.json.JSONArray;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

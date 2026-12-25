@@ -18,7 +18,7 @@ import exiledsector.items.modifier.ItemModifiers;
 import exiledsector.items.modifier.PoolEntry;
 import exiledsector.items.starchart.StarChartFixtures;
 import exiledsector.loot.LootMultipliers;
-import exiledsector.modifiers.ModifierSlot;
+import exiledsector.items.modifier.ModifierSlot;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.junit.jupiter.api.Test;

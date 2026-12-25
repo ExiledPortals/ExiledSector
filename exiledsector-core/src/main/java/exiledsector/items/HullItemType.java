@@ -3,7 +3,7 @@ package exiledsector.items;
 import exiledsector.data.EnumKeys;
 import exiledsector.i18n.Translation;
 import exiledsector.items.modifier.ItemImplicits;
-import exiledsector.modifiers.Modifier;
+import exiledsector.items.modifier.Modifier;
 
 import java.util.Arrays;
 import java.util.List;

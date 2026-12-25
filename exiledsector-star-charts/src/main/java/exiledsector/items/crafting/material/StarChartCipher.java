@@ -13,7 +13,7 @@ import exiledsector.items.modifier.ModifierExclusivity;
 import exiledsector.items.modifier.PoolEntry;
 import exiledsector.items.modifier.RolledModifier;
 import exiledsector.items.starchart.StarChart;
-import exiledsector.modifiers.ModifierSlot;
+import exiledsector.items.modifier.ModifierSlot;
 
 import java.awt.Color;
 import java.util.ArrayList;

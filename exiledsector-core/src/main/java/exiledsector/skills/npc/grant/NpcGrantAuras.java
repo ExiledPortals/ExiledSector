@@ -6,7 +6,7 @@ import exiledsector.i18n.StyledText;
 import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemDefinitions;
 import exiledsector.items.modifier.PoolEntry;
-import exiledsector.modifiers.ModifierLine;
+import exiledsector.items.modifier.ModifierLine;
 import exiledsector.skills.SkillTypeEffect;
 import exiledsector.skills.skilleffect.SkillEffect;
 import org.apache.log4j.Logger;

@@ -1,4 +1,4 @@
-package exiledsector.modifiers;
+package exiledsector.items.modifier;
 
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import exiledsector.skills.ShipHullSizes;

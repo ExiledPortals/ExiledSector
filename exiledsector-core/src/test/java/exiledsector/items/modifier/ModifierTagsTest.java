@@ -1,9 +1,6 @@
 package exiledsector.items.modifier;
 
 import exiledsector.items.HullItemRows;
-import exiledsector.modifiers.Modifier;
-import exiledsector.modifiers.ModifierLine;
-import exiledsector.modifiers.ModifierSlot;
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.junit.jupiter.api.Test;

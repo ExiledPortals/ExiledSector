@@ -7,7 +7,7 @@ import exiledsector.items.ItemDefinition;
 import exiledsector.items.UseVerdict;
 import exiledsector.items.crafting.material.CraftingInhibitor;
 import exiledsector.items.modifier.RolledModifier;
-import exiledsector.modifiers.ModifierSlot;
+import exiledsector.items.modifier.ModifierSlot;
 import exiledsector.skills.tags.TagWeights;
 import exiledsector.skills.tags.ThemeTags;
 

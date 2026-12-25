@@ -1,6 +1,6 @@
 package exiledsector.items.weapon;
 
-import exiledsector.modifiers.ModifierEffect;
+import exiledsector.items.modifier.ModifierEffect;
 
 public interface WeaponSpecEffect extends ModifierEffect {
 

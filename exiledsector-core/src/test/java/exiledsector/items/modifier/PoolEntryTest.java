@@ -1,9 +1,5 @@
 package exiledsector.items.modifier;
 
-import exiledsector.modifiers.Modifier;
-import exiledsector.modifiers.ModifierLine;
-import exiledsector.modifiers.ModifierSlot;
-import exiledsector.modifiers.ScaleContext;
 import exiledsector.skills.tags.TagWeights;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import org.junit.jupiter.api.Test;

@@ -4,7 +4,7 @@ import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.FactionSpecAPI;
 import exiledsector.i18n.StyledText;
 import exiledsector.i18n.Translation;
-import exiledsector.modifiers.ModifierEffect;
+import exiledsector.items.modifier.ModifierEffect;
 
 import java.util.Locale;
 

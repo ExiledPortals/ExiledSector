@@ -1,4 +1,4 @@
-package exiledsector.modifiers;
+package exiledsector.items.modifier;
 
 import java.util.Collections;
 import java.util.LinkedHashSet;

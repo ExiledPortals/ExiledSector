@@ -1,7 +1,7 @@
 package exiledsector.items.crafting;
 
 import exiledsector.items.Item;
-import exiledsector.modifiers.ModifierLine;
+import exiledsector.items.modifier.ModifierLine;
 
 import java.util.Random;
 

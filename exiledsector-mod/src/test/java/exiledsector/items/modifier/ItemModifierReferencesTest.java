@@ -13,8 +13,6 @@ import exiledsector.items.UnresolvedItem;
 import exiledsector.items.hull.SectionItem;
 import exiledsector.items.HullItemType;
 import exiledsector.items.name.FrozenName;
-import exiledsector.modifiers.Modifier;
-import exiledsector.modifiers.ModifierSlot;
 import exiledsector.items.TestItems;
 import org.json.JSONArray;
 import org.json.JSONObject;

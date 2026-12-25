@@ -8,7 +8,7 @@ import exiledsector.i18n.Translation;
 import exiledsector.items.unlocked.LineArgs;
 import exiledsector.items.weapon.UnlockedWeaponCombatLine;
 import exiledsector.items.weapon.UnlockedWeaponModifier;
-import exiledsector.modifiers.ModifierEffect;
+import exiledsector.items.modifier.ModifierEffect;
 import exiledsector.skills.skilleffect.StatMode;
 import exiledsector.skills.skilleffect.StatTarget;
 import exiledsector.skills.skilleffect.fighter.FighterSkillEffect;

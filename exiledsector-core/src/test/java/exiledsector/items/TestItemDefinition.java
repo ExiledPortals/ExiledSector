@@ -2,7 +2,7 @@ package exiledsector.items;
 
 import exiledsector.items.drop.UniqueSource;
 import exiledsector.items.modifier.PoolEntry;
-import exiledsector.modifiers.Modifier;
+import exiledsector.items.modifier.Modifier;
 
 import java.util.ArrayList;
 import java.util.List;

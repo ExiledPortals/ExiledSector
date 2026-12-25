@@ -22,7 +22,7 @@ import exiledsector.items.modifier.PoolEntry;
 import exiledsector.items.modifier.RolledLine;
 import exiledsector.items.modifier.RolledModifier;
 import exiledsector.items.name.ItemNames;
-import exiledsector.modifiers.ModifierSlot;
+import exiledsector.items.modifier.ModifierSlot;
 import exiledsector.items.TestItems;
 import org.mockito.Mockito;
 import org.json.JSONArray;

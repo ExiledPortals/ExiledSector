@@ -8,7 +8,7 @@ import com.fs.starfarer.api.combat.listeners.DamageDealtModifier;
 import exiledsector.items.ItemStore;
 import exiledsector.items.modifier.RolledLine;
 import exiledsector.items.modifier.RolledModifier;
-import exiledsector.modifiers.ModifierSlot;
+import exiledsector.items.modifier.ModifierSlot;
 import exiledsector.skills.AffinitySteps;
 import exiledsector.skills.EffectContribution;
 import exiledsector.skills.skilleffect.SkillEffect;

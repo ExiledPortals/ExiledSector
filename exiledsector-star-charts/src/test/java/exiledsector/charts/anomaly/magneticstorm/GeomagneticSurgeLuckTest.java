@@ -17,7 +17,7 @@ import exiledsector.items.modifier.ItemRoll;
 import exiledsector.items.modifier.Luck;
 import exiledsector.items.modifier.LuckyRolls;
 import exiledsector.items.modifier.PoolEntry;
-import exiledsector.modifiers.ModifierSlot;
+import exiledsector.items.modifier.ModifierSlot;
 import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

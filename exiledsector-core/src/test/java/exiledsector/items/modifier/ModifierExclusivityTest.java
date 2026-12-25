@@ -5,7 +5,6 @@ import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemDefinitions;
 import exiledsector.items.HullItemType;
 import exiledsector.items.TestItemDefinition;
-import exiledsector.modifiers.Modifier;
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;

@@ -1,4 +1,4 @@
-package exiledsector.modifiers;
+package exiledsector.items.modifier;
 
 public record TierRange(int minTier, int maxTier) {
 

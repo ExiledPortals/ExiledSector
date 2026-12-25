@@ -1,4 +1,4 @@
-package exiledsector.modifiers;
+package exiledsector.items.modifier;
 
 public interface ModifierEffects {
 

@@ -5,7 +5,7 @@ import exiledsector.items.modifier.ItemRoller;
 import exiledsector.items.modifier.PoolEntry;
 import exiledsector.items.subroutine.SubroutineDefinitions;
 import exiledsector.items.subroutine.SubroutineKind;
-import exiledsector.modifiers.ModifierSlot;
+import exiledsector.items.modifier.ModifierSlot;
 import exiledsector.skills.skilleffect.EffectAliases;
 import org.json.JSONArray;
 import org.junit.jupiter.api.Test;

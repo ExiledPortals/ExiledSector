@@ -2,7 +2,7 @@ package exiledsector.items.weapon;
 
 import com.fs.starfarer.api.combat.MutableShipStatsAPI;
 import com.fs.starfarer.api.loading.WeaponSpecAPI;
-import exiledsector.modifiers.ModifierEffects;
+import exiledsector.items.modifier.ModifierEffects;
 import exiledsector.testkit.TestGame;
 import exiledsector.testkit.TestShip;
 import exiledsector.testkit.TestWeaponSpec;

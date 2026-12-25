@@ -1,9 +1,6 @@
 package exiledsector.items.modifier;
 
 import exiledsector.items.crafting.material.CraftingInhibitor;
-import exiledsector.modifiers.Modifier;
-import exiledsector.modifiers.ModifierLine;
-import exiledsector.modifiers.ModifierSlot;
 import exiledsector.skills.tags.TagWeights;
 import org.junit.jupiter.api.Test;
 

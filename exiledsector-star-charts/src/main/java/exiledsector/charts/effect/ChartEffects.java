@@ -5,8 +5,8 @@ import exiledsector.charts.loot.ChartLootTotals;
 import exiledsector.items.ItemEffects;
 import exiledsector.items.ItemType;
 import exiledsector.items.starchart.StarChart;
-import exiledsector.modifiers.ModifierEffect;
-import exiledsector.modifiers.ModifierEffects;
+import exiledsector.items.modifier.ModifierEffect;
+import exiledsector.items.modifier.ModifierEffects;
 
 public final class ChartEffects implements ModifierEffects {
 

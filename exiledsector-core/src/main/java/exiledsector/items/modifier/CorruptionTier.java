@@ -1,7 +1,6 @@
 package exiledsector.items.modifier;
 
 import exiledsector.data.WeightedPick;
-import exiledsector.modifiers.Modifier;
 
 import java.util.Arrays;
 import java.util.Collection;

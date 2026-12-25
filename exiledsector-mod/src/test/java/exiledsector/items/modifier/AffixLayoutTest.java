@@ -7,7 +7,6 @@ import exiledsector.items.ItemDefinitions;
 import exiledsector.items.TestItemRows;
 import exiledsector.items.TestItems;
 import exiledsector.items.crafting.ItemCrafting;
-import exiledsector.modifiers.ModifierSlot;
 import org.json.JSONArray;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

@@ -1,11 +1,11 @@
 package exiledsector.data;
 
 import exiledsector.ProjectFiles;
-import exiledsector.modifiers.ModifierLine;
-import exiledsector.modifiers.ScaleContext;
-import exiledsector.modifiers.TierGroup;
-import exiledsector.modifiers.TierRange;
-import exiledsector.modifiers.ValueScaling;
+import exiledsector.items.modifier.ModifierLine;
+import exiledsector.items.modifier.ScaleContext;
+import exiledsector.items.modifier.TierGroup;
+import exiledsector.items.modifier.TierRange;
+import exiledsector.items.modifier.ValueScaling;
 import org.json.JSONArray;
 import org.junit.jupiter.api.Test;
 

@@ -4,9 +4,6 @@ import exiledsector.items.Item;
 import exiledsector.items.ItemData;
 import exiledsector.items.ItemDefinition;
 import exiledsector.items.name.ItemNames;
-import exiledsector.modifiers.Modifier;
-import exiledsector.modifiers.ModifierSlot;
-import exiledsector.modifiers.TierRange;
 
 import java.util.ArrayList;
 import java.util.List;

@@ -9,7 +9,7 @@ import exiledsector.items.custody.SocketedItems;
 import exiledsector.items.modifier.PoolEntry;
 import exiledsector.items.doctrine.DoctrineLayer;
 import exiledsector.items.doctrine.DoctrineOverrides;
-import exiledsector.modifiers.ModifierLine;
+import exiledsector.items.modifier.ModifierLine;
 import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;

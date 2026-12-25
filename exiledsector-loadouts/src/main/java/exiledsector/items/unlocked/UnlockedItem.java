@@ -8,8 +8,8 @@ import exiledsector.items.modifier.CorruptionTier;
 import exiledsector.items.modifier.ItemRarity;
 import exiledsector.items.modifier.RolledModifier;
 import exiledsector.items.name.ItemName;
-import exiledsector.modifiers.Modifier;
-import exiledsector.modifiers.ModifierLine;
+import exiledsector.items.modifier.Modifier;
+import exiledsector.items.modifier.ModifierLine;
 
 import java.awt.Color;
 import java.util.ArrayList;

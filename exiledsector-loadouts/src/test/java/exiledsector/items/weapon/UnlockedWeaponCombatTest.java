@@ -6,7 +6,7 @@ import com.fs.starfarer.api.combat.WeaponAPI;
 import exiledsector.items.ItemStore;
 import exiledsector.items.modifier.RolledLine;
 import exiledsector.items.modifier.RolledModifier;
-import exiledsector.modifiers.ModifierSlot;
+import exiledsector.items.modifier.ModifierSlot;
 import exiledsector.skills.skilleffect.BackedSkillEffect;
 import exiledsector.skills.skilleffect.ListenerEffect;
 import exiledsector.skills.skilleffect.WeaponLocalMagnitudes;

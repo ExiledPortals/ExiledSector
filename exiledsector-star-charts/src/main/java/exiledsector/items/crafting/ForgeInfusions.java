@@ -7,7 +7,7 @@ import exiledsector.items.modifier.AffixLayout;
 import exiledsector.items.modifier.ItemModifiers;
 import exiledsector.items.modifier.ModifierExclusivity;
 import exiledsector.items.modifier.RolledModifier;
-import exiledsector.modifiers.Modifier;
+import exiledsector.items.modifier.Modifier;
 
 import java.util.List;
 import java.util.Locale;

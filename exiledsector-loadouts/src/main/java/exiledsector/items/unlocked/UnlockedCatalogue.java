@@ -10,7 +10,7 @@ import exiledsector.items.modifier.CorruptionImplicitPool;
 import exiledsector.items.modifier.ItemRarity;
 import exiledsector.loot.DropType;
 import exiledsector.loot.FleetFittings;
-import exiledsector.modifiers.Modifier;
+import exiledsector.items.modifier.Modifier;
 
 import java.util.List;
 import java.util.Map;

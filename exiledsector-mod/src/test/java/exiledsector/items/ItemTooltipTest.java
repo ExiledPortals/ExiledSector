@@ -9,7 +9,7 @@ import exiledsector.i18n.I18n;
 import exiledsector.i18n.StyledText;
 import exiledsector.items.modifier.RolledLine;
 import exiledsector.items.modifier.SlottedLine;
-import exiledsector.modifiers.ModifierSlot;
+import exiledsector.items.modifier.ModifierSlot;
 import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;

@@ -1,7 +1,7 @@
 package exiledsector.charts;
 
 import exiledsector.items.starchart.StarChart;
-import exiledsector.modifiers.TierRange;
+import exiledsector.items.modifier.TierRange;
 import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;

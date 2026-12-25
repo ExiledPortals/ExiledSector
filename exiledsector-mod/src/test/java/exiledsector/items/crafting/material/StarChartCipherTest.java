@@ -23,11 +23,11 @@ import exiledsector.items.modifier.SlottedRoll;
 import exiledsector.items.starchart.StarChart;
 import exiledsector.items.starchart.StarChartFixtures;
 import exiledsector.items.starchart.StarChartImplicits;
-import exiledsector.modifiers.Modifier;
-import exiledsector.modifiers.ModifierCategory;
-import exiledsector.modifiers.ModifierLine;
-import exiledsector.modifiers.ModifierSlot;
-import exiledsector.modifiers.ScaleContext;
+import exiledsector.items.modifier.Modifier;
+import exiledsector.items.modifier.ModifierCategory;
+import exiledsector.items.modifier.ModifierLine;
+import exiledsector.items.modifier.ModifierSlot;
+import exiledsector.items.modifier.ScaleContext;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 

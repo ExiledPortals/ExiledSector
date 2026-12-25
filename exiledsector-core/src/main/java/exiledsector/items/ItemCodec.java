@@ -8,7 +8,7 @@ import exiledsector.items.modifier.ModifierIdAliases;
 import exiledsector.items.modifier.RolledLine;
 import exiledsector.items.modifier.RolledModifier;
 import exiledsector.items.name.FrozenName;
-import exiledsector.modifiers.ModifierSlot;
+import exiledsector.items.modifier.ModifierSlot;
 import org.json.JSONException;
 import org.json.JSONObject;
 

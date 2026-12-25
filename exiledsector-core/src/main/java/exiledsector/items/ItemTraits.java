@@ -2,7 +2,7 @@ package exiledsector.items;
 
 import exiledsector.items.crafting.CorruptionOutcome;
 import exiledsector.items.modifier.RolledModifier;
-import exiledsector.modifiers.TierRange;
+import exiledsector.items.modifier.TierRange;
 
 import java.util.List;
 

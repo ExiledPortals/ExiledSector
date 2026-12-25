@@ -14,7 +14,7 @@ import exiledsector.items.modifier.ItemModifiers;
 import exiledsector.items.modifier.ModifierScope;
 import exiledsector.items.modifier.PoolEntry;
 import exiledsector.items.subroutine.SubroutineDefinitions;
-import exiledsector.modifiers.ModifierSlot;
+import exiledsector.items.modifier.ModifierSlot;
 import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillTree;
 import exiledsector.skills.SkillType;

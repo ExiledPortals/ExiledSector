@@ -9,8 +9,8 @@ import exiledsector.items.ItemType;
 import exiledsector.items.modifier.RolledModifier;
 import exiledsector.items.unlocked.UnlockedCatalogue;
 import exiledsector.items.unlocked.UnlockedItem;
-import exiledsector.modifiers.ModifierEffects;
-import exiledsector.modifiers.ScaleContext;
+import exiledsector.items.modifier.ModifierEffects;
+import exiledsector.items.modifier.ScaleContext;
 import exiledsector.ui.refit.RefitShipDisplay;
 
 import java.util.List;

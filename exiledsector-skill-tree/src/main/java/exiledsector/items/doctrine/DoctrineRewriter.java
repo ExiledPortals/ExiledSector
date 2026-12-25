@@ -5,8 +5,8 @@ import exiledsector.items.modifier.ModifierPool;
 import exiledsector.items.modifier.PoolEntry;
 import exiledsector.items.modifier.RolledLine;
 import exiledsector.items.modifier.RolledModifier;
-import exiledsector.modifiers.Modifier;
-import exiledsector.modifiers.ModifierLine;
+import exiledsector.items.modifier.Modifier;
+import exiledsector.items.modifier.ModifierLine;
 import exiledsector.skills.tags.TagWeights;
 
 import java.util.ArrayList;

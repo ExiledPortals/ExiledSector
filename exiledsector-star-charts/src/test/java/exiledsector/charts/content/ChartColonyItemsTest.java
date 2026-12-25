@@ -6,7 +6,7 @@ import exiledsector.ProjectFiles;
 import exiledsector.TestCsv;
 import exiledsector.charts.ChartTables;
 import exiledsector.charts.generation.ChartTiers;
-import exiledsector.modifiers.ModifierLine;
+import exiledsector.items.modifier.ModifierLine;
 import exiledsector.testkit.TestGame;
 import org.json.JSONArray;
 import org.json.JSONObject;

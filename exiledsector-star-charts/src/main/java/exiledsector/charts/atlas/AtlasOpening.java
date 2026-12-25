@@ -12,7 +12,7 @@ import exiledsector.charts.officer.OfficerRank;
 import exiledsector.charts.officer.OfficerRanks;
 import exiledsector.charts.wormhole.GatewayTierLimit;
 import exiledsector.items.starchart.StarChart;
-import exiledsector.modifiers.ModifierSlot;
+import exiledsector.items.modifier.ModifierSlot;
 
 import java.util.ArrayList;
 import java.util.List;

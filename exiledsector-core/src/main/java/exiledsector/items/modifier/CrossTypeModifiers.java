@@ -5,8 +5,6 @@ import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemDefinitions;
 import exiledsector.items.ItemEffects;
 import exiledsector.items.ItemType;
-import exiledsector.modifiers.Modifier;
-import exiledsector.modifiers.ModifierEffects;
 import exiledsector.skills.skilleffect.SkillEffect;
 
 import java.util.HashSet;

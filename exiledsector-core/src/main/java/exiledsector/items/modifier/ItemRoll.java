@@ -3,7 +3,6 @@ package exiledsector.items.modifier;
 import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemTraits;
 import exiledsector.items.ItemTypes;
-import exiledsector.modifiers.TierRange;
 
 public record ItemRoll(int tier, float rarity, int modifierCount, Limits limits) {
 

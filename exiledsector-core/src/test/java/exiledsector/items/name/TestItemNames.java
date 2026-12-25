@@ -3,8 +3,8 @@ package exiledsector.items.name;
 import exiledsector.items.ItemDefinition;
 import exiledsector.items.modifier.ItemModifiers;
 import exiledsector.items.modifier.PoolEntry;
-import exiledsector.modifiers.Modifier;
-import exiledsector.modifiers.ModifierSlot;
+import exiledsector.items.modifier.Modifier;
+import exiledsector.items.modifier.ModifierSlot;
 
 public final class TestItemNames {
 

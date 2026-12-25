@@ -1,9 +1,8 @@
-package exiledsector.modifiers;
+package exiledsector.items.modifier;
 
 import com.fs.starfarer.api.combat.WeaponAPI.WeaponSize;
 import exiledsector.i18n.NumberText;
 import exiledsector.i18n.StyledText;
-import exiledsector.items.modifier.RolledLine;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;

@@ -4,8 +4,8 @@ import exiledsector.ExiledSector;
 import exiledsector.items.modifier.CorruptionImplicitPool;
 import exiledsector.items.modifier.CorruptionTier;
 import exiledsector.items.modifier.ModifierScope;
-import exiledsector.modifiers.Modifier;
-import exiledsector.modifiers.ModifierLine;
+import exiledsector.items.modifier.Modifier;
+import exiledsector.items.modifier.ModifierLine;
 import org.apache.log4j.Logger;
 
 import java.util.List;

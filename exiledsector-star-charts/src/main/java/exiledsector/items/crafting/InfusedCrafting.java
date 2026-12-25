@@ -6,8 +6,8 @@ import exiledsector.items.modifier.AffixLayout;
 import exiledsector.items.modifier.ModifierSources;
 import exiledsector.items.modifier.PoolEntry;
 import exiledsector.items.modifier.RolledModifier;
-import exiledsector.modifiers.Modifier;
-import exiledsector.modifiers.ModifierSlot;
+import exiledsector.items.modifier.Modifier;
+import exiledsector.items.modifier.ModifierSlot;
 import exiledsector.skills.tags.TagWeights;
 import exiledsector.skills.tags.ThemeTags;
 

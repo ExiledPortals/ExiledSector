@@ -16,7 +16,7 @@ import exiledsector.items.name.TestItemNames;
 import exiledsector.items.starchart.StarChartFixtures;
 import exiledsector.items.subroutine.SubroutineDefinitions;
 import exiledsector.skills.skilleffect.EffectAliases;
-import exiledsector.modifiers.ModifierSlot;
+import exiledsector.items.modifier.ModifierSlot;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 

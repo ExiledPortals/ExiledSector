@@ -6,11 +6,11 @@ import exiledsector.items.ItemStatTotals;
 import exiledsector.items.modifier.ItemRarity;
 import exiledsector.items.modifier.RolledLine;
 import exiledsector.items.modifier.SlottedRoll;
-import exiledsector.modifiers.ModifierEffect;
-import exiledsector.modifiers.ModifierEffects;
-import exiledsector.modifiers.ModifierLine;
-import exiledsector.modifiers.ModifierSlot;
-import exiledsector.modifiers.ScaleContext;
+import exiledsector.items.modifier.ModifierEffect;
+import exiledsector.items.modifier.ModifierEffects;
+import exiledsector.items.modifier.ModifierLine;
+import exiledsector.items.modifier.ModifierSlot;
+import exiledsector.items.modifier.ScaleContext;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;

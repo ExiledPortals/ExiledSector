@@ -19,7 +19,7 @@ import exiledsector.items.modifier.LuckyRolls;
 import exiledsector.items.modifier.PoolEntry;
 import exiledsector.loot.BattleLoot;
 import exiledsector.loot.DropOrigin;
-import exiledsector.modifiers.ModifierSlot;
+import exiledsector.items.modifier.ModifierSlot;
 import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

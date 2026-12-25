@@ -4,7 +4,7 @@ import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import exiledsector.items.ItemDefinitions;
 import exiledsector.items.TestItemDefinition;
 import exiledsector.items.modifier.PoolEntry;
-import exiledsector.modifiers.ModifierSlot;
+import exiledsector.items.modifier.ModifierSlot;
 import exiledsector.skills.SkillTypeEffect;
 import exiledsector.skills.skilleffect.SkillEffect;
 import org.junit.jupiter.api.Test;

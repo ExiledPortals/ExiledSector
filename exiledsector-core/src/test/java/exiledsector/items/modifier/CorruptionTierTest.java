@@ -1,8 +1,5 @@
 package exiledsector.items.modifier;
 
-import exiledsector.modifiers.Modifier;
-import exiledsector.modifiers.ModifierLine;
-import exiledsector.modifiers.ModifierSlot;
 import org.junit.jupiter.api.Test;
 
 import java.util.EnumMap;

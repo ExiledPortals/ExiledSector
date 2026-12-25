@@ -2,10 +2,6 @@ package exiledsector.items.modifier;
 
 import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemEffects;
-import exiledsector.modifiers.Modifier;
-import exiledsector.modifiers.ModifierLine;
-import exiledsector.modifiers.ModifierSlot;
-import exiledsector.modifiers.TierRange;
 import exiledsector.skills.tags.TagWeights;
 import exiledsector.skills.tags.ThemeTags;
 

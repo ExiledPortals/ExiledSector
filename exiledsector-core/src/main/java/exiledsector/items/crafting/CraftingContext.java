@@ -3,7 +3,7 @@ package exiledsector.items.crafting;
 import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemStore;
 import exiledsector.items.crafting.material.CraftingInhibitor;
-import exiledsector.modifiers.ModifierSlot;
+import exiledsector.items.modifier.ModifierSlot;
 import exiledsector.skills.tags.TagWeights;
 
 import java.util.Collection;

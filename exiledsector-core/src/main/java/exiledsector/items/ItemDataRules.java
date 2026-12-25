@@ -1,7 +1,7 @@
 package exiledsector.items;
 
 import exiledsector.items.modifier.ModifierScope;
-import exiledsector.modifiers.ModifierLine;
+import exiledsector.items.modifier.ModifierLine;
 import org.json.JSONException;
 import org.json.JSONObject;
 

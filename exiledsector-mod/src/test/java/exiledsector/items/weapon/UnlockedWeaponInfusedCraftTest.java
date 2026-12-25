@@ -10,7 +10,7 @@ import exiledsector.items.crafting.InfusedCraftCosts;
 import exiledsector.items.modifier.ItemModifiers;
 import exiledsector.items.modifier.RolledLine;
 import exiledsector.items.modifier.RolledModifier;
-import exiledsector.modifiers.Modifier;
+import exiledsector.items.modifier.Modifier;
 import exiledsector.skills.tags.ThemeTagsExtension;
 import exiledsector.testkit.TestGame;
 import exiledsector.testkit.TestWeaponSpec;

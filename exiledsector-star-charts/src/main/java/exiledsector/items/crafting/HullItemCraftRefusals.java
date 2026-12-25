@@ -4,7 +4,7 @@ import exiledsector.items.Item;
 import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemTypes;
 import exiledsector.items.UseVerdict;
-import exiledsector.modifiers.ModifierSlot;
+import exiledsector.items.modifier.ModifierSlot;
 
 import java.util.Set;
 import java.util.function.Predicate;

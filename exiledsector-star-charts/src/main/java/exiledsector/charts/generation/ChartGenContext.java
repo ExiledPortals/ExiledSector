@@ -16,10 +16,10 @@ import exiledsector.items.drop.ItemChances;
 import exiledsector.items.modifier.SlottedRoll;
 import exiledsector.items.starchart.StarChart;
 import exiledsector.loot.DropType;
-import exiledsector.modifiers.ModifierEffect;
-import exiledsector.modifiers.ModifierEffects;
-import exiledsector.modifiers.ModifierSlot;
-import exiledsector.modifiers.ScaleContext;
+import exiledsector.items.modifier.ModifierEffect;
+import exiledsector.items.modifier.ModifierEffects;
+import exiledsector.items.modifier.ModifierSlot;
+import exiledsector.items.modifier.ScaleContext;
 import exiledsector.skills.skilleffect.SkillEffect;
 import org.apache.log4j.Logger;
 

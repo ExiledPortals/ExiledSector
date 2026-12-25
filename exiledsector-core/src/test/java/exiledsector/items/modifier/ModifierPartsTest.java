@@ -4,7 +4,6 @@ import exiledsector.items.HullItemRows;
 import exiledsector.items.ItemDefinitions;
 import exiledsector.items.HullItemType;
 import exiledsector.items.TestItemDefinition;
-import exiledsector.modifiers.Modifier;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.junit.jupiter.api.BeforeEach;

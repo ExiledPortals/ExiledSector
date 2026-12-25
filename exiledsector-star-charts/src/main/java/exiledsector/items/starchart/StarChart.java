@@ -22,9 +22,9 @@ import exiledsector.items.modifier.ItemModifiers;
 import exiledsector.items.modifier.ModifierScope;
 import exiledsector.items.modifier.RolledLine;
 import exiledsector.items.modifier.RolledModifier;
-import exiledsector.modifiers.Modifier;
-import exiledsector.modifiers.ModifierEffects;
-import exiledsector.modifiers.ModifierLine;
+import exiledsector.items.modifier.Modifier;
+import exiledsector.items.modifier.ModifierEffects;
+import exiledsector.items.modifier.ModifierLine;
 
 import java.util.ArrayList;
 import java.util.Collections;

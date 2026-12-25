@@ -7,8 +7,6 @@ import exiledsector.data.CsvTable;
 import exiledsector.items.Item;
 import exiledsector.items.ItemData;
 import exiledsector.items.ItemDefinition;
-import exiledsector.modifiers.Modifier;
-import exiledsector.modifiers.ModifierLine;
 import org.apache.log4j.Logger;
 import org.json.JSONArray;
 import org.json.JSONException;

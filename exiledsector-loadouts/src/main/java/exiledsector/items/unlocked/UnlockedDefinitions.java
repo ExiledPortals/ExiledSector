@@ -10,7 +10,7 @@ import exiledsector.items.drop.UniqueSource;
 import exiledsector.items.modifier.ItemRarity;
 import exiledsector.items.modifier.ModifierScope;
 import exiledsector.items.modifier.PoolEntry;
-import exiledsector.modifiers.ModifierSlot;
+import exiledsector.items.modifier.ModifierSlot;
 import org.apache.log4j.Logger;
 import org.json.JSONArray;
 import org.json.JSONException;

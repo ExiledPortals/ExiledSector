@@ -1,7 +1,7 @@
 package exiledsector.items;
 
 import exiledsector.items.modifier.RolledLine;
-import exiledsector.modifiers.ModifierLine;
+import exiledsector.items.modifier.ModifierLine;
 import org.junit.jupiter.api.Test;
 
 import java.util.regex.Pattern;

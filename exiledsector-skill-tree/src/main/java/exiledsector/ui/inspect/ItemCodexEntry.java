@@ -20,7 +20,7 @@ import exiledsector.items.subroutine.SubroutineRadius;
 import exiledsector.items.doctrine.DoctrineArchiveDefinition;
 import exiledsector.items.doctrine.DoctrineArchives;
 import exiledsector.items.doctrine.DoctrineText;
-import exiledsector.modifiers.Modifier;
+import exiledsector.items.modifier.Modifier;
 import exiledsector.skills.DescriptionLine;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTree;

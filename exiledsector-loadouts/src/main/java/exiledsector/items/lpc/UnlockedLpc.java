@@ -9,7 +9,7 @@ import exiledsector.items.ItemType;
 import exiledsector.items.modifier.RolledModifier;
 import exiledsector.items.unlocked.UnlockedCatalogue;
 import exiledsector.items.unlocked.UnlockedItem;
-import exiledsector.modifiers.ScaleContext;
+import exiledsector.items.modifier.ScaleContext;
 
 import java.util.List;
 

@@ -12,8 +12,6 @@ import exiledsector.items.hull.SectionItem;
 import exiledsector.items.subroutine.SubroutineDefinitions;
 import exiledsector.skills.SkillTypeEffect;
 import exiledsector.skills.skilleffect.EffectAliases;
-import exiledsector.modifiers.ModifierCategory;
-import exiledsector.modifiers.ModifierSlot;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.junit.jupiter.api.BeforeEach;

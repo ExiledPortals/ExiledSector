@@ -3,8 +3,6 @@ package exiledsector.items.modifier;
 import exiledsector.ModCsv;
 import exiledsector.data.CsvRows;
 import exiledsector.data.CsvTable;
-import exiledsector.modifiers.Modifier;
-import exiledsector.modifiers.ModifierLine;
 import org.apache.log4j.Logger;
 import org.json.JSONArray;
 import org.json.JSONException;

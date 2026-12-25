@@ -4,7 +4,7 @@ import exiledsector.charts.anomaly.DenseNebula;
 import exiledsector.data.EnumKeys;
 import exiledsector.i18n.StyledText;
 import exiledsector.i18n.Translation;
-import exiledsector.modifiers.ModifierEffect;
+import exiledsector.items.modifier.ModifierEffect;
 
 public enum AtlasModifier implements ModifierEffect {
 

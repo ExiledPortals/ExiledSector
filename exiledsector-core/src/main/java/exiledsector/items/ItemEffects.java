@@ -1,8 +1,8 @@
 package exiledsector.items;
 
-import exiledsector.modifiers.ModifierEffect;
+import exiledsector.items.modifier.ModifierEffect;
 import exiledsector.skills.skilleffect.SkillEffect;
-import exiledsector.modifiers.ModifierEffects;
+import exiledsector.items.modifier.ModifierEffects;
 
 import java.util.ArrayList;
 import java.util.Collection;

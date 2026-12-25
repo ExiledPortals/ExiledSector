@@ -8,11 +8,11 @@ import exiledsector.items.modifier.CrossTypeModifiers;
 import exiledsector.items.modifier.PoolEntry;
 import exiledsector.items.modifier.RolledLine;
 import exiledsector.items.modifier.RolledModifier;
-import exiledsector.modifiers.Modifier;
-import exiledsector.modifiers.ModifierEffect;
-import exiledsector.modifiers.ModifierLine;
-import exiledsector.modifiers.ModifierSlot;
-import exiledsector.modifiers.ScaleContext;
+import exiledsector.items.modifier.Modifier;
+import exiledsector.items.modifier.ModifierEffect;
+import exiledsector.items.modifier.ModifierLine;
+import exiledsector.items.modifier.ModifierSlot;
+import exiledsector.items.modifier.ScaleContext;
 import exiledsector.skills.tags.TagWeights;
 
 import java.util.ArrayList;

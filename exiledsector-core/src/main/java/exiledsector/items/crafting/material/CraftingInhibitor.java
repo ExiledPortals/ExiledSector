@@ -4,7 +4,7 @@ import exiledsector.data.EnumKeys;
 import exiledsector.items.Item;
 import exiledsector.items.crafting.ItemCraftingCosts;
 import exiledsector.items.modifier.RolledModifier;
-import exiledsector.modifiers.ModifierSlot;
+import exiledsector.items.modifier.ModifierSlot;
 import exiledsector.skills.tags.TagWeights;
 
 import java.awt.Color;

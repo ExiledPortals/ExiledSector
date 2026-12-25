@@ -28,7 +28,7 @@ import exiledsector.items.modifier.ItemRarity;
 import exiledsector.items.modifier.PoolEntry;
 import exiledsector.items.modifier.RolledModifier;
 import exiledsector.loot.DropType;
-import exiledsector.modifiers.ModifierSlot;
+import exiledsector.items.modifier.ModifierSlot;
 import exiledsector.skills.skilleffect.special.SpecialSkillEffect;
 import exiledsector.items.TestItems;
 import exiledsector.testkit.TestGame;

@@ -14,8 +14,8 @@ import exiledsector.items.modifier.ItemModifiers;
 import exiledsector.items.modifier.ModifierExclusivity;
 import exiledsector.items.modifier.PoolEntry;
 import exiledsector.items.modifier.RolledModifier;
-import exiledsector.modifiers.Modifier;
-import exiledsector.modifiers.ModifierSlot;
+import exiledsector.items.modifier.Modifier;
+import exiledsector.items.modifier.ModifierSlot;
 import exiledsector.skills.tags.TagWeights;
 
 import java.util.ArrayList;
