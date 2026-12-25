@@ -11,6 +11,7 @@ import com.fs.starfarer.api.campaign.SectorEntityToken;
 import exiledsector.PlayerFleet;
 import exiledsector.charts.ChartIds;
 import exiledsector.charts.anomaly.ChartAnomalies;
+import exiledsector.charts.anomaly.stormfront.StormFront;
 import exiledsector.charts.phasing.PhaseGateDialog;
 import exiledsector.charts.phasing.PhasePull;
 import exiledsector.charts.run.cleanup.ChartDefenderTallies;
@@ -47,6 +48,7 @@ public class ChartCampaignPlugin extends BaseCampaignPlugin {
 
     @Override
     public PluginPick<BattleCreationPlugin> pickBattleCreationPlugin(SectorEntityToken opponent) {
+        StormFront.reinforceBattleOf(opponent);
         BattleCreationPlugin anomalyBattle = ChartAnomalies.battleFor(opponent);
         return anomalyBattle == null ? null : new PluginPick<>(anomalyBattle, CampaignPlugin.PickPriority.MOD_SPECIFIC);
     }

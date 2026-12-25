@@ -1,5 +1,6 @@
 package exiledsector.charts.anomaly.stormfront;
 
+import com.fs.starfarer.api.campaign.BattleAPI;
 import com.fs.starfarer.api.campaign.CampaignClockAPI;
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.campaign.CampaignTerrainAPI;
@@ -62,6 +63,7 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -388,6 +390,33 @@ class StormFrontTest {
 
         assertEquals(List.of(FRIGATE_VARIANT), joinedVariants);
         assertTrue(engaged.hasTag(RedactedFront.JOINED_TAG));
+    }
+
+    @Test
+    void enemyFleetsPulledIntoTheBattleDrawTheRedactedFrigatesTooBeforeTheFightIsBuilt() {
+        CampaignFleetAPI engaged = fleetFightingInTheFront();
+        StormFront.INSTANCE.dialogFor(AnomalyRun.in(system), engaged);
+        CampaignFleetAPI pulledIn = TestFleet.fleet().build();
+        when(pulledIn.getId()).thenReturn("pulledIn");
+        when(pulledIn.getContainingLocation()).thenReturn(system);
+        when(pulledIn.isHostileTo(game.playerFleet())).thenReturn(true);
+        List<String> pulledInVariants = new ArrayList<>();
+        when(pulledIn.getFleetData().addFleetMember(anyString())).thenAnswer(call -> {
+            pulledInVariants.add(call.getArgument(0));
+            return null;
+        });
+        BattleAPI battle = mock(BattleAPI.class);
+        when(battle.isPlayerInvolved()).thenReturn(true);
+        when(battle.getNonPlayerSide()).thenReturn(List.of(engaged, pulledIn));
+        CampaignFleetAPI combinedEnemy = TestFleet.fleet().build();
+        when(combinedEnemy.getBattle()).thenReturn(battle);
+
+        StormFront.reinforceBattleOf(combinedEnemy);
+        StormFront.reinforceBattleOf(combinedEnemy);
+
+        assertEquals(List.of(FRIGATE_VARIANT), joinedVariants);
+        assertEquals(List.of(FRIGATE_VARIANT), pulledInVariants);
+        verify(battle, times(1)).genCombined(true);
     }
 
     @Test

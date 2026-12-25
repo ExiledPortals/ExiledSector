@@ -1,12 +1,14 @@
 package exiledsector.charts.anomaly.stormfront;
 
 import com.fs.starfarer.api.Global;
+import com.fs.starfarer.api.campaign.BattleAPI;
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.campaign.InteractionDialogPlugin;
 import com.fs.starfarer.api.campaign.LocationAPI;
 import com.fs.starfarer.api.campaign.PlanetAPI;
 import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.campaign.SectorEntityToken;
+import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import exiledsector.charts.ChartIds;
 import exiledsector.charts.effect.ChartModifier;
 import exiledsector.charts.anomaly.AnomalyContentSite;
@@ -99,22 +101,37 @@ public final class StormFront implements ContentPlacer, RunParticipant, LootShap
         return null;
     }
 
-    public static void reinforce(CampaignFleetAPI engagedFleet) {
-        reinforceAt(engagedFleet == null ? null : engagedFleet.getContainingLocation(), engagedFleet);
+    public static boolean reinforce(CampaignFleetAPI engagedFleet) {
+        return reinforceAt(engagedFleet == null ? null : engagedFleet.getContainingLocation(), engagedFleet);
     }
 
-    public static void reinforceAt(LocationAPI fightLocation, CampaignFleetAPI engagedFleet) {
+    public static boolean reinforceAt(LocationAPI fightLocation, CampaignFleetAPI engagedFleet) {
         AnomalyRun run = fightLocation == null || engagedFleet == null ? null : AnomalyRun.in(fightLocation);
-        if (run != null) {
-            reinforce(run, engagedFleet, fightLocation);
+        return run != null && reinforce(run, engagedFleet, fightLocation);
+    }
+
+    public static void reinforceBattleOf(SectorEntityToken opponent) {
+        BattleAPI battle = opponent instanceof CampaignFleetAPI opponentFleet ? opponentFleet.getBattle() : null;
+        if (battle == null || !battle.isPlayerInvolved() || battle.getNonPlayerSide() == null) {
+            return;
+        }
+        boolean joined = false;
+        for (CampaignFleetAPI fleet : battle.getNonPlayerSide()) {
+            joined |= reinforce(fleet);
+        }
+        if (joined) {
+            battle.genCombined(!battle.isStationInvolved() || hasStation(battle.getPlayerCombined()) || hasStation(battle.getNonPlayerCombined()));
         }
     }
 
-    private static void reinforce(AnomalyRun run, CampaignFleetAPI engagedFleet, LocationAPI fightLocation) {
+    private static boolean hasStation(CampaignFleetAPI combinedFleet) {
+        return combinedFleet != null && combinedFleet.getFleetData().getMembersListCopy().stream().anyMatch(FleetMemberAPI::isStation);
+    }
+
+    private static boolean reinforce(AnomalyRun run, CampaignFleetAPI engagedFleet, LocationAPI fightLocation) {
         StormFrontTerrainPlugin front = StormBattles.playerFront();
-        if (front != null && run.runId() != null && run.runId().equals(front.runId()) && !DormantFleets.isDormant(engagedFleet)) {
-            RedactedFront.reinforce(run, engagedFleet, fightLocation);
-        }
+        return front != null && run.runId() != null && run.runId().equals(front.runId()) && !DormantFleets.isDormant(engagedFleet)
+                && RedactedFront.reinforce(run, engagedFleet, fightLocation);
     }
 
     @Override

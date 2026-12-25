@@ -36,20 +36,20 @@ final class RedactedFront {
     private RedactedFront() {
     }
 
-    static void reinforce(AnomalyRun run, CampaignFleetAPI fleet, LocationAPI fightLocation) {
+    static boolean reinforce(AnomalyRun run, CampaignFleetAPI fleet, LocationAPI fightLocation) {
         StormTuning tuning = StormTuning.of(run.run());
         CampaignFleetAPI playerFleet = PlayerFleet.orNull();
         if (tuning.redactedFrigatesMost() <= 0 || fleet == null || playerFleet == null || fleet == playerFleet || fleet.getFleetData() == null
                 || !fleet.isHostileTo(playerFleet) || fightLocation != run.system()) {
-            return;
+            return false;
         }
         MemoryAPI memory = fleet.getMemoryWithoutUpdate();
         if (fleet.hasTag(JOINED_TAG) || (memory != null && memory.getBoolean(JOINED_MEMORY_KEY))) {
-            return;
+            return false;
         }
         List<String> frigates = frigateVariants(Global.getSector().getFaction(FACTION_ID), Global.getSettings());
         if (frigates.isEmpty()) {
-            return;
+            return false;
         }
         fleet.addTag(JOINED_TAG);
         fleet.inflateIfNeeded();
@@ -71,6 +71,7 @@ final class RedactedFront {
         fleet.getFleetData().sort();
         fleet.getFleetData().setSyncNeeded();
         fleet.getFleetData().syncIfNeeded();
+        return joining > 0;
     }
 
     static int joiningCount(int fewest, int most, Random random) {
