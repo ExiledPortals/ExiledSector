@@ -8,6 +8,7 @@ import com.fs.starfarer.api.ui.PositionAPI;
 import com.fs.starfarer.api.ui.TooltipMakerAPI;
 import com.fs.starfarer.api.ui.UIComponentAPI;
 import com.fs.starfarer.api.util.Misc;
+import exiledsector.i18n.I18n;
 import exiledsector.i18n.StyledText;
 import exiledsector.i18n.Translation;
 import exiledsector.items.Item;
@@ -186,12 +187,15 @@ public final class ItemStoragePanel extends HoloPanel {
 
     private static String settleMaterials() {
         CraftingMaterials materials = playerMaterials();
-        int movedCount = materials.settle();
+        return materialsNotice(materials.settle(), materials.isStoring());
+    }
+
+    static String materialsNotice(int movedCount, boolean storing) {
         if (movedCount <= 0) {
             return null;
         }
-        String key = materials.isStoring() ? "ui.socketStorage.materialsStored" : "ui.socketStorage.materialsReturned";
-        return Translation.msg(key).count(movedCount).arg("count", movedCount).text();
+        String key = storing ? "ui.socketStorage.materialsStored" : "ui.socketStorage.materialsReturned";
+        return I18n.forGameText(() -> Translation.msg(key).count(movedCount).arg("count", movedCount).text());
     }
 
     @Override

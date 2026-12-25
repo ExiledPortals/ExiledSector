@@ -4,6 +4,7 @@ import com.fs.starfarer.api.ui.Alignment;
 import com.fs.starfarer.api.ui.LabelAPI;
 import com.fs.starfarer.api.ui.TooltipMakerAPI;
 import com.fs.starfarer.api.util.Misc;
+import exiledsector.i18n.I18n;
 import exiledsector.i18n.StyledText;
 import exiledsector.i18n.Translation;
 import exiledsector.items.Item;
@@ -25,6 +26,11 @@ final class CraftingBenchDetails {
 
     static void write(TooltipMakerAPI element, Item loadedItem, BenchModeSupport support, boolean showsFlavour, boolean showsRollRanges,
                       float detailsWidth) {
+        I18n.forGameText(() -> writeDetails(element, loadedItem, support, showsFlavour, showsRollRanges, detailsWidth));
+    }
+
+    private static void writeDetails(TooltipMakerAPI element, Item loadedItem, BenchModeSupport support, boolean showsFlavour, boolean showsRollRanges,
+                                     float detailsWidth) {
         TooltipTextSize.applyBodyFont(element);
         if (loadedItem == null) {
             centred(VanillaText.plainPara(element, Translation.text(support.emptyKey()), 0f, Misc.getGrayColor()));
