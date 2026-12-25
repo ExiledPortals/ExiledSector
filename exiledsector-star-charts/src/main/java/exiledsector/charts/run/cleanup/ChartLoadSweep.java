@@ -114,6 +114,8 @@ public final class ChartLoadSweep {
                 case PURGE -> {
                     LOG.info(ExiledSector.LOG_PREFIX + "Purging Star Chart system " + system.getOptionalUniqueId() + " with no live run");
                     if (run != null && run.runId().equals(runId)) {
+                        Guarded.run(ChartLoadSweep::stepFailed, "credit a boss or twin boss that fell before the run closed",
+                                () -> ChartObjectives.reconcileBeforeClosing(sector, run));
                         ChartRunCloser.close(sector, run);
                     } else {
                         ChartRunCloser.close(sector, runId, system);

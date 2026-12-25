@@ -14,6 +14,7 @@ import exiledsector.charts.generation.ChartGenContext;
 import exiledsector.charts.generation.ChartSystemFactory;
 import exiledsector.charts.layout.ChartLayoutRequest;
 import exiledsector.charts.objective.ChartObjectiveIntel;
+import exiledsector.charts.objective.ChartObjectives;
 import exiledsector.charts.phasing.ChartPlanetTraits;
 import exiledsector.charts.run.cleanup.ChartRunCloser;
 import exiledsector.charts.tree.AtlasTree;
@@ -93,6 +94,7 @@ public final class ChartRunActions {
         ChartRun previous = ChartRuns.currentOrNull();
         if (previous != null) {
             LOG.info(ExiledSector.LOG_PREFIX + "Closing Star Chart run " + previous.runId() + " to open another from the atlas");
+            ChartObjectives.reconcileBeforeClosingOutsideBattle(sector, previous);
             previous.beginClosing();
             ChartRunCloser.close(sector, previous);
             if (ChartRuns.hasRun() || !AtlasOpening.check(generator, state, cell, chart).allowsOpening()) {

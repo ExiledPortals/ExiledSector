@@ -2,6 +2,8 @@ package exiledsector.charts.run;
 
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.campaign.CustomCampaignEntityAPI;
+import com.fs.starfarer.api.campaign.FleetDataAPI;
+import com.fs.starfarer.api.campaign.InteractionDialogAPI;
 import com.fs.starfarer.api.campaign.LocationAPI;
 import com.fs.starfarer.api.campaign.PlanetAPI;
 import com.fs.starfarer.api.campaign.SectorAPI;
@@ -16,6 +18,8 @@ import exiledsector.charts.atlas.AtlasGenerator;
 import exiledsector.charts.atlas.AtlasRuntime;
 import exiledsector.charts.atlas.AtlasState;
 import exiledsector.charts.atlas.TestAtlasData;
+import exiledsector.charts.content.ChartBossType;
+import exiledsector.charts.content.ChartContent;
 import exiledsector.charts.content.FakeChartContentEngine;
 import exiledsector.charts.layout.ChartLayoutGenerator;
 import exiledsector.charts.layout.ChartLayoutRequest;
@@ -35,6 +39,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
 import org.lwjgl.util.vector.Vector2f;
 
+import java.util.List;
 import java.util.Random;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -152,6 +157,31 @@ class ChartOpenFromChartTest {
         assertEquals(ChartRunActions.OpenResult.OPENED, ChartRunActions.openFromAtlas(sector, 1, new Random(1), store, secondChart, cell));
         assertEquals(1, materials.count(stormTerminus.itemId()));
     }
+    @Test
+    void openingFromTheAtlasCreditsTheOpenRunsBossThatFellBeforeTheFleetWipeWhileTheAtlasDialogIsOpen() throws Exception {
+        TestAtlasData.loadShippedInto(game.settings());
+        ChartTables.loadAnomalies();
+        AtlasGenerator generator = AtlasRuntime.generator(sector);
+        AtlasCell cell = generator.lanes(AtlasCell.ORIGIN).stream().filter(lane -> generator.specialAt(lane) == null).findFirst().orElseThrow();
+        ChartRun previous = new ChartRun("previous", ChartIds.HYPERSPACE_LOCATION_ID, 0f, 0f, 1);
+        previous.recordContent(new ChartContent(7, "hegemony", "boss", ChartBossType.FLEET, 4, 6, List.of(), "flagship"));
+        ChartRuns.store(previous);
+        CampaignFleetAPI bossFleet = mock(CampaignFleetAPI.class);
+        when(bossFleet.getId()).thenReturn("boss");
+        FleetDataAPI escortsLeft = mock(FleetDataAPI.class);
+        when(escortsLeft.getMembersListCopy()).thenReturn(List.of());
+        when(bossFleet.getFleetData()).thenReturn(escortsLeft);
+        StarSystemAPI previousSystem = mock(StarSystemAPI.class);
+        when(previousSystem.getFleets()).thenReturn(List.of(bossFleet));
+        when(sector.getStarSystem(ChartIds.systemId("previous"))).thenReturn(previousSystem);
+        InteractionDialogAPI atlasDialog = mock(InteractionDialogAPI.class);
+        when(game.campaignUI().getCurrentInteractionDialog()).thenReturn(atlasDialog);
+
+        assertEquals(ChartRunActions.OpenResult.OPENED, ChartRunActions.openFromAtlas(sector, 1, new Random(1), store, secondChart, cell));
+
+        assertTrue(previous.isObjectiveComplete());
+    }
+
     @Test
     void onlyAChartThatIsReallyInTheChartStoreCanBeOpened() {
         Item looseChart = ItemData.rolled(ItemDefinitions.get("star_chart"), 33L, ItemRoll.atTier(2)).preview();

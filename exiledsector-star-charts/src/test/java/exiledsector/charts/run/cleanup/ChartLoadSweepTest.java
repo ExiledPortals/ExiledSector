@@ -3,6 +3,7 @@ package exiledsector.charts.run.cleanup;
 import com.fs.starfarer.api.EveryFrameScript;
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.campaign.CustomCampaignEntityAPI;
+import com.fs.starfarer.api.campaign.FleetDataAPI;
 import com.fs.starfarer.api.campaign.IntelDataAPI;
 import com.fs.starfarer.api.campaign.LocationAPI;
 import com.fs.starfarer.api.campaign.SectorAPI;
@@ -10,6 +11,8 @@ import com.fs.starfarer.api.campaign.SectorEntityToken;
 import com.fs.starfarer.api.campaign.StarSystemAPI;
 import com.fs.starfarer.api.campaign.comm.IntelManagerAPI;
 import exiledsector.charts.ChartIds;
+import exiledsector.charts.content.ChartBossType;
+import exiledsector.charts.content.ChartContent;
 import exiledsector.charts.run.ChartRun;
 import exiledsector.charts.run.ChartRunBound;
 import exiledsector.charts.run.ChartRunState;
@@ -31,6 +34,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
@@ -153,6 +157,24 @@ class ChartLoadSweepTest {
         ChartLoadSweep.sweep(sector);
 
         verify(sector).removeStarSystemNextFrame(system);
+        assertNull(ChartRuns.currentOrNull());
+    }
+
+    @Test
+    void aClosingRunCreditsABossThatFellBeforeTheFleetWipeBeforeItIsFinishedOnLoad() {
+        ChartRun run = runInState(ChartRunState.CLOSING);
+        run.recordContent(new ChartContent(7, "hegemony", "boss", ChartBossType.FLEET, 4, 6, List.of(), "flagship"));
+        ChartRuns.store(run);
+        CampaignFleetAPI bossFleet = mock(CampaignFleetAPI.class);
+        when(bossFleet.getId()).thenReturn("boss");
+        FleetDataAPI escortsLeft = mock(FleetDataAPI.class);
+        when(escortsLeft.getMembersListCopy()).thenReturn(List.of());
+        when(bossFleet.getFleetData()).thenReturn(escortsLeft);
+        when(system.getFleets()).thenReturn(List.of(bossFleet));
+
+        ChartLoadSweep.sweep(sector);
+
+        assertTrue(run.isObjectiveComplete());
         assertNull(ChartRuns.currentOrNull());
     }
 

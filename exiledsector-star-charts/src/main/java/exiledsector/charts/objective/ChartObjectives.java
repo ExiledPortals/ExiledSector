@@ -92,7 +92,11 @@ public final class ChartObjectives {
     }
 
     public static boolean reconcileBeforeClosing(SectorAPI sector, ChartRun run) {
-        StarSystemAPI system = run == null || CurrentDialog.isOpen(sector) ? null : run.system(sector);
+        return !CurrentDialog.isOpen(sector) && reconcileBeforeClosingOutsideBattle(sector, run);
+    }
+
+    public static boolean reconcileBeforeClosingOutsideBattle(SectorAPI sector, ChartRun run) {
+        StarSystemAPI system = run == null ? null : run.system(sector);
         if (system == null) {
             return false;
         }
