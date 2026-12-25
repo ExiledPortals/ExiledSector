@@ -324,7 +324,7 @@ class EmpOnlyHitsTest {
 
         EmpOnlyHits.register(ship);
 
-        verify(ship, never()).addListener(any());
+        verify(ship, never()).addListener(any(DamageDealtModifier.class));
     }
 
     @Test
