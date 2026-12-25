@@ -20,6 +20,7 @@ import exiledsector.skills.StartingRoots;
 import exiledsector.skills.TestTrees;
 import exiledsector.testkit.TestGame;
 import exiledsector.testkit.TestMember;
+import lunalib.lunaRefit.BaseRefitButton;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
@@ -27,8 +28,11 @@ import org.junit.jupiter.api.extension.RegisterExtension;
 import java.util.List;
 import java.util.Map;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -42,6 +46,7 @@ class SocketEditLogisticsTest {
 
     private SkillNode root;
     private SkillNode socket;
+    private FleetMemberAPI member;
     private ShipSkillData shipData;
     private NodeAllocator allocator;
 
@@ -65,7 +70,7 @@ class SocketEditLogisticsTest {
                 return 0;
             }
         });
-        FleetMemberAPI member = TestMember.member("ship-1").hullSize(HullSize.CRUISER).build();
+        member = TestMember.member("ship-1").hullSize(HullSize.CRUISER).build();
         shipData = ShipSkillDataManager.get(member.getId());
         StartingRoots.choose(shipData, root);
         ShipTrees.allocate(shipData, path, 1);
@@ -93,6 +98,16 @@ class SocketEditLogisticsTest {
     void awayFromASpaceportEmptyingOrSwappingASocketCannotReleaseAGrantedLogisticsNode() {
         assertNotNull(allocator.socketEditLogisticsRefusal(planned -> planned.unsocketItem(socket.getId())));
         assertNotNull(allocator.socketEditLogisticsRefusal(planned -> planned.socketItem(socket.getId(), ARMOR_CACHE)));
+    }
+
+    @Test
+    void emptyingTheSocketAwayFromASpaceportKeepsItsItemAndTheLogisticsNode() {
+        game.settings();
+        TreeAllocationSession treeSession = new TreeAllocationSession(member, member.getVariant(), mock(BaseRefitButton.class), mock(NodeSearch.class));
+
+        assertFalse(treeSession.sockets().emptySocket(socket));
+        assertEquals(CARGO_CACHE, shipData.getSocketedItem(socket.getId()));
+        assertTrue(shipData.isAllocated("cargo_notable_1"));
     }
 
     @Test
