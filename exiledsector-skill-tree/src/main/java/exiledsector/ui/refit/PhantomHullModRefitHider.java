@@ -41,7 +41,7 @@ public class PhantomHullModRefitHider implements CharacterStatsRefreshListener {
     }
 
     public static void requestRefresh() {
-        if ((GUARD.failed() && !RefitButtonColumn.working()) || Global.getCurrentState() != GameState.CAMPAIGN) return;
+        if ((GUARD.failed() && !RefitButtonColumn.attachable()) || Global.getCurrentState() != GameState.CAMPAIGN) return;
         SectorAPI sector = Global.getSector();
         if (sector == null || pendingHide != null && !pendingHide.done && sector.hasTransientScript(HideOnce.class)) return;
         pendingHide = new HideOnce();

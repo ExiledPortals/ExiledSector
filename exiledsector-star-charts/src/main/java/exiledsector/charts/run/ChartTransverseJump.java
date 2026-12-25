@@ -57,6 +57,7 @@ public final class ChartTransverseJump {
         AbilityPlugin current = fleet == null ? null : fleet.getAbility(Abilities.TRANSVERSE_JUMP);
         if (current instanceof ChartTransverseJumpAbility chartJump) {
             setAsideForSave = chartJump;
+            chartJump.takePingOutOfSector();
             swap(fleet, current, new FractureJumpAbility());
         }
     }
@@ -68,6 +69,7 @@ public final class ChartTransverseJump {
         AbilityPlugin standIn = fleet == null ? null : fleet.getAbility(Abilities.TRANSVERSE_JUMP);
         if (standIn != null && standIn.getClass() == FractureJumpAbility.class) {
             replace(fleet, standIn, chartJump);
+            chartJump.putPingBackInSector();
         }
     }
 

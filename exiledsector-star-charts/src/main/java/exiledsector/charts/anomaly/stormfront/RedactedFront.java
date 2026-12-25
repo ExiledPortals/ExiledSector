@@ -13,6 +13,7 @@ import com.fs.starfarer.api.impl.campaign.ids.Factions;
 import com.fs.starfarer.api.impl.campaign.ids.ShipRoles;
 import exiledsector.PlayerFleet;
 import exiledsector.Seeds;
+import exiledsector.charts.ChartIds;
 import exiledsector.charts.anomaly.AnomalyRun;
 import exiledsector.charts.anomaly.debris.DormantFleets;
 import exiledsector.fleet.FleetFactions;
@@ -28,6 +29,7 @@ final class RedactedFront {
 
     static final String FACTION_ID = Factions.REMNANTS;
     static final String JOINED_MEMORY_KEY = "$exiledSector_stormRedactedFrigatesJoined";
+    static final String JOINED_TAG = ChartIds.PREFIX + "storm_redacted_frigates_joined";
     static final String SEED_PREFIX = "exiledSector_stormRedactedFrigates_";
 
     private RedactedFront() {
@@ -41,14 +43,14 @@ final class RedactedFront {
             return;
         }
         MemoryAPI memory = fleet.getMemoryWithoutUpdate();
-        if (memory == null || memory.getBoolean(JOINED_MEMORY_KEY)) {
+        if (fleet.hasTag(JOINED_TAG) || (memory != null && memory.getBoolean(JOINED_MEMORY_KEY))) {
             return;
         }
         List<String> frigates = frigateVariants(Global.getSector().getFaction(FACTION_ID), Global.getSettings());
         if (frigates.isEmpty()) {
             return;
         }
-        memory.set(JOINED_MEMORY_KEY, true);
+        fleet.addTag(JOINED_TAG);
         fleet.inflateIfNeeded();
         Random random = Seeds.random(SEED_PREFIX + run.runId() + "_" + fleet.getId());
         int joining = joiningCount(tuning.redactedFrigatesFewest(), tuning.redactedFrigatesMost(), random);

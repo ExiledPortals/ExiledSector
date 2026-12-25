@@ -326,7 +326,7 @@ class PhantomHullModRefitHiderTest {
 
         PhantomHullModRefitHider.requestRefresh();
 
-        assertTrue(RefitButtonColumn.working());
+        assertTrue(RefitButtonColumn.attachable());
         assertEquals(1, refitMods().list.items.size());
         verify(sector).addTransientScript(any());
     }

@@ -37,7 +37,7 @@ public final class ChartDefenderTallies implements SalvageDefenderModificationPl
 
     @Override
     public int getHandlingPriority(Object params) {
-        return params instanceof SDMParams sdmParams && inChartSystem(sdmParams.entity) && delegate(sdmParams) != null
+        return params instanceof SDMParams sdmParams && inChartSystem(sdmParams.entity) && (delegate(sdmParams) != null || ChartRuns.liveOwning(sdmParams.entity) != null)
                 ? GenericPluginManagerAPI.HIGHEST : NOT_HANDLED;
     }
 
@@ -77,10 +77,23 @@ public final class ChartDefenderTallies implements SalvageDefenderModificationPl
         if (delegate != null) {
             delegate.modifyFleet(p, fleet, random, withOverride);
         }
-        ChartRun run = p == null || fleet == null ? null : ChartRuns.liveOwning(p.entity);
+        if (p != null && fleet != null) {
+            prepareDefenders(p.entity, fleet);
+        }
+    }
+
+    public static void prepareStoredDefenders(SectorEntityToken site) {
+        MemoryAPI siteMemory = site == null ? null : site.getMemoryWithoutUpdate();
+        if (siteMemory != null && siteMemory.get(ChartIds.VANILLA_DEFENDER_FLEET_MEMORY_KEY) instanceof CampaignFleetAPI storedDefenders && !storedDefenders.isEmpty()) {
+            prepareDefenders(site, storedDefenders);
+        }
+    }
+
+    private static void prepareDefenders(SectorEntityToken site, CampaignFleetAPI defenders) {
+        ChartRun run = ChartRuns.liveOwning(site);
         if (run != null) {
-            ChartAnomalyFleets.prepare(fleet, run.runId(), run.tier(), seedOf(p.entity), false, ChartRunEffects.contextOf(run));
-            StormFront.reinforceAt(p.entity.getContainingLocation(), fleet);
+            ChartAnomalyFleets.prepare(defenders, run.runId(), run.tier(), seedOf(site), false, ChartRunEffects.contextOf(run));
+            StormFront.reinforceAt(site.getContainingLocation(), defenders);
         }
     }
 

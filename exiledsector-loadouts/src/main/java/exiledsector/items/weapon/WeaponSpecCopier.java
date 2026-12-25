@@ -44,21 +44,24 @@ final class WeaponSpecCopier {
 
     private static void copyDescription(String baseId, String copyId) {
         SettingsAPI settings = Global.getSettings();
-        if (!(settings.getSpec(Description.class, OwnDescriptions.key(baseId, Description.Type.WEAPON), true) instanceof Description baseDescription)) {
-            return;
-        }
         String copyKey = OwnDescriptions.key(copyId, Description.Type.WEAPON);
         Description copiedDescription = settings.getSpec(Description.class, copyKey, true) instanceof Description earlierCopy ? earlierCopy : null;
+        Description baseDescription = settings.getSpec(Description.class, OwnDescriptions.key(baseId, Description.Type.WEAPON), true) instanceof Description found
+                ? found : null;
+        if (baseDescription == null && copiedDescription == null) {
+            return;
+        }
+        Description descriptionSource = baseDescription == null ? new Description(copyId, Description.Type.WEAPON) : baseDescription;
         if (copiedDescription == null) {
             copiedDescription = new Description(copyId, Description.Type.WEAPON);
             settings.putSpec(Description.class, copyKey, copiedDescription);
         }
-        copiedDescription.setText1(baseDescription.getText1());
-        copiedDescription.setText2(baseDescription.getText2());
-        copiedDescription.setText3(baseDescription.getText3());
-        copiedDescription.setText4(baseDescription.getText4());
-        copiedDescription.setText5(baseDescription.getText5());
-        copiedDescription.setSourceMod(baseDescription.getSourceMod());
+        copiedDescription.setText1(descriptionSource.getText1());
+        copiedDescription.setText2(descriptionSource.getText2());
+        copiedDescription.setText3(descriptionSource.getText3());
+        copiedDescription.setText4(descriptionSource.getText4());
+        copiedDescription.setText5(descriptionSource.getText5());
+        copiedDescription.setSourceMod(descriptionSource.getSourceMod());
     }
 
     private static void writeId(WeaponSpecAPI copiedSpec, String baseId, String copyId) throws Throwable {

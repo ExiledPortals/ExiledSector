@@ -353,7 +353,7 @@ class StormFrontTest {
         StormFront.reinforce(engaged);
 
         assertEquals(List.of(FRIGATE_VARIANT), joinedVariants);
-        assertTrue(engaged.getMemoryWithoutUpdate().getBoolean(RedactedFront.JOINED_MEMORY_KEY));
+        assertTrue(engaged.hasTag(RedactedFront.JOINED_TAG));
     }
 
     @Test
@@ -385,6 +385,9 @@ class StormFrontTest {
 
         tallies.modifyFleet(params, defenders, new Random(1L), false);
         tallies.modifyFleet(params, defenders, new Random(1L), false);
+        site.getMemoryWithoutUpdate().set(ChartIds.VANILLA_DEFENDER_FLEET_MEMORY_KEY, defenders);
+        defenders.getMemoryWithoutUpdate().clear();
+        ChartDefenderTallies.prepareStoredDefenders(site);
 
         assertEquals(List.of(FRIGATE_VARIANT), joinedVariants);
     }

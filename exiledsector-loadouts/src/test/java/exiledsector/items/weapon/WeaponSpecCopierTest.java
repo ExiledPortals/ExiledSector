@@ -274,4 +274,15 @@ class WeaponSpecCopierTest {
 
         assertEquals("Base text.", ((Description) descriptionsByKey.get("exiledSector_weapon_abc_WEAPON")).getText1());
     }
+
+    @Test
+    void copyingAgainFromAWeaponWithoutADescriptionDropsAnEarlierUniqueText() throws Throwable {
+        WeaponSpecCopier.copy(spec("lightmortar", null, null), "exiledSector_weapon_abc");
+        OwnDescriptions.write("exiledSector_weapon_abc", Description.Type.WEAPON, "Unique text.");
+
+        WeaponSpecCopier.copy(spec("lightmortar", null, null), "exiledSector_weapon_abc");
+
+        Description copied = (Description) descriptionsByKey.get("exiledSector_weapon_abc_WEAPON");
+        assertEquals(new Description("exiledSector_weapon_abc", Description.Type.WEAPON).getText1(), copied.getText1());
+    }
 }

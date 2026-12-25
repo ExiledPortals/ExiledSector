@@ -1,5 +1,6 @@
 package exiledsector.charts.run;
 
+import com.fs.starfarer.api.EveryFrameScript;
 import com.fs.starfarer.api.SettingsAPI;
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.campaign.CargoAPI;
@@ -279,6 +280,28 @@ class ChartTransverseJumpTest {
         verify(playerFleet, times(2)).addScript(charging);
         verify(charging, never()).deactivate();
         ChartTransverseJump.putBackAfterSave();
+        assertSame(charging, abilities.get(Abilities.TRANSVERSE_JUMP));
+    }
+
+    @Test
+    void theChargesPingLeavesTheSectorForTheSaveAndComesBackWithTheJump() {
+        EveryFrameScript chargePing = mock(EveryFrameScript.class);
+        ChartTransverseJumpAbility charging = new ChartTransverseJumpAbility() {
+            {
+                ping = chargePing;
+            }
+        };
+        charging.init(Abilities.TRANSVERSE_JUMP, playerFleet);
+        abilities.put(Abilities.TRANSVERSE_JUMP, charging);
+
+        ChartTransverseJump.setAsideForSave(playerFleet);
+
+        verify(sector).removeScript(chargePing);
+        verify(sector, never()).addScript(chargePing);
+
+        ChartTransverseJump.putBackAfterSave();
+
+        verify(sector).addScript(chargePing);
         assertSame(charging, abilities.get(Abilities.TRANSVERSE_JUMP));
     }
 

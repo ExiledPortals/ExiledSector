@@ -292,7 +292,9 @@ public final class OfficerTurn {
         if (!loserBeatenByPlayer || state.officer(loser.recordId()).carried().isEmpty()) {
             dealFreshReward(loser.recordId());
         }
-        if (!loserBeatenByPlayer) {
+        if (loserBeatenByPlayer) {
+            beatenThisTurn.add(loser.recordId());
+        } else {
             boolean died = loseFight(loser.recordId(), loserWasLowestRank);
             losses.add(new OfficerLoss(loser.recordId(), LossKind.LOST_CHALLENGE, winner.recordId(), loser.commandCentre(), false, died));
         }
