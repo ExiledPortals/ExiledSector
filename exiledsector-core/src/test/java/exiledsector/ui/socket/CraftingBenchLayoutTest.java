@@ -15,24 +15,24 @@ class CraftingBenchLayoutTest {
         float lastAngle = -BenchScene.ORBIT_DROP_RADIANS;
         float spacing = (firstAngle - lastAngle) / (tileCount - 1);
 
-        assertEquals(firstAngle, CraftingBenchPanel.tileAngle(0, tileCount), 1e-6f);
+        assertEquals(firstAngle, CraftingBenchGeometry.tileAngle(0, tileCount), 1e-6f);
         for (int index = 1; index < tileCount; index++) {
-            assertEquals(spacing, CraftingBenchPanel.tileAngle(index - 1, tileCount) - CraftingBenchPanel.tileAngle(index, tileCount), 1e-5f);
+            assertEquals(spacing, CraftingBenchGeometry.tileAngle(index - 1, tileCount) - CraftingBenchGeometry.tileAngle(index, tileCount), 1e-5f);
         }
-        assertEquals(lastAngle, CraftingBenchPanel.tileAngle(tileCount - 1, tileCount), 1e-5f);
+        assertEquals(lastAngle, CraftingBenchGeometry.tileAngle(tileCount - 1, tileCount), 1e-5f);
     }
 
     @Test
     void aLoneTileSitsAboveTheSlot() {
-        assertEquals((float) (Math.PI / 2.0), CraftingBenchPanel.tileAngle(0, 1), 1e-6f);
+        assertEquals((float) (Math.PI / 2.0), CraftingBenchGeometry.tileAngle(0, 1), 1e-6f);
     }
 
     @Test
     void columnTilesCentreBesideTheSlotAndATallColumnStaysInsideTheBench() {
-        assertEquals(80f, CraftingBenchPanel.columnTileTop(0, 1, 100f, 40f, 10f, 300f));
-        assertEquals(55f, CraftingBenchPanel.columnTileTop(0, 2, 100f, 40f, 10f, 300f));
-        assertEquals(105f, CraftingBenchPanel.columnTileTop(1, 2, 100f, 40f, 10f, 300f));
-        assertEquals(0f, CraftingBenchPanel.columnTileTop(0, 5, 60f, 40f, 10f, 300f));
+        assertEquals(80f, CraftingBenchGeometry.columnTileTop(0, 1, 100f, 40f, 10f, 300f));
+        assertEquals(55f, CraftingBenchGeometry.columnTileTop(0, 2, 100f, 40f, 10f, 300f));
+        assertEquals(105f, CraftingBenchGeometry.columnTileTop(1, 2, 100f, 40f, 10f, 300f));
+        assertEquals(0f, CraftingBenchGeometry.columnTileTop(0, 5, 60f, 40f, 10f, 300f));
     }
 
     @Test

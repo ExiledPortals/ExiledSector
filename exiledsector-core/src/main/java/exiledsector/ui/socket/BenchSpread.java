@@ -72,7 +72,7 @@ record BenchSpread(float artWidth, float socketX, float columnLeft, float contro
 
     private static float sideReach(OrbitShape mode, float scale, Contents contents) {
         float tileSize = mode.tileSize(scale);
-        float plateHalf = BenchScene.DETAILS_WIDTH / 2f * scale + CraftingBenchPanel.PLATE_PAD;
+        float plateHalf = BenchScene.DETAILS_WIDTH / 2f * scale + CraftingBenchGeometry.PLATE_PAD;
         float orbitHalf = contents.orbit()
                 ? mode.sideReach(scale, tileSize)
                 : mode.slotRadius(scale) * BenchScene.SOCKET_GLOW_SHARE;

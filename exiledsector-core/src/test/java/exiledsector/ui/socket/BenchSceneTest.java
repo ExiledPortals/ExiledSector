@@ -16,8 +16,8 @@ class BenchSceneTest {
         for (float scale : SCALES) {
             float tileSize = BenchScene.tileSize(scale);
             for (int index = 1; index < HULL_BENCH_ORBIT_TILES; index++) {
-                double previous = CraftingBenchPanel.tileAngle(index - 1, HULL_BENCH_ORBIT_TILES);
-                double current = CraftingBenchPanel.tileAngle(index, HULL_BENCH_ORBIT_TILES);
+                double previous = CraftingBenchGeometry.tileAngle(index - 1, HULL_BENCH_ORBIT_TILES);
+                double current = CraftingBenchGeometry.tileAngle(index, HULL_BENCH_ORBIT_TILES);
                 double across = Math.abs(Math.cos(current) - Math.cos(previous)) * mode.orbitRadiusX() * scale;
                 double down = Math.abs(Math.sin(current) - Math.sin(previous)) * mode.orbitRadiusY() * scale;
 
@@ -34,11 +34,11 @@ class BenchSceneTest {
 
     @Test
     void theMarketBenchCircleFitsTheSceneAndLeavesRoomForTheDetails() {
-        float scale = CraftingBenchPanel.dockedScale(1004f, 352f);
+        float scale = CraftingBenchGeometry.dockedScale(1004f, 352f);
         OrbitShape circle = OrbitShape.circle(BenchMode.HULL_ITEMS);
         float tileSize = circle.tileSize(scale);
 
-        assertTrue(1004f - CraftingBenchPanel.sizeFor(scale, BenchScene.ART_WIDTH) >= CraftingBenchPanel.SIDE_DETAILS_MIN_WIDTH);
+        assertTrue(1004f - CraftingBenchGeometry.sizeFor(scale, BenchScene.ART_WIDTH) >= CraftingBenchGeometry.SIDE_DETAILS_MIN_WIDTH);
         assertTrue((circle.socketY() - circle.radiusY()) * scale - tileSize / 2f >= 0f);
         assertTrue((circle.socketY() + circle.radiusY()) * scale + tileSize / 2f <= BenchScene.ART_HEIGHT * scale);
     }
@@ -48,7 +48,7 @@ class BenchSceneTest {
         OrbitShape circle = OrbitShape.circle(BenchMode.HULL_ITEMS);
         double step = 2.0 * Math.PI / HULL_BENCH_ORBIT_TILES;
 
-        assertEquals(CraftingBenchPanel.tileAngle(4, HULL_BENCH_ORBIT_TILES), circle.tileAngle(4, HULL_BENCH_ORBIT_TILES), 0.0001);
+        assertEquals(CraftingBenchGeometry.tileAngle(4, HULL_BENCH_ORBIT_TILES), circle.tileAngle(4, HULL_BENCH_ORBIT_TILES), 0.0001);
         assertEquals(Math.PI / 2.0, circle.tileAngle(4, HULL_BENCH_ORBIT_TILES), 0.0001);
         for (int index = 1; index < HULL_BENCH_ORBIT_TILES; index++) {
             assertEquals(step, circle.tileAngle(index - 1, HULL_BENCH_ORBIT_TILES) - circle.tileAngle(index, HULL_BENCH_ORBIT_TILES), 0.0001);

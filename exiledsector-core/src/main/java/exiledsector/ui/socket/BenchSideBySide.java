@@ -3,9 +3,9 @@ package exiledsector.ui.socket;
 record BenchSideBySide(float groupLeft, float groupTop, float groupHeight, float groupRight, float benchScale) {
 
     static BenchSideBySide in(SocketPanelPlacement area) {
-        float benchScale = CraftingBenchPanel.scaleFor(area.panelWidth() - ItemStoragePanel.COMPACT_WIDTH - CraftingBench.PANEL_GAP, area.panelHeight());
-        float benchWidth = CraftingBenchPanel.sizeFor(benchScale, BenchScene.ART_WIDTH);
-        float benchHeight = CraftingBenchPanel.sizeFor(benchScale, BenchScene.ART_HEIGHT);
+        float benchScale = CraftingBenchGeometry.scaleFor(area.panelWidth() - ItemStoragePanel.COMPACT_WIDTH - CraftingBench.PANEL_GAP, area.panelHeight());
+        float benchWidth = CraftingBenchGeometry.sizeFor(benchScale, BenchScene.ART_WIDTH);
+        float benchHeight = CraftingBenchGeometry.sizeFor(benchScale, BenchScene.ART_HEIGHT);
         float groupWidth = ItemStoragePanel.COMPACT_WIDTH + CraftingBench.PANEL_GAP + benchWidth;
         float groupLeft = area.panelLeft() + (area.panelWidth() - groupWidth) / 2f;
         float groupTop = area.panelTop() + (area.panelHeight() - benchHeight) / 2f;
@@ -13,7 +13,7 @@ record BenchSideBySide(float groupLeft, float groupTop, float groupHeight, float
     }
 
     float fullBenchWidth() {
-        return CraftingBenchPanel.sizeFor(benchScale, BenchScene.ART_WIDTH);
+        return CraftingBenchGeometry.sizeFor(benchScale, BenchScene.ART_WIDTH);
     }
 
     float fullBenchLeft() {
