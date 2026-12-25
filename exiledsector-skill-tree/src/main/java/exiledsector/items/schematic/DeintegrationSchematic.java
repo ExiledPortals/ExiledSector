@@ -15,8 +15,7 @@ public enum DeintegrationSchematic implements ShipSchematic {
     public static final String ICON_PATH = "graphics/exiledSector/items/schematics/deintegration_schematic.png";
 
     public static int refundFor(ShipSkillData shipData) {
-        int integratedCount = shipData == null ? 0 : shipData.getIntegratedNodeIds().size();
-        return IntegratedNodes.costOfLast(integratedCount, integratedCount);
+        return shipData == null ? 0 : IntegratedNodes.refundFor(shipData, shipData.getIntegratedNodeIds());
     }
 
     public static int useOn(CargoAPI cargo, ShipSkillData shipData) {

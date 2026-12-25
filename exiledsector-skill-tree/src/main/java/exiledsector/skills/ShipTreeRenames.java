@@ -35,6 +35,7 @@ public final class ShipTreeRenames {
             data.replacementAllocatedNodeIds.add(newId);
         }
         renameIn(data.integratedNodeIds, oldId, newId);
+        renameKey(data.integrationStoryPoints, oldId, newId);
         if (oldId.equals(data.startingRootId)) {
             data.startingRootId = newId;
         }
@@ -61,6 +62,7 @@ public final class ShipTreeRenames {
         renameIn(data.fleetGrantNodeIds, oldId, newId);
         renameIn(data.replacementAllocatedNodeIds, oldId, newId);
         renameIn(data.integratedNodeIds, oldId, newId);
+        renameKey(data.integrationStoryPoints, oldId, newId);
         if (oldId.equals(data.startingRootId)) {
             data.startingRootId = newId;
         }

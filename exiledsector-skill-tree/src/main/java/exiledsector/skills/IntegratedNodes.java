@@ -3,6 +3,8 @@ package exiledsector.skills;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import exiledsector.items.doctrine.DoctrineArchives;
 
+import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 
@@ -28,6 +30,23 @@ public final class IntegratedNodes {
         return IntegrationCostSetting.mode().costOf(data.getIntegratedNodeIds().size() + 1);
     }
 
+    public static int refundFor(ShipSkillData data, Collection<String> removedNodeIds) {
+        int refund = 0;
+        int unrecordedCount = 0;
+        int unrecordedRemovedCount = 0;
+        for (String nodeId : data.getIntegratedNodeIds()) {
+            Integer storyPointsSpent = data.storyPointsSpentIntegrating(nodeId);
+            boolean removed = removedNodeIds.contains(nodeId);
+            if (storyPointsSpent != null) {
+                refund += removed ? storyPointsSpent : 0;
+            } else {
+                unrecordedCount++;
+                unrecordedRemovedCount += removed ? 1 : 0;
+            }
+        }
+        return refund + costOfLast(unrecordedCount, unrecordedRemovedCount);
+    }
+
     public static int costOfLast(int integratedCount, int removedCount) {
         IntegrationCostSetting.Mode mode = IntegrationCostSetting.mode();
         int refund = 0;
@@ -39,16 +58,16 @@ public final class IntegratedNodes {
     }
 
     public static int forgetInapplicable(ShipSkillData data, Map<String, SkillNode> declaredNodesById) {
-        int integratedCount = data.getIntegratedNodeIds().size();
-        int removedCount = 0;
-        for (String nodeId : List.copyOf(data.getIntegratedNodeIds())) {
+        List<String> inapplicableNodeIds = new ArrayList<>();
+        for (String nodeId : data.getIntegratedNodeIds()) {
             SkillNode node = declaredNodesById.get(nodeId);
-            boolean applicable = node != null && node.getType() != null && canBecomeIntegrable(node.getType());
-            if (!applicable && data.forgetIntegration(nodeId)) {
-                removedCount++;
+            if (node == null || node.getType() == null || !canBecomeIntegrable(node.getType())) {
+                inapplicableNodeIds.add(nodeId);
             }
         }
-        return costOfLast(integratedCount, removedCount);
+        int refund = refundFor(data, inapplicableNodeIds);
+        inapplicableNodeIds.forEach(data::forgetIntegration);
+        return refund;
     }
 
     private static boolean canBecomeIntegrable(SkillType declaredType) {

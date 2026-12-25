@@ -27,6 +27,7 @@ public class ShipSkillData {
     String startingRootId;
     boolean npcBuild;
     Set<String> integratedNodeIds;
+    Map<String, Integer> integrationStoryPoints;
     transient int revision;
     Map<String, String> socketedItems;
     Map<String, String> ghostedItems;
@@ -267,6 +268,7 @@ public class ShipSkillData {
         copy.startingRootId = startingRootId;
         copy.npcBuild = npcBuild;
         copy.integratedNodeIds = copyOf(integratedNodeIds);
+        copy.integrationStoryPoints = integrationStoryPoints == null ? null : new LinkedHashMap<>(integrationStoryPoints);
         copy.socketedItems = socketedItems == null ? null : new LinkedHashMap<>(socketedItems);
         copy.ghostedItems = ghostedItems == null ? null : new LinkedHashMap<>(ghostedItems);
         copy.paidItemCostIds = paidItemCostIds == null ? null : new LinkedHashMap<>(paidItemCostIds);
@@ -322,7 +324,23 @@ public class ShipSkillData {
         return true;
     }
 
+    public boolean integrate(String nodeId, int storyPointsSpent) {
+        if (!integrate(nodeId)) {
+            return false;
+        }
+        if (integrationStoryPoints == null) integrationStoryPoints = new LinkedHashMap<>();
+        integrationStoryPoints.put(nodeId, storyPointsSpent);
+        return true;
+    }
+
+    public Integer storyPointsSpentIntegrating(String nodeId) {
+        return integrationStoryPoints == null ? null : integrationStoryPoints.get(nodeId);
+    }
+
     public boolean forgetIntegration(String nodeId) {
+        if (integrationStoryPoints != null) {
+            integrationStoryPoints.remove(nodeId);
+        }
         if (integratedNodeIds == null || !integratedNodeIds.remove(nodeId)) {
             return false;
         }
@@ -335,6 +353,7 @@ public class ShipSkillData {
             revision++;
         }
         integratedNodeIds = null;
+        integrationStoryPoints = null;
     }
 
     public boolean isBlank() {
