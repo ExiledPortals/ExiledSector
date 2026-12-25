@@ -76,48 +76,60 @@ public final class ChartObjectives {
 
     public static boolean reconcile(SectorAPI sector) {
         ChartRun run = trackedRun();
-        return run != null && reconcile(sector, run, null);
-    }
-
-    public static boolean reconcileBeforeClosing(SectorAPI sector, ChartRun run) {
-        if (run == null || run.isObjectiveComplete() || SkirmishObjective.tracks(run) || bossFleet(sector, run) == null) {
-            return false;
-        }
-        return reconcile(sector, run, LootPods.Spot.of(sector.getPlayerFleet()));
-    }
-
-    private static boolean reconcile(SectorAPI sector, ChartRun run, LootPods.Spot rewardsAt) {
-        if (CurrentDialog.isOpen(sector)) {
-            return false;
-        }
-        StarSystemAPI system = run.system(sector);
+        StarSystemAPI system = run == null || CurrentDialog.isOpen(sector) ? null : run.system(sector);
         if (system == null) {
             return false;
         }
         if (SkirmishObjective.tracks(run)) {
-            SkirmishProgress progress = afterSkirmishFall(sector, run, SkirmishObjective.reconcile(sector, run, system), null);
-            dropAsPods(progress.loot(), rewardsAt);
-            return progress.flagshipFell();
+            return dropOutsideBattle(afterSkirmishFall(sector, run, SkirmishObjective.reconcile(sector, run, system), null), null);
         }
-        boolean bossStanding = false;
-        CampaignFleetAPI bossFleet = null;
-        for (CampaignFleetAPI fleet : system.getFleets()) {
-            if (fleet.isDespawning() || fleet.isEmpty()) {
-                continue;
-            }
-            if (isBossFleet(run, fleet)) {
-                bossFleet = fleet;
-                run.recordBossFlagship(flagshipIdOf(fleet));
-                bossStanding = holdsMember(fleet, run.bossFlagshipId());
-            }
-        }
-        if (bossStanding) {
+        if (bossStanding(run, system)) {
             return false;
         }
-        dropAsPods(completed(sector, run, bossFleet), rewardsAt != null ? rewardsAt : LootPods.Spot.of(bossFleet));
+        CampaignFleetAPI bossFleet = bossFleet(sector, run);
+        dropAsPods(completed(sector, run, bossFleet), bossFleet);
         return true;
     }
 
+    public static boolean reconcileBeforeClosing(SectorAPI sector, ChartRun run) {
+        StarSystemAPI system = run == null || CurrentDialog.isOpen(sector) ? null : run.system(sector);
+        if (system == null) {
+            return false;
+        }
+        Loot rewards = fallenTwinBossesLoot(run, system);
+        CampaignFleetAPI bossFleet = bossFleet(sector, run);
+        boolean bossFell = !run.isObjectiveComplete() && !SkirmishObjective.tracks(run) && bossFleet != null && !bossStanding(run, system);
+        if (bossFell) {
+            rewards = rewards.plus(completed(sector, run, bossFleet));
+        }
+        LootPods.neverExpire(LootDelivery.toPods(LootPods.Spot.of(sector.getPlayerFleet()), rewards, DropOrigin.ANYWHERE));
+        return bossFell;
+    }
+
+    private static boolean bossStanding(ChartRun run, StarSystemAPI system) {
+        for (CampaignFleetAPI fleet : system.getFleets()) {
+            if (!fleet.isDespawning() && !fleet.isEmpty() && isBossFleet(run, fleet)) {
+                run.recordBossFlagship(flagshipIdOf(fleet));
+                return holdsMember(fleet, run.bossFlagshipId());
+            }
+        }
+        return false;
+    }
+
+    private static Loot fallenTwinBossesLoot(ChartRun run, StarSystemAPI system) {
+        Loot twinLoot = Loot.NONE;
+        for (CampaignFleetAPI fleet : system.getFleets()) {
+            if (twinBossFallen(fleet)) {
+                twinLoot = twinLoot.plus(twinBossGone(fleet, run));
+            }
+        }
+        return twinLoot;
+    }
+
+    private static boolean twinBossFallen(CampaignFleetAPI fleet) {
+        String twinFlagshipId = ChartFleetMarks.twinBossFlagshipId(fleet);
+        return twinFlagshipId != null && (fleet.isEmpty() || !holdsMember(fleet, twinFlagshipId));
+    }
     public static void reconcileTwinBosses(SectorAPI sector) {
         ChartRun run = ChartRuns.live();
         StarSystemAPI system = run == null || CurrentDialog.isOpen(sector) ? null : run.system(sector);
@@ -125,8 +137,7 @@ public final class ChartObjectives {
             return;
         }
         for (CampaignFleetAPI fleet : system.getFleets()) {
-            String twinFlagshipId = ChartFleetMarks.twinBossFlagshipId(fleet);
-            if (twinFlagshipId != null && (fleet.isEmpty() || !holdsMember(fleet, twinFlagshipId))) {
+            if (twinBossFallen(fleet)) {
                 dropAsPods(twinBossGone(fleet), fleet);
             }
         }
@@ -191,10 +202,13 @@ public final class ChartObjectives {
     }
 
     private static Loot twinBossGone(CampaignFleetAPI twinFleet) {
+        return twinBossGone(twinFleet, ChartFleetLedger.liveRunOf(twinFleet));
+    }
+
+    private static Loot twinBossGone(CampaignFleetAPI twinFleet, ChartRun run) {
         if (ChartFleetMarks.twinBossFlagshipId(twinFleet) == null) {
             return Loot.NONE;
         }
-        ChartRun run = ChartFleetLedger.liveRunOf(twinFleet);
         MemoryAPI twinMemory = twinFleet.getMemoryWithoutUpdate();
         if (run == null || twinMemory.getBoolean(ChartIds.TWIN_BOSS_CHARTS_GIVEN_MEMORY_KEY)) {
             return Loot.NONE;
@@ -233,11 +247,7 @@ public final class ChartObjectives {
     }
 
     private static void dropAsPods(Loot loot, CampaignFleetAPI fallenFleet) {
-        dropAsPods(loot, LootPods.Spot.of(fallenFleet));
-    }
-
-    private static void dropAsPods(Loot loot, LootPods.Spot droppedAt) {
-        LootDelivery.toPods(droppedAt, loot, DropOrigin.ANYWHERE);
+        LootDelivery.toPods(LootPods.Spot.of(fallenFleet), loot, DropOrigin.ANYWHERE);
     }
 
     private static SkirmishProgress afterSkirmishFall(SectorAPI sector, ChartRun run, SkirmishProgress progress, CampaignFleetAPI fallenFleet) {

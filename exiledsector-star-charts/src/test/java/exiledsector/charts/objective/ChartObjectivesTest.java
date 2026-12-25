@@ -8,6 +8,7 @@ import com.fs.starfarer.api.campaign.CustomCampaignEntityAPI;
 import com.fs.starfarer.api.campaign.InteractionDialogAPI;
 import com.fs.starfarer.api.campaign.LocationAPI;
 import com.fs.starfarer.api.campaign.SpecialItemData;
+import com.fs.starfarer.api.impl.campaign.CargoPodsEntityPlugin;
 import com.fs.starfarer.api.impl.campaign.ids.Entities;
 import exiledsector.loot.BattleEngagement;
 import exiledsector.loot.BattleLoot;
@@ -457,6 +458,8 @@ class ChartObjectivesTest {
         when(respawnedFleet.getLocation()).thenReturn(new Vector2f(300f, 200f));
         CargoAPI podCargo = podCargo();
         CustomCampaignEntityAPI pods = podsLandIn(respawnSystem);
+        CargoPodsEntityPlugin podsPlugin = mock(CargoPodsEntityPlugin.class);
+        when(pods.getCustomPlugin()).thenReturn(podsPlugin);
         run.recordLeftSystem();
         assertFalse(ChartObjectives.reconcile(sector));
 
@@ -466,9 +469,42 @@ class ChartObjectivesTest {
         assertEquals(1, chartsAddedTo(podCargo));
         assertEquals(new Vector2f(300f, 200f), pods.getLocation());
         assertFalse(ChartIds.belongsToRun(pods, RUN_ID));
+        verify(podsPlugin).setNeverExpire(true);
         verify(game.cargo(), never()).addSpecial(Mockito.any(), anyFloat());
         assertFalse(ChartObjectives.reconcileBeforeClosing(sector, run));
         assertEquals(1, chartsAddedTo(podCargo));
+    }
+
+    @Test
+    void aTwinnedBossWhoseFlagshipFellBeforeThePlayersFleetWasWipedDropsItsChartsOnceBesideTheRespawnedFleet() throws Exception {
+        useGuaranteedBossChart();
+        ChartRun run = openBossRun("flagship");
+        systemFleets.add(bossFleet("flagship", "escort"));
+        CampaignFleetAPI twin = fleet("twin", true);
+        MemoryAPI twinMemory = FakeChartContentEngine.memory();
+        when(twin.getMemoryWithoutUpdate()).thenReturn(twinMemory);
+        ChartFleetMarks.markTwinBoss(twin, "twinFlagship");
+        FleetDataAPI twinEscorts = mock(FleetDataAPI.class);
+        when(twinEscorts.getMembersListCopy()).thenReturn(List.of(mock(FleetMemberAPI.class)));
+        when(twin.getFleetData()).thenReturn(twinEscorts);
+        systemFleets.add(twin);
+        LocationAPI respawnSystem = mock(LocationAPI.class);
+        CampaignFleetAPI respawnedFleet = game.playerFleet();
+        when(respawnedFleet.getContainingLocation()).thenReturn(respawnSystem);
+        when(respawnedFleet.getLocation()).thenReturn(new Vector2f(300f, 200f));
+        CargoAPI podCargo = podCargo();
+        CustomCampaignEntityAPI pods = podsLandIn(respawnSystem);
+        CargoPodsEntityPlugin podsPlugin = mock(CargoPodsEntityPlugin.class);
+        when(pods.getCustomPlugin()).thenReturn(podsPlugin);
+        run.recordLeftSystem();
+
+        assertFalse(ChartObjectives.reconcileBeforeClosing(sector, run));
+        ChartObjectives.reconcileBeforeClosing(sector, run);
+
+        assertFalse(run.isObjectiveComplete());
+        assertEquals(1, chartsAddedTo(podCargo));
+        assertTrue(twinMemory.getBoolean(ChartIds.TWIN_BOSS_CHARTS_GIVEN_MEMORY_KEY));
+        verify(podsPlugin).setNeverExpire(true);
     }
 
     @Test

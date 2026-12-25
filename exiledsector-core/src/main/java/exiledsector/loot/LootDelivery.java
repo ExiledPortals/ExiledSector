@@ -3,6 +3,7 @@ package exiledsector.loot;
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.CargoAPI;
 import com.fs.starfarer.api.campaign.LocationAPI;
+import com.fs.starfarer.api.campaign.SectorEntityToken;
 import exiledsector.items.Item;
 import exiledsector.items.ItemData;
 import exiledsector.items.crafting.material.MaterialItems;
@@ -56,13 +57,13 @@ public final class LootDelivery {
         add(cargo, shaped(loot, origin));
     }
 
-    public static void toPods(LootPods.Spot fallenAt, Loot loot, DropOrigin origin) {
+    public static SectorEntityToken toPods(LootPods.Spot fallenAt, Loot loot, DropOrigin origin) {
         if (loot.isEmpty()) {
-            return;
+            return null;
         }
         CargoAPI podCargo = Global.getFactory().createCargo(true);
         toLootScreen(podCargo, loot, origin);
-        LootPods.drop(fallenAt, podCargo);
+        return LootPods.drop(fallenAt, podCargo);
     }
 
     public static void deliverFoundAt(CargoAPI cargo, Loot loot, LocationAPI foundAt, Announcer announcer) {

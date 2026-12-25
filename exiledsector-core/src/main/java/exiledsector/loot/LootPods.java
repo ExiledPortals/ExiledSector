@@ -40,10 +40,16 @@ public final class LootPods {
         for (LootSource source : LootSources.all()) {
             claimed |= source.claimsDroppedPods(pods);
         }
-        if (claimed && pods.getCustomPlugin() instanceof CargoPodsEntityPlugin plugin) {
-            plugin.setNeverExpire(true);
+        if (claimed) {
+            neverExpire(pods);
         }
         return pods;
+    }
+
+    public static void neverExpire(SectorEntityToken pods) {
+        if (pods != null && pods.getCustomPlugin() instanceof CargoPodsEntityPlugin plugin) {
+            plugin.setNeverExpire(true);
+        }
     }
 
     private static Spot playerFleetSpot() {
