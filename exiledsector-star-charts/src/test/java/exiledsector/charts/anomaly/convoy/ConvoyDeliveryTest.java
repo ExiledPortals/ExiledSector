@@ -6,6 +6,15 @@ import com.fs.starfarer.api.campaign.CargoAPI;
 import com.fs.starfarer.api.campaign.FleetAssignment;
 import com.fs.starfarer.api.campaign.SectorEntityToken;
 import exiledsector.charts.ChartIds;
+import exiledsector.charts.atlas.AtlasCell;
+import exiledsector.charts.atlas.AtlasState;
+import exiledsector.charts.effect.ChartModifier;
+import exiledsector.charts.officer.AtlasOfficer;
+import exiledsector.charts.officer.FlagshipCatalogue;
+import exiledsector.charts.officer.OfficerBoardGenerator;
+import exiledsector.charts.officer.OfficerRank;
+import exiledsector.charts.officer.StartingItemRoll;
+import exiledsector.items.crafting.material.InfusedFeedstock;
 import exiledsector.charts.content.FakeChartContentEngine;
 import exiledsector.charts.generation.ChartGenContext;
 import exiledsector.charts.loot.ChartFleetLedger;
@@ -19,6 +28,7 @@ import org.junit.jupiter.api.extension.RegisterExtension;
 import org.mockito.MockedStatic;
 
 import java.util.List;
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -99,7 +109,7 @@ class ConvoyDeliveryTest {
     void whenOnlyTheWarshipsSurviveTheConvoyLeavesThroughTheExitWithNothingToDeliver() {
         script.turnHostile(convoy);
 
-        script.recordLosses(convoy, 0f, null);
+        script.recordLosses(convoy, 0f, null, true);
 
         assertEquals(ConvoyState.Phase.LOST, convoy.phase());
         List<FakeChartContentEngine.Assignment> orders = convoySystem.assignments(convoySystem.fleet(convoy));
@@ -108,6 +118,39 @@ class ConvoyDeliveryTest {
         script.unloaded(convoy);
         assertEquals(ConvoyState.Phase.LOST, convoy.phase());
         assertFalse(convoy.hasCache());
+    }
+
+    @Test
+    void supplyLinesHandsTheFeedstockOverOnlyWhenThePlayerDefeatsTheConvoy() {
+        ChartRuns.currentOrNull().recordAtlasTreeLines(List.of(new ChartGenContext.AppliedEffect(ChartModifier.CHART_CONVOY_OFFICER_FEEDSTOCK, 1f)));
+        AtlasState state = AtlasState.get(game.sector());
+        OfficerBoardGenerator.generate(7L, List.of(new OfficerRank("lieutenant", 10, 0, 1, 3)), Map.of("hegemony", 1f),
+                (factionId, rankOrder, rankCount, random) -> new FlagshipCatalogue.Flagship("buffalo", "buffalo_Standard"),
+                StartingItemRoll.NONE).forEach(state::putOfficer);
+        AtlasOfficer commanding = state.officers().get(0).takingCommand(new AtlasCell(3, 2), "");
+        state.putOfficer(commanding);
+        int carriedBefore = commanding.carried().size();
+        convoy.loadFeedstock(Map.of(InfusedFeedstock.THREAT.itemId(), 500f));
+        script.turnHostile(convoy);
+
+        script.recordLosses(convoy, 0f, null, false);
+
+        assertEquals(ConvoyState.Phase.LOST, convoy.phase());
+        assertEquals(carriedBefore, AtlasState.get(game.sector()).officer(commanding.recordId()).carried().size(),
+                "a convoy the holdouts destroyed hands nothing over");
+
+        ConvoySystem other = new ConvoySystem(4);
+        cargoRolls.close();
+        SupplyConvoy.INSTANCE.generate(other.site(ChartGenContext.none()));
+        cargoRolls = mockStatic(ConvoyCargo.class);
+        ConvoyState beaten = other.script().convoys().get(0);
+        other.script().depart(beaten);
+        beaten.loadFeedstock(Map.of(InfusedFeedstock.THREAT.itemId(), 500f));
+        other.script().turnHostile(beaten);
+
+        other.script().recordLosses(beaten, 0f, null, true);
+
+        assertEquals(carriedBefore + 1, AtlasState.get(game.sector()).officer(commanding.recordId()).carried().size());
     }
 
     @Test

@@ -209,7 +209,8 @@ public final class ConvoyScript extends AnomalyRunScript implements FleetEventLi
     public void reportBattleOccurred(CampaignFleetAPI fleet, CampaignFleetAPI primaryWinner, BattleAPI battle) {
         ConvoyState convoy = convoyFlying(fleet);
         if (convoy != null) {
-            recordLosses(convoy, ConvoyCargo.freighterPoints(fleet, convoy.countsCivilianOnly()), fleet.getLocation());
+            recordLosses(convoy, ConvoyCargo.freighterPoints(fleet, convoy.countsCivilianOnly()), fleet.getLocation(),
+                    battle != null && battle.isPlayerInvolved());
         }
     }
 
@@ -220,7 +221,7 @@ public final class ConvoyScript extends AnomalyRunScript implements FleetEventLi
             return;
         }
         if (reason == FleetDespawnReason.DESTROYED_BY_BATTLE) {
-            recordLosses(convoy, 0f, fleet.getLocation());
+            recordLosses(convoy, 0f, fleet.getLocation(), param instanceof BattleAPI battle && battle.isPlayerInvolved());
         } else if (convoy.phase() != ConvoyState.Phase.DELIVERED) {
             convoy.setPhase(ConvoyState.Phase.LOST);
         }
@@ -251,11 +252,11 @@ public final class ConvoyScript extends AnomalyRunScript implements FleetEventLi
         CampaignFleetAPI fleet = fleet(convoy);
         float remaining = ConvoyCargo.freighterPoints(fleet, convoy.countsCivilianOnly());
         if (fleet != null && convoy.isHostile() && remaining < convoy.carriedFreighterPoints()) {
-            recordLosses(convoy, remaining, fleet.getLocation());
+            recordLosses(convoy, remaining, fleet.getLocation(), false);
         }
     }
 
-    void recordLosses(ConvoyState convoy, float remainingFreighterPoints, Vector2f at) {
+    void recordLosses(ConvoyState convoy, float remainingFreighterPoints, Vector2f at, boolean playerFought) {
         boolean wasLost = convoy.phase() == ConvoyState.Phase.LOST;
         float lostShare = convoy.recordFreighterPoints(remainingFreighterPoints);
         boolean defeated = !wasLost && convoy.phase() == ConvoyState.Phase.LOST;
@@ -268,7 +269,7 @@ public final class ConvoyScript extends AnomalyRunScript implements FleetEventLi
             return;
         }
         ChartGenContext context = ChartRunEffects.contextOf(run);
-        if (defeated && ConvoySupplyLines.isOn(context)) {
+        if (defeated && playerFought && ConvoySupplyLines.isOn(context)) {
             ConvoySupplyLines.handOver(AtlasState.getIfCreated(sector), convoy, new Random(convoy.nextDropSeed()));
         }
         if (!(lostShare > 0f) || at == null) {
