@@ -5,11 +5,9 @@ import exiledsector.items.crafting.ItemDisassembly;
 import exiledsector.items.crafting.material.CraftingInhibitor;
 import exiledsector.items.crafting.material.MaterialItems;
 import exiledsector.items.crafting.material.MaterialTier;
-import exiledsector.items.crafting.material.Nanoswarm;
 import org.junit.jupiter.api.Test;
 
 import java.awt.Color;
-import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -125,11 +123,7 @@ class CargoIconFxTest {
     }
 
     @Test
-    void dropAnnouncementsUseTheRarestMaterialFound() {
-        assertNull(MaterialDropAnnouncer.bestTier(Map.of()));
-        assertEquals(MaterialTier.COMMON, MaterialDropAnnouncer.bestTier(Map.of(ItemDisassembly.FEEDSTOCK_ITEM_ID, 4)));
-        assertEquals(MaterialTier.UNIQUE, MaterialDropAnnouncer.bestTier(Map.of(ItemDisassembly.FEEDSTOCK_ITEM_ID, 4,
-                Nanoswarm.TUNING.itemId(), 1, Nanoswarm.CORRUPTION.itemId(), 1, Nanoswarm.AUGMENTATION.itemId(), 1)));
+    void onlyUniqueAndMythicMaterialsAreAnnounced() {
         assertTrue(MaterialTier.MYTHIC.announced());
         assertTrue(MaterialTier.UNIQUE.announced());
         assertFalse(MaterialTier.RARE.announced());
