@@ -16,6 +16,7 @@ import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillType;
 import exiledsector.skills.TestTrees;
+import exiledsector.skills.tags.SkillTags;
 import exiledsector.testkit.TestGame;
 import exiledsector.testkit.TestMember;
 import org.junit.jupiter.api.AfterEach;
@@ -228,6 +229,30 @@ class PhantomConflictWatchTest {
         assertFalse(data.isAllocated("overrides_1"));
         assertFalse(data.isAllocated("beyond_1"));
         assertFalse(PhantomConflictWatch.hasPendingReverts());
+    }
+
+    @Test
+    void aConflictingStationSubsystemIsReleasedSoItsRevertIsNotQueuedAgain() {
+        SkillType rootType = TestTrees.registered(TestTrees.type("root", "Root", SkillTier.ROOT).effects(List.of()).build());
+        SkillType subsystemType = TestTrees.registered(TestTrees.type("adaptive_overrides", "Adaptive Overrides", SkillTier.NOTABLE)
+                .effects(List.of()).phantomHullModIds(List.of(SAFETY_OVERRIDES)).tags(List.of(SkillTags.STATION_SUBSYSTEM)).build());
+        SkillNode root = TestTrees.node("root_1", rootType);
+        SkillNode subsystem = TestTrees.node("adaptive_overrides_1", subsystemType);
+        ShipSkillData data = ShipSkillDataManager.get("ship-a");
+        StartingRoots.choose(data, root);
+        ShipTrees.allocateGranted(data, subsystem);
+        ShipVariantAPI variant = attemptedRemoval("cetan", "csp_cetanframe", true);
+        playerFleetHolds(fittedMember("ship-a", variant));
+        PhantomConflictWatch.inspect(member("ship-a"), variant, Set.of(SAFETY_OVERRIDES), true);
+
+        try (MockedStatic<ShipTreeSync> sync = Mockito.mockStatic(ShipTreeSync.class)) {
+            assertTrue(PhantomConflictWatch.applyPendingReverts("ship-a"));
+        }
+
+        assertFalse(data.isAllocated("adaptive_overrides_1"));
+        assertTrue(data.isAllocated("root_1"));
+        PhantomConflictWatch.queueRevertsForBlocked(member("ship-a"), Set.of(SAFETY_OVERRIDES), Set.of(), true);
+        assertFalse(PhantomConflictWatch.applyPendingReverts("ship-a"));
     }
 
     @Test

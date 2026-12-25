@@ -15,6 +15,8 @@ import exiledsector.persistence.ShipSkillDataManager;
 import exiledsector.skills.AllocatedNode;
 import exiledsector.skills.InstalledHullMods;
 import exiledsector.skills.LearnedPhantomConflicts;
+import exiledsector.skills.ReleasedNodes;
+import exiledsector.skills.ResearchStationNodes;
 import exiledsector.skills.RespecPlan;
 import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.ShipTrees;
@@ -236,19 +238,32 @@ public final class PhantomConflictWatch {
             return false;
         }
         CargoAPI cargo = PlayerFleet.cargoOrNull();
+        List<SkillNode> releasedProviders = new ArrayList<>();
         for (SkillNode provider : providers) {
-            if (!data.isAllocated(provider.getId())) {
-                continue;
+            if (data.isAllocated(provider.getId()) && release(data, provider, cargo)) {
+                releasedProviders.add(provider);
             }
-            String rootId = StartingRoots.resolveId(data);
-            ShipTrees.release(data, SkillTree.topology(), rootId, RespecPlan.of(data, SkillTree.topology(), rootId, provider)).refundTo(cargo);
+        }
+        if (releasedProviders.isEmpty()) {
+            return false;
         }
         ShipTreeSync.memberChanged(member, member.getVariant());
         member.setStatUpdateNeeded(true);
         member.updateStats();
         FighterBayOverflow.returnUnhousedWingsAndAnnounce(member, member.getVariant(), cargo);
-        log(member, providers, conflict);
+        log(member, releasedProviders, conflict);
         return true;
+    }
+
+    private static boolean release(ShipSkillData data, SkillNode provider, CargoAPI cargo) {
+        if (ResearchStationNodes.isSubsystem(provider)) {
+            ShipTrees.deallocate(data, provider);
+            return true;
+        }
+        String rootId = StartingRoots.resolveId(data);
+        ReleasedNodes released = ShipTrees.release(data, SkillTree.topology(), rootId, RespecPlan.of(data, SkillTree.topology(), rootId, provider));
+        released.refundTo(cargo);
+        return !released.isEmpty();
     }
 
     private static void log(FleetMemberAPI member, List<SkillNode> removedNodes, LearnedPhantomConflicts.Conflict conflict) {
