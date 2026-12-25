@@ -1,6 +1,8 @@
 package exiledsector.skills.skilleffect.aura;
 
 import com.fs.starfarer.api.combat.BeamAPI;
+import com.fs.starfarer.api.combat.CombatEntityAPI;
+import com.fs.starfarer.api.combat.DamageAPI;
 import com.fs.starfarer.api.combat.DamageType;
 import com.fs.starfarer.api.combat.MissileAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
@@ -12,6 +14,7 @@ import exiledsector.skills.skilleffect.HitMixListener;
 import exiledsector.skills.skilleffect.SkillEffectSupport;
 import exiledsector.skills.skilleffect.weapon.HelixBeams;
 import exiledsector.skills.skilleffect.weapon.WeaponScope;
+import org.lwjgl.util.vector.Vector2f;
 
 import java.util.Random;
 
@@ -51,6 +54,13 @@ final class AuraHitDamageListener extends HitMixListener {
             return MAX_SECONDS_PER_SHOT;
         }
         return Math.min(MAX_SECONDS_PER_SHOT, damagePerShot / damagePerSecond);
+    }
+
+    @Override
+    protected void onHit(Object param, CombatEntityAPI target, DamageAPI damage, Vector2f point, boolean shieldHit) {
+        if (magnitude(EXTRA_FRAGMENTATION_PERCENT_KEY) != 0f || magnitude(ADDED_HIGH_EXPLOSIVE_KEY) > 0f || magnitude(ADDED_KINETIC_KEY) > 0f) {
+            super.onHit(param, target, damage, point, shieldHit);
+        }
     }
 
     @Override

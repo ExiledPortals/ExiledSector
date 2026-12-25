@@ -31,6 +31,7 @@ public class ExcavationBattlePlugin extends BaseEveryFrameCombatPlugin {
     private int maxShipSize = ExcavationRules.MAX_SHIP_SIZE;
     private float sightRadiusPercent;
     private ShaftDeploymentScreen deploymentScreen = new ShaftDeploymentScreen();
+    private boolean trimmedThisFrame;
 
     @Override
     public void init(CombatEngineAPI engine) {
@@ -65,7 +66,7 @@ public class ExcavationBattlePlugin extends BaseEveryFrameCombatPlugin {
         if (engine == null) {
             return;
         }
-        trimDeploymentScreen();
+        trimmedThisFrame = trimDeploymentScreen();
         if (!checkTimer.advance(amount)) {
             return;
         }
@@ -74,15 +75,18 @@ public class ExcavationBattlePlugin extends BaseEveryFrameCombatPlugin {
 
     @Override
     public void renderInUICoords(ViewportAPI viewport) {
-        if (engine != null) {
+        if (engine != null && !trimmedThisFrame) {
             trimDeploymentScreen();
         }
+        trimmedThisFrame = false;
     }
 
-    private void trimDeploymentScreen() {
-        if (engine.isPaused()) {
-            deploymentScreen.holdBackFromCurrentState(maxShipSize);
+    private boolean trimDeploymentScreen() {
+        if (!engine.isPaused()) {
+            return false;
         }
+        deploymentScreen.holdBackFromCurrentState(maxShipSize);
+        return true;
     }
 
     static boolean isExcavationBattle(CombatEngineAPI engine) {

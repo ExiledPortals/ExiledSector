@@ -33,6 +33,7 @@ final class LionsGazeDrones {
     private final boolean usesBeamOwnerStats;
     private final Map<SplitKey, SplitDrone> drones = new HashMap<>();
     private final Map<BeamAPI, BeamClaim> claimsByBeam = new HashMap<>();
+    private final Vector2f refractionOrigin = new Vector2f();
 
     LionsGazeDrones(ShipAPI firingShip) {
         this(firingShip, false);
@@ -53,16 +54,25 @@ final class LionsGazeDrones {
     }
 
     void refresh(WeaponAPI weapon, ShipAPI primaryTarget, ShipAPI splitTarget, Vector2f impactPoint, float share) {
-        SplitKey key = new SplitKey(weapon, splitTarget);
-        SplitDrone split = drones.get(key);
+        SplitDrone split = droneFor(weapon, splitTarget);
         if (split == null || !split.isInPlay()) {
+            SplitKey key = new SplitKey(weapon, splitTarget);
             split = start(key, weapon);
             if (split == null) {
                 return;
             }
             drones.put(key, split);
         }
-        split.retarget(impactPoint, Refraction.origin(primaryTarget, impactPoint, splitTarget.getLocation()), share);
+        split.retarget(impactPoint, Refraction.origin(primaryTarget, impactPoint, splitTarget.getLocation(), refractionOrigin), share);
+    }
+
+    private SplitDrone droneFor(WeaponAPI weapon, ShipAPI splitTarget) {
+        for (SplitDrone split : drones.values()) {
+            if (split.splitKey.weapon() == weapon && split.splitKey.splitTarget() == splitTarget) {
+                return split;
+            }
+        }
+        return null;
     }
 
     void claim(BeamAPI beam, List<ShipAPI> splitTargets) {

@@ -62,6 +62,26 @@ class FlagshipGuardTest {
     }
 
     @Test
+    void aGuardLooksForItsFlagshipAgainOnlyTwiceASecond() {
+        PersonAPI commander = mock(PersonAPI.class);
+        ShipAPI guard = guard(commander);
+        ShipAPI farFlagship = ship(0, commander, FlagshipGuard.RANGE + 100f);
+        game.combat().add(guard, farFlagship);
+        guardFor(guard);
+        assertDamageTaken(guard, 1f);
+
+        game.combat().ships().remove(farFlagship);
+        game.combat().add(ship(0, commander, 50f));
+        game.combat().advance(FlagshipGuard.RECHECK_SECONDS / 5f);
+        guardFor(guard);
+        assertDamageTaken(guard, 1f);
+
+        game.combat().advance(FlagshipGuard.RECHECK_SECONDS);
+        guardFor(guard);
+        assertDamageTaken(guard, 0.9f);
+    }
+
+    @Test
     void theFlagshipItselfGainsNothing() {
         PersonAPI commander = mock(PersonAPI.class);
         ShipAPI flagship = guard(commander);

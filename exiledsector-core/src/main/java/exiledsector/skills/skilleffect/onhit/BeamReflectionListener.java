@@ -12,6 +12,7 @@ import exiledsector.skills.skilleffect.ShipCombatListener;
 import org.lwjgl.util.vector.Vector2f;
 
 import java.util.HashMap;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
@@ -31,7 +32,13 @@ final class BeamReflectionListener extends ShipCombatListener implements DamageT
 
     private static final class Reflection {
         private ShipAPI target;
+        private List<ShipAPI> claimedTargets = List.of();
         private float lastHitAt;
+
+        private void aimAt(ShipAPI newTarget) {
+            target = newTarget;
+            claimedTargets = List.of(newTarget);
+        }
     }
 
     BeamReflectionListener(ShipAPI ownerShip) {
@@ -50,13 +57,13 @@ final class BeamReflectionListener extends ShipCombatListener implements DamageT
             return null;
         }
         WeaponAPI weapon = beam.getWeapon();
-        ShipAPI reflectionTarget = shieldHit || weapon == null || !reflects(beam) ? null : reflectionTarget(beam, point);
-        if (reflectionTarget == null) {
+        Reflection reflection = shieldHit || weapon == null || !reflects(beam) ? null : reflectionOf(beam, point);
+        if (reflection == null) {
             drones.claim(beam, List.of());
             return null;
         }
-        drones.claim(beam, List.of(reflectionTarget));
-        drones.refresh(weapon, ownerShip, reflectionTarget, point, REFLECTED_DAMAGE_SHARE);
+        drones.claim(beam, reflection.claimedTargets);
+        drones.refresh(weapon, ownerShip, reflection.target, point, REFLECTED_DAMAGE_SHARE);
         return null;
     }
 
@@ -65,14 +72,14 @@ final class BeamReflectionListener extends ShipCombatListener implements DamageT
                 && WeaponDroneFactory.supportsBeam(beam.getWeapon());
     }
 
-    private ShipAPI reflectionTarget(BeamAPI beam, Vector2f point) {
+    private Reflection reflectionOf(BeamAPI beam, Vector2f point) {
         float now = LiveCombat.elapsedSeconds();
-        reflectionsByBeam.values().removeIf(reflection -> now < reflection.lastHitAt || now - reflection.lastHitAt > FORGOTTEN_BEAM_SECONDS);
+        forgetStaleBeams(now);
         float radius = beam.getWeapon().getRange() * SEARCH_RADIUS_MULT_OF_BEAM_RANGE;
         Reflection kept = reflectionsByBeam.get(beam);
         if (kept != null && CombatQueries.isAliveNotHulk(kept.target) && CombatQueries.withinRadius(kept.target.getLocation(), point, radius)) {
             kept.lastHitAt = now;
-            return kept.target;
+            return kept;
         }
         List<ShipAPI> candidates = CombatQueries.hostilesNear(ownerShip, point, radius, other -> other != ownerShip && !other.isFighter());
         if (candidates.isEmpty()) {
@@ -80,8 +87,18 @@ final class BeamReflectionListener extends ShipCombatListener implements DamageT
             return null;
         }
         Reflection chosen = reflectionsByBeam.computeIfAbsent(beam, key -> new Reflection());
-        chosen.target = candidates.get(random.nextInt(candidates.size()));
+        chosen.aimAt(candidates.get(random.nextInt(candidates.size())));
         chosen.lastHitAt = now;
-        return chosen.target;
+        return chosen;
+    }
+
+    private void forgetStaleBeams(float now) {
+        Iterator<Reflection> reflections = reflectionsByBeam.values().iterator();
+        while (reflections.hasNext()) {
+            float lastHitAt = reflections.next().lastHitAt;
+            if (now < lastHitAt || now - lastHitAt > FORGOTTEN_BEAM_SECONDS) {
+                reflections.remove();
+            }
+        }
     }
 }

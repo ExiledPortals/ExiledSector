@@ -40,7 +40,7 @@ final class RefractionDrone extends SingleShotDrone {
         chainListener = newChain;
         refractionLink = newLink;
         chainTarget = newTarget;
-        Vector2f exit = Refraction.origin(hitShip, impactPoint, newTarget.getLocation());
+        Vector2f exit = Refraction.origin(hitShip, impactPoint, newTarget.getLocation(), new Vector2f());
         Vector2f direction = VectorUtils.getDirectionalVector(exit, newTarget.getLocation());
         origin().set(exit.x + direction.x * CLEARANCE, exit.y + direction.y * CLEARANCE);
         fire();

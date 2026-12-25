@@ -25,7 +25,7 @@ class RefractionTest {
     void refractionStartsAtTheImpactPointWhenTheNextTargetIsAwayFromTheHitShip() {
         ShipAPI hitShip = shieldedShipAtOrigin(100f);
 
-        Vector2f origin = Refraction.origin(hitShip, new Vector2f(100f, 0f), new Vector2f(500f, 0f));
+        Vector2f origin = Refraction.origin(hitShip, new Vector2f(100f, 0f), new Vector2f(500f, 0f), new Vector2f());
 
         assertEquals(new Vector2f(100f, 0f), origin);
     }
@@ -34,7 +34,7 @@ class RefractionTest {
     void refractionStartsBeyondTheHitShipsFarSideWhenTheNextTargetIsBehindIt() {
         ShipAPI hitShip = shieldedShipAtOrigin(100f);
 
-        Vector2f origin = Refraction.origin(hitShip, new Vector2f(100f, 0f), new Vector2f(-500f, 0f));
+        Vector2f origin = Refraction.origin(hitShip, new Vector2f(100f, 0f), new Vector2f(-500f, 0f), new Vector2f());
 
         assertEquals(-110f, origin.x, 0.01f);
         assertEquals(0f, origin.y, 0.01f);
@@ -44,7 +44,7 @@ class RefractionTest {
     void refractionStartsAtTheImpactPointWhenTheNextTargetIsInsideTheHitShipsShield() {
         ShipAPI hitShip = shieldedShipAtOrigin(326f);
 
-        Vector2f origin = Refraction.origin(hitShip, new Vector2f(0f, -326f), new Vector2f(20f, -246f));
+        Vector2f origin = Refraction.origin(hitShip, new Vector2f(0f, -326f), new Vector2f(20f, -246f), new Vector2f());
 
         assertEquals(new Vector2f(0f, -326f), origin);
     }
@@ -55,7 +55,7 @@ class RefractionTest {
         when(hitShip.getShieldCenterEvenIfNoShield()).thenReturn(new Vector2f(0f, 0f));
         when(hitShip.getCollisionRadius()).thenReturn(50f);
 
-        Vector2f origin = Refraction.origin(hitShip, new Vector2f(50f, 0f), new Vector2f(-500f, 0f));
+        Vector2f origin = Refraction.origin(hitShip, new Vector2f(50f, 0f), new Vector2f(-500f, 0f), new Vector2f());
 
         assertEquals(-60f, origin.x, 0.01f);
     }
