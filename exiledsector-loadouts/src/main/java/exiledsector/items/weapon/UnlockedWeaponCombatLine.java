@@ -9,8 +9,11 @@ import exiledsector.skills.skilleffect.ListenerEffect;
 import exiledsector.skills.skilleffect.SkillEffect;
 import exiledsector.skills.skilleffect.SkillEffectSupport;
 import exiledsector.skills.skilleffect.WeaponLocalMagnitudes;
+import exiledsector.skills.skilleffect.onhit.DisintegrationListener;
 import exiledsector.skills.skilleffect.weapon.CriticalHits;
 import exiledsector.skills.skilleffect.weapon.HelixBeams;
+
+import java.util.function.Function;
 
 @FunctionalInterface
 public interface UnlockedWeaponCombatLine {
@@ -121,6 +124,44 @@ public interface UnlockedWeaponCombatLine {
 
     static UnlockedWeaponCombatLine helix() {
         return (ship, weapon, value) -> HelixBeams.apply(ship, candidate -> candidate == weapon);
+    }
+
+    static UnlockedWeaponCombatLine snareStacks() {
+        return localListener(SnareListener.SNARE_KEY, SnareListener.class, SnareListener::new);
+    }
+
+    static UnlockedWeaponCombatLine systemCooldown() {
+        return localListener(SystemCooldownListener.RATE_SCALED_CHANCE_KEY, SystemCooldownListener.class, SystemCooldownListener::new);
+    }
+
+    static UnlockedWeaponCombatLine carrierSystemCooldown() {
+        return localListener(SystemCooldownListener.CARRIER_CHANCE_KEY, SystemCooldownListener.class, SystemCooldownListener::new);
+    }
+
+    static UnlockedWeaponCombatLine shieldDisruption() {
+        return localListener(TargetDebuffListener.SHIELD_DAMAGE_TAKEN_KEY, TargetDebuffListener.class, TargetDebuffListener::new);
+    }
+
+    static UnlockedWeaponCombatLine damageSuppression() {
+        return localListener(TargetDebuffListener.DAMAGE_DEALT_KEY, TargetDebuffListener.class, TargetDebuffListener::new);
+    }
+
+    static UnlockedWeaponCombatLine killFrenzy(String key) {
+        return (ship, weapon, value) -> {
+            WeaponLocalMagnitudes.add(ship, weapon.getId(), key, value);
+            SkillEffectSupport.ensureListener(ship, KillFrenzyListener.class, KillFrenzyListener::new).track(weapon);
+        };
+    }
+
+    static UnlockedWeaponCombatLine disintegration() {
+        return DisintegrationListener::addToWeapon;
+    }
+
+    private static <T> UnlockedWeaponCombatLine localListener(String key, Class<T> listenerType, Function<ShipAPI, ? extends T> listenerFactory) {
+        return (ship, weapon, value) -> {
+            WeaponLocalMagnitudes.add(ship, weapon.getId(), key, value);
+            SkillEffectSupport.ensureListener(ship, listenerType, listenerFactory);
+        };
     }
 
     private static ListenerEffect<?> listenerOf(SkillEffect source) {

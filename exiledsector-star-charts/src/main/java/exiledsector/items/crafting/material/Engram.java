@@ -25,23 +25,29 @@ import exiledsector.skills.tags.TagWeights;
 
 import java.awt.Color;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.EnumMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import java.util.Objects;
 import java.util.Random;
 import java.util.Set;
 
-public record Engram(String itemId, String englishName, String modifierId, Set<ItemType> itemTypes, int minTier, float weight,
-                                      Color color)
+public record Engram(String itemId, String englishName, Map<ItemType, String> modifierIds, int minTier, float weight, Color color)
         implements CraftingMaterialFamily {
 
     static final Color DEFAULT_COLOR = new Color(120, 225, 210);
     static final String DESCRIPTION_KEY = "chart.engram.description";
     static final String LOCKED_CLASH_KEY = "chart.engram.lockedClash";
     static final String SLOT_KEY_PREFIX = "chart.engram.slot.";
+    static final String TYPE_LABEL_KEY_PREFIX = "chart.engram.forType.";
 
     public Engram {
-        itemTypes = Set.copyOf(itemTypes);
+        EnumMap<ItemType, String> orderedIds = new EnumMap<>(ItemType.class);
+        orderedIds.putAll(modifierIds);
+        modifierIds = Collections.unmodifiableMap(orderedIds);
         weight = Math.max(0f, weight);
         color = color == null ? DEFAULT_COLOR : color;
     }
@@ -68,15 +74,28 @@ public record Engram(String itemId, String englishName, String modifierId, Set<I
 
     @Override
     public boolean appliesTo(ItemType type) {
-        return type != null && itemTypes.contains(type);
+        return type != null && modifierIds.containsKey(type);
     }
 
     public boolean appliesToSection(HullItemType hullItemType) {
         return hullItemType.isSection() && appliesTo(ItemType.HULL_ITEM);
     }
 
-    public Modifier modifier() {
-        return ItemModifiers.get(modifierId);
+    public Set<ItemType> itemTypes() {
+        return modifierIds.keySet();
+    }
+
+    public String modifierId(ItemType type) {
+        return type == null ? null : modifierIds.get(type);
+    }
+
+    public Modifier modifierFor(ItemType type) {
+        String modifierId = modifierId(type);
+        return modifierId == null ? null : ItemModifiers.get(modifierId);
+    }
+
+    public ModifierSlot slot() {
+        return modifierIds.values().stream().map(ItemModifiers::get).filter(Objects::nonNull).map(Modifier::slot).findFirst().orElse(null);
     }
 
     public boolean dropsAt(int tier) {
@@ -86,11 +105,11 @@ public record Engram(String itemId, String englishName, String modifierId, Set<I
     @Override
     public boolean canUse(Item item, CraftingContext context) {
         ItemDefinition definition = item == null ? null : item.definition();
-        if (definition == null || !appliesTo(definition.type()) || !GrantedModifiers.canGrant(definition, modifierId)) {
+        if (definition == null || !appliesTo(definition.type()) || !GrantedModifiers.canGrant(definition, modifierId(definition.type()))) {
             return false;
         }
-        Modifier granted = modifier();
-        return !lockedClash(item, granted) && !keptClash(item, granted, context.inhibitedSlots());
+        Modifier granted = modifierFor(definition.type());
+        return granted != null && !lockedClash(item, granted) && !keptClash(item, granted, context.inhibitedSlots());
     }
 
     @Override
@@ -110,7 +129,7 @@ public record Engram(String itemId, String englishName, String modifierId, Set<I
 
     @Override
     public String refusalNoticeKey(Item item) {
-        return item != null && lockedClash(item, modifier()) ? LOCKED_CLASH_KEY : null;
+        return item != null && item.definition() != null && lockedClash(item, modifierFor(item.definition().type())) ? LOCKED_CLASH_KEY : null;
     }
 
     static RolledModifier lockedModifier(Item item) {
@@ -147,7 +166,7 @@ public record Engram(String itemId, String englishName, String modifierId, Set<I
         if (!canUse(item, context)) {
             return null;
         }
-        item.replaceExplicits(reroll(item.definition(), modifier(), keptModifiers(item, context.inhibitedSlots()),
+        item.replaceExplicits(reroll(item.definition(), modifierFor(item.definition().type()), keptModifiers(item, context.inhibitedSlots()),
                 AffixLayout.limits(item.definition()), context.tagWeights(), random));
         item.refreezeName();
         return item;
@@ -202,22 +221,34 @@ public record Engram(String itemId, String englishName, String modifierId, Set<I
     }
 
     String modifierName() {
-        String name = ItemModifiers.name(modifierId);
-        return name == null ? modifierId : name;
+        return modifierIds.values().stream().map(ItemModifiers::name).filter(Objects::nonNull).findFirst()
+                .orElseGet(() -> modifierIds.values().stream().findFirst().orElse(""));
     }
 
     String slotText() {
-        Modifier granted = modifier();
-        return granted == null ? "" : Translation.text(SLOT_KEY_PREFIX + granted.slot().name().toLowerCase(Locale.ROOT));
+        ModifierSlot slot = slot();
+        return slot == null ? "" : Translation.text(SLOT_KEY_PREFIX + slot.name().toLowerCase(Locale.ROOT));
     }
 
     @Override
     public List<StyledText> grantedLines() {
-        Modifier granted = modifier();
+        List<StyledText> paragraphs = new ArrayList<>();
+        modifierIds.keySet().forEach(type -> {
+            List<StyledText> effectLines = effectLines(type);
+            if (!effectLines.isEmpty()) {
+                StyledText label = StyledText.of(Translation.text(TYPE_LABEL_KEY_PREFIX + type.id()) + " ");
+                paragraphs.add(label.append(StyledText.join(StyledText.of(" "), effectLines)));
+            }
+        });
+        return paragraphs;
+    }
+
+    List<StyledText> effectLines(ItemType type) {
+        Modifier granted = modifierFor(type);
         if (granted == null) {
             return List.of();
         }
-        ModifierEffects effects = ItemEffects.forType(itemTypes.stream().sorted().findFirst().orElse(null));
+        ModifierEffects effects = ItemEffects.forType(type);
         List<StyledText> lines = new ArrayList<>();
         for (ModifierLine line : granted.lines()) {
             StyledText lineText = new RolledLine(line.effectName(), line.boundFarthestFromZero()).rangeDescription(effects, line);

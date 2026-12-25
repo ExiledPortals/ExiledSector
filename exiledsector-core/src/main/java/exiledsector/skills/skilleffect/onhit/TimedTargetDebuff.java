@@ -9,14 +9,14 @@ import exiledsector.skills.skilleffect.TimedGrantListener;
 import java.util.List;
 import java.util.function.Function;
 
-final class TimedTargetDebuff extends TimedGrantListener<TimedTargetDebuff.Active> {
+public final class TimedTargetDebuff extends TimedGrantListener<TimedTargetDebuff.Active> {
 
     @FunctionalInterface
-    interface MultFor {
+    public interface MultFor {
         float of(float percent);
     }
 
-    record Spec(String modId, float seconds, Function<MutableShipStatsAPI, MutableStat> stat, MultFor multFor) {
+    public record Spec(String modId, float seconds, Function<MutableShipStatsAPI, MutableStat> stat, MultFor multFor) {
     }
 
     static final class Active {
@@ -32,7 +32,7 @@ final class TimedTargetDebuff extends TimedGrantListener<TimedTargetDebuff.Activ
         super(debuffedShip);
     }
 
-    static void refresh(ShipAPI target, Spec spec, float percent) {
+    public static void refresh(ShipAPI target, Spec spec, float percent) {
         SkillEffectSupport.ensureListener(target, TimedTargetDebuff.class, TimedTargetDebuff::new).refresh(spec, percent);
     }
 

@@ -61,7 +61,7 @@ public final class EngramTray implements BenchTray {
     }
 
     private static boolean grantsPrefix(Engram engram) {
-        return engram.modifier() != null && engram.modifier().slot() == ModifierSlot.PREFIX;
+        return engram.slot() == ModifierSlot.PREFIX;
     }
 
     static List<BenchTrayEntry> held(List<Engram> engrams, CraftingMaterials materials) {

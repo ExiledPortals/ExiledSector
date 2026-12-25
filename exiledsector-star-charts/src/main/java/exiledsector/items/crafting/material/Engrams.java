@@ -15,6 +15,7 @@ import exiledsector.items.modifier.ItemModifiers;
 import exiledsector.items.modifier.ModifierScope;
 import exiledsector.items.modifier.ModifierSources;
 import exiledsector.modifiers.Modifier;
+import exiledsector.modifiers.ModifierSlot;
 import exiledsector.i18n.StyledText;
 import exiledsector.ui.inspect.CodexModifierTable;
 import org.apache.log4j.Logger;
@@ -25,17 +26,18 @@ import org.json.JSONObject;
 import java.awt.Color;
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.EnumSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Random;
 import java.util.Set;
-import java.util.function.Consumer;
 
 public final class Engrams {
 
     public static final String PATH = ExiledSector.configPath("engrams.csv");
     static final String ID_COLUMN = "id";
-    static final Set<ModifierScope> TAKEN_SCOPES = Set.of(ModifierScope.SECTION_ITEM);
+    static final List<ModifierScope> TAKEN_SCOPES = List.of(ModifierScope.SECTION_ITEM, ModifierScope.WEAPON, ModifierScope.LPC);
     private static final Logger LOG = Logger.getLogger(Engrams.class);
     public static final CodexModifierTable CODEX_TABLE = new CodexModifierTable("chart.codex.engramModifiers", Engrams::codexRows);
     private static final CsvTable<List<Engram>> ENGRAMS = new CsvTable<>(PATH, ID_COLUMN, LOG, List.of(), Engrams::parseTable);
@@ -63,7 +65,8 @@ public final class Engrams {
             }
             try {
                 CraftingMaterialFamilies.register(craftingItem);
-                ModifierSources.reserve(craftingItem.modifierId(), craftingItem.itemId(), parts(craftingItem));
+                craftingItem.modifierIds().forEach((type, modifierId) -> ModifierSources.reserve(modifierId, craftingItem.itemId(),
+                        type == ItemType.HULL_ITEM ? parts(craftingItem) : List.of()));
                 registered.add(craftingItem);
             } catch (IllegalArgumentException e) {
                 CraftingMaterialFamilies.unregister(craftingItem);
@@ -74,27 +77,34 @@ public final class Engrams {
     }
 
     static Engram parse(CsvRows csv, JSONObject row, String id) {
-        String modifierId = ModCsv.text(row, "modifier");
-        Modifier modifier = ItemModifiers.get(modifierId);
-        if (modifier == null || !modifier.slot().isAffix()) {
-            csv.skipRow(id, "modifier " + modifierId + " is not a prefix or suffix in " + ItemModifiers.dataPath());
-            return null;
-        }
-        Set<ItemType> itemTypes = EnumSet.noneOf(ItemType.class);
-        for (ModifierScope scope : takenScopes(row, entry -> csv.problem(id, "item_types", entry))) {
-            if (ItemModifiers.scopes(modifierId).contains(scope)) {
-                itemTypes.add(scope.itemType());
-            } else {
-                csv.problem(id, "item_types", scope.id());
+        String hullModifierId = ModCsv.text(row, ModifierScope.SECTION_ITEM.id());
+        if (!hullModifierId.isEmpty()) {
+            Modifier hullModifier = ItemModifiers.get(hullModifierId);
+            if (hullModifier == null || !hullModifier.slot().isAffix() || !ItemModifiers.scopes(hullModifierId).contains(ModifierScope.SECTION_ITEM)) {
+                csv.skipRow(id, ModifierScope.SECTION_ITEM.id() + " modifier " + hullModifierId + " is not a hull item prefix or suffix in "
+                        + ItemModifiers.dataPath());
+                return null;
             }
         }
-        if (itemTypes.isEmpty()) {
-            csv.skipRow(id, "no item type takes " + modifierId);
+        Map<ItemType, String> modifierIds = modifierIds(row);
+        if (modifierIds.isEmpty()) {
+            csv.skipRow(id, "it grants no modifier to any item type");
             return null;
         }
         int minTier = ChartTiers.clamp(csv.integer(row, "min_tier", ChartTiers.LOWEST_TIER, id));
         Color color = csv.colour(row, "color", Engram.DEFAULT_COLOR, id);
-        return new Engram(id, ModCsv.text(row, "name"), modifierId, itemTypes, minTier, csv.number(row, "weight", 1f, id), color);
+        return new Engram(id, ModCsv.text(row, "name"), modifierIds, minTier, csv.number(row, "weight", 1f, id), color);
+    }
+
+    private static Map<ItemType, String> modifierIds(JSONObject row) {
+        Map<ItemType, String> modifierIds = new EnumMap<>(ItemType.class);
+        for (ModifierScope scope : TAKEN_SCOPES) {
+            String modifierId = ModCsv.text(row, scope.id());
+            if (!modifierId.isEmpty()) {
+                modifierIds.put(scope.itemType(), modifierId);
+            }
+        }
+        return modifierIds;
     }
 
     private static List<HullItemType> parts(Engram craftingItem) {
@@ -115,7 +125,8 @@ public final class Engrams {
 
     static List<CodexModifierTable.Row> codexRows(HullItemType kind) {
         return ENGRAMS.get().stream().filter(craftingItem -> craftingItem.appliesToSection(kind))
-                .map(craftingItem -> new CodexModifierTable.Row(craftingItem.modifierId(), StyledText.of(MaterialItems.displayName(craftingItem.itemId()))))
+                .map(craftingItem -> new CodexModifierTable.Row(craftingItem.modifierId(ItemType.HULL_ITEM),
+                        StyledText.of(MaterialItems.displayName(craftingItem.itemId()))))
                 .toList();
     }
 
@@ -141,25 +152,27 @@ public final class Engrams {
 
     static void checkRows(ItemDataIntegrity integrity, JSONArray rows, String file) throws JSONException {
         integrity.forEachIdRow(rows, file, ID_COLUMN, (line, craftingItemId, row, firstUse) -> {
-            Set<ModifierScope> scopes = takenScopes(row,
-                    entry -> integrity.error(file, line, craftingItemId + " lists item type \"" + entry + "\"; expected hull_item"));
-            if (scopes.isEmpty()) {
-                integrity.error(file, line, craftingItemId + " needs at least one item type in item_types");
+            Set<ModifierSlot> slots = EnumSet.noneOf(ModifierSlot.class);
+            for (ModifierScope scope : TAKEN_SCOPES) {
+                String modifierId = ModCsv.text(row, scope.id());
+                if (!modifierId.isEmpty() && isChecked(scope)) {
+                    ItemDataIntegrity.ModifierRow modifier = integrity.checkReservedModifier(file, line, craftingItemId, modifierId, Set.of(scope));
+                    if (modifier != null && modifier.slot() != null) {
+                        slots.add(modifier.slot());
+                    }
+                }
             }
-            integrity.checkReservedModifier(file, line, craftingItemId, ModCsv.text(row, "modifier"), scopes);
+            if (TAKEN_SCOPES.stream().allMatch(scope -> ModCsv.text(row, scope.id()).isEmpty())) {
+                integrity.error(file, line, craftingItemId + " needs a modifier in at least one of "
+                        + TAKEN_SCOPES.stream().map(ModifierScope::id).toList());
+            }
+            if (slots.size() > 1) {
+                integrity.error(file, line, craftingItemId + " mixes prefixes and suffixes; every item type must get the same slot");
+            }
         });
     }
 
-    private static Set<ModifierScope> takenScopes(JSONObject row, Consumer<String> unexpectedEntry) {
-        Set<ModifierScope> scopes = EnumSet.noneOf(ModifierScope.class);
-        for (String entry : CsvRows.entries(ModCsv.text(row, "item_types"))) {
-            ModifierScope scope = ModifierScope.byIdOrNull(entry.trim());
-            if (scope == null || !TAKEN_SCOPES.contains(scope)) {
-                unexpectedEntry.accept(entry.trim());
-            } else {
-                scopes.add(scope);
-            }
-        }
-        return scopes;
+    private static boolean isChecked(ModifierScope scope) {
+        return scope == ModifierScope.SECTION_ITEM || ItemDataIntegrity.checksScope(scope);
     }
 }

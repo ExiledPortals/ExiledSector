@@ -10,7 +10,7 @@ Status: draft 2026-12-20, plan and engine groundwork only, on the `unlocked-lpcs
 
 - Both families belong to one new feature domain, DRM-unlocked items, with its own LunaLib switch (`DomainSwitch`, `ExiledSectorDomain`), not the Star Charts switch. Its module depends on core only. Star Charts pieces that touch the families (the Derelict Forge programs, chart item quantity and rarity) reach them through core hooks.
 - Name "DRM-unlocked LPC", "unlocked LPC" for short.
-- Rarity, crafting, corruption, disassembly, storage, custody, save-time stripping of private ids, the refit toggle, theme tags and infused crafting work exactly as for the weapons. Engrams leave both families out for now.
+- Rarity, crafting, corruption, disassembly, storage, custody, save-time stripping of private ids, the refit toggle, theme tags and infused crafting work exactly as for the weapons. Engrams reroll both families too: each Engram grants its own weapon and LPC modifier, rows in `weapon_modifiers.csv` and `lpc_modifiers.csv` with weight 0 so they never roll on drops.
 - Rarity follows the modifier count, as for hull items and weapons: an LPC holds at most 4 modifiers, 2 a side, and is rare above 2, so crafting items can raise a common to rare and lower a rare to common. A common drop rolls 1-2 and a rare drop 3-4. Uniques are hand-designed on vanilla wings only, each with a fixed base wing, a name and up to 6 fixed lines.
 - Every modifier affects only the wing it is on: the wing spec itself or strikecraft launched from that wing. Nothing touches the carrier, its other wings or the fleet.
 - "Increased" lines join the increases already applying to that wing in the same additive stage; "less" lines are their own multiplier. For strikecraft body and weapon lines that comes for free: they are percent modifiers on each launched strikecraft's own stats, where the carrier's skill tree, vanilla skills and hull mods put theirs.
@@ -183,7 +183,7 @@ Suffixes
 ## Crafting
 
 - Every crafting item, forge program, corruption outcome and implicit rule the weapons have, through the generalised code. Augmentation stops at 4 modifiers, so it can take a common to rare. The LPC corruption implicit pool `unlocked_lpc_corruption_implicits.csv` lists 15 approved implicits, `implicit` rows scoped `unlocked_lpc` in `item_modifiers.csv`.
-- Infused crafting reads the pool's theme tags. Engrams leave LPCs out for now.
+- Infused crafting reads the pool's theme tags.
 - Disassembly returns feedstock by rarity and removes the LPC; a mounted LPC is refused.
 - Changing a mounted LPC's lines can raise its OP cost and push its carrier over its ordnance points; vanilla shows the variant over budget in red, as it does after a weapon's OP line is removed.
 

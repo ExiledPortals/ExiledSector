@@ -7,20 +7,28 @@ import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.WeaponAPI;
 import exiledsector.skills.skilleffect.CombatQueries;
 import exiledsector.skills.skilleffect.HitSideEffectListener;
+import exiledsector.skills.skilleffect.SkillEffectSupport;
+import exiledsector.skills.skilleffect.WeaponLocalMagnitudes;
 import exiledsector.skills.skilleffect.weapon.BallisticAsEnergy;
 import org.lwjgl.util.vector.Vector2f;
 
-final class DisintegrationListener extends HitSideEffectListener {
+public final class DisintegrationListener extends HitSideEffectListener {
 
     static final String ARMOR_DAMAGE_PERCENT_KEY = "exiledSector_disintegrationArmorDamagePercent";
     static final String BALLISTIC_ARMOR_DAMAGE_PERCENT_KEY = "exiledSector_ballisticDisintegrationArmorDamagePercent";
-    static final float STRIP_SECONDS = 5f;
+    static final String WEAPON_ARMOR_DAMAGE_PERCENT_KEY = "exiledSector_weaponDisintegrationArmorDamagePercent";
+    public static final float STRIP_SECONDS = 5f;
     private static final int KERNEL_RADIUS = 2;
     private static final float INNER_CELL_SHARE = 1f / 15f;
     private static final float OUTER_CELL_SHARE = 1f / 30f;
 
     DisintegrationListener(ShipAPI ownerShip) {
         super(ownerShip);
+    }
+
+    public static void addToWeapon(ShipAPI ship, WeaponAPI weapon, float percent) {
+        WeaponLocalMagnitudes.add(ship, weapon.getId(), WEAPON_ARMOR_DAMAGE_PERCENT_KEY, percent);
+        SkillEffectSupport.ensureListener(ship, DisintegrationListener.class, DisintegrationListener::new);
     }
 
     @Override
@@ -37,6 +45,10 @@ final class DisintegrationListener extends HitSideEffectListener {
     }
 
     private float armorDamagePercent(WeaponAPI weapon) {
+        return shipArmorDamagePercent(weapon) + localMagnitude(WEAPON_ARMOR_DAMAGE_PERCENT_KEY, weapon);
+    }
+
+    private float shipArmorDamagePercent(WeaponAPI weapon) {
         if (BallisticAsEnergy.countsAsEnergy(weapon)) {
             return magnitude(ARMOR_DAMAGE_PERCENT_KEY);
         }

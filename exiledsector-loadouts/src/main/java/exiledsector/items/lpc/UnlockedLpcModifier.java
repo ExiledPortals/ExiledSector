@@ -7,10 +7,12 @@ import exiledsector.i18n.Message;
 import exiledsector.i18n.StyledText;
 import exiledsector.i18n.Translation;
 import exiledsector.items.weapon.UnlockedWeaponCombatLine;
+import exiledsector.items.weapon.UnlockedWeaponModifier;
 import exiledsector.modifiers.ModifierEffect;
 import exiledsector.skills.skilleffect.StatMode;
 import exiledsector.skills.skilleffect.StatTarget;
 import exiledsector.skills.skilleffect.fighter.FighterSkillEffect;
+import exiledsector.skills.skilleffect.onhit.DisintegrationListener;
 import exiledsector.skills.skilleffect.onhit.OnHitSkillEffect;
 
 import java.util.function.BiConsumer;
@@ -102,7 +104,38 @@ public enum UnlockedLpcModifier implements ModifierEffect {
             return line.arg("seconds", OnHitSkillEffect.MISSILE_SNARE_SECONDS);
         }
     },
-    UNLOCKED_LPC_ADDED_FRAGMENTATION_DAMAGE_PERCENT(StrikecraftLine.everyWeapon(UnlockedWeaponCombatLine.addedDamage(DamageType.FRAGMENTATION)));
+    UNLOCKED_LPC_ADDED_FRAGMENTATION_DAMAGE_PERCENT(StrikecraftLine.everyWeapon(UnlockedWeaponCombatLine.addedDamage(DamageType.FRAGMENTATION))),
+    UNLOCKED_LPC_SNARE_STACKS(StrikecraftLine.everyWeapon(UnlockedWeaponCombatLine.snareStacks())) {
+        @Override
+        Message withArgs(Message line) {
+            return UnlockedWeaponModifier.snareArgs(line);
+        }
+    },
+    UNLOCKED_LPC_CARRIER_SYSTEM_COOLDOWN_CHANCE_PERCENT(StrikecraftLine.everyWeapon(UnlockedWeaponCombatLine.carrierSystemCooldown())) {
+        @Override
+        Message withArgs(Message line) {
+            return line.arg("seconds", UnlockedWeaponModifier.systemCooldownCutSeconds());
+        }
+    },
+    UNLOCKED_LPC_HIT_SHIELD_DAMAGE_TAKEN_MULT(StrikecraftLine.everyWeapon(UnlockedWeaponCombatLine.shieldDisruption())) {
+        @Override
+        Message withArgs(Message line) {
+            return line.arg("seconds", UnlockedWeaponModifier.targetDebuffSeconds());
+        }
+    },
+    UNLOCKED_LPC_POINT_DEFENSE_DAMAGE_TAKEN_MULT(PointDefenseWard.line()),
+    UNLOCKED_LPC_NEARBY_DEATH_DAMAGE_TAKEN_MULT(WingDeathWard.line()) {
+        @Override
+        Message withArgs(Message line) {
+            return line.arg("range", WingDeathWard.WARD_RANGE).arg("seconds", WingDeathWard.WARD_SECONDS);
+        }
+    },
+    UNLOCKED_LPC_DISINTEGRATION_ARMOR_DAMAGE_PERCENT(StrikecraftLine.everyWeapon(UnlockedWeaponCombatLine.disintegration())) {
+        @Override
+        Message withArgs(Message line) {
+            return line.arg("seconds", DisintegrationListener.STRIP_SECONDS);
+        }
+    };
 
     static final String KEY_PREFIX = "unlockedLpc.effect.";
     static final float SWARM_LINK_MAX_DAMAGE_PERCENT = 10f;

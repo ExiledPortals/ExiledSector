@@ -1,6 +1,5 @@
 package exiledsector.skills.skilleffect.weapon;
 
-import com.fs.starfarer.api.combat.FluxTrackerAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.WeaponAPI;
 import com.fs.starfarer.api.combat.listeners.AdvanceableListener;
@@ -47,13 +46,13 @@ final class PlasmaAggregatorListener extends ShipCombatListener implements Advan
             if (weapon.isDecorative()) {
                 continue;
             }
-            if (SynergyWeapons.isSynergy(weapon) && !SynergyWeapons.isSustainedBeam(weapon)) {
+            if (SynergyWeapons.isSynergy(weapon) && !WeaponCycles.isSustainedBeam(weapon)) {
                 fasterWeapons.add(weapon);
             }
             if (!SynergyWeapons.isSynergyOrInSynergyMount(weapon)) {
                 continue;
             }
-            if (SynergyWeapons.isSustainedBeam(weapon)) {
+            if (WeaponCycles.isSustainedBeam(weapon)) {
                 sustainedBeams.add(weapon);
             } else {
                 refundedShots.put(weapon, true);
@@ -74,14 +73,7 @@ final class PlasmaAggregatorListener extends ShipCombatListener implements Advan
                 shot.setValue(false);
             }
         }
-        if (refund <= 0f) {
-            return;
-        }
-        FluxTrackerAPI flux = ownerShip.getFluxTracker();
-        float softFlux = flux.getCurrFlux() - flux.getHardFlux();
-        if (softFlux > 0f) {
-            flux.decreaseFlux(Math.min(softFlux, refund));
-        }
+        WeaponCycles.refundSoftFlux(ownerShip, refund);
     }
 
     private float sustainedBeamRefund(float fluxShare) {

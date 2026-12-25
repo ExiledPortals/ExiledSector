@@ -1,8 +1,8 @@
-id,name,modifier,item_types,min_tier,weight,color,note
-exiledSector_revenant_engram,Revenant Engram,HYBRID_WEAPON_FIRE_RATE_WEAPON_FLUX_COST_ANOMALOUS_DEBRIS,hull_item,1,1,#FF3C50,"A hull item rerolled with the Revenant prefix"
-exiledSector_vigil_engram,Vigil Engram,BEAM_WEAPON_SHIELD_DISRUPTION_PERCENT_ANOMALOUS_DEBRIS,hull_item,1,1,#50E6C8,"A hull item rerolled with the Vigil suffix"
-exiledSector_aegis_engram,Aegis Engram,SHIELD_SOFT_FLUX_CONVERSION_PERCENT_ANOMALOUS_DEBRIS,hull_item,1,1,#B45AFF,"A hull item rerolled with the Aegis suffix"
-exiledSector_reaper_engram,Reaper Engram,KILL_FLUX_VENT_PERCENT_ANOMALOUS_DEBRIS,hull_item,1,1,#F0C850,"A hull item rerolled with the Reaper suffix"
-exiledSector_snare_engram,Snare Engram,MISSILE_SNARE_TOP_SPEED_MULT_ANOMALOUS_DEBRIS,hull_item,1,1,#FF50D2,"A hull item rerolled with the Snare prefix"
-exiledSector_recursion_engram,Recursion Engram,HYBRID_SYSTEM_CHARGES_SYSTEM_CHARGE_REGEN_ANOMALOUS_DEBRIS,hull_item,1,1,#5AE65A,"A hull item rerolled with the Recursion prefix"
-exiledSector_fracture_engram,Fracture Engram,BALLISTIC_DISINTEGRATION_ARMOR_DAMAGE_PERCENT_ANOMALOUS_DEBRIS,hull_item,1,1,#FF9A3C,"A hull item rerolled with the Fracture suffix"
+id,name,hull_item,unlocked_weapon,unlocked_lpc,min_tier,weight,color,note
+exiledSector_revenant_engram,Revenant Engram,HYBRID_WEAPON_FIRE_RATE_WEAPON_FLUX_COST_ANOMALOUS_DEBRIS,HYBRID_UNLOCKED_WEAPON_RATE_OF_FIRE_FLUX_COST_ENGRAM,HYBRID_UNLOCKED_LPC_RATE_OF_FIRE_REFIT_TIME_ENGRAM,1,1,#FF3C50,"An item rerolled with the Revenant prefix"
+exiledSector_vigil_engram,Vigil Engram,BEAM_WEAPON_SHIELD_DISRUPTION_PERCENT_ANOMALOUS_DEBRIS,UNLOCKED_WEAPON_HIT_SHIELD_DAMAGE_TAKEN_MULT_ENGRAM,UNLOCKED_LPC_HIT_SHIELD_DAMAGE_TAKEN_MULT_ENGRAM,1,1,#50E6C8,"An item rerolled with the Vigil suffix"
+exiledSector_aegis_engram,Aegis Engram,SHIELD_SOFT_FLUX_CONVERSION_PERCENT_ANOMALOUS_DEBRIS,UNLOCKED_WEAPON_HIT_DAMAGE_DEALT_MULT_ENGRAM,UNLOCKED_LPC_POINT_DEFENSE_DAMAGE_TAKEN_MULT_ENGRAM,1,1,#B45AFF,"An item rerolled with the Aegis suffix"
+exiledSector_reaper_engram,Reaper Engram,KILL_FLUX_VENT_PERCENT_ANOMALOUS_DEBRIS,HYBRID_UNLOCKED_WEAPON_KILL_FIRE_RATE_FLUX_COST_ENGRAM,UNLOCKED_LPC_NEARBY_DEATH_DAMAGE_TAKEN_MULT_ENGRAM,1,1,#F0C850,"An item rerolled with the Reaper suffix"
+exiledSector_snare_engram,Snare Engram,MISSILE_SNARE_TOP_SPEED_MULT_ANOMALOUS_DEBRIS,UNLOCKED_WEAPON_SNARE_STACKS_ENGRAM,UNLOCKED_LPC_SNARE_STACKS_ENGRAM,1,1,#FF50D2,"An item rerolled with the Snare prefix"
+exiledSector_recursion_engram,Recursion Engram,HYBRID_SYSTEM_CHARGES_SYSTEM_CHARGE_REGEN_ANOMALOUS_DEBRIS,UNLOCKED_WEAPON_SYSTEM_COOLDOWN_CHANCE_PERCENT_ENGRAM,UNLOCKED_LPC_CARRIER_SYSTEM_COOLDOWN_CHANCE_PERCENT_ENGRAM,1,1,#5AE65A,"An item rerolled with the Recursion prefix"
+exiledSector_fracture_engram,Fracture Engram,BALLISTIC_DISINTEGRATION_ARMOR_DAMAGE_PERCENT_ANOMALOUS_DEBRIS,UNLOCKED_WEAPON_DISINTEGRATION_ARMOR_DAMAGE_PERCENT_ENGRAM,UNLOCKED_LPC_DISINTEGRATION_ARMOR_DAMAGE_PERCENT_ENGRAM,1,1,#FF9A3C,"An item rerolled with the Fracture suffix"

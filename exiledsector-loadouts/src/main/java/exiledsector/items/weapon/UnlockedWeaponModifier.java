@@ -10,7 +10,9 @@ import exiledsector.i18n.StyledText;
 import exiledsector.i18n.Translation;
 import exiledsector.skills.skilleffect.SkillEffect;
 import exiledsector.skills.skilleffect.onhit.ConcussionShells;
+import exiledsector.skills.skilleffect.onhit.DisintegrationListener;
 import exiledsector.skills.skilleffect.onhit.OnHitSkillEffect;
+import exiledsector.skills.skilleffect.onhit.ShotRateChance;
 import exiledsector.skills.skilleffect.special.SpecialSkillEffect;
 import exiledsector.skills.skilleffect.weapon.CriticalHits;
 import exiledsector.skills.skilleffect.weapon.WeaponSkillEffect;
@@ -162,6 +164,54 @@ public enum UnlockedWeaponModifier implements WeaponSpecEffect {
     UNLOCKED_WEAPON_CRITICAL_STRIKE_CHANCE_FLAT(UnlockedWeaponCombatLine.critical(CriticalHits.Stat.CHANCE.weaponFlatKey())),
     UNLOCKED_WEAPON_CRITICAL_STRIKE_CHANCE_PERCENT(UnlockedWeaponCombatLine.critical(CriticalHits.Stat.CHANCE.weaponPercentKey())),
     UNLOCKED_WEAPON_CRITICAL_STRIKE_MULTIPLIER_FLAT(UnlockedWeaponCombatLine.critical(CriticalHits.Stat.DAMAGE_BONUS.weaponFlatKey())),
+    UNLOCKED_WEAPON_SNARE_STACKS(UnlockedWeaponCombatLine.snareStacks()) {
+        @Override
+        Message withArgs(Message line) {
+            return snareArgs(line);
+        }
+    },
+    UNLOCKED_WEAPON_SYSTEM_COOLDOWN_CHANCE_PERCENT(UnlockedWeaponCombatLine.systemCooldown()) {
+        @Override
+        Message withArgs(Message line) {
+            return line.arg("seconds", SystemCooldownListener.COOLDOWN_CUT_SECONDS);
+        }
+
+        @Override
+        StyledText descriptionOn(float magnitude, WeaponSpecAPI weaponSpec, MutableShipStatsAPI shipStats) {
+            float chancePercent = ShotRateChance.percent(magnitude, weaponSpec.isBeam(), weaponSpec.getDerivedStats(), weaponSpec.getType(), shipStats);
+            return withArgs(Translation.msg(messageKey() + ON_WEAPON_SUFFIX).arg("value", Math.round(chancePercent))).styled();
+        }
+    },
+    UNLOCKED_WEAPON_KILL_FIRE_RATE_MULT(UnlockedWeaponCombatLine.killFrenzy(KillFrenzyListener.FIRE_RATE_KEY)) {
+        @Override
+        Message withArgs(Message line) {
+            return line.arg("seconds", KillFrenzyListener.FRENZY_SECONDS);
+        }
+    },
+    UNLOCKED_WEAPON_KILL_FLUX_COST_MULT(UnlockedWeaponCombatLine.killFrenzy(KillFrenzyListener.FLUX_COST_KEY)) {
+        @Override
+        Message withArgs(Message line) {
+            return line.arg("seconds", KillFrenzyListener.FRENZY_SECONDS);
+        }
+    },
+    UNLOCKED_WEAPON_HIT_SHIELD_DAMAGE_TAKEN_MULT(UnlockedWeaponCombatLine.shieldDisruption()) {
+        @Override
+        Message withArgs(Message line) {
+            return line.arg("seconds", TargetDebuffListener.DEBUFF_SECONDS);
+        }
+    },
+    UNLOCKED_WEAPON_HIT_DAMAGE_DEALT_MULT(UnlockedWeaponCombatLine.damageSuppression()) {
+        @Override
+        Message withArgs(Message line) {
+            return line.arg("seconds", TargetDebuffListener.DEBUFF_SECONDS);
+        }
+    },
+    UNLOCKED_WEAPON_DISINTEGRATION_ARMOR_DAMAGE_PERCENT(UnlockedWeaponCombatLine.disintegration()) {
+        @Override
+        Message withArgs(Message line) {
+            return line.arg("seconds", DisintegrationListener.STRIP_SECONDS);
+        }
+    },
     UNLOCKED_WEAPON_HIGH_TECH_AFFINITY_FLAT(List.of(SpecialSkillEffect.HIGH_TECH_AFFINITY_FLAT)),
     UNLOCKED_WEAPON_LOW_TECH_AFFINITY_FLAT(List.of(SpecialSkillEffect.LOW_TECH_AFFINITY_FLAT)),
     UNLOCKED_WEAPON_MIDLINE_AFFINITY_FLAT(List.of(SpecialSkillEffect.MIDLINE_AFFINITY_FLAT)),
@@ -235,6 +285,18 @@ public enum UnlockedWeaponModifier implements WeaponSpecEffect {
 
     Message withArgs(Message line) {
         return line;
+    }
+
+    public static Message snareArgs(Message line) {
+        return line.arg("percent", SnareStacks.STACK_PERCENT).arg("seconds", SnareStacks.STACK_SECONDS).arg("max", SnareStacks.MAX_STACKS);
+    }
+
+    public static float systemCooldownCutSeconds() {
+        return SystemCooldownListener.COOLDOWN_CUT_SECONDS;
+    }
+
+    public static float targetDebuffSeconds() {
+        return TargetDebuffListener.DEBUFF_SECONDS;
     }
 
     @Override

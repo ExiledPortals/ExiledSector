@@ -75,13 +75,12 @@ public final class UnlockedModifierPool<S> {
                 return;
             }
             SpecRequirements<S> requirements = parseRequirements(ModCsv.text(row, REQUIRES_COLUMN));
-            PoolEntry entry = new PoolEntry(modifier, parsedWeight(modifierId, ModCsv.text(row, WEIGHT_COLUMN)));
-            if (modifier.slot() == ModifierSlot.PREFIX) {
-                prefixes.add(entry);
-            } else if (modifier.slot() == ModifierSlot.SUFFIX) {
-                suffixes.add(entry);
-            } else {
+            float weight = parsedWeight(modifierId, ModCsv.text(row, WEIGHT_COLUMN));
+            if (!modifier.slot().isAffix()) {
                 throw new IllegalArgumentException(modifierId + " is a " + modifier.slot().id() + "; " + shape.path() + " holds prefixes and suffixes");
+            }
+            if (weight > 0f) {
+                (modifier.slot() == ModifierSlot.PREFIX ? prefixes : suffixes).add(new PoolEntry(modifier, weight));
             }
             requirementsByModifierId.put(modifierId, requirements);
             if (!requirements.isEmpty()) {
@@ -98,14 +97,15 @@ public final class UnlockedModifierPool<S> {
             int line = index + ItemDataIntegrity.FIRST_DATA_LINE;
             String modifierId = ModCsv.text(row, "id");
             ModifierSlot slot = ModifierSlot.byIdOrNull(ModCsv.text(row, "affix"));
-            if (slot != null) {
-                integrity.referencedModifier(shape.path(), line, shape.path(), modifierId, slot, shape.scope());
-            }
+            float weight = 0f;
             try {
                 parseRequirements(ModCsv.text(row, REQUIRES_COLUMN));
-                parsedWeight(modifierId, ModCsv.text(row, WEIGHT_COLUMN));
+                weight = parsedWeight(modifierId, ModCsv.text(row, WEIGHT_COLUMN));
             } catch (IllegalArgumentException e) {
                 integrity.error(shape.path(), line, modifierId + ": " + e.getMessage());
+            }
+            if (slot != null && weight > 0f) {
+                integrity.referencedModifier(shape.path(), line, shape.path(), modifierId, slot, shape.scope());
             }
         });
     }
@@ -113,13 +113,13 @@ public final class UnlockedModifierPool<S> {
     public static float parsedWeight(String modifierId, String weightText) {
         try {
             float weight = Float.parseFloat(weightText);
-            if (weight > 0f) {
+            if (weight >= 0f) {
                 return weight;
             }
         } catch (NumberFormatException e) {
             LOG.debug(ExiledSector.LOG_PREFIX + "Weight \"" + weightText + "\" of " + modifierId + " is not a number", e);
         }
-        throw new IllegalArgumentException(modifierId + " needs a positive " + WEIGHT_COLUMN + ", not \"" + weightText + "\"");
+        throw new IllegalArgumentException(modifierId + " needs a " + WEIGHT_COLUMN + " of 0 or more, not \"" + weightText + "\"");
     }
 
     public SpecRequirements<S> requirements(String modifierId) {

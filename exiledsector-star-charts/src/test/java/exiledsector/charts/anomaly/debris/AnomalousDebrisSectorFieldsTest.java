@@ -69,7 +69,7 @@ class AnomalousDebrisSectorFieldsTest {
         ItemModifiers.register(new JSONArray().put(new JSONObject().put("id", "HULL_PERCENT_ANOMALOUS_DEBRIS").put("affix", "prefix")
                 .put("scopes", "hull_item").put("lines", "HULL_PERCENT:15:15").put("name", "Revenant")));
         Engrams.register(new JSONArray().put(new JSONObject().put("id", ENGRAM).put("name", "Engram")
-                .put("modifier", "HULL_PERCENT_ANOMALOUS_DEBRIS").put("item_types", "hull_item").put("min_tier", "1").put("weight", "1")));
+                .put("hull_item", "HULL_PERCENT_ANOMALOUS_DEBRIS").put("min_tier", "1").put("weight", "1")));
         for (String anomalyId : List.of(ExcavationSites.ANOMALY_ID, AnomalousDebris.ANOMALY_ID, SpatialBreach.ANOMALY_ID)) {
             game.luna().set(SectorAnomalies.byId(anomalyId).settingFieldId(), true);
         }

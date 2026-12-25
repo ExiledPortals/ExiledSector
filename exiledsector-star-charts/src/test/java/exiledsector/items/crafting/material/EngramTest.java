@@ -74,8 +74,8 @@ class EngramTest {
         return PoolEntry.of(ModifierSlot.SUFFIX, effectName, 4f, 6f, 1f);
     }
 
-    private static JSONObject craftingItemRow(String id, String modifier, String itemTypes, int minTier) throws JSONException {
-        return new JSONObject().put("id", id).put("name", id).put("modifier", modifier).put("item_types", itemTypes)
+    private static JSONObject craftingItemRow(String id, String modifier, String typeColumn, int minTier) throws JSONException {
+        return new JSONObject().put("id", id).put("name", id).put(typeColumn, modifier)
                 .put("min_tier", String.valueOf(minTier)).put("weight", "1");
     }
 
@@ -107,7 +107,7 @@ class EngramTest {
                 List<RolledModifier> explicits = item.explicits();
                 assertEquals(4, explicits.size());
                 assertEquals(ItemRarity.RARE, item.rarity());
-                assertTrue(explicits.stream().anyMatch(rolled -> rolled.modifierId().equals(craftingItem.modifierId())));
+                assertTrue(explicits.stream().anyMatch(rolled -> rolled.modifierId().equals(craftingItem.modifierId(ItemType.HULL_ITEM))));
                 assertEquals(2, explicits.stream().filter(rolled -> rolled.slot() == ModifierSlot.PREFIX).count());
                 assertEquals(2, explicits.stream().filter(rolled -> rolled.slot() == ModifierSlot.SUFFIX).count());
                 Set<String> effects = new HashSet<>();
@@ -173,7 +173,7 @@ class EngramTest {
                 RolledModifier locked = explicits.stream().filter(RolledModifier::immutable).findFirst().orElseThrow();
                 assertEquals("FLUX_CAPACITY_MULT", locked.lines().get(0).effectName());
                 assertEquals(5f, locked.lines().get(0).magnitude());
-                assertTrue(explicits.stream().anyMatch(rolled -> rolled.modifierId().equals(craftingItem.modifierId())));
+                assertTrue(explicits.stream().anyMatch(rolled -> rolled.modifierId().equals(craftingItem.modifierId(ItemType.HULL_ITEM))));
                 Set<String> effects = new HashSet<>();
                 explicits.forEach(rolled -> rolled.lines().forEach(line -> assertTrue(effects.add(line.effectName()), line.effectName())));
             }
@@ -383,6 +383,7 @@ class EngramTest {
         Engram revenant = craftingItem(REVENANT);
 
         assertEquals(1, revenant.grantedLines().size());
+        assertTrue(revenant.grantedLines().get(0).plain().startsWith("Hull Item: "), revenant.grantedLines().get(0).plain());
         assertTrue(revenant.grantedLines().get(0).plain().contains("15"));
         assertTrue(revenant.description().plain().contains("Revenant"));
         assertEquals(Engram.DEFAULT_COLOR, revenant.color());

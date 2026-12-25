@@ -12,7 +12,6 @@ import org.junit.jupiter.api.extension.RegisterExtension;
 import java.awt.Color;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.mock;
@@ -27,7 +26,7 @@ class EngramTrayTest {
     final TestGame game = TestGame.inCampaign();
 
     private static Engram engram(String itemId) {
-        return new Engram(itemId, itemId, "HULL_PERCENT", Set.of(ItemType.HULL_ITEM), 1, 1f, Color.WHITE);
+        return new Engram(itemId, itemId, Map.of(ItemType.HULL_ITEM, "HULL_PERCENT"), 1, 1f, Color.WHITE);
     }
 
     @Test

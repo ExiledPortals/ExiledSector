@@ -159,7 +159,7 @@ class ExcavationSiteDialogTest {
         ItemModifiers.register(new JSONArray().put(new JSONObject().put("id", "HULL_PERCENT_EXCAVATION_TEST").put("affix", "prefix")
                 .put("scopes", "hull_item").put("lines", "HULL_PERCENT:15:15").put("name", "Revenant")));
         Engrams.register(new JSONArray().put(new JSONObject().put("id", ENGRAM).put("name", "Engram")
-                .put("modifier", "HULL_PERCENT_EXCAVATION_TEST").put("item_types", "hull_item").put("min_tier", "1").put("weight", "1")));
+                .put("hull_item", "HULL_PERCENT_EXCAVATION_TEST").put("min_tier", "1").put("weight", "1")));
         Map<String, Object> stored = new HashMap<>();
         MemoryAPI memory = memory(stored);
         CampaignFleetAPI fleet = mock(CampaignFleetAPI.class);

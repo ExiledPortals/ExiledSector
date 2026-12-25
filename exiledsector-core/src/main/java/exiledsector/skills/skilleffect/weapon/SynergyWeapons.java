@@ -12,8 +12,6 @@ import java.util.List;
 
 final class SynergyWeapons {
 
-    private static final float MIN_COOLDOWN_SECONDS = 0.00000001f;
-
     private SynergyWeapons() {
     }
 
@@ -34,28 +32,17 @@ final class SynergyWeapons {
                 || spec != null && (spec.getType() == WeaponType.MISSILE || spec.getMountType() == WeaponType.MISSILE);
     }
 
-    static boolean isSustainedBeam(WeaponAPI weapon) {
-        return weapon.isBeam() && !weapon.isBurstBeam();
-    }
-
     static void hasten(List<WeaponAPI> weapons, float amount, float extraRate, boolean reloadsToo) {
         if (extraRate <= 0f) {
             return;
         }
         for (WeaponAPI weapon : weapons) {
-            if (!isSustainedBeam(weapon)) {
-                hastenCooldown(weapon, amount, extraRate);
+            if (!WeaponCycles.isSustainedBeam(weapon)) {
+                WeaponCycles.hastenCooldown(weapon, amount, extraRate);
             }
             if (reloadsToo) {
                 hastenReload(weapon, amount, extraRate);
             }
-        }
-    }
-
-    static void hastenCooldown(WeaponAPI weapon, float amount, float extraRate) {
-        float cooldownRemaining = weapon.getCooldownRemaining();
-        if (cooldownRemaining > 0f && !weapon.isInBurst()) {
-            weapon.setRemainingCooldownTo(Math.max(MIN_COOLDOWN_SECONDS, cooldownRemaining - amount * extraRate));
         }
     }
 

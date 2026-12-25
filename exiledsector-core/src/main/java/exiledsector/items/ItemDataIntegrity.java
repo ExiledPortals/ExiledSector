@@ -77,6 +77,10 @@ public final class ItemDataIntegrity {
         return RULES.all().stream().sorted(Comparator.comparing(ItemDataRules::scope)).toList();
     }
 
+    public static boolean checksScope(ModifierScope scope) {
+        return rulesFor(scope) != null;
+    }
+
     private static ItemDataRules rulesFor(ModifierScope scope) {
         return RULES.all().stream().filter(rules -> rules.scope() == scope).findFirst().orElse(null);
     }
@@ -650,11 +654,11 @@ public final class ItemDataIntegrity {
         }
     }
 
-    public void checkReservedModifier(String file, int line, String ownerId, String modifierId, Set<ModifierScope> scopes) {
+    public ModifierRow checkReservedModifier(String file, int line, String ownerId, String modifierId, Set<ModifierScope> scopes) {
         ModifierRow modifier = modifiersById.get(modifierId);
         if (modifier == null) {
             error(file, line, ownerId + " reserves " + modifierId + ", which is not in " + ItemModifiers.dataPath());
-            return;
+            return null;
         }
         if (modifier.slot() != null && !modifier.slot().isAffix()) {
             error(file, line, ownerId + " reserves " + modifierId + ", but only a prefix or suffix can be reserved");
@@ -669,6 +673,7 @@ public final class ItemDataIntegrity {
         if (earlier != null) {
             error(file, line, modifierId + " is already reserved by " + earlier.ownerId());
         }
+        return modifier;
     }
 
     private void checkReservations() {
