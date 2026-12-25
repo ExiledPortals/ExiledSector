@@ -19,7 +19,7 @@ class OverReservedBannerTest {
     private final OverReservedBanner.Placement placement = mock(OverReservedBanner.Placement.class);
 
     @Test
-    void looksTheWarningUpAgainOnlyWhenTheStatsRevisionChangesOrItIsForgotten() {
+    void looksTheWarningUpAgainOnlyWhenTheStatsRevisionChanges() {
         AtomicInteger lookups = new AtomicInteger();
         OverReservedBanner banner = new OverReservedBanner(placement, (shownMember, shownVariant) -> {
             lookups.incrementAndGet();
@@ -31,9 +31,6 @@ class OverReservedBannerTest {
         assertEquals(1, lookups.get());
         banner.update(0.1f, null, 2, member, variant);
         assertEquals(2, lookups.get());
-        banner.forgetWarning();
-        banner.update(0.1f, null, 2, member, variant);
-        assertEquals(3, lookups.get());
     }
 
     @Test

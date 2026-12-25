@@ -90,7 +90,7 @@ class TreeLinksTest {
 
         assertEquals(10_000 - TreeLinkRules.linkCost(HullSize.DESTROYER), feedstockLeft());
         assertEquals("parent", TreeLinks.parentOf("child"));
-        assertEquals(List.of("child"), TreeLinks.childrenOf("parent"));
+        assertTrue(TreeLinks.isParent("parent"));
         assertTrue(TreeLinks.isParent("parent"));
     }
 
@@ -199,7 +199,8 @@ class TreeLinksTest {
 
         TreeLinkCustody.INSTANCE.forgetShip("child");
 
-        assertEquals(List.of("second"), TreeLinks.childrenOf("parent"));
+        assertNull(TreeLinks.parentOf("child"));
+        assertEquals("parent", TreeLinks.parentOf("second"));
 
         TreeLinkCustody.INSTANCE.forgetShip("parent");
 
@@ -226,11 +227,12 @@ class TreeLinksTest {
 
         TreeLinkCustody.INSTANCE.reconcileFittings(Map.of("parent", inFleet(parent), "child", inFleet(child)), Set.of("second"), null);
 
-        assertEquals(List.of("child", "second"), TreeLinks.childrenOf("parent"));
+        assertEquals("parent", TreeLinks.parentOf("child"));
+        assertEquals("parent", TreeLinks.parentOf("second"));
 
         TreeLinkCustody.INSTANCE.reconcileFittings(Map.of("parent", inFleet(parent)), Set.of(), null);
 
-        assertEquals(List.of(), TreeLinks.childrenOf("parent"));
+        assertFalse(TreeLinks.isParent("parent"));
     }
 
     @Test
@@ -256,8 +258,8 @@ class TreeLinksTest {
         TreeLinks.playerFleetSynced();
 
         assertEquals(List.of(child), TreeLinks.activeChildren(parent));
-        assertSame(parent, TreeLinks.activeParent(child));
-        assertNull(TreeLinks.activeParent(secondChild));
+        assertEquals("parent", TreeLinks.activeParentId("child"));
+        assertNull(TreeLinks.activeParentId("second"));
         assertEquals(0, ShipRecords.resolve(secondChild, secondChild.getVariant()).getLevel());
     }
     @Test

@@ -58,7 +58,7 @@ class UnlockedWeaponCombatTest {
                 .put(row("UW_ARMOR_BURN", "suffix", "UNLOCKED_WEAPON_ARMOR_BURN_PERCENT:3:5")));
         UnlockedWeapons.DEFINITIONS.register(new JSONArray());
         ownerShip = TestShip.ship().build();
-        unlockedGun = weapon(UnlockedWeaponSpecs.specId("aaa"));
+        unlockedGun = weapon(UnlockedWeaponSpecs.ID_PREFIX + "aaa");
         plainGun = weapon("lightmortar");
         when(ownerShip.getAllWeapons()).thenReturn(List.of(unlockedGun, plainGun));
         UnlockedWeapon record = UnlockedWeaponFixtures.weapon(new ItemStore(), "lightmortar", "aaa");

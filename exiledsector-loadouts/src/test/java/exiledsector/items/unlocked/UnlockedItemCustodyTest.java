@@ -4,7 +4,6 @@ import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import exiledsector.items.ItemStore;
 import exiledsector.items.weapon.UnlockedWeapon;
-import exiledsector.items.weapon.UnlockedWeaponFitting;
 import exiledsector.items.weapon.UnlockedWeaponFixtures;
 import exiledsector.items.weapon.UnlockedWeaponSpecs;
 import exiledsector.items.UnresolvedItem;
@@ -29,7 +28,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class UnlockedItemCustodyTest {
 
     private static final String UID = "aaa";
-    private static final String SPEC_ID = UnlockedWeaponSpecs.specId(UID);
+    private static final String SPEC_ID = UnlockedWeaponSpecs.ID_PREFIX + UID;
 
     @RegisterExtension
     final TestGame game = TestGame.inCampaign();
@@ -164,7 +163,7 @@ class UnlockedItemCustodyTest {
 
     @Test
     void anUnlockedWeaponIdWithoutARecordIsClearedFromTheSlot() {
-        ShipVariantAPI variant = variantMounting(UnlockedWeaponSpecs.specId("stranger"), "lightmortar");
+        ShipVariantAPI variant = variantMounting(UnlockedWeaponSpecs.ID_PREFIX + "stranger", "lightmortar");
 
         reconcile(Set.of(), TestMember.member("ship").variant(variant).build());
 

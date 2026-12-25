@@ -58,7 +58,7 @@ class UnlockedWeaponDefinitionsTest {
         assertEquals(ItemRarity.UNIQUE, AffixLayout.rarityFor(unique, 0));
         assertEquals("hellbore", UnlockedWeapons.DEFINITIONS.uniqueBaseId("unique_hellbore"));
         assertNull(ItemDefinitions.get("unique_gone"));
-        assertEquals(List.of("unique_hellbore"), UnlockedWeapons.DEFINITIONS.uniqueIds());
+        assertNull(UnlockedWeapons.DEFINITIONS.uniqueBaseId("unique_gone"));
     }
 
     private static JSONObject uniqueRow(String definitionId, String baseWeaponId) throws Exception {

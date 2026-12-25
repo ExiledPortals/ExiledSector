@@ -83,10 +83,6 @@ public record PoolEntry(Modifier modifier, float weight, TierRange tiers) {
         return weight;
     }
 
-    public PoolEntry withTiers(TierRange allowedTiers) {
-        return new PoolEntry(modifier, weight, allowedTiers);
-    }
-
     public boolean rollsAtTier(int tier) {
         return tiers.allows(tier) && modifier.rollsAtTier(tier);
     }
@@ -100,10 +96,6 @@ public record PoolEntry(Modifier modifier, float weight, TierRange tiers) {
 
     public boolean isSingle() {
         return !modifier.isHybrid();
-    }
-
-    public boolean hasLine(String effectName) {
-        return modifier.line(effectName) != null;
     }
 
     public ModifierLine line() {

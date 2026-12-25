@@ -27,7 +27,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class UnlockedLpcSavesTest {
 
     private static final String UID = "aaa";
-    private static final String SPEC_ID = UnlockedLpcSpecs.specId(UID);
+    private static final String SPEC_ID = UnlockedLpcSpecs.ID_PREFIX + UID;
     private static final String BASE_ID = "talon_wing";
 
     @RegisterExtension
@@ -65,7 +65,7 @@ class UnlockedLpcSavesTest {
     @Test
     void custodyRecordsTheHostAndClearsAPrivateWingWithoutARecord() {
         UnlockedLpc lpc = UnlockedLpcFixtures.lpc(store, BASE_ID, UID);
-        ShipVariantAPI carrier = carrierWith("built_in_wing", SPEC_ID, UnlockedLpcSpecs.specId("stranger"));
+        ShipVariantAPI carrier = carrierWith("built_in_wing", SPEC_ID, UnlockedLpcSpecs.ID_PREFIX + "stranger");
 
         UnlockedItemCustody.reconcile(List.of(TestMember.member("ship").variant(carrier).build()), Set.of(), store, unlocked -> {
         });

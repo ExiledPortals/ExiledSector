@@ -28,8 +28,8 @@ class PickerKindTest {
 
     @Test
     void eachPickerTellsOnlyItsOwnUnlockedSpecsApart() {
-        String unlockedWeaponId = UnlockedWeaponSpecs.specId("aaa");
-        String unlockedWingId = UnlockedLpcSpecs.specId("bbb");
+        String unlockedWeaponId = UnlockedWeaponSpecs.ID_PREFIX + "aaa";
+        String unlockedWingId = UnlockedLpcSpecs.ID_PREFIX + "bbb";
 
         assertTrue(WeaponPickerKind.INSTANCE.isUnlockedId(unlockedWeaponId));
         assertFalse(WeaponPickerKind.INSTANCE.isUnlockedId(unlockedWingId));

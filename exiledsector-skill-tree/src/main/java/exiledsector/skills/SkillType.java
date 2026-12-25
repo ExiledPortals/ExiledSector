@@ -415,10 +415,6 @@ public class SkillType {
         return tags;
     }
 
-    public ModuleShareOverride getModuleShareOverride() {
-        return moduleShareOverride;
-    }
-
     public boolean sharesWithModules(HullSize hullSize, boolean integrated) {
         if (moduleShareOverride == ModuleShareOverride.NONE || vanillaHullModId != null || temporaryAfterDeploymentSeconds != null
                 || replicatesMoreHullMods()) {

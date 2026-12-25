@@ -43,7 +43,7 @@ class UnlockedWeaponIncreaseStageTest {
     @Test
     void increasedDamageJoinsTheShipsIncreasesForThatWeaponType() {
         ownerShip.getMutableStats().getBallisticWeaponDamageMult().modifyPercent("tree", 30f);
-        WeaponAPI gun = weapon(UnlockedWeaponSpecs.specId("aaa"), WeaponType.BALLISTIC, false);
+        WeaponAPI gun = weapon(UnlockedWeaponSpecs.ID_PREFIX + "aaa", WeaponType.BALLISTIC, false);
         UnlockedWeaponCombatLine.damage(UnlockedWeaponDamageListener.DAMAGE_KEY).install(ownerShip, gun, 20f);
         UnlockedWeaponDamageListener listener = ownerShip.getListeners(UnlockedWeaponDamageListener.class).get(0);
         DamageAPI damage = mock(DamageAPI.class);
@@ -70,7 +70,7 @@ class UnlockedWeaponIncreaseStageTest {
 
     @Test
     void increasedRangeIsAPercentModOfThatWeaponOnly() {
-        WeaponAPI gun = weapon(UnlockedWeaponSpecs.specId("aaa"), WeaponType.BALLISTIC, false);
+        WeaponAPI gun = weapon(UnlockedWeaponSpecs.ID_PREFIX + "aaa", WeaponType.BALLISTIC, false);
         WeaponAPI plainGun = weapon("lightmortar", WeaponType.BALLISTIC, false);
 
         UnlockedWeaponCombatLine.rangePercent().install(ownerShip, gun, 10f);
@@ -86,7 +86,7 @@ class UnlockedWeaponIncreaseStageTest {
     void increasedAmmoCapacityAndRegenerationJoinTheShipsAmmoIncreases() {
         ownerShip.getMutableStats().getMissileAmmoBonus().modifyPercent("tree", 50f);
         ownerShip.getMutableStats().getMissileAmmoRegenMult().modifyPercent("tree", 100f);
-        WeaponAPI launcher = weapon(UnlockedWeaponSpecs.specId("aaa"), WeaponType.MISSILE, false);
+        WeaponAPI launcher = weapon(UnlockedWeaponSpecs.ID_PREFIX + "aaa", WeaponType.MISSILE, false);
         AmmoTrackerAPI tracker = mock(AmmoTrackerAPI.class);
         when(launcher.usesAmmo()).thenReturn(true);
         when(launcher.getMaxAmmo()).thenReturn(30);
@@ -103,7 +103,7 @@ class UnlockedWeaponIncreaseStageTest {
 
     @Test
     void aWeaponWithoutAmmoKeepsItsAmmoUntouched() {
-        WeaponAPI gun = weapon(UnlockedWeaponSpecs.specId("aaa"), WeaponType.ENERGY, false);
+        WeaponAPI gun = weapon(UnlockedWeaponSpecs.ID_PREFIX + "aaa", WeaponType.ENERGY, false);
 
         UnlockedWeaponCombatLine.ammoCapacity().install(ownerShip, gun, 30f);
         UnlockedWeaponCombatLine.ammoRegeneration().install(ownerShip, gun, 20f);

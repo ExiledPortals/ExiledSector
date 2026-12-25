@@ -53,10 +53,6 @@ public final class SectionFlair {
         return SECTION_COLORS.getOrDefault(section, Misc.getBasePlayerColor());
     }
 
-    public static Color inactiveColor() {
-        return INACTIVE_COLOR;
-    }
-
     public static void render(float cx, float cy, float radius, Color typeColor, SectionLook look, float elapsedSeconds, float alpha) {
         if (alpha <= 0f) {
             return;
@@ -108,45 +104,5 @@ public final class SectionFlair {
             HoloSocketFrame.drawScanLines(FRAME, cx, cy, half, accent, elapsedSeconds, alpha);
         }
         scope.normalBlend();
-    }
-
-    public record LeaderPath(float edgeX, float edgeY, float elbowX, float elbowY, float anchorX, float anchorY) {
-    }
-
-    public static void leader(LeaderPath path, Color accent, float elapsedSeconds, float alpha) {
-        if (alpha <= 0f) {
-            return;
-        }
-        float edgeX = path.edgeX();
-        float edgeY = path.edgeY();
-        float elbowX = path.elbowX();
-        float elbowY = path.elbowY();
-        float anchorX = path.anchorX();
-        float anchorY = path.anchorY();
-        try (GlScope scope = GlScope.save(GlScope.DRAW_ATTRIBS)) {
-            scope.untextured().additive();
-            HoloBeams.line(edgeX, edgeY, elbowX, elbowY, 1.5f, accent, 0.75f * alpha);
-            HoloBeams.line(elbowX, elbowY, anchorX, anchorY, 1.5f, accent, 0.75f * alpha);
-            HoloShapes.diamond(elbowX, elbowY, 3f, accent, 0.9f * alpha);
-            float firstLength = (float) Math.hypot(elbowX - edgeX, elbowY - edgeY);
-            float secondLength = (float) Math.hypot(anchorX - elbowX, anchorY - elbowY);
-            float travel = (elapsedSeconds * 0.6f) % 1f * (firstLength + secondLength);
-            float pulseX;
-            float pulseY;
-            if (travel < firstLength) {
-                float share = firstLength <= 0f ? 1f : travel / firstLength;
-                pulseX = Easing.lerp(edgeX, elbowX, share);
-                pulseY = Easing.lerp(edgeY, elbowY, share);
-            } else {
-                float share = secondLength <= 0f ? 1f : (travel - firstLength) / secondLength;
-                pulseX = Easing.lerp(elbowX, anchorX, share);
-                pulseY = Easing.lerp(elbowY, anchorY, share);
-            }
-            HoloShapes.diamond(pulseX, pulseY, 2.5f, Color.WHITE, 0.8f * alpha);
-            float markerPulse = Easing.pulse(elapsedSeconds * 3f);
-            HoloBeams.circle(anchorX, anchorY, 6f + 2f * markerPulse, 1.5f, accent, (0.5f + 0.4f * markerPulse) * alpha);
-            HoloShapes.diamond(anchorX, anchorY, 2.5f, accent, alpha);
-            scope.normalBlend();
-        }
     }
 }

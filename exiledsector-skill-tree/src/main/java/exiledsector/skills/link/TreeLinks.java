@@ -41,23 +41,8 @@ public final class TreeLinks {
         return shipId != null && saved().containsValue(shipId);
     }
 
-    public static List<String> childrenOf(String parentId) {
-        List<String> childIds = new ArrayList<>();
-        saved().forEach((childId, linkedParentId) -> {
-            if (linkedParentId.equals(parentId)) {
-                childIds.add(childId);
-            }
-        });
-        return childIds;
-    }
-
     public static String activeParentId(String shipId) {
         return shipId == null ? null : active().get(shipId);
-    }
-
-    public static FleetMemberAPI activeParent(FleetMemberAPI member) {
-        String parentId = member == null ? null : activeParentId(member.getId());
-        return parentId == null ? null : PlayerFleet.member(parentId);
     }
 
     public static List<FleetMemberAPI> activeChildren(FleetMemberAPI parent) {

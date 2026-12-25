@@ -113,8 +113,4 @@ public final class UnlockedDefinitions {
     public String uniqueBaseId(String definitionId) {
         return definitionId == null ? null : uniqueBaseIdsById.get().get(definitionId);
     }
-
-    public List<String> uniqueIds() {
-        return List.copyOf(uniqueBaseIdsById.get().keySet());
-    }
 }

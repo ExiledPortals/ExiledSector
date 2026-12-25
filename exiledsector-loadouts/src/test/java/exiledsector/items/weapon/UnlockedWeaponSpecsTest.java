@@ -40,7 +40,7 @@ class UnlockedWeaponSpecsTest {
 
     @Test
     void aSpecIdIsThePrefixAndTheUid() {
-        assertEquals("exiledSector_weapon_aaa", UnlockedWeaponSpecs.specId("aaa"));
+        assertEquals("exiledSector_weapon_aaa", UnlockedWeaponSpecs.SPECS.specId("aaa"));
         assertEquals("aaa", UnlockedWeaponSpecs.uidOf("exiledSector_weapon_aaa"));
         assertNull(UnlockedWeaponSpecs.uidOf("lightmortar"));
         assertTrue(UnlockedWeaponSpecs.isUnlockedWeaponId("exiledSector_weapon_aaa"));
@@ -51,7 +51,7 @@ class UnlockedWeaponSpecsTest {
     void registeringPutsATaggedCopyUnderThePrivateId() throws Exception {
         UnlockedFixtures.MapRegistry<WeaponSpecAPI> registry = UnlockedWeaponFixtures.install(TestWeaponSpec.weapon("lightmortar").build());
 
-        WeaponSpecAPI copiedSpec = UnlockedWeaponSpecs.register("aaa", "lightmortar");
+        WeaponSpecAPI copiedSpec = UnlockedWeaponSpecs.SPECS.register("aaa", "lightmortar");
 
         assertSame(copiedSpec, registry.find("exiledSector_weapon_aaa"));
         for (String tag : List.of(Tags.NO_DROP, Tags.NO_BP_DROP, Tags.WEAPON_NO_SELL, Tags.HIDE_IN_CODEX, Tags.INVISIBLE_IN_CODEX,
@@ -64,16 +64,16 @@ class UnlockedWeaponSpecsTest {
     void aMissingBaseWeaponRegistersNothing() throws Exception {
         UnlockedFixtures.MapRegistry<WeaponSpecAPI> registry = UnlockedWeaponFixtures.install();
 
-        assertNull(UnlockedWeaponSpecs.register("aaa", "removed_mod_weapon"));
+        assertNull(UnlockedWeaponSpecs.SPECS.register("aaa", "removed_mod_weapon"));
         assertTrue(registry.specsById().isEmpty());
     }
 
     @Test
     void anUnlockedWeaponIsNeverTheBaseOfAnother() throws Exception {
         UnlockedWeaponFixtures.install(TestWeaponSpec.weapon("lightmortar").build());
-        UnlockedWeaponSpecs.register("aaa", "lightmortar");
+        UnlockedWeaponSpecs.SPECS.register("aaa", "lightmortar");
 
-        assertNull(UnlockedWeaponSpecs.register("bbb", "exiledSector_weapon_aaa"));
+        assertNull(UnlockedWeaponSpecs.SPECS.register("bbb", "exiledSector_weapon_aaa"));
     }
 
     @Test
@@ -82,7 +82,7 @@ class UnlockedWeaponSpecsTest {
         UnlockedItemIndex.shared().append(UnlockedItemIndex.UNTAGGED_FAMILY, "aaa", "lightmortar");
         UnlockedItemIndex.shared().append(UnlockedItemIndex.UNTAGGED_FAMILY, "bbb", "removed_mod_weapon");
 
-        UnlockedWeaponSpecs.registerIndexed();
+        UnlockedWeaponSpecs.SPECS.registerIndexed();
 
         assertNotNull(registry.find("exiledSector_weapon_aaa"));
         assertNull(registry.find("exiledSector_weapon_bbb"));
@@ -93,7 +93,7 @@ class UnlockedWeaponSpecsTest {
         UnlockedFixtures.MapRegistry<WeaponSpecAPI> registry = UnlockedWeaponFixtures.install(TestWeaponSpec.weapon("lightmortar").build());
         UnlockedWeapon weapon = UnlockedWeaponFixtures.weapon(new ItemStore(), "lightmortar", "aaa");
 
-        assertTrue(UnlockedWeaponSpecs.track(weapon));
+        assertTrue(UnlockedWeaponSpecs.SPECS.track(weapon));
 
         assertTrue(UnlockedItemIndex.shared().contains(UnlockedItemIndex.UNTAGGED_FAMILY, "aaa"));
         assertNotNull(registry.find(weapon.specId()));
@@ -103,10 +103,10 @@ class UnlockedWeaponSpecsTest {
     void rebuildingReplacesTheSpecWithAFreshCopy() throws Exception {
         UnlockedFixtures.MapRegistry<WeaponSpecAPI> registry = UnlockedWeaponFixtures.install(TestWeaponSpec.weapon("lightmortar").build());
         UnlockedWeapon weapon = UnlockedWeaponFixtures.weapon(new ItemStore(), "lightmortar", "aaa");
-        UnlockedWeaponSpecs.track(weapon);
+        UnlockedWeaponSpecs.SPECS.track(weapon);
         WeaponSpecAPI firstSpec = registry.find(weapon.specId());
 
-        UnlockedWeaponSpecs.rebuild(weapon);
+        UnlockedWeaponSpecs.SPECS.rebuild(weapon);
 
         assertNotSame(firstSpec, registry.find(weapon.specId()));
     }
@@ -146,12 +146,12 @@ class UnlockedWeaponSpecsTest {
 
         UnlockedItemsSettings.SWITCH.setForTests(false);
 
-        assertTrue(UnlockedWeaponSpecs.rebuild(weapon));
+        assertTrue(UnlockedWeaponSpecs.SPECS.rebuild(weapon));
         assertEquals(List.of(), appliedMagnitudes);
 
         UnlockedItemsSettings.SWITCH.setForTests(true);
 
-        assertTrue(UnlockedWeaponSpecs.rebuild(weapon));
+        assertTrue(UnlockedWeaponSpecs.SPECS.rebuild(weapon));
         assertEquals(List.of(40f), appliedMagnitudes);
     }
 

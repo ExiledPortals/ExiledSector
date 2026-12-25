@@ -16,6 +16,7 @@ import exiledsector.skills.npc.splash.NpcKindredWeapons;
 import exiledsector.skills.npc.plan.NpcSlotBuild;
 import exiledsector.skills.npc.plan.NpcShipSlot;
 import exiledsector.skills.npc.weapon.NpcArmamentRules;
+import exiledsector.skills.npc.weapon.NpcSlotArmament;
 import exiledsector.skills.npc.weapon.NpcWeaponRange;
 import org.mockito.MockedStatic;
 import org.mockito.Mockito;
@@ -117,7 +118,7 @@ final class NpcPaperSwitches implements AutoCloseable {
             NpcSlotBuild slot = NpcShipSlot.of(member);
             NpcArmamentRules.ShipFacts ship = NpcArmamentRules.ShipFacts.of(member);
             NpcArmamentRules rules = slot == null ? NpcArmamentRules.of(focusFamilies, jobId, range, ship)
-                    : NpcArmamentRules.forSlot(focusFamilies, damageMixOff ? slot.armament().withoutDamageNeeds() : slot.armament(), range, ship);
+                    : NpcArmamentRules.forSlot(focusFamilies, damageMixOff ? withoutDamageNeeds(slot.armament()) : slot.armament(), range, ship);
             if (!off.contains(NpcPaperFleets.Switch.RANGE_SPREAD) && !off.contains(NpcPaperFleets.Switch.MAIN_FAMILY)) {
                 return rules;
             }
@@ -166,5 +167,9 @@ final class NpcPaperSwitches implements AutoCloseable {
                 throw new IllegalStateException(e);
             }
         }
+    }
+
+    private static NpcSlotArmament withoutDamageNeeds(NpcSlotArmament armament) {
+        return new NpcSlotArmament(armament.groups(), Set.of(), Set.of(), armament.minAnchor(), armament.maxAnchor(), armament.weaponRules());
     }
 }
