@@ -28,7 +28,9 @@ import exiledsector.charts.officer.turn.OfficerTurn;
 import exiledsector.i18n.I18n;
 import exiledsector.i18n.Translation;
 
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
 import java.util.Random;
 import java.util.Set;
 import java.util.TreeSet;
@@ -106,6 +108,20 @@ public final class OfficerFleets {
             Integer recordId = recordIdOfRunData(runData);
             if (recordId != null) {
                 recordIds.add(recordId);
+            }
+        }
+        return recordIds;
+    }
+
+    public static List<Integer> recordIdsIn(List<CampaignFleetAPI> fleets) {
+        List<Integer> recordIds = new ArrayList<>();
+        if (fleets == null) {
+            return recordIds;
+        }
+        for (CampaignFleetAPI fleet : fleets) {
+            Object recordId = fleet.getMemoryWithoutUpdate().get(RECORD_MEMORY_KEY);
+            if (recordId instanceof Number number) {
+                recordIds.add(number.intValue());
             }
         }
         return recordIds;

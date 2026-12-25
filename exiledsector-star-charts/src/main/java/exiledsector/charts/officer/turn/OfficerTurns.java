@@ -65,10 +65,11 @@ public final class OfficerTurns {
         if (run == null || run.anomalyState(VICTORY_STATE_KEY) != null) {
             return;
         }
-        Integer officerRecordId = officerIn(battle.getNonPlayerSideSnapshot());
-        if (officerRecordId == null) {
+        List<Integer> foughtOfficerIds = OfficerFleets.recordIdsIn(battle.getNonPlayerSideSnapshot());
+        if (foughtOfficerIds.isEmpty()) {
             return;
         }
+        int officerRecordId = foughtOfficerIds.get(0);
         SectorAPI sector = Global.getSector();
         AtlasState state = AtlasState.getIfCreated(sector);
         if (state == null || state.officer(officerRecordId) == null) {
@@ -80,19 +81,6 @@ public final class OfficerTurns {
         } catch (RuntimeException e) {
             LOG.error(ExiledSector.LOG_PREFIX + "Taking the Atlas officer turn after a lost battle failed", e);
         }
-    }
-
-    private static Integer officerIn(List<CampaignFleetAPI> fleets) {
-        if (fleets == null) {
-            return null;
-        }
-        for (CampaignFleetAPI fleet : fleets) {
-            Object recordId = fleet.getMemoryWithoutUpdate().get(OfficerFleets.RECORD_MEMORY_KEY);
-            if (recordId instanceof Number number) {
-                return number.intValue();
-            }
-        }
-        return null;
     }
 
     public static TurnResult take(AtlasGenerator generator, AtlasState state, TurnCause cause, TerritoryContext context) {

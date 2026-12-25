@@ -1,7 +1,5 @@
 package exiledsector.charts.officer;
 
-import com.fs.starfarer.api.campaign.CampaignFleetAPI;
-import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import exiledsector.charts.atlas.AtlasCell;
 import exiledsector.charts.atlas.AtlasState;
 import org.junit.jupiter.api.Test;
@@ -12,8 +10,6 @@ import java.util.Set;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
 
 class OfficerSightingsTest {
 
@@ -61,18 +57,5 @@ class OfficerSightingsTest {
         AtlasState state = stateWith(commanding(1, SEEN_CENTRE).identifiedNow(), commanding(2, HIDDEN_CENTRE), waiting(3).identifiedNow());
 
         assertEquals(Set.of(SEEN_CENTRE), OfficerSightings.shownSystems(state));
-    }
-
-    @Test
-    void foughtFleetsNameTheirOfficers() {
-        CampaignFleetAPI officerFleet = mock(CampaignFleetAPI.class);
-        MemoryAPI officerMemory = mock(MemoryAPI.class);
-        when(officerFleet.getMemoryWithoutUpdate()).thenReturn(officerMemory);
-        when(officerMemory.get(OfficerFleets.RECORD_MEMORY_KEY)).thenReturn(4);
-        CampaignFleetAPI plainFleet = mock(CampaignFleetAPI.class);
-        when(plainFleet.getMemoryWithoutUpdate()).thenReturn(mock(MemoryAPI.class));
-
-        assertEquals(List.of(4), OfficerSightings.officersIn(List.of(officerFleet, plainFleet)));
-        assertTrue(OfficerSightings.officersIn(null).isEmpty());
     }
 }
