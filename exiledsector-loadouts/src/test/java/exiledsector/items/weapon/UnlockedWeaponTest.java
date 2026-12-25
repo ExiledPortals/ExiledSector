@@ -89,7 +89,7 @@ class UnlockedWeaponTest {
     @Test
     void tokensAreTakenOutOfCargoAndOtherStacksAreLeftAlone() {
         CargoAPI cargo = mock(CargoAPI.class);
-        CargoStackAPI token = weaponStack(UnlockedWeaponSpecs.specId("aaa"));
+        CargoStackAPI token = weaponStack(UnlockedWeaponSpecs.ID_PREFIX + "aaa");
         CargoStackAPI ordinary = weaponStack("lightmortar");
 
         assertEquals(0, UnlockedItemTokens.absorb(new ItemStore(), cargo, token));

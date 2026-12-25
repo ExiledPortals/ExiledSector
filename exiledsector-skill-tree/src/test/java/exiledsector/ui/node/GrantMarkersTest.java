@@ -9,6 +9,7 @@ import exiledsector.skills.NodeGrants;
 import exiledsector.skills.ShipFactsFixture;
 import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.ShipTrees;
+import exiledsector.skills.StartingRoots;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillTreeTopology;
@@ -84,7 +85,7 @@ class GrantMarkersTest {
 
     private ShipSkillData shipWithSockets() {
         ShipSkillData data = new ShipSkillData();
-        ShipTrees.chooseStartingRoot(data, root);
+        StartingRoots.choose(data, root);
         ShipTrees.allocate(data, coreNode, 1);
         ShipTrees.allocate(data, socket, 1);
         ShipTrees.allocate(data, secondSocket, 1);

@@ -3,7 +3,7 @@ package exiledsector.skills.skilleffect.weapon;
 import com.fs.starfarer.api.combat.CombatEntityAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.WeaponAPI;
-import com.fs.starfarer.api.combat.WeaponAPI.AIHints;
+import exiledsector.SpecTraits;
 import exiledsector.skills.skilleffect.CombatQueries;
 import exiledsector.skills.skilleffect.DamagePercentListener;
 
@@ -19,13 +19,9 @@ final class NonPointDefenseDamageListener extends DamagePercentListener {
     @Override
     protected float damagePercent(Object param, CombatEntityAPI target) {
         WeaponAPI weapon = CombatQueries.weaponBehind(param);
-        if (weapon == null || isPointDefense(weapon)) {
+        if (weapon == null || SpecTraits.isPointDefense(weapon)) {
             return 0f;
         }
         return magnitude(DAMAGE_PERCENT_KEY);
-    }
-
-    static boolean isPointDefense(WeaponAPI weapon) {
-        return weapon.hasAIHint(AIHints.PD) || weapon.hasAIHint(AIHints.PD_ONLY);
     }
 }

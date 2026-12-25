@@ -7,7 +7,7 @@ import exiledsector.skills.SkillTypeEffect;
 import exiledsector.skills.skilleffect.SkillEffect;
 import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.ShipTreeLinks;
-import exiledsector.skills.ShipTrees;
+import exiledsector.skills.StartingRoots;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillTree;
@@ -83,7 +83,7 @@ public final class RootConduits {
     }
 
     private static List<String> cachedPath(ShipSkillData data, String socketId) {
-        String rootId = ShipTrees.resolveStartingRootId(data);
+        String rootId = StartingRoots.resolveId(data);
         SkillTreeTopology topology = SkillTree.topology();
         synchronized (PATHS) {
             CachedPath cached = PATHS.get(data);

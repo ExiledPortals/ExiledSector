@@ -14,6 +14,7 @@ import exiledsector.items.TestItemDefinition;
 import exiledsector.items.UnresolvedItem;
 import exiledsector.items.name.ItemNames;
 import exiledsector.modifiers.Modifier;
+import exiledsector.modifiers.ModifierLine;
 import exiledsector.modifiers.ModifierSlot;
 import exiledsector.modifiers.TierRange;
 import org.json.JSONArray;
@@ -51,12 +52,12 @@ class ItemRollGoldenTest {
     private static final List<PoolEntry> PREFIXES = List.of(
             PoolEntry.of(ModifierSlot.PREFIX, "FLUX_CAPACITY_MULT", 4f, 6f, 1f),
             PoolEntry.of(ModifierSlot.PREFIX, "FLUX_DISSIPATION_MULT", 4f, 6f, 2f),
-            PoolEntry.of(ModifierSlot.PREFIX, "BEAM_WEAPON_DAMAGE_PERCENT", 10f, 15f, 1f).withTiers(TierRange.atLeast(5)),
+            new PoolEntry(Modifier.single(ModifierSlot.PREFIX, ModifierLine.range("BEAM_WEAPON_DAMAGE_PERCENT", 10f, 15f)), 1f, TierRange.atLeast(5)),
             PoolEntry.of(ModifierSlot.PREFIX, "ARMOR_FLAT", 20f, 40f, 3f));
     private static final List<PoolEntry> SUFFIXES = List.of(
             PoolEntry.of(ModifierSlot.SUFFIX, "HULL_MULT", 4f, 6f, 1f),
             PoolEntry.of(ModifierSlot.SUFFIX, "ARMOR_PERCENT", 6f, 9f, 1.5f),
-            PoolEntry.of(ModifierSlot.SUFFIX, "SHIELD_DAMAGE_TAKEN_MULT", -15f, -10f, 1f).withTiers(TierRange.between(1, 4)),
+            new PoolEntry(Modifier.single(ModifierSlot.SUFFIX, ModifierLine.range("SHIELD_DAMAGE_TAKEN_MULT", -15f, -10f)), 1f, TierRange.between(1, 4)),
             PoolEntry.of(ModifierSlot.SUFFIX, "HULL_PERCENT", 5f, 10f, 2f));
 
     private static final ItemDefinition SUBROUTINE = golden("golden_chip", "Chip", PREFIXES, SUFFIXES).kind(HullItemType.SUBROUTINE).build();
@@ -154,7 +155,7 @@ class ItemRollGoldenTest {
                 golden("a roll at a rarity with drop limits", () -> over(RARITIES, rarity -> modifierRolls((definition, seed) ->
                         ItemRoller.roll(definition, seed, ItemRoll.dropAtRarity(rarity)))), "4a667735514756f85348a90d"),
                 golden("a roll at a tier and rarity with affix limits", () -> over(TIERS, tier -> over(RARITIES, rarity -> modifierRolls((definition, seed) ->
-                        ItemRoller.roll(definition, seed, ItemRoll.atTier(tier).withRarity(rarity))))), "1ab31bdde0386b522c99f417"),
+                        ItemRoller.roll(definition, seed, rollAt(tier, rarity))))), "1ab31bdde0386b522c99f417"),
                 golden("a roll with a modifier count", () -> over(MODIFIER_COUNTS, modifierCount -> modifierRolls((definition, seed) ->
                         ItemRoller.roll(definition, seed, ItemRoll.withModifierCount(modifierCount)))), "9c812b3e29436416abf5c104"),
                 golden("a roll past the limits", () -> over(TIERS, tier -> over(List.of(4, 6), modifierCount -> over(List.of(2, 3), maxPerSide ->
@@ -168,7 +169,7 @@ class ItemRollGoldenTest {
                 golden("an item at a tier", () -> over(TIERS, tier -> itemRolls((definition, seed) ->
                         ItemData.rolled(definition, seed, ItemRoll.atTier(tier)))), "fabd80c0ecae463e6ebd2413"),
                 golden("an item at a tier and rarity with affix limits", () -> over(TIERS, tier -> over(RARITIES, rarity -> itemRolls((definition, seed) ->
-                        ItemData.rolled(definition, seed, ItemRoll.atTier(tier).withRarity(rarity))))), "42a026be7671d6098a7b74ca"),
+                        ItemData.rolled(definition, seed, rollAt(tier, rarity))))), "42a026be7671d6098a7b74ca"),
                 golden("a saved item without modifiers rerolling them from its seed", () -> itemRolls((definition, seed) ->
                                 ItemData.of(new ItemData(definition.id(), seed).preview()))
                         .append(over(TIERS, tier -> itemRolls((definition, seed) ->
@@ -201,7 +202,7 @@ class ItemRollGoldenTest {
         assertEquals("golden_chart#7>P=FLUX_DISSIPATION_MULT:5;P=ARMOR_FLAT:35;P=BEAM_WEAPON_DAMAGE_PERCENT:12;S=ARMOR_PERCENT:6;S=HULL_PERCENT:5;S=HULL_MULT:6"
                 + " | null | none", item(ItemData.rolled(CHART, 7L, ItemRoll.withModifierCount(2))));
         assertEquals(tierFiveChart, item(ItemData.rolled(CHART_FROM_TIER_FIVE, 7L, ItemRoll.atTier(1))));
-        assertEquals(plainPlate, item(ItemData.rolled(HULL_ITEM, 7L, ItemRoll.atTier(5).withRarity(4f))));
+        assertEquals(plainPlate, item(ItemData.rolled(HULL_ITEM, 7L, rollAt(5, 4f))));
     }
 
     @Test
@@ -267,5 +268,9 @@ class ItemRollGoldenTest {
         } catch (NoSuchAlgorithmException e) {
             throw new IllegalStateException(e);
         }
+    }
+
+    private static ItemRoll rollAt(int tier, float rarity) {
+        return new ItemRoll(tier, rarity, ItemRoll.PLAIN.modifierCount(), ItemRoll.Limits.AFFIX);
     }
 }

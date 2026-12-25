@@ -78,7 +78,7 @@ class UnlockedLpcCraftingTest {
         UnlockedLpc lpc = (UnlockedLpc) store.add(new ItemData(definitionId, 1L));
         lpc.bind(BASE_WING, lpcUid);
         lpc.replaceExplicits(List.of(modifiers));
-        UnlockedLpcSpecs.track(lpc);
+        UnlockedLpcSpecs.SPECS.track(lpc);
         return lpc;
     }
 

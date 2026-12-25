@@ -24,7 +24,7 @@ class AnchorRouteTest {
     void setUp() {
         SkillNode root = node("root", SkillTier.ROOT);
         data = new ShipSkillData();
-        ShipTrees.chooseStartingRoot(data, root);
+        StartingRoots.choose(data, root);
     }
 
     private static SkillNode socket(String id, String... connectedTo) {

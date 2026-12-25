@@ -1,7 +1,7 @@
 package exiledsector.skills.npc.build;
 
 import exiledsector.skills.ShipSkillData;
-import exiledsector.skills.ShipTrees;
+import exiledsector.skills.StartingRoots;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillTree;
@@ -31,7 +31,7 @@ public final class NpcTreeRoots {
 
     public static ShipSkillData rootedTree(SkillNode rootNode, int startingLevel) {
         ShipSkillData shipData = emptyTree();
-        if (rootNode == null || !ShipTrees.chooseStartingRoot(shipData, rootNode)) {
+        if (rootNode == null || !StartingRoots.choose(shipData, rootNode)) {
             return null;
         }
         for (int i = 0; i < startingLevel; i++) {

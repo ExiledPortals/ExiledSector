@@ -78,13 +78,7 @@ final class CodexAffixTable {
             float rowTop = cursorY + PAD;
             float leadHeight = addCell(tablePanel, columnLeft, rowTop, leadWidth,
                     cell -> VanillaText.addPara(cell, entry.lead(), 0f, Misc.getTextColor()).setAlignment(Alignment.RMID));
-            float effectHeight = addCell(tablePanel, effectLeft, rowTop, effectWidth, cell -> {
-                float linePad = 0f;
-                for (StyledText effectText : effectTexts) {
-                    VanillaText.addPara(cell, effectText, linePad, Misc.getTextColor());
-                    linePad = LINE_PAD;
-                }
-            });
+            float effectHeight = addCell(tablePanel, effectLeft, rowTop, effectWidth, cell -> VanillaText.addLines(cell, effectTexts, 0f, Misc.getTextColor()));
             cursorY = rowTop + Math.max(leadHeight, effectHeight);
             StyledText tagLine = ThemeTagLine.of(entry.modifier().tags());
             if (tagLine != null) {

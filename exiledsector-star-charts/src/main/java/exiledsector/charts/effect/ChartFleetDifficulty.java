@@ -6,8 +6,8 @@ import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import exiledsector.charts.content.ChartFleetMarks;
 import exiledsector.charts.generation.ChartTiers;
 import exiledsector.charts.officer.OfficerFleets;
-import exiledsector.loot.FleetDifficulty;
-import exiledsector.loot.FleetLevelRange;
+import exiledsector.fleet.FleetDifficulty;
+import exiledsector.fleet.FleetLevelRange;
 
 import java.util.List;
 import java.util.Map;

@@ -13,7 +13,7 @@ import java.util.Set;
 public record PlayerEngagement(EngagementResultAPI result, boolean playerWon, List<FleetMemberAPI> enemyLosses, float enemyDeploymentPointsDefeated,
                                float difficulty, Set<String> playerLossIds) {
 
-    static PlayerEngagement of(EngagementResultAPI result, float difficulty) {
+    public static PlayerEngagement of(EngagementResultAPI result, float difficulty) {
         boolean playerWon = result.didPlayerWin();
         EngagementResultForFleetAPI playerResult = playerWon ? result.getWinnerResult() : result.getLoserResult();
         EngagementResultForFleetAPI enemyResult = playerWon ? result.getLoserResult() : result.getWinnerResult();

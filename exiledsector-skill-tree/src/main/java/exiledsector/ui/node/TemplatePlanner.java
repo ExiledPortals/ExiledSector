@@ -8,6 +8,7 @@ import exiledsector.skills.ShipDataCache;
 import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.ShipTreeLinks;
 import exiledsector.skills.ShipTrees;
+import exiledsector.skills.TreeReach;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTree;
 import exiledsector.skills.SkillType;
@@ -138,7 +139,7 @@ final class TemplatePlanner {
         Set<String> planned = Set.copyOf(planData.getAllocatedNodeIds());
         Set<String> plannedOnly = new HashSet<>(planned);
         plannedOnly.removeAll(liveSnapshot.skillData().getAllocatedNodeIds());
-        Set<String> grantOnly = ShipTrees.grantOnlyNodeIds(planData, SkillTree.topology(), allocator.satisfiedRootId());
+        Set<String> grantOnly = TreeReach.grantOnlyNodeIds(planData, SkillTree.topology(), allocator.satisfiedRootId());
         return new PlanNodeIds(planned, Set.copyOf(plannedOnly), grantOnly);
     }
 

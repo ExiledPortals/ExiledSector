@@ -1,6 +1,6 @@
 package exiledsector.skills.npc.level;
 
-import exiledsector.loot.FleetLevelRange;
+import exiledsector.fleet.FleetLevelRange;
 
 import java.util.Random;
 

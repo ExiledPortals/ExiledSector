@@ -37,10 +37,6 @@ public record ItemRoll(int tier, float rarity, int modifierCount, Limits limits)
         return new ItemRoll(rolledTier, rarity, modifierCount, limits);
     }
 
-    public ItemRoll withRarity(float rolledRarity) {
-        return new ItemRoll(tier, rolledRarity, modifierCount, limits);
-    }
-
     public boolean hasTier() {
         return tier != TIERLESS;
     }

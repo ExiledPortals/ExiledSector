@@ -70,8 +70,4 @@ public final class RiftStrikeListener extends HitSideEffectListener {
         nextBeamRollSeconds.put(beam, nowSeconds + RiftStrike.BEAM_ROLL_INTERVAL_SECONDS);
         return true;
     }
-
-    int trackedBeams() {
-        return nextBeamRollSeconds.size();
-    }
 }

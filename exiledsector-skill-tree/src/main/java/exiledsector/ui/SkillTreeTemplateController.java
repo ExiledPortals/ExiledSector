@@ -43,7 +43,7 @@ final class SkillTreeTemplateController {
         this.treeSession = treeSession;
         this.templateBar = new SkillTreeTemplateBar(style);
         this.listOverlay = new SkillTreeTemplateListOverlay(style);
-        treeSession.onPlanChange(this::savePlan);
+        treeSession.planning().onChange(this::savePlan);
         SkillTreeTemplateStore.reload();
         loadAssignedTemplateOnRootChange();
     }
@@ -65,7 +65,7 @@ final class SkillTreeTemplateController {
     }
 
     boolean isPlanning() {
-        return treeSession.isPlanning();
+        return treeSession.planning().isActive();
     }
 
     int plannedNodeSlots() {
@@ -73,8 +73,8 @@ final class SkillTreeTemplateController {
     }
 
     void exitTemplateMode() {
-        if (treeSession.isPlanning()) {
-            treeSession.stopPlanning();
+        if (treeSession.planning().isActive()) {
+            treeSession.planning().stop();
             SkillTreeSounds.panelOpened();
         }
     }
@@ -94,7 +94,7 @@ final class SkillTreeTemplateController {
     void advance(float amount, PositionAPI canvasPosition, boolean barLive) {
         loadAssignedTemplateOnRootChange();
         SkillTreeTemplate template = treeSession.template();
-        boolean planning = treeSession.isPlanning();
+        boolean planning = treeSession.planning().isActive();
         barState = TemplateBarState.of(templateRootId != null, treeSession.allocatedNodeCount(), template != null,
                 !barLive, planning, treeSession.isAutoAllocateOn(), AutoAllocateSetting.freeAllocationsOnly());
         templateBar.update(barState, statusText(template, planning));
@@ -232,9 +232,9 @@ final class SkillTreeTemplateController {
     }
 
     private void toggleTemplateMode() {
-        if (treeSession.isPlanning()) {
+        if (treeSession.planning().isActive()) {
             exitTemplateMode();
-        } else if (barState.templateModeEnabled() && treeSession.startPlanning()) {
+        } else if (barState.templateModeEnabled() && treeSession.planning().start()) {
             SkillTreeSounds.panelOpened();
         }
     }
@@ -257,7 +257,7 @@ final class SkillTreeTemplateController {
         treeSession.closeChoicePicker();
         SkillTreeSounds.panelOpened();
         SkillTreeTemplate template = treeSession.template();
-        if (treeSession.isPlanning() && template != null) {
+        if (treeSession.planning().isActive() && template != null) {
             nameDialog.openRename(template, SkillTreeTemplateStore.all());
         } else {
             nameDialog.open(startingRoot.getId(), treeSession.allocatedNodeCount() - 1, SkillTreeTemplateStore.all());
@@ -298,10 +298,10 @@ final class SkillTreeTemplateController {
         if (startingRoot == null) {
             return;
         }
-        List<TemplateStep> steps = treeSession.capturePlanSteps();
+        List<TemplateStep> steps = treeSession.planning().captureSteps();
         Map<String, String> socketedAnchors = treeSession.captureTemplateAnchors();
-        Set<String> integrationMarks = treeSession.capturePlanIntegrationMarks();
-        SkillTreeTemplate saved = SkillTreeTemplateStore.replaceSteps(treeSession.plannedTemplateId(), startingRoot.getId(), steps, socketedAnchors,
+        Set<String> integrationMarks = treeSession.planning().captureIntegrationMarks();
+        SkillTreeTemplate saved = SkillTreeTemplateStore.replaceSteps(treeSession.planning().editedTemplateId(), startingRoot.getId(), steps, socketedAnchors,
                 integrationMarks);
         if (saved == null) {
             String defaultName = Translation.msg("ui.template.defaultName").arg("hull", hullName()).text();

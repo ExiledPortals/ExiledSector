@@ -4,6 +4,7 @@ import exiledsector.items.ItemStore;
 import exiledsector.skills.NodeGrants;
 import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.ShipTrees;
+import exiledsector.skills.StartingRoots;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
 import org.junit.jupiter.api.BeforeEach;
@@ -53,7 +54,7 @@ class NodeGrantCustodyTest {
 
     private ShipSkillData shipWithGrant() {
         ShipSkillData data = new ShipSkillData();
-        ShipTrees.chooseStartingRoot(data, root);
+        StartingRoots.choose(data, root);
         ShipTrees.allocate(data, socket, 1);
         data.socketItem("socket", CACHE_ID);
         ShipTrees.allocateGranted(data, notable);
@@ -89,7 +90,7 @@ class NodeGrantCustodyTest {
     @Test
     void aNotablePaidForByPathStaysWhenTheSubroutineLeaves() {
         ShipSkillData data = new ShipSkillData();
-        ShipTrees.chooseStartingRoot(data, root);
+        StartingRoots.choose(data, root);
         ShipTrees.allocate(data, socket, 1);
         ShipTrees.allocate(data, pathNode, 1);
         ShipTrees.allocate(data, notable, 1);

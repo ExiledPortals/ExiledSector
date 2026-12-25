@@ -15,7 +15,6 @@ import com.thoughtworks.xstream.XStream;
 import exiledsector.TestSaves;
 import exiledsector.items.ItemStore;
 import exiledsector.items.weapon.UnlockedWeapon;
-import exiledsector.items.weapon.UnlockedWeaponFitting;
 import exiledsector.items.weapon.UnlockedWeaponFixtures;
 import exiledsector.items.weapon.UnlockedWeaponSpecs;
 import exiledsector.testkit.RecordedKitMocks;
@@ -44,7 +43,7 @@ import static org.mockito.Mockito.when;
 class UnlockedItemSavesTest {
 
     private static final String UID = "aaa";
-    private static final String SPEC_ID = UnlockedWeaponSpecs.specId(UID);
+    private static final String SPEC_ID = UnlockedWeaponSpecs.ID_PREFIX + UID;
     private static final String BASE_ID = "lightmortar";
 
     @RegisterExtension

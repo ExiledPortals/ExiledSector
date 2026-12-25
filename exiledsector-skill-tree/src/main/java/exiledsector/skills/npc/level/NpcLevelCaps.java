@@ -14,7 +14,7 @@ import exiledsector.ModCsv;
 import exiledsector.VariantTags;
 import exiledsector.data.CsvRows;
 import exiledsector.data.CsvTable;
-import exiledsector.loot.FleetDifficulties;
+import exiledsector.fleet.FleetDifficulties;
 import exiledsector.skills.progression.ShipLevelConfig;
 import org.apache.log4j.Logger;
 import org.json.JSONArray;

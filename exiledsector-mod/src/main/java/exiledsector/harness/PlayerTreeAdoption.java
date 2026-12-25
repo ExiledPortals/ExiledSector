@@ -4,6 +4,7 @@ import exiledsector.effects.ShipTreeSync;
 import exiledsector.items.drop.NpcItems;
 import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.ShipTrees;
+import exiledsector.skills.StartingRoots;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTree;
 import exiledsector.skills.npc.record.NpcTreeTag;
@@ -37,7 +38,7 @@ record PlayerTreeAdoption(ShipSkillData playerTree, List<String> grantedNodeIds,
         List<String> releasedNodeIds = droppedAnchorIds.isEmpty() ? List.of() : ShipTreeSync.dropNpcAnchors(playerTree);
         List<String> grantedNodeIds = new ArrayList<>();
         List<String> skippedGrantIds = new ArrayList<>();
-        boolean rooted = ShipTrees.resolveStartingRootId(playerTree) != null;
+        boolean rooted = StartingRoots.resolveId(playerTree) != null;
         for (String grantNodeId : grantNodeIds) {
             SkillNode node = SkillTree.get(grantNodeId);
             if (playerTree.isAllocated(grantNodeId)) {

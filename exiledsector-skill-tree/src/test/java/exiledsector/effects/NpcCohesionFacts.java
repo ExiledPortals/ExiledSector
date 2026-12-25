@@ -9,7 +9,7 @@ import com.fs.starfarer.api.loading.WeaponSpecAPI;
 import exiledsector.SpecTraits;
 import exiledsector.skills.AllocatedNode;
 import exiledsector.skills.ShipSkillData;
-import exiledsector.skills.ShipTrees;
+import exiledsector.skills.StartingRoots;
 import exiledsector.skills.SkillType;
 import exiledsector.skills.npc.flux.NpcFluxBalance;
 import exiledsector.skills.npc.inflate.NpcShipJobs;
@@ -57,7 +57,7 @@ record NpcCohesionFacts(String jobId, List<Set<String>> chargedNodeTags, List<St
         List<String> wasteReasons = new ArrayList<>();
         List<Set<String>> auraNeeds = new ArrayList<>();
         if (treeData != null) {
-            String startingRoot = ShipTrees.resolveStartingRootId(treeData);
+            String startingRoot = StartingRoots.resolveId(treeData);
             for (AllocatedNode node : AllocatedNode.of(treeData)) {
                 SkillType type = node.effectiveType();
                 if (type == null) {

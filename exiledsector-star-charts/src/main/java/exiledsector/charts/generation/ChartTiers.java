@@ -10,7 +10,7 @@ import exiledsector.data.CsvTable;
 import exiledsector.ModCsv;
 import exiledsector.items.drop.CraftingDrops;
 import exiledsector.items.ItemTraits;
-import exiledsector.loot.FleetLevelRange;
+import exiledsector.fleet.FleetLevelRange;
 import org.apache.log4j.Logger;
 import org.json.JSONArray;
 import org.json.JSONException;

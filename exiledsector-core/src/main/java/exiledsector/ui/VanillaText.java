@@ -36,6 +36,7 @@ public final class VanillaText {
         }
     }
 
+    public static final float LINE_PAD = 3f;
     private static final String HIGHLIGHT_BOUNDARY_PUNCTUATION = "/.,;:\"'[]+-=!@$%^&*(){}|\\?<>`~";
 
     private VanillaText() {
@@ -51,6 +52,14 @@ public final class VanillaText {
         highlight(label, prepared);
         OverchargeBreath.attach(tooltip, label, prepared);
         return label;
+    }
+
+    public static void addLines(TooltipMakerAPI tooltip, List<StyledText> lines, float firstPad, Color color) {
+        float linePad = firstPad;
+        for (StyledText line : lines) {
+            addPara(tooltip, line, linePad, color);
+            linePad = LINE_PAD;
+        }
     }
 
     public static LabelAPI plainPara(TooltipMakerAPI tooltip, String text, float pad, Color color) {

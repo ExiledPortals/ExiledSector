@@ -73,7 +73,7 @@ class ShipTreeRenamesTest {
 
     private ShipSkillData savedShip() {
         ShipSkillData data = ShipSkillDataManager.get("ship");
-        ShipTrees.chooseStartingRoot(data, declaredTree.get("root"));
+        StartingRoots.choose(data, declaredTree.get("root"));
         ShipTrees.allocate(data, unregistered("old_socket", socketType), 3);
         data.socketItem("old_socket", "subroutine-1");
         ShipTrees.allocate(data, unregistered("old_armor", plainType), 3);
@@ -122,7 +122,7 @@ class ShipTreeRenamesTest {
     @Test
     void aReplacedNodeStillDropsWhatWasSocketedInIt() {
         ShipSkillData data = ShipSkillDataManager.get("ship");
-        ShipTrees.chooseStartingRoot(data, declaredTree.get("root"));
+        StartingRoots.choose(data, declaredTree.get("root"));
         ShipTrees.allocate(data, unregistered("replaced_socket", socketType), 3);
         data.socketItem("replaced_socket", "subroutine-1");
 
@@ -139,9 +139,9 @@ class ShipTreeRenamesTest {
         data.subroutineGrantedNodeIds().add("old_granted");
         data.socketedItems = new LinkedHashMap<>(Map.of("old_granted", "anchor-1"));
 
-        assertTrue(ShipTrees.renameNode(data, "old_root", "root"));
-        assertTrue(ShipTrees.renameNode(data, "old_granted", "granted"));
-        assertFalse(ShipTrees.renameNode(data, "never_held", "held"));
+        assertTrue(ShipTreeRenames.renameNode(data, "old_root", "root"));
+        assertTrue(ShipTreeRenames.renameNode(data, "old_granted", "granted"));
+        assertFalse(ShipTreeRenames.renameNode(data, "never_held", "held"));
 
         assertEquals("root", data.startingRootId);
         assertTrue(data.isGrantFree("granted"));
@@ -154,7 +154,7 @@ class ShipTreeRenamesTest {
         ShipTrees.allocate(data, unregistered("old_armor", plainType), 3);
         ShipTrees.allocate(data, declaredTree.get("new_armor"), 3);
 
-        assertFalse(ShipTrees.renameNode(data, "old_armor", "new_armor"));
+        assertFalse(ShipTreeRenames.renameNode(data, "old_armor", "new_armor"));
         assertEquals(Set.of("old_armor", "new_armor"), data.getAllocatedNodeIds());
     }
 }

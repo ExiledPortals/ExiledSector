@@ -23,7 +23,7 @@ class LogisticsNodeCapTest {
     void setUp() {
         SkillNode root = node("root", type("root_type", SkillTier.ROOT, List.of()));
         data = new ShipSkillData();
-        ShipTrees.chooseStartingRoot(data, root);
+        StartingRoots.choose(data, root);
     }
 
     private static SkillType type(String id, SkillTier tier, List<String> tags) {

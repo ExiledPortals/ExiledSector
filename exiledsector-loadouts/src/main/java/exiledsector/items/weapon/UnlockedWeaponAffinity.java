@@ -82,11 +82,9 @@ public final class UnlockedWeaponAffinity implements ShipEffectSource {
 
     private static List<SkillTypeEffect> affinityEffects(UnlockedWeapon record) {
         List<SkillTypeEffect> effects = new ArrayList<>();
-        for (UnlockedItemLines.Line line : UnlockedItemLines.of(record)) {
-            if (line.effect() instanceof UnlockedWeaponModifier modifier) {
-                for (SkillEffect shipEffect : modifier.shipEffects()) {
-                    effects.add(new SkillTypeEffect(shipEffect, line.value()));
-                }
+        for (UnlockedItemLines.ModifierLine<UnlockedWeaponModifier> line : UnlockedItemLines.of(record, UnlockedWeaponModifier.class)) {
+            for (SkillEffect shipEffect : line.modifier().shipEffects()) {
+                effects.add(new SkillTypeEffect(shipEffect, line.value()));
             }
         }
         return effects;

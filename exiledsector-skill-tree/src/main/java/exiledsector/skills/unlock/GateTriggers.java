@@ -5,7 +5,7 @@ import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import exiledsector.ExiledSector;
-import exiledsector.loot.FleetFactions;
+import exiledsector.fleet.FleetFactions;
 import org.apache.log4j.Logger;
 
 import java.util.List;

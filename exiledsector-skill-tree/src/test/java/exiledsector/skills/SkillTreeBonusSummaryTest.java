@@ -24,7 +24,7 @@ class SkillTreeBonusSummaryTest {
         SkillNode root = register("root_1", type("root", "Low Tech", SkillTier.ROOT)
                 .effects(List.of(new SkillTypeEffect(DefenseSkillEffect.HULL_PERCENT, 10f))).build());
         data = new ShipSkillData();
-        ShipTrees.chooseStartingRoot(data, root);
+        StartingRoots.choose(data, root);
     }
 
     private static SkillNode register(String id, SkillType type) {

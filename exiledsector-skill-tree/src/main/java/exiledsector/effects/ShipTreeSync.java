@@ -9,6 +9,8 @@ import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import exiledsector.ExiledSector;
 import exiledsector.OwnedVariants;
 import exiledsector.PlayerFleet;
+import exiledsector.effects.phantom.PhantomConflictWatch;
+import exiledsector.effects.phantom.PhantomInstallSync;
 import exiledsector.persistence.ShipRecords;
 import exiledsector.persistence.ShipSkillDataManager;
 import exiledsector.skills.AllocatedNode;
@@ -17,6 +19,8 @@ import exiledsector.skills.ResearchStationAccess;
 import exiledsector.skills.ResearchStationNodes;
 import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.ShipTrees;
+import exiledsector.skills.StartingRoots;
+import exiledsector.skills.FreeAllocations;
 import exiledsector.skills.SkillDataResolver;
 import exiledsector.skills.SkillTree;
 import exiledsector.skills.SkillTreeSetting;
@@ -25,6 +29,7 @@ import exiledsector.skills.npc.level.NpcLevelCaps;
 import exiledsector.skills.npc.officer.NpcOfficers;
 import exiledsector.skills.npc.record.NpcTreeTag;
 import exiledsector.skills.tags.SkillTags;
+import exiledsector.skills.template.TemplateLevelUp;
 import exiledsector.ui.refit.ShipEditSession;
 import exiledsector.skills.progression.ShipLevelConfig;
 import exiledsector.skills.progression.ShipLevelSystem;
@@ -298,7 +303,7 @@ public final class ShipTreeSync {
             ShipTrees.dropFleetGrants(npcTree);
             dropNpcAnchors(npcTree);
             npcTree.capLevel(ShipLevelConfig.maxLevel());
-            List<String> trimmedNodeIds = new ArrayList<>(ShipTrees.trimFreeAllocationsToLevel(npcTree, SkillTree.getAllNodes(), SkillTree.topology()));
+            List<String> trimmedNodeIds = new ArrayList<>(FreeAllocations.trimToLevel(npcTree, SkillTree.getAllNodes(), SkillTree.topology()));
             trimmedNodeIds.addAll(ShipTrees.trimPaidNodes(npcTree, SkillTree.getAllNodes(), SkillTree.topology()));
             if (!trimmedNodeIds.isEmpty()) {
                 Logger.getLogger(ShipTreeSync.class).info(ExiledSector.LOG_PREFIX + "Trimmed the nodes " + trimmedNodeIds + " from captured ship "
@@ -313,7 +318,7 @@ public final class ShipTreeSync {
 
     public static List<String> dropNpcAnchors(ShipSkillData adoptedTree) {
         NpcItems.unsocketAll(adoptedTree);
-        return ShipTrees.releaseUnreachable(adoptedTree, SkillTree.topology(), ShipTrees.resolveStartingRootId(adoptedTree),
+        return ShipTrees.releaseUnreachable(adoptedTree, SkillTree.topology(), StartingRoots.resolveId(adoptedTree),
                 node -> !SkillTags.CORE_VOLUME.equals(node.getVolume())).nodeIds();
     }
 

@@ -53,12 +53,8 @@ public final class SocketCustody {
         return installations;
     }
 
-    public static Set<String> reconcile(Map<String, ShipSkillData> shipDataById, Set<String> ownedShipIds, Set<String> lostInCombat, ItemStore store) {
-        return reconcile(shipDataById, ownedShipIds, lostInCombat, store, refundedCharge -> { });
-    }
-
-    static Set<String> reconcile(Map<String, ShipSkillData> shipDataById, Set<String> ownedShipIds, Set<String> lostInCombat, ItemStore store,
-                                 Consumer<CargoRefund> refund) {
+    public static Set<String> reconcile(Map<String, ShipSkillData> shipDataById, Set<String> ownedShipIds, Set<String> lostInCombat, ItemStore store,
+                                        Consumer<CargoRefund> refund) {
         lostInCombat.removeIf(ownedShipIds::contains);
         addModulesOfLostShips(shipDataById.keySet(), ownedShipIds, lostInCombat);
         Set<String> lostForGood = new HashSet<>(lostInCombat);
@@ -139,10 +135,6 @@ public final class SocketCustody {
             }
         }
         return fittedShipId(item) != null;
-    }
-
-    public static boolean isInstalledRightNow(Item item) {
-        return isInstalledRightNow(ShipSkillDataManager.all(), item);
     }
 
     public static boolean isInstalledRightNow(Map<String, ShipSkillData> shipDataById, Item item) {
@@ -313,12 +305,6 @@ public final class SocketCustody {
                         placesById.put(member.getId(), ShipPlace.stored(member, submarket.getNameOneLine(), market.getName(), market.getId())));
             }
         }
-    }
-
-    static void addDockedShips(Map<String, FleetMemberAPI> ownedShipsById) {
-        forEachDockedShip(List.copyOf(ownedShipsById.values()), ownedShipsById::putIfAbsent);
-        forEachModuleRecord(ShipSkillDataManager.all().keySet(), Set.copyOf(ownedShipsById.keySet()), (moduleRecordId, parentShipId) ->
-                ownedShipsById.putIfAbsent(moduleRecordId, ownedShipsById.get(parentShipId)));
     }
 
     static void forEachModuleRecord(Set<String> recordIds, Set<String> ownedShipIds, BiConsumer<String, String> moduleRecordAction) {

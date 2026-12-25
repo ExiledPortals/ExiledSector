@@ -3,6 +3,7 @@ package exiledsector.charts.wormhole;
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
+import exiledsector.TransientScripts;
 import exiledsector.ExiledSector;
 import exiledsector.charts.atlas.AtlasState;
 import exiledsector.items.crafting.material.MaterialItems;
@@ -43,8 +44,8 @@ public final class GatewayUpgradeRewards {
         } catch (RuntimeException e) {
             LOG.error(ExiledSector.LOG_PREFIX + "Granting Wormhole Gateway upgrades for already cleared tiers failed", e);
         }
-        if (!pending(sector).isEmpty() && !sector.hasTransientScript(GatewayUpgradeNotice.class)) {
-            sector.addTransientScript(new GatewayUpgradeNotice());
+        if (!pending(sector).isEmpty()) {
+            TransientScripts.addIfMissing(sector, GatewayUpgradeNotice.class, GatewayUpgradeNotice::new);
         }
     }
 
@@ -61,9 +62,7 @@ public final class GatewayUpgradeRewards {
             List<String> queued = new ArrayList<>(pending(sector));
             queued.addAll(granted);
             sectorMemory.set(PENDING_KEY, String.join(SEPARATOR, queued));
-            if (!sector.hasTransientScript(GatewayUpgradeNotice.class)) {
-                sector.addTransientScript(new GatewayUpgradeNotice());
-            }
+            TransientScripts.addIfMissing(sector, GatewayUpgradeNotice.class, GatewayUpgradeNotice::new);
         }
         return granted;
     }

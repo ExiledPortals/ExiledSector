@@ -105,27 +105,15 @@ public class ItemCodexEntry extends BoxedCodexEntry {
             return;
         }
         info.addSectionHeading(Translation.text("item.tooltip.implicit"), Alignment.MID, PAD);
-        float linePad = PAD;
-        for (Modifier implicit : implicits) {
-            for (StyledText effectText : effectTexts(implicit)) {
-                VanillaText.addPara(info, effectText, linePad, Misc.getTextColor());
-                linePad = LINE_PAD;
-            }
-        }
+        VanillaText.addLines(info, implicits.stream().flatMap(implicit -> effectTexts(implicit).stream()).toList(), PAD, Misc.getTextColor());
     }
 
     private void writeUnique(TooltipMakerAPI info) {
         info.addSectionHeading(Translation.text("codex.socketables.effects"), Alignment.MID, PAD);
-        float linePad = PAD;
         if (definition.keepsOneModifier()) {
             VanillaText.addPara(info, Translation.styled("codex.socketables.keepsOne"), PAD, Misc.getGrayColor());
         }
-        for (PoolEntry entry : definition.pool()) {
-            for (StyledText effectText : effectTexts(entry.modifier())) {
-                VanillaText.addPara(info, effectText, linePad, Misc.getTextColor());
-                linePad = LINE_PAD;
-            }
-        }
+        VanillaText.addLines(info, definition.pool().stream().flatMap(entry -> effectTexts(entry.modifier()).stream()).toList(), PAD, Misc.getTextColor());
     }
 
     private void writeDoctrine(TooltipMakerAPI info, DoctrineArchiveDefinition doctrine, float textWidth) {
@@ -194,11 +182,7 @@ public class ItemCodexEntry extends BoxedCodexEntry {
                     .setAlignment(Alignment.RMID);
             info.endSubTooltip();
             TooltipMakerAPI effectCell = info.beginSubTooltip(effectColumnWidth);
-            float effectLinePad = 0f;
-            for (StyledText effectText : effectTexts) {
-                VanillaText.addPara(effectCell, effectText, effectLinePad, Misc.getTextColor());
-                effectLinePad = LINE_PAD;
-            }
+            VanillaText.addLines(effectCell, effectTexts, 0f, Misc.getTextColor());
             info.endSubTooltip();
             info.addCustom(chanceCell, linePad);
             info.addCustomDoNotSetPosition(effectCell).getPosition().rightOfTop(chanceCell, COLUMN_GAP);

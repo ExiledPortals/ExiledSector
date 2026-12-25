@@ -32,12 +32,13 @@ class ItemTierAndLimitsTest {
     private static final PoolEntry HULL = PoolEntry.of(ModifierSlot.SUFFIX, "HULL_MULT", 4f, 6f, 1f);
     private static final PoolEntry ARMOR = PoolEntry.of(ModifierSlot.SUFFIX, "ARMOR_PERCENT", 6f, 9f, 1f);
     private static final PoolEntry SHIELDS = PoolEntry.of(ModifierSlot.SUFFIX, "SHIELD_DAMAGE_TAKEN_MULT", -15f, -10f, 1f);
+    private static final PoolEntry GATED_BEAMS = new PoolEntry(BEAMS.modifier(), BEAMS.weight(), TierRange.atLeast(5));
     private static final String GATED_EFFECT = "BEAM_WEAPON_DAMAGE_PERCENT";
 
     private static final ItemDefinition UNGATED = TestItemDefinition.definition("chip", HullItemType.SUBROUTINE).name("Chip")
             .prefixes(CAPACITY, DISSIPATION, BEAMS).suffixes(HULL, ARMOR, SHIELDS).build();
     private static final ItemDefinition GATED = TestItemDefinition.definition("chip", HullItemType.SUBROUTINE).name("Chip")
-            .prefixes(CAPACITY, DISSIPATION, BEAMS.withTiers(TierRange.atLeast(5))).suffixes(HULL, ARMOR, SHIELDS).build();
+            .prefixes(CAPACITY, DISSIPATION, GATED_BEAMS).suffixes(HULL, ARMOR, SHIELDS).build();
 
     private static boolean rollsGatedEffect(List<RolledModifier> modifiers) {
         return RolledModifier.lines(modifiers).stream().anyMatch(line -> line.effectName().equals(GATED_EFFECT));
@@ -47,9 +48,9 @@ class ItemTierAndLimitsTest {
     void poolEntriesAllowEveryTierUnlessGiven() {
         assertSame(TierRange.ANY, CAPACITY.tiers());
         assertEquals(CAPACITY, new PoolEntry(CAPACITY.modifier(), CAPACITY.weight(), null));
-        assertTrue(BEAMS.withTiers(TierRange.atLeast(5)).rollsAtTier(TierRange.NO_TIER));
-        assertFalse(BEAMS.withTiers(TierRange.atLeast(5)).rollsAtTier(4));
-        assertTrue(BEAMS.withTiers(TierRange.atLeast(5)).rollsAtTier(5));
+        assertTrue(GATED_BEAMS.rollsAtTier(TierRange.NO_TIER));
+        assertFalse(GATED_BEAMS.rollsAtTier(4));
+        assertTrue(GATED_BEAMS.rollsAtTier(5));
     }
 
     @Test

@@ -35,7 +35,7 @@ class UnlockedRefitWatcherTest {
         cargo = game.cargo();
         token = mock(CargoStackAPI.class);
         when(token.isWeaponStack()).thenReturn(true);
-        when(token.getData()).thenReturn(UnlockedWeaponSpecs.specId("aaa"));
+        when(token.getData()).thenReturn(UnlockedWeaponSpecs.ID_PREFIX + "aaa");
         when(cargo.getStacksCopy()).thenReturn(List.of(token));
     }
 

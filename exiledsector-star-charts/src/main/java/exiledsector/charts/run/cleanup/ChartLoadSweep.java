@@ -198,13 +198,9 @@ public final class ChartLoadSweep {
 
     static void removeLeftoverEntities(SectorAPI sector) {
         String liveRunId = liveRunId();
-        List<LocationAPI> locations = new ArrayList<>(sector.getStarSystems());
-        if (sector.getHyperspace() != null) {
-            locations.add(sector.getHyperspace());
-        }
         CampaignFleetAPI playerFleet = sector.getPlayerFleet();
         LocationAPI playerLocation = playerFleet == null ? null : playerFleet.getContainingLocation();
-        for (LocationAPI location : locations) {
+        for (LocationAPI location : sector.getAllLocations()) {
             if (location == playerLocation && ChartIds.isChartSystem(location)) {
                 continue;
             }

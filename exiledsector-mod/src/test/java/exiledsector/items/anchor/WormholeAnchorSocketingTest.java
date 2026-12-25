@@ -14,6 +14,7 @@ import exiledsector.items.drop.FactionFleetDrops;
 import exiledsector.skills.AnchorLinks;
 import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.ShipTrees;
+import exiledsector.skills.StartingRoots;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillTree;
@@ -114,7 +115,7 @@ class WormholeAnchorSocketingTest {
 
     private ShipSkillData shipWithSocket() {
         ShipSkillData data = new ShipSkillData();
-        ShipTrees.chooseStartingRoot(data, root);
+        StartingRoots.choose(data, root);
         ShipTrees.allocate(data, socket, 1);
         return data;
     }

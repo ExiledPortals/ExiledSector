@@ -6,7 +6,6 @@ import com.fs.starfarer.api.loading.FighterWingSpecAPI;
 import exiledsector.i18n.I18n;
 import exiledsector.i18n.StyledText;
 import exiledsector.i18n.Translation;
-import exiledsector.items.Item;
 import exiledsector.items.ItemType;
 import exiledsector.items.modifier.ItemRarity;
 import exiledsector.items.unlocked.GameSpecTable;
@@ -14,7 +13,6 @@ import exiledsector.items.unlocked.PrivateSpecs;
 import exiledsector.items.unlocked.SpecRegistry;
 import exiledsector.items.unlocked.UnlockedItemLines;
 
-import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -44,10 +42,6 @@ public final class UnlockedLpcSpecs {
         SPECS.useCopier(replacement);
     }
 
-    public static String specId(String lpcUid) {
-        return SPECS.specId(lpcUid);
-    }
-
     public static boolean isUnlockedLpcId(String wingId) {
         return SPECS.isPrivateId(wingId);
     }
@@ -62,26 +56,6 @@ public final class UnlockedLpcSpecs {
 
     public static FighterWingSpecAPI spec(String lpcUid) {
         return SPECS.spec(lpcUid);
-    }
-
-    public static void registerIndexed() {
-        SPECS.registerIndexed();
-    }
-
-    public static FighterWingSpecAPI register(String lpcUid, String baseWingId) {
-        return SPECS.register(lpcUid, baseWingId);
-    }
-
-    public static boolean track(UnlockedLpc lpc) {
-        return SPECS.track(lpc);
-    }
-
-    public static boolean rebuild(UnlockedLpc lpc) {
-        return SPECS.rebuild(lpc);
-    }
-
-    public static void rebuildAll(Collection<Item> items) {
-        SPECS.rebuildAll(items);
     }
 
     public static String modifiedName(String baseWingName) {
@@ -99,10 +73,8 @@ public final class UnlockedLpcSpecs {
 
     static void applyModifiers(UnlockedLpc lpc, FighterWingSpecAPI spec) {
         WingSpecEdit edit = new WingSpecEdit(spec);
-        for (UnlockedItemLines.Line line : UnlockedItemLines.of(lpc)) {
-            if (line.effect() instanceof UnlockedLpcModifier modifier) {
-                modifier.applyTo(edit, line.value());
-            }
+        for (UnlockedItemLines.ModifierLine<UnlockedLpcModifier> line : UnlockedItemLines.of(lpc, UnlockedLpcModifier.class)) {
+            line.modifier().applyTo(edit, line.value());
         }
         WingSpecEdit.WingRange wingRange = edit.range();
         spec.setRange(wingRange.baseRange());

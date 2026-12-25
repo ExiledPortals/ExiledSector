@@ -30,7 +30,7 @@ class ShipSkillDataSocketTest {
 
     private ShipSkillData socketed() {
         ShipSkillData data = new ShipSkillData();
-        ShipTrees.chooseStartingRoot(data, root);
+        StartingRoots.choose(data, root);
         ShipTrees.allocate(data, socket, 3);
         assertTrue(data.socketItem("socket", "socketable_1"));
         return data;
@@ -128,7 +128,7 @@ class ShipSkillDataSocketTest {
     void aStableLocationLeavesNoGhostAnchor() {
         SkillNode stableLocation = node("stable_location", SkillTier.STABLE_LOCATION, "root");
         ShipSkillData data = new ShipSkillData();
-        ShipTrees.chooseStartingRoot(data, root);
+        StartingRoots.choose(data, root);
         ShipTrees.allocate(data, stableLocation, 3);
         data.socketItem("stable_location", "anchor_1");
 
@@ -160,7 +160,7 @@ class ShipSkillDataSocketTest {
     void anVolumeToggleThatRemovesTheSocketEmptiesIt() {
         ShipSkillData data = socketed();
 
-        ShipTrees.forgetUnknownNodes(data, Map.of("root", root), Map.of("root", root), Map.of());
+        ShipTreeRenames.forgetUnknownNodes(data, Map.of("root", root), Map.of("root", root), Map.of());
 
         assertEquals(Map.of(), data.getSocketedItems());
     }
@@ -170,7 +170,7 @@ class ShipSkillDataSocketTest {
         ShipSkillData data = socketed();
         SkillNode retyped = unregistered("socket", type("socket_type", SkillTier.SMALL).build(), "root");
 
-        ShipTrees.forgetUnknownNodes(data, Map.of("root", root, "socket", retyped), Map.of("root", root, "socket", retyped), Map.of());
+        ShipTreeRenames.forgetUnknownNodes(data, Map.of("root", root, "socket", retyped), Map.of("root", root, "socket", retyped), Map.of());
 
         assertTrue(data.isAllocated("socket"));
         assertEquals(Map.of(), data.getSocketedItems());

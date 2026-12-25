@@ -95,7 +95,7 @@ public final class SkillTreeNodeDrawer {
         this.beams = ringRenderer.beams();
         this.allocationAnimation = new AllocationAnimation(new AnimatedTree(), new AnimationSounds());
         this.connectorRenderer = new SkillTreeNodeConnectorRenderer(panelStyle, nodeSearch, wormholeOpenness, socketWormholes, beams);
-        this.tooltipRenderer = new SkillTreeNodeTooltipRenderer(member, panelStyle, session::isPlanning, session::templateMark,
+        this.tooltipRenderer = new SkillTreeNodeTooltipRenderer(member, panelStyle, session.planning()::isActive, session.planning()::templateMark,
                 heldBackNodes::shipNamesSkipping);
         this.rootAffinityNumber = new RootAffinityNumber(member);
         this.choicePickerRenderer = new SkillTreeNodeChoicePickerRenderer(panelStyle);
@@ -114,7 +114,7 @@ public final class SkillTreeNodeDrawer {
         rootCircuitRenderer.advance(amount);
         connectorRenderer.advance(amount);
         rootCircuitGrowth.advance(amount, session.rootChoice());
-        String targetedSocketId = session.targetedSocketId();
+        String targetedSocketId = session.sockets().targetedSocketId();
         if (targetedSocketId != null && !ringRenderer.isPulsing(targetedSocketId)) {
             ringRenderer.startPulse(targetedSocketId);
         }
@@ -154,7 +154,7 @@ public final class SkillTreeNodeDrawer {
             }
         }
 
-        connectorRenderer.draw(shownLayers, allocation, session.templateNodeIds(), session.plannedOnlyNodeIds(), allocationAnimation);
+        connectorRenderer.draw(shownLayers, allocation, session.templateNodeIds(), session.planning().plannedOnlyNodeIds(), allocationAnimation);
         beams.flush();
         stardustMotes.render();
         wormholeGhostFlights.draw(viewport, shownLayers.treeAlpha() * nodeSearch.backgroundAlpha());
@@ -184,7 +184,7 @@ public final class SkillTreeNodeDrawer {
         float nodeY = viewport.screenY(node.getOffsetY());
         float footprintSize = NodeMetrics.footprintSize(tier, zoom);
         boolean integrated = skillData.isIntegrated(node.getId());
-        float integrationHoldProgress = session.integrationHoldProgress(node);
+        float integrationHoldProgress = session.integration().progressFor(node);
         float blueprintRadii = integrated ? 0f : blueprintRadii(node);
         float reach = ringRenderer.reach(footprintSize, node);
         if (integrated || integrationHoldProgress > 0f || blueprintRadii > 0f) {
@@ -203,7 +203,7 @@ public final class SkillTreeNodeDrawer {
         }
 
         boolean allocated = allocationAnimation.shown(node.getId(), skillData.isAllocated(node.getId()));
-        boolean live = allocated && !session.isPlannedOnly(node);
+        boolean live = allocated && !session.planning().isPlannedOnly(node);
         boolean breathing = !allocated && allocation.canAllocate(node);
         SkillType effectiveType = node.resolveEffectiveType(skillData);
         float iconSize = footprintSize * ICON_INSET_RATIO;
@@ -279,8 +279,8 @@ public final class SkillTreeNodeDrawer {
     }
 
     private float blueprintRadii(SkillNode node) {
-        float markHoldProgress = session.integrationMarkHoldProgress(node);
-        float shownShare = session.integrationMarks().contains(node.getId()) ? 1f - markHoldProgress : markHoldProgress;
+        float markHoldProgress = session.integration().markProgressFor(node);
+        float shownShare = session.planning().integrationMarks().contains(node.getId()) ? 1f - markHoldProgress : markHoldProgress;
         return shownShare * RootCircuit.get().longestTraceRadii();
     }
 
@@ -356,7 +356,7 @@ public final class SkillTreeNodeDrawer {
         if (hoveredNode != null) {
             String tooltipWarning = session.releaseWarning(hoveredNode);
             if (tooltipWarning == null && hoveredNode.getType().getTier() == SkillTier.SOCKET) {
-                tooltipWarning = session.doctrineRemovalWarning(hoveredNode);
+                tooltipWarning = session.sockets().doctrineRemovalWarning(hoveredNode);
             }
             tooltipRenderer.renderTooltip(hoveredNode, session.viewSnapshot(), tooltipWarning, mouseX, mouseY, alphaMult);
         } else {

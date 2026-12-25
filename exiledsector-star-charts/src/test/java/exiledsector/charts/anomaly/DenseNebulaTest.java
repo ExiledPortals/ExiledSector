@@ -1,6 +1,7 @@
 package exiledsector.charts.anomaly;
 
 import com.fs.starfarer.api.campaign.StarSystemAPI;
+import exiledsector.charts.anomaly.settlingdust.SettlingDust;
 import exiledsector.charts.run.ChartRun;
 import exiledsector.charts.run.ChartRuns;
 import exiledsector.testkit.TestGame;

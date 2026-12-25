@@ -4,6 +4,7 @@ import exiledsector.skills.ItemCostLedger;
 import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.ShipTreeRepairs;
 import exiledsector.skills.ShipTrees;
+import exiledsector.skills.StartingRoots;
 import exiledsector.skills.SkillItemCost;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
@@ -98,12 +99,12 @@ class ShipSkillDataManagerTest {
         SkillNode lobster = typedNode("lobster", SkillTier.SMALL, new SkillItemCost("lobster", 50f));
         SkillNode removedRoot = typedNode("removed_root", SkillTier.ROOT, null);
         ShipSkillData healthy = ShipSkillDataManager.get("healthy");
-        ShipTrees.chooseStartingRoot(healthy, root);
+        StartingRoots.choose(healthy, root);
         ShipTrees.allocate(healthy, lobster, 3);
         ItemCostLedger.recordPaidItemCost(healthy, "lobster", lobster.getType().getItemCost());
         ShipTrees.allocate(healthy, node("removed"), 3);
         ShipSkillData rootless = ShipSkillDataManager.get("rootless");
-        ShipTrees.chooseStartingRoot(rootless, removedRoot);
+        StartingRoots.choose(rootless, removedRoot);
         ShipTrees.allocate(rootless, lobster, 3);
         ItemCostLedger.recordPaidItemCost(rootless, "lobster", lobster.getType().getItemCost());
         rootless.incrementLevel();
@@ -124,7 +125,7 @@ class ShipSkillDataManagerTest {
         SkillNode lobster = typedNode("lobster", SkillTier.SMALL, new SkillItemCost("lobster", 50f));
         SkillNode freebie = typedNode("freebie", SkillTier.SMALL, null);
         ShipSkillData ship = ShipSkillDataManager.get("ship");
-        ShipTrees.chooseStartingRoot(ship, root);
+        StartingRoots.choose(ship, root);
         ShipTrees.allocate(ship, lobster, 3);
         ItemCostLedger.recordPaidItemCost(ship, "lobster", lobster.getType().getItemCost());
         ship.addFreeAllocation();
@@ -144,15 +145,15 @@ class ShipSkillDataManagerTest {
         SkillNode lobster = typedNode("lobster", SkillTier.SMALL, new SkillItemCost("lobster", 50f));
         SkillNode removedRoot = typedNode("removed_root", SkillTier.ROOT, null);
         ShipSkillData owned = ShipSkillDataManager.get("owned");
-        ShipTrees.chooseStartingRoot(owned, root);
+        StartingRoots.choose(owned, root);
         ShipTrees.allocate(owned, lobster, 3);
         ItemCostLedger.recordPaidItemCost(owned, "lobster", lobster.getType().getItemCost());
         ShipSkillData sold = ShipSkillDataManager.get("sold");
-        ShipTrees.chooseStartingRoot(sold, root);
+        StartingRoots.choose(sold, root);
         ShipTrees.allocate(sold, lobster, 3);
         ItemCostLedger.recordPaidItemCost(sold, "lobster", lobster.getType().getItemCost());
         ShipSkillData destroyed = ShipSkillDataManager.get("destroyed");
-        ShipTrees.chooseStartingRoot(destroyed, removedRoot);
+        StartingRoots.choose(destroyed, removedRoot);
         ShipTrees.allocate(destroyed, lobster, 3);
         ItemCostLedger.recordPaidItemCost(destroyed, "lobster", lobster.getType().getItemCost());
         List<SkillItemCost> refunds = new ArrayList<>();
@@ -171,7 +172,7 @@ class ShipSkillDataManagerTest {
         SkillType lobsterType = typedNode("lobster", SkillTier.SMALL, new SkillItemCost("lobster", 50f)).getType();
         SkillNode behind = TestTrees.unregistered("behind", lobsterType, "bridge");
         ShipSkillData ship = ShipSkillDataManager.get("ship");
-        ShipTrees.chooseStartingRoot(ship, root);
+        StartingRoots.choose(ship, root);
         ShipTrees.allocate(ship, bridge, 3);
         ShipTrees.allocate(ship, behind, 3);
         ItemCostLedger.recordPaidItemCost(ship, "behind", lobsterType.getItemCost());
@@ -189,7 +190,7 @@ class ShipSkillDataManagerTest {
         SkillNode root = typedNode("root", SkillTier.ROOT, null);
         SkillNode lobster = typedNode("lobster", SkillTier.SMALL, new SkillItemCost("lobster", 50f));
         ShipSkillData adopted = ShipSkillDataManager.get("adopted");
-        ShipTrees.chooseStartingRoot(adopted, root);
+        StartingRoots.choose(adopted, root);
         ShipTrees.allocate(adopted, lobster, 3);
         List<SkillItemCost> refunds = new ArrayList<>();
 

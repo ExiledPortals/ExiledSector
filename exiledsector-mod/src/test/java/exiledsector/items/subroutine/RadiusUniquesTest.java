@@ -19,6 +19,7 @@ import exiledsector.skills.ShipFacts;
 import exiledsector.skills.ShipFactsFixture;
 import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.ShipTrees;
+import exiledsector.skills.TreeReach;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillTree;
@@ -163,11 +164,11 @@ class RadiusUniquesTest {
         ShipTrees.allocate(data, island, 0);
         assertTrue(gate(data).allocation(beyondIsland).allowed());
         ShipTrees.allocate(data, beyondIsland, 0);
-        assertTrue(ShipTrees.pathReachableAllocatedNodeIds(data, SkillTree.topology(), socket.getId())
+        assertTrue(TreeReach.pathReachableAllocatedNodeIds(data, SkillTree.topology(), socket.getId())
                 .containsAll(List.of(island.getId(), beyondIsland.getId())));
 
         data.unsocketItem(socket.getId());
-        assertFalse(ShipTrees.pathReachableAllocatedNodeIds(data, SkillTree.topology(), socket.getId()).contains(island.getId()));
+        assertFalse(TreeReach.pathReachableAllocatedNodeIds(data, SkillTree.topology(), socket.getId()).contains(island.getId()));
         ShipTrees.releaseUnreachable(data, SkillTree.topology(), socket.getId());
         assertFalse(data.isAllocated(island.getId()));
         assertFalse(data.isAllocated(beyondIsland.getId()));

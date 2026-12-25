@@ -19,6 +19,8 @@ import exiledsector.skills.PhantomHullModStatus;
 import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.ShipTreeLinks;
 import exiledsector.skills.ShipTrees;
+import exiledsector.skills.StartingRoots;
+import exiledsector.skills.ShipTreeRenames;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillTree;
@@ -356,7 +358,7 @@ class ShipTreeSyncTest {
 
         ShipSkillData adopted = ShipSkillDataManager.get("recovered");
         assertEquals(List.of("root_1", "a_1"), List.copyOf(adopted.getAllocatedNodeIds()));
-        assertEquals("root_1", ShipTrees.resolveStartingRootId(adopted, SkillTree.getAllNodes().values()));
+        assertEquals("root_1", StartingRoots.resolveId(adopted, SkillTree.getAllNodes().values()));
         assertEquals(3, adopted.getLevel());
         assertEquals(2, adopted.getBankedFreeAllocations());
         assertTrue(adopted.isFreeNode("a_1"));
@@ -671,9 +673,9 @@ class ShipTreeSyncTest {
         SkillNode root = TestTrees.unregistered("root_1", TestTrees.type("root", "Root", SkillTier.ROOT).build());
         SkillNode hidden = TestTrees.unregistered("hidden_1", TestTrees.type("hidden", "Hidden", SkillTier.SMALL).build(), "root_1");
         ShipSkillData shipData = ShipSkillDataManager.get(shipId);
-        ShipTrees.chooseStartingRoot(shipData, root);
+        StartingRoots.choose(shipData, root);
         ShipTrees.allocate(shipData, hidden, 1);
-        ShipTrees.forgetUnknownNodes(shipData, Map.of("root_1", root), Map.of("root_1", root, "hidden_1", hidden), Map.of());
+        ShipTreeRenames.forgetUnknownNodes(shipData, Map.of("root_1", root), Map.of("root_1", root, "hidden_1", hidden), Map.of());
         SkillTree.register(root);
         SkillTree.register(hidden);
         return hidden;

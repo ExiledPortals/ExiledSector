@@ -32,7 +32,7 @@ class AllocationCheckTest {
     void setUp() {
         root = node("root", type("root_type", SkillTier.ROOT).build());
         data = new ShipSkillData();
-        ShipTrees.chooseStartingRoot(data, root);
+        StartingRoots.choose(data, root);
     }
 
     private static SkillNode choice(String id, SkillType... options) {

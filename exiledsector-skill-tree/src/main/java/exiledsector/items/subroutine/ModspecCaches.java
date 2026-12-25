@@ -4,6 +4,7 @@ import com.fs.starfarer.api.Global;
 import exiledsector.ExiledSector;
 import exiledsector.ModCsv;
 import exiledsector.data.CsvRows;
+import exiledsector.data.CsvTable;
 import exiledsector.items.ItemData;
 import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemDefinitions;
@@ -29,7 +30,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Random;
 import java.util.Set;
-import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Predicate;
 
 public final class ModspecCaches {
@@ -44,7 +44,8 @@ public final class ModspecCaches {
     static final List<String> CACHE_ONLY_COLUMNS = List.of(EXCLUDED_NODES_COLUMN, CORRUPT_NODE_CHANCE_COLUMN, TWICE_CORRUPT_NODE_CHANCE_COLUMN,
             DROP_CHANCE_COLUMN, SALVAGE_CHANCE_COLUMN);
     private static final Logger LOG = Logger.getLogger(ModspecCaches.class);
-    private static final AtomicReference<Map<String, CacheBase>> BASES_BY_ID = new AtomicReference<>(Map.of());
+    private static final CsvTable<Map<String, CacheBase>> BASES_BY_ID = new CsvTable<>(SubroutineDefinitions.dataPath(), ID_COLUMN, LOG, Map.of(),
+            (csv, rows) -> parseBases(rows));
 
     public record CacheBase(String definitionId, Set<String> excludedNodeIds, float corruptNodeChance, float twiceCorruptNodeChance,
                             float dropChance, float salvageChance) {
@@ -58,10 +59,14 @@ public final class ModspecCaches {
     }
 
     public static void load() {
-        ModCsv.load(ID_COLUMN, SubroutineDefinitions.dataPath(), LOG, ModspecCaches::register);
+        BASES_BY_ID.load();
     }
 
     public static void register(JSONArray rows) throws JSONException {
+        BASES_BY_ID.register(rows);
+    }
+
+    private static Map<String, CacheBase> parseBases(JSONArray rows) throws JSONException {
         Map<String, CacheBase> bases = new LinkedHashMap<>();
         Map<String, FactionFleetDrops.Source> fleetSources = new LinkedHashMap<>();
         ModCsv.forEach(rows, (index, row) -> {
@@ -80,9 +85,9 @@ public final class ModspecCaches {
                 LOG.error(ExiledSector.LOG_PREFIX + definition.id() + " is a " + SubroutineKind.MODSPEC_CACHE.id() + " subroutine with no usable row, so it rolls no node");
             }
         }
-        BASES_BY_ID.set(Collections.unmodifiableMap(bases));
         FactionFleetDrops.register(DROP_SOURCE_GROUP, fleetSources);
         SubroutineNodePools.use(SubroutineKind.MODSPEC_CACHE, ModspecCaches::rollableNodeIds);
+        return Collections.unmodifiableMap(bases);
     }
 
     static CacheBase parse(String definitionId, JSONObject row) {

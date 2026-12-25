@@ -60,11 +60,7 @@ public final class ChartFleetLoot {
         if (claim == null) {
             return Loot.NONE;
         }
-        Loot anomalyLoot = Loot.NONE;
-        for (LootShaper anomaly : ChartAnomalies.among(host.anomalyIds(), LootShaper.class)) {
-            anomalyLoot = anomalyLoot.plus(anomaly.fleetLoot(claim, host.loot(), battle, random));
-        }
-        return anomalyLoot;
+        return anomalyFleetLoot(ChartAnomalies.among(host.anomalyIds(), LootShaper.class), host.loot(), claim, battle, random);
     }
 
     static Loot roll(SectorAPI sector, CampaignFleetAPI fleet, ChartRun run, ChartLootContext loot, float defeatedDeploymentPoints, Battle battle,
@@ -77,7 +73,7 @@ public final class ChartFleetLoot {
         Loot claimedLoot = modspecCaches(fleetLoot, claim.lootDeploymentPoints(), battle, random)
                 .plus(List.of(), List.of(), craftingItems(fleetLoot, claim.lootDeploymentPoints() * battle.itemQuantityMult(), battle, random))
                 .plus(chartDrops(run, fleetLoot, claim, random))
-                .plus(anomalyFleetLoot(run, fleetLoot, claim, battle, random));
+                .plus(anomalyFleetLoot(ChartAnomalies.inRun(run, LootShaper.class), fleetLoot, claim, battle, random));
         if (overchargesHullItems(fleet, run)) {
             claimedLoot = overcharged(claimedLoot, random);
         }
@@ -103,9 +99,9 @@ public final class ChartFleetLoot {
         return loot.forFleetLoot(boss).plusQuantityPercent(battleQuantityPercent).withEffects(battleEffects);
     }
 
-    private static Loot anomalyFleetLoot(ChartRun run, ChartLootContext loot, FleetClaim claim, Battle battle, Random random) {
+    private static Loot anomalyFleetLoot(List<LootShaper> anomalies, ChartLootContext loot, FleetClaim claim, Battle battle, Random random) {
         Loot anomalyLoot = Loot.NONE;
-        for (LootShaper anomaly : ChartAnomalies.inRun(run, LootShaper.class)) {
+        for (LootShaper anomaly : anomalies) {
             anomalyLoot = anomalyLoot.plus(anomaly.fleetLoot(claim, loot, battle, random));
         }
         return anomalyLoot;

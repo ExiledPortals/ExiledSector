@@ -9,11 +9,12 @@ import exiledsector.testkit.TestVariant;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
 
-import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.mockito.Mockito.when;
 
 class DockedShipCustodyTest {
 
@@ -24,11 +25,11 @@ class DockedShipCustodyTest {
     void aShipDockedInAnOwnedShipsModuleSlotCountsAsOwnedByThatShip() {
         ShipVariantAPI dockedVariant = TestVariant.variant().tags(ShipRecords.SHIP_TAG_PREFIX + "docked-core").build();
         ShipVariantAPI carrierVariant = TestVariant.variant().module("MODULE", dockedVariant).module("PLATE", TestVariant.create()).build();
-        FleetMemberAPI carrier = TestMember.member().variant(carrierVariant).build();
-        FleetMemberAPI plain = TestMember.create();
-        Map<String, FleetMemberAPI> owned = new LinkedHashMap<>(Map.of("carrier", carrier, "plain", plain));
+        FleetMemberAPI carrier = TestMember.member("carrier").variant(carrierVariant).build();
+        FleetMemberAPI plain = TestMember.member("plain").build();
+        when(game.playerFleetData().getMembersListCopy()).thenReturn(List.of(carrier, plain));
 
-        SocketCustody.addDockedShips(owned);
+        Map<String, FleetMemberAPI> owned = SocketCustody.ownedShips();
 
         assertEquals(3, owned.size());
         assertSame(carrier, owned.get("docked-core"));
@@ -38,11 +39,11 @@ class DockedShipCustodyTest {
     void aDockedShipThatIsAlsoInTheFleetKeepsItsOwnMember() {
         ShipVariantAPI dockedVariant = TestVariant.variant().tags(ShipRecords.SHIP_TAG_PREFIX + "core").build();
         ShipVariantAPI carrierVariant = TestVariant.variant().module("MODULE", dockedVariant).build();
-        FleetMemberAPI carrier = TestMember.member().variant(carrierVariant).build();
-        FleetMemberAPI core = TestMember.create();
-        Map<String, FleetMemberAPI> owned = new LinkedHashMap<>(Map.of("carrier", carrier, "core", core));
+        FleetMemberAPI carrier = TestMember.member("carrier").variant(carrierVariant).build();
+        FleetMemberAPI core = TestMember.member("core").build();
+        when(game.playerFleetData().getMembersListCopy()).thenReturn(List.of(carrier, core));
 
-        SocketCustody.addDockedShips(owned);
+        Map<String, FleetMemberAPI> owned = SocketCustody.ownedShips();
 
         assertSame(core, owned.get("core"));
     }

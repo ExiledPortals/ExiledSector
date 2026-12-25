@@ -76,7 +76,12 @@ class UnlockedWeaponDropsTest {
         UnlockedWeapons.DEFINITIONS.register(rows);
         List<ItemDefinition> definitions = new ArrayList<>(List.of(UnlockedFixtures.pooled(ItemType.WEAPON, UnlockedWeapons.COMMON_ID),
                 UnlockedFixtures.pooled(ItemType.WEAPON, UnlockedWeapons.RARE_ID)));
-        UnlockedWeapons.DEFINITIONS.uniqueIds().forEach(uniqueId -> definitions.add(ItemDefinitions.get(uniqueId)));
+        for (JSONObject row : uniqueRows) {
+            ItemDefinition unique = ItemDefinitions.get(row.getString("id"));
+            if (unique != null) {
+                definitions.add(unique);
+            }
+        }
         ItemDefinitions.registerOwnType(ItemType.WEAPON, definitions);
         return registry;
     }
@@ -188,7 +193,7 @@ class UnlockedWeaponDropsTest {
         weaponMounts.put("system_gun", 3);
         weaponMounts.put("no_drop_gun", 3);
         weaponMounts.put("removed_gun", 3);
-        weaponMounts.put(UnlockedWeaponSpecs.specId("aaa"), 3);
+        weaponMounts.put(UnlockedWeaponSpecs.ID_PREFIX + "aaa", 3);
         Map<String, Integer> picks = new HashMap<>();
         Random random = new Random(9L);
 

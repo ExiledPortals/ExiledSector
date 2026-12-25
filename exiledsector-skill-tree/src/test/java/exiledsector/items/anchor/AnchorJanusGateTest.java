@@ -6,7 +6,7 @@ import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.campaign.SpecialItemData;
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import exiledsector.JanusDevice;
-import exiledsector.effects.SkillTreeLootSource;
+import exiledsector.items.drop.SkillTreeLootSource;
 import exiledsector.items.HullItemType;
 import exiledsector.items.Item;
 import exiledsector.items.ItemData;
@@ -18,6 +18,7 @@ import exiledsector.items.drop.FactionFleetDrops;
 import exiledsector.skills.AnchorLinks;
 import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.ShipTrees;
+import exiledsector.skills.StartingRoots;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillTree;
@@ -118,7 +119,7 @@ class AnchorJanusGateTest {
 
     private ShipSkillData shipWithSocketed(WormholeAnchor anchor) {
         ShipSkillData data = new ShipSkillData();
-        ShipTrees.chooseStartingRoot(data, root);
+        StartingRoots.choose(data, root);
         ShipTrees.allocate(data, socket, 1);
         data.socketItem(socket.getId(), anchor.id());
         return data;

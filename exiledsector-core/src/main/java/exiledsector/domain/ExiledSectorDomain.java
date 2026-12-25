@@ -17,7 +17,7 @@ import exiledsector.items.ItemDataRules;
 import exiledsector.items.ItemStore;
 import exiledsector.items.ItemTypeSupport;
 import exiledsector.items.custody.ShipCustody;
-import exiledsector.loot.FleetDifficulty;
+import exiledsector.fleet.FleetDifficulty;
 import exiledsector.loot.LootSource;
 import exiledsector.loot.LootTakenListener;
 import exiledsector.loot.MarketStock;

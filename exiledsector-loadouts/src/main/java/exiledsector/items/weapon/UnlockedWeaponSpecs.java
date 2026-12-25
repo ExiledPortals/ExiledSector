@@ -8,7 +8,6 @@ import com.fs.starfarer.api.loading.WeaponSpecAPI;
 import exiledsector.i18n.I18n;
 import exiledsector.i18n.StyledText;
 import exiledsector.i18n.Translation;
-import exiledsector.items.Item;
 import exiledsector.items.ItemType;
 import exiledsector.items.modifier.ItemRarity;
 import exiledsector.items.unlocked.GameSpecTable;
@@ -16,7 +15,6 @@ import exiledsector.items.unlocked.OwnDescriptions;
 import exiledsector.items.unlocked.PrivateSpecs;
 import exiledsector.items.unlocked.SpecRegistry;
 
-import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
 import java.util.function.Predicate;
@@ -45,10 +43,6 @@ public final class UnlockedWeaponSpecs {
         SPECS.useCopier(replacement);
     }
 
-    public static String specId(String weaponUid) {
-        return SPECS.specId(weaponUid);
-    }
-
     public static boolean isUnlockedWeaponId(String weaponId) {
         return SPECS.isPrivateId(weaponId);
     }
@@ -63,26 +57,6 @@ public final class UnlockedWeaponSpecs {
 
     public static WeaponSpecAPI spec(String weaponUid) {
         return SPECS.spec(weaponUid);
-    }
-
-    public static void registerIndexed() {
-        SPECS.registerIndexed();
-    }
-
-    public static WeaponSpecAPI register(String weaponUid, String baseWeaponId) {
-        return SPECS.register(weaponUid, baseWeaponId);
-    }
-
-    public static boolean track(UnlockedWeapon weapon) {
-        return SPECS.track(weapon);
-    }
-
-    public static boolean rebuild(UnlockedWeapon weapon) {
-        return SPECS.rebuild(weapon);
-    }
-
-    public static void rebuildAll(Collection<Item> items) {
-        SPECS.rebuildAll(items);
     }
 
     public static String modifiedName(String baseWeaponName) {

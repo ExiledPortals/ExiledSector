@@ -17,7 +17,7 @@ record OrbitShape(float socketX, float socketY, float radiusX, float radiusY, bo
 
     float tileAngle(int index, int tileCount) {
         if (!fullCircle) {
-            return CraftingBenchPanel.tileAngle(index, tileCount);
+            return CraftingBenchGeometry.tileAngle(index, tileCount);
         }
         double middleIndex = (tileCount - 1) / 2.0;
         return (float) (Math.PI / 2.0 + (middleIndex - index) * 2.0 * Math.PI / Math.max(1, tileCount));

@@ -19,8 +19,8 @@ import com.fs.starfarer.api.impl.campaign.intel.group.PerseanLeaguePunitiveExped
 import com.fs.starfarer.api.impl.campaign.intel.group.SindrianDiktatPunitiveExpedition;
 import com.fs.starfarer.api.impl.campaign.intel.group.TTMercenaryAttack;
 import com.fs.starfarer.api.impl.campaign.missions.hub.MissionFleetAutoDespawn;
-import exiledsector.loot.FleetDifficulties;
-import exiledsector.loot.FleetFactions;
+import exiledsector.fleet.FleetDifficulties;
+import exiledsector.fleet.FleetFactions;
 import exiledsector.skills.npc.level.NpcBounties;
 
 import java.util.List;

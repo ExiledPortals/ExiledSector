@@ -69,9 +69,9 @@ import exiledsector.skills.ShipTrees;
 import exiledsector.skills.tags.ShipProfile;
 import exiledsector.skills.unlock.SkillTypeUnlockStatus;
 import exiledsector.items.schematic.MasterSchematic;
-import exiledsector.loot.FleetDifficulties;
-import exiledsector.loot.FleetFactions;
-import exiledsector.loot.FleetLevelRange;
+import exiledsector.fleet.FleetDifficulties;
+import exiledsector.fleet.FleetFactions;
+import exiledsector.fleet.FleetLevelRange;
 import exiledsector.skills.npc.level.NpcNodeRange;
 import exiledsector.skills.npc.faction.NpcPersonalities;
 

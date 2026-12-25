@@ -27,7 +27,7 @@ class AllocatedNodeTest {
     @Test
     void walksAllocatedNodesInAllocationOrderWithTheirChosenOptionResolved() {
         ShipSkillData data = new ShipSkillData();
-        ShipTrees.chooseStartingRoot(data, root);
+        StartingRoots.choose(data, root);
         ShipTrees.selectOption(data, choice, hullOption, 0);
 
         List<AllocatedNode> allocated = AllocatedNode.of(data);
@@ -38,7 +38,7 @@ class AllocatedNodeTest {
     @Test
     void skipsAllocatedIdsThatAreNoLongerInTheTree() {
         ShipSkillData data = new ShipSkillData();
-        ShipTrees.chooseStartingRoot(data, root);
+        StartingRoots.choose(data, root);
         SkillTree.clearNodes();
 
         assertTrue(AllocatedNode.of(data).isEmpty());

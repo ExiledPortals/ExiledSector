@@ -19,10 +19,6 @@ public record NpcSlotArmament(Set<NpcWeaponFamily> groups, Set<NpcWeaponFamily> 
         this(groups, pressureGroups, finisherGroups, minAnchor, maxAnchor, NpcWeaponRules.NONE);
     }
 
-    public NpcSlotArmament withoutDamageNeeds() {
-        return new NpcSlotArmament(groups, Set.of(), Set.of(), minAnchor, maxAnchor, weaponRules);
-    }
-
     public boolean admits(NpcWeaponFamily family) {
         return family == null || groups.contains(family);
     }

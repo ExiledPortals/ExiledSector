@@ -18,7 +18,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 class UnlockedLpcFittingTest {
 
     private static final String UID = "aaa";
-    private static final String SPEC_ID = UnlockedLpcSpecs.specId(UID);
+    private static final String SPEC_ID = UnlockedLpcSpecs.ID_PREFIX + UID;
     private static final String BASE_ID = "talon_wing";
 
     @RegisterExtension

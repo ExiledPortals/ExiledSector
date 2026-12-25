@@ -51,7 +51,7 @@ class UnlockedItemLoanTest {
 
     private UnlockedWeapon trackedWeapon(String baseWeaponId, String weaponUid) {
         UnlockedWeapon weapon = UnlockedWeaponFixtures.weapon(store, baseWeaponId, weaponUid);
-        UnlockedWeaponSpecs.track(weapon);
+        UnlockedWeaponFitting.INSTANCE.specs().track(weapon);
         return weapon;
     }
 
@@ -126,8 +126,8 @@ class UnlockedItemLoanTest {
     @Test
     void takingBackRemovesEveryTokenAndLeavesOrdinaryWeapons() {
         CargoStackAPI ordinary = weaponStack("lightmortar");
-        CargoStackAPI token = weaponStack(UnlockedWeaponSpecs.specId("aaa"));
-        CargoStackAPI strayToken = weaponStack(UnlockedWeaponSpecs.specId("unknown"));
+        CargoStackAPI token = weaponStack(UnlockedWeaponSpecs.ID_PREFIX + "aaa");
+        CargoStackAPI strayToken = weaponStack(UnlockedWeaponSpecs.ID_PREFIX + "unknown");
 
         int takenCount = UnlockedItemLoan.takeBack(cargo);
 

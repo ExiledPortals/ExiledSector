@@ -5,6 +5,7 @@ import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.CampaignUIAPI;
 import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.ui.UIPanelAPI;
+import exiledsector.TransientScripts;
 import exiledsector.ExiledSector;
 import exiledsector.ui.refit.InjectionGuard;
 import exiledsector.ui.refit.PickerList;
@@ -30,9 +31,7 @@ public final class PickerFilters implements EveryFrameScript {
     }
 
     public static void register(SectorAPI sector) {
-        if (!sector.hasTransientScript(PickerFilters.class)) {
-            sector.addTransientScript(new PickerFilters());
-        }
+        TransientScripts.addIfMissing(sector, PickerFilters.class, PickerFilters::new);
     }
 
     // java:S1181: a filter failure turns the filters off and leaves the plain vanilla rebuild to the caller

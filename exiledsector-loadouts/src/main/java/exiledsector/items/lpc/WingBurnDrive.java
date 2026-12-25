@@ -30,11 +30,7 @@ final class WingBurnDrive implements AdvanceableListener {
     }
 
     static StrikecraftLine line() {
-        return (strikecraft, carrier, modId, value) -> {
-            if (strikecraft.getWing() != null && !strikecraft.hasListenerOfClass(WingBurnDrive.class)) {
-                strikecraft.addListener(new WingBurnDrive(strikecraft));
-            }
-        };
+        return StrikecraftLine.listener(WingBurnDrive.class, (strikecraft, carrier, value) -> new WingBurnDrive(strikecraft));
     }
 
     @Override
