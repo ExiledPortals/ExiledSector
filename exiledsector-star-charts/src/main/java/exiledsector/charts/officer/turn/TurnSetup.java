@@ -9,7 +9,7 @@ import exiledsector.charts.officer.OfficerRolls;
 import java.util.List;
 import java.util.Set;
 
-public record TurnSetup(TurnRules rules, List<OfficerRank> ranks, IntentResolvers resolvers, AtlasCell openRunCell, Set<Integer> openRunOfficerIds,
+public record TurnSetup(TurnRules rules, List<OfficerRank> ranks, AtlasCell openRunCell, Set<Integer> openRunOfficerIds,
                         OfficerRolls rolls) {
 
     public TurnSetup {

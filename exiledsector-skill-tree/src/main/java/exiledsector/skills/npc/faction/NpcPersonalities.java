@@ -1,5 +1,11 @@
 package exiledsector.skills.npc.faction;
 
+import com.fs.starfarer.api.Global;
+import com.fs.starfarer.api.campaign.CampaignFleetAPI;
+import com.fs.starfarer.api.campaign.FactionAPI;
+import com.fs.starfarer.api.campaign.FactionDoctrineAPI;
+import com.fs.starfarer.api.characters.PersonAPI;
+import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.impl.campaign.ids.Personalities;
 
 import java.util.Random;
@@ -38,5 +44,21 @@ public final class NpcPersonalities {
 
     public static String raisedFromTimid(String personalityId) {
         return Personalities.TIMID.equals(personalityId) ? Personalities.CAUTIOUS : personalityId;
+    }
+
+    public static int aggressionOf(CampaignFleetAPI npcFleet, String fleetFactionId) {
+        FactionAPI fleetFaction = npcFleet == null ? null : npcFleet.getFaction();
+        FactionAPI faction = fleetFaction != null && fleetFactionId != null && fleetFactionId.equals(fleetFaction.getId()) ? fleetFaction
+                : fleetFactionId == null || Global.getSector() == null ? null : Global.getSector().getFaction(fleetFactionId);
+        FactionDoctrineAPI doctrine = faction == null ? null : faction.getDoctrine();
+        return doctrine == null ? STEADY_AGGRESSION : knownAggression(doctrine.getAggression());
+    }
+
+    public static String expectedPersonality(FleetMemberAPI member, boolean automated, int factionAggression, Random random) {
+        PersonAPI captain = member.getCaptain();
+        if (captain != null && !captain.isDefault() && captain.getPersonalityAPI() != null) {
+            return raisedFromTimid(captain.getPersonalityAPI().getId());
+        }
+        return automated ? Personalities.RECKLESS : forAggression(factionAggression, random);
     }
 }

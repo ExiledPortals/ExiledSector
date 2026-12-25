@@ -36,6 +36,8 @@ import exiledsector.skills.progression.ShipLevelSystem;
 import exiledsector.items.drop.NpcItems;
 import exiledsector.items.schematic.MasterSchematic;
 import org.apache.log4j.Logger;
+import exiledsector.effects.module.ModuleHullModCopies;
+import exiledsector.effects.module.ModuleTrees;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -218,7 +220,7 @@ public final class ShipTreeSync {
         }
     }
 
-    static int currentLevelFloor() {
+    public static int currentLevelFloor() {
         SectorAPI sector = Global.getSector();
         MutableCharacterStatsAPI playerStats = sector == null ? null : sector.getPlayerStats();
         if (playerStats == null || !SkillTreeSetting.enabled()) return 0;
@@ -263,7 +265,7 @@ public final class ShipTreeSync {
         return ensureAppliesLast(variant) || changed;
     }
 
-    static boolean ensureAppliesLast(ShipVariantAPI variant) {
+    public static boolean ensureAppliesLast(ShipVariantAPI variant) {
         if (!variant.hasHullMod(SkillTreeHullMod.ID)) {
             variant.addPermaMod(SkillTreeHullMod.ID);
         } else if (hasHullModsAfterOurs(variant)) {

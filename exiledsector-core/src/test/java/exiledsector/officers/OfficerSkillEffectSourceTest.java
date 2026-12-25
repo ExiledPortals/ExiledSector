@@ -26,7 +26,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.anyString;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -138,23 +137,6 @@ class OfficerSkillEffectSourceTest {
     @Test
     void aModuleWhoseParentCannotBeFoundGetsNoOfficerSkills() {
         assertEquals(List.of(), OfficerSkillEffectSource.INSTANCE.contributions(ownTreeModuleContext()));
-    }
-
-    @Test
-    void ownModuleItemsTakeOnlyTheItemScalingAndAuraModifiersAndAuraModifiersOnlyWhenTheModuleHasAnAura() {
-        ShipEffectContext stationContext = contextFor(captainWith(Map.of(COMPONENT_TUNING, 1f, EMITTER_DISCIPLINE, 2f, WEAK_POINT_ANALYSIS, 1f)));
-
-        List<SkillEffect> withAura = effectsOf(OfficerSkillEffectSource.ownModuleItemModifiers(stationContext, true));
-        List<SkillEffect> withoutAura = effectsOf(OfficerSkillEffectSource.ownModuleItemModifiers(stationContext, false));
-
-        assertTrue(withAura.containsAll(List.of(SkillEffect.byName("SOCKETED_HULL_ITEM_EFFECT_PERCENT"), SkillEffect.byName("AURA_EFFECT_PERCENT"),
-                SkillEffect.byName("AURA_AREA_OF_EFFECT_PERCENT"), SkillEffect.byName("FLUX_RESERVATION_EFFICIENCY_PERCENT"))));
-        assertFalse(withAura.contains(SkillEffect.byName("CRITICAL_STRIKE_CHANCE_FLAT")));
-        assertEquals(List.of(SkillEffect.byName("SOCKETED_HULL_ITEM_EFFECT_PERCENT")), withoutAura);
-    }
-
-    private static List<SkillEffect> effectsOf(List<EffectContribution> contributions) {
-        return contributions.stream().flatMap(contribution -> contribution.effects().stream()).map(SkillTypeEffect::effect).toList();
     }
 
     private FleetMemberAPI parentMember(PersonAPI captain) {

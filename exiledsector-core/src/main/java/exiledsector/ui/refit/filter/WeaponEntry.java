@@ -1,11 +1,13 @@
 package exiledsector.ui.refit.filter;
 
 import com.fs.starfarer.api.combat.MutableShipStatsAPI;
+import com.fs.starfarer.api.combat.StatBonus;
 import com.fs.starfarer.api.combat.WeaponAPI;
 import com.fs.starfarer.api.loading.WeaponSpecAPI;
 import exiledsector.skills.skilleffect.DamageMix;
 import exiledsector.skills.skilleffect.WeaponMixContext;
 import exiledsector.skills.skilleffect.WeaponMixes;
+import exiledsector.skills.skilleffect.WeaponTypeStats;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -119,12 +121,8 @@ final class WeaponEntry implements PickerEntry {
         if (shipStats == null) {
             return 1f;
         }
-        float categoryMult = switch (spec.getType()) {
-            case BALLISTIC -> shipStats.getBallisticWeaponFluxCostMod().computeEffective(1f);
-            case ENERGY -> shipStats.getEnergyWeaponFluxCostMod().computeEffective(1f);
-            case MISSILE -> shipStats.getMissileWeaponFluxCostMod().computeEffective(1f);
-            default -> 1f;
-        };
+        StatBonus categoryFluxCost = WeaponTypeStats.fluxCost(shipStats, spec.getType());
+        float categoryMult = categoryFluxCost == null ? 1f : categoryFluxCost.computeEffective(1f);
         float beamMult = spec.isBeam() ? shipStats.getBeamWeaponFluxCostMult().getModifiedValue() : 1f;
         return categoryMult * beamMult;
     }

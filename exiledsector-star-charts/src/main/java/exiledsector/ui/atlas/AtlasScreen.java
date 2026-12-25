@@ -6,10 +6,8 @@ import com.fs.starfarer.api.campaign.CampaignUIAPI;
 import com.fs.starfarer.api.campaign.InteractionDialogAPI;
 import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.input.InputEventAPI;
-import com.fs.starfarer.api.ui.Alignment;
 import com.fs.starfarer.api.ui.ButtonAPI;
 import com.fs.starfarer.api.ui.CustomPanelAPI;
-import com.fs.starfarer.api.ui.CutStyle;
 import com.fs.starfarer.api.ui.PositionAPI;
 import com.fs.starfarer.api.ui.TooltipMakerAPI;
 import com.fs.starfarer.api.util.Misc;
@@ -33,7 +31,6 @@ import exiledsector.charts.officer.OfficerText;
 import exiledsector.charts.wormhole.WormholeGateway;
 import exiledsector.charts.anomaly.ChartAnomalies;
 import exiledsector.items.crafting.material.CraftingMaterials;
-import exiledsector.items.Item;
 import exiledsector.items.crafting.material.MaterialItems;
 import exiledsector.ui.CampaignOverlay;
 import exiledsector.ui.CanvasCamera;
@@ -48,15 +45,10 @@ import exiledsector.ui.TreeViewport;
 import exiledsector.ui.UiFonts;
 import exiledsector.ui.ZoomableScreen;
 import exiledsector.ui.cargo.CatalystCargo;
-import exiledsector.ui.chart.StarChartCraftingBench;
 import exiledsector.ui.decoration.StarfieldRenderer;
 import exiledsector.ui.socket.AtlasAnomalyPanel;
 import exiledsector.ui.socket.BenchLayout;
-import exiledsector.ui.socket.BenchModeSupport;
-import exiledsector.ui.socket.GameTextTooltip;
-import exiledsector.ui.socket.SocketPanelPlacement;
 import exiledsector.ui.perf.ScreenPerformance;
-import exiledsector.ui.socket.CraftingBenchPanel;
 import exiledsector.ui.util.GlScope;
 import exiledsector.ui.util.TextLabel;
 import org.lwjgl.input.Keyboard;
@@ -82,28 +74,9 @@ public final class AtlasScreen extends BaseCustomUIPanelPlugin implements Campai
     static final float FOCUS_SECONDS = 0.6f;
     static final float CHOOSE_WIDTH = 320f;
     static final float CHOOSE_HEIGHT = 50f;
-    static final float SIDE_PANEL_WIDTH = AtlasAnomalyPanel.PANEL_WIDTH;
-    static final float CHART_COLUMN_GAP = 16f;
-    static final float CHART_SOCKET_SHARE = 0.085f;
-    static final float CHART_MIN_SOCKET_RADIUS = 40f;
-    static final float CHART_MAX_SOCKET_RADIUS = 72f;
-    static final float CHART_STAR_SHARE = 1.35f;
-    static final float CHART_STAR_HEADROOM = 1.3f;
-    static final float CHART_DETAILS_GAP = 14f;
-    static final float CHART_DETAILS_MAX_WIDTH = 760f;
-    static final float CHART_NOTICE_HEIGHT = 40f;
-    static final float CHART_OPEN_HEIGHT = 40f;
-    static final float CHART_FX_ROOM = 16f;
-    static final float CHART_ROW_GAP = 8f;
-    static final float DEBUG_WIDTH = 90f;
-    static final float DEBUG_HEIGHT = 24f;
-    static final float DEBUG_TOOLTIP_WIDTH = 340f;
     static final Color HINT_COLOUR = new Color(150, 150, 150);
 
-    static final float OFFICERS_WIDTH = 120f;
-    static final float REPLAY_WIDTH = 100f;
-
-    private enum Control { CLOSE, BORDERS, BIOMES, TREE, FOCUS_SWITCH, DEBUG_COMPLETE, OFFICERS, OFFICERS_REPLAY }
+    enum Control { CLOSE, BORDERS, BIOMES, TREE, FOCUS_SWITCH, DEBUG_COMPLETE, OFFICERS, OFFICERS_REPLAY }
 
     enum Overlay { NONE, FACTIONS, BIOMES }
 
@@ -129,25 +102,17 @@ public final class AtlasScreen extends BaseCustomUIPanelPlugin implements Campai
     private AtlasAnomalyPanel anomalyPanel;
     private TooltipMakerAPI chooseElement;
     private ButtonAPI chooseButton;
-    private CraftingBenchPanel chartBench;
-    private BenchModeSupport.PickerSession chartPicker;
-    private TooltipMakerAPI debugElement;
-    private BenchLayout chartLayout;
-    private final OfficerBoard officerBoard = new OfficerBoard();
+    private AtlasChartParts chartParts;
     private final AtlasTreeButton treeButton = new AtlasTreeButton();
-    private TooltipMakerAPI officersElement;
-    private ButtonAPI officersButton;
-    private TooltipMakerAPI replayElement;
-    private ButtonAPI replayButton;
     private AtlasCell focusedCell;
     private boolean focusing;
     private boolean chartMode;
-    private boolean closingChartParts;
     private float focusLevel;
     private float chartLevel;
     private Object tooltipSubject;
     private AtlasCell hoveredCell;
     private final AtlasSpotlight spotlight = new AtlasSpotlight();
+    private final OfficerBoardHost officerBoard = new OfficerBoardHost(camera, drag, frame, spotlight);
     private AtlasMapCanvas.AnomalyIcon hoveredAnomaly;
     private final SpriteCache spriteCache = new SpriteCache(AtlasScreen.class);
     private final OfficerBoardTooltip officerTooltip = new OfficerBoardTooltip(spriteCache);
@@ -185,6 +150,7 @@ public final class AtlasScreen extends BaseCustomUIPanelPlugin implements Campai
     @Override
     public void attach(CustomPanelAPI panel) {
         panelRoot = panel;
+        chartParts = new AtlasChartParts(panelRoot, this::leaveThroughChart, this::debugCompleted, this::leaveChartMode);
         SectorAPI sector = Global.getSector();
         AtlasGenerator generator = ScreenPerformance.phase("atlas generator", () -> AtlasRuntime.generator(sector));
         searchBar = new CanvasSearchBar(search, Translation.gameText("chart.atlas.search.placeholder"), this::jumpToNextSearchMatch,
@@ -222,22 +188,7 @@ public final class AtlasScreen extends BaseCustomUIPanelPlugin implements Campai
         panelRoot.addUIElement(biomeToggle).inTL(bordersLeft - BUTTON_GAP - BIOMES_WIDTH, PANEL_MARGIN + CHROME_PAD);
         treeButton.add(panelRoot, Translation.text("chart.atlas.tree"), Control.TREE, PANEL_MARGIN + CHROME_PAD);
         treeButton.refresh(map.state());
-        float bottomRowTop = position.getHeight() - PANEL_MARGIN - CHROME_PAD - ChromeMetrics.CONTROL_HEIGHT;
-        float officersLeft = officersLeft(position);
-        officersElement = panelRoot.createUIElement(OFFICERS_WIDTH, ChromeMetrics.CONTROL_HEIGHT, false);
-        officersButton = officersElement.addButton(Translation.text("chart.atlas.officers"), Control.OFFICERS, OFFICERS_WIDTH,
-                ChromeMetrics.CONTROL_HEIGHT, 0f);
-        panelRoot.addUIElement(officersElement).inTL(officersLeft, bottomRowTop);
-        replayElement = panelRoot.createUIElement(REPLAY_WIDTH, ChromeMetrics.CONTROL_HEIGHT, false);
-        replayButton = replayElement.addButton(Translation.text("chart.atlas.officers.replay"), Control.OFFICERS_REPLAY, REPLAY_WIDTH,
-                ChromeMetrics.CONTROL_HEIGHT, 0f);
-        panelRoot.addUIElement(replayElement).inTL(officersLeft - BUTTON_GAP - REPLAY_WIDTH, bottomRowTop);
-        replayElement.setOpacity(0f);
-        replayButton.setEnabled(false);
-    }
-
-    private static float officersLeft(PositionAPI position) {
-        return position.getWidth() - PANEL_MARGIN - CHROME_PAD - OFFICERS_WIDTH;
+        officerBoard.addButtons(panelRoot);
     }
 
     private void indexSearch() {
@@ -271,16 +222,16 @@ public final class AtlasScreen extends BaseCustomUIPanelPlugin implements Campai
         return searchBarOpacity() > 0f && searchBar.contains(searchBarLeft(), searchBarBottom(), x, y);
     }
 
-    private float sidePanelTop() {
+    static float sidePanelTop() {
         return PANEL_MARGIN + CHROME_PAD + ChromeMetrics.CONTROL_HEIGHT + BUTTON_GAP;
     }
 
-    private float sidePanelHeight() {
-        return panelRoot.getPosition().getHeight() - sidePanelTop() - PANEL_MARGIN - CHROME_PAD;
+    static float sidePanelHeight(PositionAPI position) {
+        return position.getHeight() - sidePanelTop() - PANEL_MARGIN - CHROME_PAD;
     }
 
-    private float chooseTop() {
-        return panelRoot.getPosition().getHeight() - PANEL_MARGIN - CHROME_PAD - CHOOSE_HEIGHT;
+    static float chooseTop(PositionAPI position) {
+        return position.getHeight() - PANEL_MARGIN - CHROME_PAD - CHOOSE_HEIGHT;
     }
 
     public boolean focusOn(AtlasCell cell) {
@@ -317,7 +268,7 @@ public final class AtlasScreen extends BaseCustomUIPanelPlugin implements Campai
     }
 
     private void openAnomalyPanel() {
-        anomalyPanel = AtlasAnomalyPanel.open(panelRoot, PANEL_MARGIN + CHROME_PAD, sidePanelTop(), sidePanelHeight(), map.state(), this::focusedAnomalies, () -> {
+        anomalyPanel = AtlasAnomalyPanel.open(panelRoot, PANEL_MARGIN + CHROME_PAD, sidePanelTop(), sidePanelHeight(panelRoot.getPosition()), map.state(), this::focusedAnomalies, () -> {
             anomalyPanel = null;
             if (!chartMode) {
                 leaveFocus();
@@ -332,7 +283,7 @@ public final class AtlasScreen extends BaseCustomUIPanelPlugin implements Campai
         chooseButton = element.addButton(Translation.text("chart.atlas.focus.chooseChart"), Control.FOCUS_SWITCH, CHOOSE_WIDTH, CHOOSE_HEIGHT, 0f);
         element.setButtonFontDefault();
         chooseButton.setEnabled(map.isReachable(cell));
-        panelRoot.addUIElement(element).inTL((position.getWidth() - CHOOSE_WIDTH) / 2f, chooseTop());
+        panelRoot.addUIElement(element).inTL((position.getWidth() - CHOOSE_WIDTH) / 2f, chooseTop(position));
         element.setOpacity(0f);
         chooseElement = element;
     }
@@ -351,7 +302,7 @@ public final class AtlasScreen extends BaseCustomUIPanelPlugin implements Campai
         }
         focusing = false;
         if (chartMode) {
-            closeChartParts();
+            chartParts.close();
             chartMode = false;
         }
         if (chooseButton != null) {
@@ -377,7 +328,7 @@ public final class AtlasScreen extends BaseCustomUIPanelPlugin implements Campai
             anomalyPanel.close();
         }
         I18n.forGameText(() -> {
-            openChartParts(focusedCell);
+            chartParts.open(map, focusedCell);
             chooseButton.setText(Translation.text("chart.atlas.focus.viewAnomalies"));
             chooseButton.setEnabled(true);
         });
@@ -387,7 +338,7 @@ public final class AtlasScreen extends BaseCustomUIPanelPlugin implements Campai
         if (!chartMode) {
             return;
         }
-        closeChartParts();
+        chartParts.close();
         chartMode = false;
         SkillTreeSounds.panelOpened();
         I18n.forGameText(() -> {
@@ -399,110 +350,9 @@ public final class AtlasScreen extends BaseCustomUIPanelPlugin implements Campai
         });
     }
 
-    private void openChartParts(AtlasCell cell) {
-        BenchLayout layout = chartLayout();
-        BenchModeSupport.OpenTarget target = new BenchModeSupport.OpenTarget(cell,
-                () -> AtlasNodeText.confirmLines(map.generator(), map.state(), cell, CraftingMaterials.forPlayer(PlayerFleet.cargoOrNull())::count), () -> AtlasNodeText.entryChoices(map.generator(), map.state(), cell));
-        chartBench = CraftingBenchPanel.openEmbedded(panelRoot, StarChartCraftingBench.MODE, layout, new CraftingBenchPanel.Listener() {
-            @Override
-            public void changed(Item loaded) {
-                if (chartPicker != null) {
-                    chartPicker.changed(loaded);
-                }
-            }
-
-            @Override
-            public void closed() {
-                chartBench = null;
-            }
-
-            @Override
-            public void pressedInside() {
-            }
-
-            @Override
-            public BenchModeSupport.OpenTarget openTarget() {
-                return target;
-            }
-
-            @Override
-            public void targetOpened(String message) {
-                leaveMessage = message;
-                close();
-            }
-
-            @Override
-            public void debugActionApplied() {
-                debugCompleted(cell);
-            }
-        });
-        chartPicker = StarChartCraftingBench.INSTANCE.pickerSession();
-        chartPicker.open(panelRoot, new SocketPanelPlacement(PANEL_MARGIN + CHROME_PAD, sidePanelTop(), SIDE_PANEL_WIDTH, sidePanelHeight(), false),
-                null, new BenchModeSupport.PickerListener() {
-                    @Override
-                    public boolean accepting() {
-                        return chartBench != null;
-                    }
-
-                    @Override
-                    public void picked(Item item) {
-                        chartBench.load(item);
-                        chartPicker.refresh();
-                    }
-
-                    @Override
-                    public void closed() {
-                        if (!closingChartParts) {
-                            chartPicker = null;
-                            leaveChartMode();
-                        }
-                    }
-
-                    @Override
-                    public void pressedInside() {
-                    }
-
-                    @Override
-                    public void storeChanged() {
-                        if (chartBench != null) {
-                            chartBench.refresh();
-                        }
-                    }
-                });
-        addDebugButton();
-    }
-
-    private void closeChartParts() {
-        closingChartParts = true;
-        if (chartPicker != null) {
-            chartPicker.close();
-            chartPicker = null;
-        }
-        if (chartBench != null) {
-            chartBench.close();
-            chartBench = null;
-        }
-        if (debugElement != null) {
-            panelRoot.removeComponent(debugElement);
-            debugElement = null;
-        }
-        closingChartParts = false;
-    }
-
-    private void addDebugButton() {
-        BenchModeSupport.DebugAction debugAction = StarChartCraftingBench.INSTANCE.debugAction();
-        if (debugAction == null) {
-            return;
-        }
-        PositionAPI position = panelRoot.getPosition();
-        TooltipMakerAPI element = panelRoot.createUIElement(DEBUG_WIDTH, DEBUG_HEIGHT, false);
-        element.addButton(Translation.text(debugAction.buttonKey()), Control.DEBUG_COMPLETE, Misc.getNegativeHighlightColor(), Misc.getDarkPlayerColor(),
-                Alignment.MID, CutStyle.ALL, DEBUG_WIDTH, DEBUG_HEIGHT, 0f);
-        element.addTooltipToPrevious(GameTextTooltip.plain(DEBUG_TOOLTIP_WIDTH, Translation.text(debugAction.tooltipKey())),
-                TooltipMakerAPI.TooltipLocation.ABOVE);
-        panelRoot.addUIElement(element).inTL(position.getWidth() - PANEL_MARGIN - CHROME_PAD - DEBUG_WIDTH,
-                position.getHeight() - PANEL_MARGIN - CHROME_PAD - DEBUG_HEIGHT);
-        debugElement = element;
+    private void leaveThroughChart(String message) {
+        leaveMessage = message;
+        close();
     }
 
     private void debugCompleted(AtlasCell cell) {
@@ -513,35 +363,6 @@ public final class AtlasScreen extends BaseCustomUIPanelPlugin implements Campai
         map.pulse(cell);
         leaveFocus();
         map.collapse(cell);
-    }
-
-    private BenchLayout chartLayout() {
-        if (chartLayout != null) {
-            return chartLayout;
-        }
-        PositionAPI position = panelRoot.getPosition();
-        float top = sidePanelTop();
-        float sideLeft = PANEL_MARGIN + CHROME_PAD;
-        float rightLeft = position.getWidth() - PANEL_MARGIN - CHROME_PAD - SIDE_PANEL_WIDTH;
-        float columnLeft = sideLeft + SIDE_PANEL_WIDTH + CHART_COLUMN_GAP;
-        float columnWidth = rightLeft - CHART_COLUMN_GAP - columnLeft;
-        float columnHeight = chooseTop() - BUTTON_GAP - top;
-        float socketRadius = Math.max(CHART_MIN_SOCKET_RADIUS, Math.min(CHART_MAX_SOCKET_RADIUS, columnHeight * CHART_SOCKET_SHARE));
-        float starPixels = socketRadius * CHART_STAR_SHARE;
-        float socketY = starPixels * CHART_STAR_HEADROOM;
-        float rowWidth = Math.min(CHART_DETAILS_MAX_WIDTH, columnWidth - CHART_FX_ROOM * 2f);
-        float rowLeft = (columnWidth - rowWidth) / 2f;
-        float openWidth = Math.min(CHOOSE_WIDTH, rowWidth);
-        float openTop = columnHeight - CHART_FX_ROOM - CHART_OPEN_HEIGHT;
-        float noticeTop = openTop - CHART_FX_ROOM - CHART_NOTICE_HEIGHT;
-        float detailsTop = socketY + starPixels + CHART_DETAILS_GAP;
-        float detailsHeight = Math.max(0f, noticeTop - CHART_ROW_GAP - detailsTop);
-        float materialsHeight = position.getHeight() - PANEL_MARGIN - CHROME_PAD - DEBUG_HEIGHT - BUTTON_GAP - top;
-        chartLayout = new BenchLayout(new BenchLayout.Rect(columnLeft, top, columnWidth, columnHeight), columnWidth / 2f, socketY, socketRadius,
-                new BenchLayout.Rect(rowLeft, detailsTop, rowWidth, detailsHeight), new BenchLayout.Rect(rowLeft, noticeTop, rowWidth, CHART_NOTICE_HEIGHT),
-                new BenchLayout.Rect((columnWidth - openWidth) / 2f, openTop, openWidth, CHART_OPEN_HEIGHT),
-                new BenchLayout.Rect(rightLeft, top, SIDE_PANEL_WIDTH, materialsHeight));
-        return chartLayout;
     }
 
     private AtlasAnomalyPanel.Listing focusedAnomalies() {
@@ -593,11 +414,11 @@ public final class AtlasScreen extends BaseCustomUIPanelPlugin implements Campai
         if (chart <= 0f) {
             return new AtlasMapCanvas.Focus(focusCentreX(), focusCentreY(), focusReach(), level, AtlasSystemPreview.Spotlight.NONE);
         }
-        BenchLayout layout = chartLayout();
+        BenchLayout layout = chartParts.layout();
         float chartX = panelPosition.getX() + layout.panel().left() + layout.socketX();
         float chartY = panelPosition.getY() + panelPosition.getHeight() - layout.panel().top() - layout.socketY();
         return new AtlasMapCanvas.Focus(Easing.lerp(focusCentreX(), chartX, chart), Easing.lerp(focusCentreY(), chartY, chart),
-                focusReach(), level, new AtlasSystemPreview.Spotlight(chart, layout.socketRadius() * CHART_STAR_SHARE));
+                focusReach(), level, new AtlasSystemPreview.Spotlight(chart, layout.socketRadius() * AtlasChartParts.STAR_SHARE));
     }
 
     private String systemName(AtlasCell cell) {
@@ -621,6 +442,7 @@ public final class AtlasScreen extends BaseCustomUIPanelPlugin implements Campai
     public void positionChanged(PositionAPI position) {
         panelPosition = position;
         frame.place(position);
+        officerBoard.positionChanged(position);
     }
 
     public Vector2f cellScreenCentre(AtlasCell cell) {
@@ -632,11 +454,11 @@ public final class AtlasScreen extends BaseCustomUIPanelPlugin implements Campai
     }
 
     public List<Vector2f> officerFaceScreenCentres() {
-        return officerBoard == null ? List.of() : officerBoard.activeFaceCentres();
+        return officerBoard.activeFaceCentres();
     }
 
     public List<Vector2f> battleMarkScreenCentres() {
-        return officerBoard == null ? List.of() : officerBoard.battleMarkCentres();
+        return officerBoard.battleMarkCentres();
     }
 
     private TreeViewport viewport() {
@@ -653,9 +475,7 @@ public final class AtlasScreen extends BaseCustomUIPanelPlugin implements Campai
             return;
         }
         if (buttonId == Control.OFFICERS_REPLAY) {
-            if (officerBoard.isOpen()) {
-                officerBoard.replay();
-            }
+            officerBoard.replay();
             return;
         }
         if (officerBoard.isOpen()) {
@@ -675,8 +495,8 @@ public final class AtlasScreen extends BaseCustomUIPanelPlugin implements Campai
             } else {
                 enterChartMode();
             }
-        } else if (buttonId == Control.DEBUG_COMPLETE && chartBench != null) {
-            chartBench.runDebugAction();
+        } else if (buttonId == Control.DEBUG_COMPLETE) {
+            chartParts.runDebugAction();
         }
     }
 
@@ -692,75 +512,7 @@ public final class AtlasScreen extends BaseCustomUIPanelPlugin implements Campai
         hoveredCell = null;
         hoveredAnomaly = null;
         searchBar.unfocus();
-        officerBoard.open(map.generator(), map.state());
-        placeOfficerBoard();
-        SkillTreeSounds.panelOpened();
-    }
-
-    private void placeOfficerBoard() {
-        float boardBottom = panelPosition.getY() + PANEL_MARGIN + CHROME_PAD + ChromeMetrics.CONTROL_HEIGHT + BUTTON_GAP;
-        float boardTop = panelPosition.getY() + panelPosition.getHeight() - sidePanelTop();
-        officerBoard.place(frame.innerLeft() + CHROME_PAD, boardBottom, frame.innerWidth() - CHROME_PAD * 2f, boardTop - boardBottom);
-    }
-
-    private void officerBoardInput(InputEventAPI event) {
-        if (event.isMouseMoveEvent()) {
-            mouseX = event.getX();
-            mouseY = event.getY();
-            dragMapUnderBoard(event);
-        } else if (event.isKeyboardEvent() && event.getEventValue() == Keyboard.KEY_ESCAPE) {
-            if (event.isKeyDownEvent()) {
-                officerBoard.close();
-            }
-        } else if (event.isKeyboardEvent() && event.getEventValue() == Keyboard.KEY_F2) {
-            if (event.isKeyDownEvent()) {
-                officerBoard.openHoveredCodex();
-            }
-        } else if (event.isMouseDownEvent() && event.isLMBEvent()) {
-            if (!officerBoard.contains(event.getX(), event.getY())) {
-                gesture.pressTarget(null, officerBoard, event.getX(), event.getY(), false, false, true);
-            }
-        } else if (event.isMouseUpEvent() && event.isLMBUpEvent()) {
-            officerBoardReleased(event.getX(), event.getY());
-        } else if (event.isMouseScrollEvent() && !officerBoard.contains(event.getX(), event.getY())) {
-            camera.scrollAt(event.getEventValue() > 0, event.getX(), event.getY(), panelPosition);
-        }
-        event.consume();
-    }
-
-    private void dragMapUnderBoard(InputEventAPI event) {
-        drag.pointerMoved(event.getX(), event.getY(), event.getDX(), event.getDY());
-    }
-
-    private void officerBoardReleased(float x, float y) {
-        boolean pressedOutside = gesture.isActive();
-        boolean clickedOutside = gesture.releasedOn(officerBoard) && !officerBoard.contains(x, y);
-        drag.release();
-        if (clickedOutside) {
-            officerBoard.close();
-        } else if (!pressedOutside && officerBoard.contains(x, y)) {
-            officerBoardClicked(x, y);
-        }
-    }
-
-    private void officerBoardClicked(float x, float y) {
-        AtlasCell battleCell = officerBoard.clickedBattleCell(x, y);
-        AtlasCell commandCentre = officerBoard.clickedCommandCentre(x, y);
-        if (battleCell != null) {
-            spotlightFromBoard(battleCell);
-        } else if (commandCentre != null) {
-            spotlightFromBoard(commandCentre);
-        } else if (officerBoard.clickedOfficer(x, y)) {
-            SkillTreeSounds.refused();
-        }
-    }
-
-    private void spotlightFromBoard(AtlasCell cell) {
-        float visibleCentreX = (frame.innerLeft() + officerBoard.left()) / 2f;
-        float panelCentreX = panelPosition.getX() + panelPosition.getWidth() / 2f;
-        camera.panTo(map.displayX(cell) + (panelCentreX - visibleCentreX) / camera.zoom(), map.displayY(cell));
-        spotlight.start(cell);
-        SkillTreeSounds.panelOpened();
+        officerBoard.open(map);
     }
 
     private void openAtlasTree() {
@@ -796,7 +548,8 @@ public final class AtlasScreen extends BaseCustomUIPanelPlugin implements Campai
             if (fade.closing()) {
                 event.consume();
             } else if (officerBoard.isOpen()) {
-                officerBoardInput(event);
+                trackMouse(event);
+                officerBoard.input(event, map);
             } else if (focusedCell != null) {
                 focusInput(event);
             } else if (event.isKeyboardEvent() && event.getEventValue() == Keyboard.KEY_ESCAPE) {
@@ -819,11 +572,15 @@ public final class AtlasScreen extends BaseCustomUIPanelPlugin implements Campai
         }
     }
 
-    private void focusInput(InputEventAPI event) {
+    private void trackMouse(InputEventAPI event) {
         if (event.isMouseMoveEvent()) {
             mouseX = event.getX();
             mouseY = event.getY();
         }
+    }
+
+    private void focusInput(InputEventAPI event) {
+        trackMouse(event);
         if (event.isKeyDownEvent() && event.getEventValue() == Keyboard.KEY_ESCAPE && focusing) {
             focusEscape();
         }
@@ -832,8 +589,7 @@ public final class AtlasScreen extends BaseCustomUIPanelPlugin implements Campai
 
     private void focusEscape() {
         if (chartMode) {
-            boolean handled = chartBench != null && chartBench.escape() || chartPicker != null && chartPicker.escape();
-            if (!handled) {
+            if (!chartParts.escape()) {
                 leaveChartMode();
             }
         } else {
@@ -915,7 +671,7 @@ public final class AtlasScreen extends BaseCustomUIPanelPlugin implements Campai
         camera.advanceZoom(amount);
         camera.advancePan(amount);
         advanceSpotlight(amount);
-        advanceOfficerBoard(amount);
+        officerBoard.advance(amount, mouseX, mouseY, focusLevel, focusing);
         treeButton.advance(amount, 1f - Easing.smooth(focusLevel), !focusing);
         if (panelPosition != null) {
             boolean hovering = focusedCell == null && !officerBoard.isShowing() && !camera.isDragging() && !overSearchBar(mouseX, mouseY);
@@ -940,29 +696,6 @@ public final class AtlasScreen extends BaseCustomUIPanelPlugin implements Campai
         if (cell != null) {
             TreeViewport view = viewport();
             spotlight.render(map.screenX(view, cell), map.screenY(view, cell), map.footprint(view, cell), panelStyle.getAccentColor(), alpha);
-        }
-    }
-
-    private void renderChartCount(float alpha) {
-        float countRight = panelPosition.getX() + officersLeft(panelPosition) - BUTTON_GAP * 2f - REPLAY_WIDTH;
-        float rowCentreY = panelPosition.getY() + PANEL_MARGIN + CHROME_PAD + ChromeMetrics.CONTROL_HEIGHT / 2f;
-        officerBoard.renderChartCount(countRight, rowCentreY, alpha);
-    }
-
-    private void advanceOfficerBoard(float amount) {
-        if (panelPosition != null && officerBoard.isShowing()) {
-            placeOfficerBoard();
-        }
-        officerBoard.advance(amount, mouseX, mouseY);
-        float officersOpacity = 1f - Easing.smooth(focusLevel);
-        if (officersElement != null) {
-            officersElement.setOpacity(officersOpacity);
-            officersButton.setEnabled(!focusing);
-        }
-        if (replayElement != null) {
-            boolean replayShown = officerBoard.isOpen() && officerBoard.canReplay();
-            replayElement.setOpacity(replayShown ? officersOpacity : 0f);
-            replayButton.setEnabled(replayShown);
         }
     }
 
@@ -991,7 +724,6 @@ public final class AtlasScreen extends BaseCustomUIPanelPlugin implements Campai
         }
         treeButton.render(alpha);
         drawChrome(alpha);
-        renderChartCount(alpha);
         officerBoard.render(alpha, mouseX, mouseY, panelStyle.getAccentColor());
         if (hoveredAnomaly != null && hoveredAnomaly.isOfficer() && !gesture.isPanning()) {
             officerTooltip.show(hoveredAnomaly.officer());

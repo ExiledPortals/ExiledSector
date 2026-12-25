@@ -1,6 +1,7 @@
 package exiledsector.skills.npc.splash;
 
 import com.fs.starfarer.api.loading.FighterWingSpecAPI;
+import exiledsector.data.WeightedPick;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -44,7 +45,7 @@ public final class NpcWingSplashes {
     }
 
     public static FighterWingSpecAPI pick(List<Weighted> weighted, Random random) {
-        Weighted picked = NpcSplashes.pickWeighted(weighted, Weighted::weight, random);
+        Weighted picked = WeightedPick.pick(weighted, Weighted::weight, random);
         return picked == null ? null : picked.wing();
     }
 }

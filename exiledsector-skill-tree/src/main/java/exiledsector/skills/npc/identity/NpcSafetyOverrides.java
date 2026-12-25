@@ -1,8 +1,12 @@
 package exiledsector.skills.npc.identity;
 
+import com.fs.starfarer.api.campaign.rules.MemoryAPI;
+import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.impl.campaign.ids.HullMods;
 import com.fs.starfarer.api.impl.campaign.ids.Personalities;
 import exiledsector.skills.SkillType;
+import exiledsector.skills.npc.elite.NpcEliteModifiers;
+import exiledsector.skills.npc.elite.NpcEliteShips;
 import exiledsector.skills.npc.role.NpcRole;
 import exiledsector.skills.npc.ship.NpcHullFrame;
 import exiledsector.skills.npc.ship.NpcRoleFact;
@@ -29,8 +33,16 @@ public final class NpcSafetyOverrides {
         return HullMods.SAFETYOVERRIDES.equals(hullModId);
     }
 
-    public static boolean possibleOn(ShipProfile profile, NpcHullFrame hullFrame) {
-        return hullFrame.fighterBays() <= 0 && NpcRoleFact.CAPITAL.valueFor(profile, NpcWeaponShare.NONE) <= 0f;
+    public static boolean possibleOn(ShipProfile profile, NpcHullFrame hullFrame, NpcEliteModifiers eliteModifiers) {
+        return !eliteModifiers.auraShip() && hullFrame.fighterBays() <= 0 && NpcRoleFact.CAPITAL.valueFor(profile, NpcWeaponShare.NONE) <= 0f;
+    }
+
+    public static boolean possibleOn(MemoryAPI fleetMemory, FleetMemberAPI member) {
+        if (member.getHullSpec() == null) {
+            return false;
+        }
+        ShipProfile profile = ShipProfile.of(member);
+        return possibleOn(profile, NpcHullFrame.of(member, profile), NpcEliteShips.of(fleetMemory, member.getId()));
     }
 
     public static boolean roleAllows(NpcRole role) {

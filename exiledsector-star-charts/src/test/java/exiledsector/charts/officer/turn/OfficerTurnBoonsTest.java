@@ -46,7 +46,7 @@ class OfficerTurnBoonsTest {
     }
 
     private static TurnSetup boosted(TurnRules rules, ScavengeRoll scavenges, OfficerBoons boons, TrophyRefit refits) {
-        return new TurnSetup(rules, OfficerRanks.all(), IntentResolvers.ABSTRACT, null, Set.of(),
+        return new TurnSetup(rules, OfficerRanks.all(), null, Set.of(),
                 new OfficerRolls(FlagshipCatalogue.NONE, StartingItemRoll.NONE, scavenges, boons, refits));
     }
 
@@ -108,7 +108,7 @@ class OfficerTurnBoonsTest {
         AtlasState state = challengedBoard();
         update(state, PIRATE_OFFICER, officer -> officer.withCarried(List.of()));
         state.decideContest(Intent.challenge(HEGEMONY_OFFICER, PIRATE_OFFICER).encode(), true, true, false);
-        TurnSetup setup = new TurnSetup(ATTACKER_WINS, OfficerRanks.all(), IntentResolvers.ABSTRACT, null, Set.of(),
+        TurnSetup setup = new TurnSetup(ATTACKER_WINS, OfficerRanks.all(), null, Set.of(),
                 new OfficerRolls(FlagshipCatalogue.NONE, (officer, random) -> REFITTED, ScavengeRoll.NONE, OfficerBoons.NONE, TrophyRefit.NONE));
 
         take(state, TurnCause.forced(), setup);

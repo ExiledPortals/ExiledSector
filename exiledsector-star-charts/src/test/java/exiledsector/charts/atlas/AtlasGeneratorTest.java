@@ -548,7 +548,7 @@ class AtlasGeneratorTest {
             if (node.isVoid() || node.isOrigin()) {
                 continue;
             }
-            String factionId = generator.factionAt(node.cell());
+            String factionId = AtlasOpening.territoryOwnerOf(generator, TestAtlasRules.NO_MEMORY, node.cell());
             if ("graveyard".equals(node.regionId())) {
                 held++;
                 assertEquals("derelict", factionId, node.cell().toString());
@@ -638,11 +638,11 @@ class AtlasGeneratorTest {
         AtlasGenerator withKesteven = new AtlasGenerator(SEED, rules(added), TestAtlasRules.NO_UNLOCKS, AtlasEffects.NONE, state);
         AtlasGenerator withoutHegemony = new AtlasGenerator(SEED, rules(removed), TestAtlasRules.NO_UNLOCKS, AtlasEffects.NONE, state);
 
-        assertEquals("hegemony", withKesteven.factionAt(held));
-        assertEquals("hegemony", withoutHegemony.factionAt(held));
+        assertEquals("hegemony", AtlasOpening.territoryOwnerOf(withKesteven, state, held));
+        assertEquals("hegemony", AtlasOpening.territoryOwnerOf(withoutHegemony, state, held));
         for (AtlasCell cell : AtlasCell.ORIGIN.around(10)) {
             if (!cell.equals(held)) {
-                assertEquals(withoutHegemony.unclaimedFactionAt(cell), withoutHegemony.factionAt(cell), cell.toString());
+                assertEquals(withoutHegemony.unclaimedFactionAt(cell), AtlasOpening.territoryOwnerOf(withoutHegemony, state, cell), cell.toString());
             }
         }
     }
@@ -715,7 +715,7 @@ class AtlasGeneratorTest {
             if ("graveyard".equals(node.regionId())) {
                 graveyardSystems++;
                 assertEquals(Set.of("pirates"), generator.territoryWeights(node.cell()).keySet());
-                String factionId = generator.factionAt(node.cell());
+                String factionId = AtlasOpening.territoryOwnerOf(generator, TestAtlasRules.NO_MEMORY, node.cell());
                 assertTrue(Set.of("independent", "mercenary").contains(factionId), factionId);
             }
         }
@@ -769,7 +769,8 @@ class AtlasGeneratorTest {
             }
             assertEquals(was.anomalyIds(), withoutConvoy, was.cell().toString());
             assertEquals(was.regionId(), now.regionId());
-            assertEquals(beforeGenerator.factionAt(was.cell()), afterGenerator.factionAt(now.cell()));
+            assertEquals(AtlasOpening.territoryOwnerOf(beforeGenerator, TestAtlasRules.NO_MEMORY, was.cell()),
+                    AtlasOpening.territoryOwnerOf(afterGenerator, TestAtlasRules.NO_MEMORY, now.cell()));
             assertEquals(was.layoutId(), now.layoutId());
             assertEquals(was.specialId(), now.specialId());
             assertEquals(beforeGenerator.lanes(was.cell()), afterGenerator.lanes(now.cell()));

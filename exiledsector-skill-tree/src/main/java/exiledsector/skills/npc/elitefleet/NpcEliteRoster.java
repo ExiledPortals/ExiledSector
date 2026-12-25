@@ -11,13 +11,13 @@ import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.fleet.FleetMemberType;
 import com.fs.starfarer.api.util.ListMap;
-import exiledsector.effects.NpcFleetLeveller;
 import exiledsector.skills.npc.plan.NpcBuildPlan;
 import exiledsector.skills.npc.plan.NpcBuildPlans;
 import exiledsector.skills.npc.plan.NpcBuildaroundFit;
 import exiledsector.skills.npc.plan.NpcFleetPlan;
 import exiledsector.skills.npc.plan.NpcPlanHull;
 import exiledsector.skills.npc.plan.NpcPlanMinimums;
+import exiledsector.skills.npc.fleet.NpcFleetSeeds;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -62,7 +62,7 @@ public final class NpcEliteRoster {
         }
         Map<String, FleetMemberAPI> membersById = new HashMap<>();
         members.forEach(member -> membersById.put(member.getId(), member));
-        Random random = NpcFleetLeveller.fleetRandom(fleet, SEED_PURPOSE);
+        Random random = NpcFleetSeeds.fleetRandom(fleet, SEED_PURPOSE);
         for (NpcPlanMinimums.Swap swap : swaps) {
             List<String> variantIds = variantIdsByHull.get(swap.hullId());
             replace(fleetData, membersById.get(swap.shipId()), variantIds.get(random.nextInt(variantIds.size())));

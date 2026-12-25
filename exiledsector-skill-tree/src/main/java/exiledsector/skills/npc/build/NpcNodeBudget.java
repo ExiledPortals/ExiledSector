@@ -48,10 +48,6 @@ final class NpcNodeBudget {
         return (int) Math.ceil(remaining() * DIRECTION_SHARE);
     }
 
-    float directionNodes() {
-        return nodeBudget * DIRECTION_SHARE;
-    }
-
     boolean affordable(NpcReach reach, String nodeId, int allowance) {
         return reach.nodesTo(nodeId) <= allowance && reach.newNodesTo(nodeId) <= slotsLeft();
     }

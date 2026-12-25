@@ -19,6 +19,8 @@ import exiledsector.skills.npc.plan.NpcShipSlot;
 import exiledsector.skills.npc.record.NpcTreeRecords;
 import exiledsector.skills.npc.role.NpcRole;
 import exiledsector.skills.npc.role.NpcRoles;
+import exiledsector.skills.npc.fleet.NpcFleetSeeds;
+import exiledsector.skills.npc.fleet.NpcFleetChecks;
 
 import java.util.HashSet;
 import java.util.List;
@@ -42,7 +44,7 @@ public final class NpcFleetAudit {
 
     public static boolean isDue(CampaignFleetAPI fleet) {
         MemoryAPI fleetMemory = fleet.getMemoryWithoutUpdate();
-        return fleetMemory != null && !NpcFleetAudits.isAudited(fleetMemory) && fleet.isInflated() && !NpcFleetLeveller.isStation(fleet)
+        return fleetMemory != null && !NpcFleetAudits.isAudited(fleetMemory) && fleet.isInflated() && !NpcFleetChecks.isStation(fleet)
                 && fleet.getInflater() instanceof NpcFleetInflater inflater && inflater.fitsThroughWeaponStep(fleet);
     }
 
@@ -76,7 +78,7 @@ public final class NpcFleetAudit {
             return finish(fleetMemory, progress);
         }
         NpcAuditedFleet audited = snapshot(fleet, inflater);
-        Random random = NpcFleetLeveller.fleetRandom(fleet, AUDIT_SEED + progress.attempts());
+        Random random = NpcFleetSeeds.fleetRandom(fleet, AUDIT_SEED + progress.attempts());
         NpcAuditRepair repair = nextRepair(fleet, inflater, audited, progress, random);
         if (repair == null) {
             return finish(fleetMemory, progress);

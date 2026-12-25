@@ -1,8 +1,8 @@
 package exiledsector.ui;
 
 import exiledsector.ModSettingsListener;
-import exiledsector.effects.ModuleShareSetting;
-import exiledsector.effects.ModuleTrees;
+import exiledsector.effects.module.ModuleShareSetting;
+import exiledsector.effects.module.ModuleTrees;
 import exiledsector.effects.ShipTreeSync;
 import exiledsector.effects.NpcBonusScale;
 import exiledsector.i18n.Translation;

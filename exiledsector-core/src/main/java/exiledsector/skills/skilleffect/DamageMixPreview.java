@@ -6,63 +6,17 @@ import static exiledsector.skills.skilleffect.HitConversions.EMP;
 import static exiledsector.skills.skilleffect.HitConversions.PORTIONS;
 import static exiledsector.skills.skilleffect.HitConversions.portionOf;
 
-public final class DamageMixPreview {
+public final class DamageMixPreview extends DamageShaping {
 
     private static final DamageType[] DAMAGE_TYPES = DamageType.values();
     private static final float FULL_PERCENT = 100f;
 
     private final float[] basePortions = new float[PORTIONS];
-    private final HitConversions conversions = new HitConversions();
-    private final HitScaling scaling = new HitScaling();
     private float beamHardFluxPercent;
 
     public DamageMixPreview(DamageType type, float damage, float emp) {
         basePortions[portionOf(type)] = damage;
         basePortions[EMP] = emp;
-    }
-
-    public void convert(DamageType fromType, DamageType toType, float share) {
-        for (DamageType type : DAMAGE_TYPES) {
-            if (fromType == null || type == fromType) {
-                conversions.convert(portionOf(type), portionOf(toType), share);
-            }
-        }
-    }
-
-    public void convertToEmp(DamageType fromType, float share) {
-        for (DamageType type : DAMAGE_TYPES) {
-            if (fromType == null || type == fromType) {
-                conversions.convert(portionOf(type), EMP, share);
-            }
-        }
-    }
-
-    public void gainDamage(DamageType toType, float shareOfDamage) {
-        for (DamageType type : DAMAGE_TYPES) {
-            conversions.gain(portionOf(type), portionOf(toType), shareOfDamage);
-        }
-    }
-
-    public void gainEmp(float shareOfDamage) {
-        for (DamageType type : DAMAGE_TYPES) {
-            conversions.gain(portionOf(type), EMP, shareOfDamage);
-        }
-    }
-
-    public void increase(DamageType type, float percent) {
-        scaling.increase(portionOf(type), percent);
-    }
-
-    public void more(DamageType type, float mult) {
-        scaling.more(portionOf(type), mult);
-    }
-
-    public void increaseEmp(float percent) {
-        scaling.increase(EMP, percent);
-    }
-
-    public void moreEmp(float mult) {
-        scaling.more(EMP, mult);
     }
 
     public void addBeamHardFlux(float percent) {

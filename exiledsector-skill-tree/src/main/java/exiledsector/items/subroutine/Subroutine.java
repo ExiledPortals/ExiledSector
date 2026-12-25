@@ -7,7 +7,6 @@ import exiledsector.i18n.Style;
 import exiledsector.i18n.StyledText;
 import exiledsector.i18n.Translation;
 import exiledsector.items.BasicItemTypeSupport;
-import exiledsector.items.HullItem;
 import exiledsector.items.HullItemType;
 import exiledsector.items.Item;
 import exiledsector.items.ItemData;
@@ -21,16 +20,13 @@ import exiledsector.items.crafting.material.Nanoswarm;
 import exiledsector.items.custody.SocketPeers;
 import exiledsector.items.drop.HullItemDropSetting;
 import exiledsector.items.drop.NpcItems;
-import exiledsector.items.modifier.CorruptionTier;
 import exiledsector.items.modifier.ItemRoller;
 import exiledsector.items.modifier.RolledModifier;
 import exiledsector.items.modifier.SlottedLine;
 import exiledsector.items.UseVerdict;
-import exiledsector.items.doctrine.DoctrineRewriter;
+import exiledsector.items.doctrine.DoctrineArchive;
+import exiledsector.items.doctrine.DoctrineCarrier;
 import exiledsector.items.doctrine.DoctrineText;
-import exiledsector.items.doctrine.FrozenDoctrineNodes;
-import exiledsector.modifiers.Modifier;
-import exiledsector.modifiers.ModifierLine;
 import exiledsector.skills.AffinitySteps;
 import exiledsector.skills.DescriptionLine;
 import exiledsector.skills.skilleffect.SkillEffect;
@@ -47,7 +43,7 @@ import java.util.List;
 import java.util.Random;
 import java.util.SplittableRandom;
 
-public final class Subroutine extends HullItem {
+public final class Subroutine extends DoctrineCarrier {
 
     public static final List<CorruptionOutcome> CORRUPTION_OUTCOMES = List.of(CorruptionOutcome.NOTHING, CorruptionOutcome.IMPLICIT_ADDED,
             CorruptionOutcome.VALUES_RANDOMISED, CorruptionOutcome.MODIFIERS_RANDOMISED, CorruptionOutcome.BECAME_RARE);
@@ -134,7 +130,6 @@ public final class Subroutine extends HullItem {
     }
 
     private List<String> rolledNodeIds;
-    private FrozenDoctrineNodes frozenDoctrineNodes;
 
     Subroutine(String id, String definitionId, long seed, List<RolledModifier> explicitModifiers) {
         super(id, definitionId, seed, explicitModifiers);
@@ -142,18 +137,14 @@ public final class Subroutine extends HullItem {
     }
 
     public Subroutine(Item source) {
-        super(source);
+        super(source, source instanceof DoctrineArchive ? null : copyOf(frozenNodesOf(source)));
         List<String> sourceNodeIds = null;
-        FrozenDoctrineNodes sourceFrozen = null;
         if (source instanceof Subroutine subroutine) {
             sourceNodeIds = subroutine.rolledNodeIds;
-            sourceFrozen = subroutine.frozenDoctrineNodes;
         } else if (source instanceof UnresolvedItem unresolved) {
             sourceNodeIds = unresolved.rolledNodeIds();
-            sourceFrozen = unresolved.frozenDoctrineNodes();
         }
         rolledNodeIds = sourceNodeIds == null || sourceNodeIds.isEmpty() ? null : new ArrayList<>(sourceNodeIds);
-        frozenDoctrineNodes = sourceFrozen == null ? null : sourceFrozen.copy();
         settleCreationRolls();
     }
 
@@ -188,36 +179,13 @@ public final class Subroutine extends HullItem {
         if (subroutine.rolledNodeIds != null) {
             rolledNodeIds = new ArrayList<>(subroutine.rolledNodeIds);
         }
-        if (subroutine.frozenDoctrineNodes != null && subroutine.seed() == seed()) {
-            frozenDoctrineNodes = subroutine.frozenDoctrineNodes.copy();
-        }
+        copyFrozenNodesFrom(subroutine);
     }
 
     @Override
     public void keepWhenUnresolved(UnresolvedItem unresolved) {
         unresolved.keepRolledNodeIds(rolledNodeIds());
-        unresolved.keepFrozenDoctrineNodes(frozenDoctrineNodes == null ? null : frozenDoctrineNodes.copy());
-    }
-
-    @Override
-    public Modifier implicitModifier(String modifierId) {
-        Modifier corruptionImplicit = SubroutineImplicits.byId(modifierId);
-        return corruptionImplicit != null ? corruptionImplicit : super.implicitModifier(modifierId);
-    }
-
-    @Override
-    public ModifierLine implicitLine(String effectName) {
-        return SubroutineImplicits.line(effectName);
-    }
-
-    @Override
-    public List<Modifier> implicitCorruptionPool() {
-        return SubroutineImplicits.corruptionPool();
-    }
-
-    @Override
-    public CorruptionTier implicitCorruptionTier(String modifierId) {
-        return SubroutineImplicits.tierOf(modifierId);
+        super.keepWhenUnresolved(unresolved);
     }
 
     public SubroutineKind subroutineKind() {
@@ -353,21 +321,6 @@ public final class Subroutine extends HullItem {
         }
     }
 
-    public FrozenDoctrineNodes frozenDoctrineNodes() {
-        return frozenDoctrineNodes == null ? new FrozenDoctrineNodes() : frozenDoctrineNodes;
-    }
-
-    public FrozenDoctrineNodes writableFrozenDoctrineNodes() {
-        if (frozenDoctrineNodes == null) {
-            frozenDoctrineNodes = new FrozenDoctrineNodes();
-        }
-        return frozenDoctrineNodes;
-    }
-
-    public int firmwareRevision() {
-        return DoctrineRewriter.revision(seed());
-    }
-
     @Override
     public boolean hasTunableTrait() {
         return RadiusUniques.copiesNotables(definition()) || tuningSwapsKeptModifier();
@@ -388,8 +341,7 @@ public final class Subroutine extends HullItem {
         if (!hasTunableTrait()) {
             return false;
         }
-        reseed(DoctrineRewriter.seedWithNewRevision(seed(), random));
-        frozenDoctrineNodes = null;
+        reviseFirmware(random);
         return true;
     }
 

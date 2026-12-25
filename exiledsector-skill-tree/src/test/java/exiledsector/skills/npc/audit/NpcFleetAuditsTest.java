@@ -96,7 +96,7 @@ class NpcFleetAuditsTest {
 
         NpcFleetAudits.forgetRepair(fleetMemory, "a");
 
-        assertEquals(List.of(NpcAuditRepair.role("b", "artillery")), NpcFleetAudits.repairsOf(fleetMemory));
+        assertEquals(List.of(NpcAuditRepair.role("b", "artillery")), NpcAuditFacts.repairsOf(fleetMemory));
     }
 
     @Test
@@ -112,7 +112,7 @@ class NpcFleetAuditsTest {
 
         assertTrue(NpcFleetAudits.isAudited(levelled.getMemoryWithoutUpdate()));
         assertTrue(NpcFleetAudits.isAudited(inflated.getMemoryWithoutUpdate()));
-        assertEquals(List.of(), NpcFleetAudits.repairsOf(inflated.getMemoryWithoutUpdate()));
+        assertEquals(List.of(), NpcAuditFacts.repairsOf(inflated.getMemoryWithoutUpdate()));
         assertFalse(NpcFleetAudits.isAudited(unfitted.getMemoryWithoutUpdate()));
         assertTrue(game.memory().getBoolean(NpcFleetAudits.AUDITED_SECTOR_MEMORY_KEY));
     }

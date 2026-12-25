@@ -32,7 +32,7 @@ public final class HitMix {
     private static final DamageType[] DAMAGE_TYPES = DamageType.values();
     private static final Map<DamageAPI, DamageType> RETYPED_BEAMS = new WeakHashMap<>();
 
-    public static final class Hit {
+    public static final class Hit extends DamageShaping {
 
         private final Object param;
         private final CombatEntityAPI target;
@@ -45,8 +45,6 @@ public final class HitMix {
         private final float originalEmp;
         private final boolean convertible;
         private final Set<ShipAPI> resolvedFor = Collections.newSetFromMap(new IdentityHashMap<>());
-        private final HitConversions conversions = new HitConversions();
-        private final HitScaling scaling = new HitScaling();
         private TypeShares shares;
         private float appliedDamageScale = 1f;
         private float appliedEmpScale = 1f;
@@ -117,58 +115,14 @@ public final class HitMix {
             return damage;
         }
 
-        public void convert(DamageType fromType, DamageType toType, float share) {
-            for (DamageType type : DAMAGE_TYPES) {
-                if (fromType == null || type == fromType) {
-                    conversions.convert(portionOf(type), portionOf(toType), share);
-                }
-            }
-        }
-
-        public void convertToEmp(DamageType fromType, float share) {
-            for (DamageType type : DAMAGE_TYPES) {
-                if (fromType == null || type == fromType) {
-                    conversions.convert(portionOf(type), EMP, share);
-                }
-            }
-        }
-
         public void convertEmp(DamageType toType, float share) {
             conversions.convert(EMP, portionOf(toType), share);
-        }
-
-        public void gainDamage(DamageType toType, float shareOfDamage) {
-            for (DamageType type : DAMAGE_TYPES) {
-                conversions.gain(portionOf(type), portionOf(toType), shareOfDamage);
-            }
         }
 
         public void addDamage(DamageType type, float amount) {
             if (damage != null) {
                 conversions.add(portionOf(type), amount);
             }
-        }
-
-        public void gainEmp(float shareOfDamage) {
-            for (DamageType type : DAMAGE_TYPES) {
-                conversions.gain(portionOf(type), EMP, shareOfDamage);
-            }
-        }
-
-        public void increase(DamageType type, float percent) {
-            scaling.increase(portionOf(type), percent);
-        }
-
-        public void more(DamageType type, float mult) {
-            scaling.more(portionOf(type), mult);
-        }
-
-        public void increaseEmp(float percent) {
-            scaling.increase(EMP, percent);
-        }
-
-        public void moreEmp(float mult) {
-            scaling.more(EMP, mult);
         }
 
         float genericPool() {

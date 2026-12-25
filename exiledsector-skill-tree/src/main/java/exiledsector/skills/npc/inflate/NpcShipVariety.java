@@ -7,10 +7,11 @@ import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.loading.WeaponSlotAPI;
 import com.fs.starfarer.api.loading.WeaponSpecAPI;
 import com.fs.starfarer.api.plugins.AutofitPlugin.AvailableWeapon;
-import exiledsector.effects.NpcFleetLeveller;
+import exiledsector.data.WeightedPick;
 import exiledsector.skills.npc.splash.NpcAutofitRules;
 import exiledsector.skills.npc.splash.NpcAutofitTags;
 import exiledsector.skills.npc.weapon.NpcArmamentRules;
+import exiledsector.skills.npc.fleet.NpcFleetSeeds;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -65,7 +66,7 @@ final class NpcShipVariety {
             if (close.size() < 2) {
                 continue;
             }
-            Random random = NpcFleetLeveller.shipRandom(fleet, firstOfHull, VARIETY_SEED + "|" + group.key());
+            Random random = NpcFleetSeeds.shipRandom(fleet, firstOfHull, VARIETY_SEED + "|" + group.key());
             WeaponSpecAPI pick = weightedPick(close, shipFit.burstLean(), random.nextFloat(), hullIndex);
             if (!pick.getWeaponId().equals(group.fitted().getWeaponId())) {
                 NpcSlotSwap.swap(ordnance, variant, pick, group.slots());
@@ -74,20 +75,8 @@ final class NpcShipVariety {
     }
 
     static WeaponSpecAPI weightedPick(List<WeaponSpecAPI> close, NpcBurstLean burstLean, float roll, int hullIndex) {
-        float[] weights = new float[close.size()];
-        float totalWeight = 0f;
-        for (int index = 0; index < close.size(); index++) {
-            weights[index] = burstLean.weightFor(close.get(index));
-            totalWeight += weights[index];
-        }
-        float wheelPosition = (roll + (float) hullIndex / close.size()) % 1f * totalWeight;
-        for (int index = 0; index < close.size(); index++) {
-            wheelPosition -= weights[index];
-            if (wheelPosition < 0f) {
-                return close.get(index);
-            }
-        }
-        return close.get(close.size() - 1);
+        float shiftedRoll = (roll + (float) hullIndex / close.size()) % 1f;
+        return close.get(WeightedPick.index(close, burstLean::weightFor, shiftedRoll));
     }
 
     private List<WeaponSpecAPI> closeCandidates(ShipVariantAPI variant, NpcArmamentRules rules, MountGroup group, List<WeaponSpecAPI> palette,

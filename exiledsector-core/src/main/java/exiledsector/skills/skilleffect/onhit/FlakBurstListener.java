@@ -9,7 +9,6 @@ import com.fs.starfarer.api.combat.DamageType;
 import com.fs.starfarer.api.combat.MissileAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.listeners.AdvanceableListener;
-import com.fs.starfarer.api.util.Misc;
 import exiledsector.skills.skilleffect.CombatQueries;
 import exiledsector.skills.skilleffect.HitSideEffectListener;
 import exiledsector.skills.skilleffect.ParameterBonus;
@@ -100,7 +99,7 @@ final class FlakBurstListener extends HitSideEffectListener implements Advanceab
     }
 
     private boolean isHostileMissile(MissileAPI missile) {
-        return missile.getOwner() != ownerShip.getOwner() && missile.getOwner() != Misc.OWNER_NEUTRAL;
+        return CombatQueries.isHostileOwner(ownerShip, missile.getOwner());
     }
 
     private boolean isFighterCaughtInBurst(ShipAPI other, Vector2f burstPoint, float burstRadius) {

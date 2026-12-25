@@ -1,4 +1,4 @@
-package exiledsector.effects;
+package exiledsector.effects.module;
 
 import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.Test;

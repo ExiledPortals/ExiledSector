@@ -10,6 +10,7 @@ import com.fs.starfarer.api.impl.campaign.FleetEncounterContext;
 import com.fs.starfarer.api.util.Misc;
 import exiledsector.CurrentDialog;
 import exiledsector.PlayerFleet;
+import exiledsector.TransientScripts;
 import exiledsector.i18n.I18n;
 import exiledsector.i18n.Translation;
 import exiledsector.skills.skilleffect.logistics.FleetCrewLedger.CrewChange;

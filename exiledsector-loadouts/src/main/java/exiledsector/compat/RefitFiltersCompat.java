@@ -1,5 +1,6 @@
 package exiledsector.compat;
 
+import exiledsector.ui.refit.RefitPicker;
 import exiledsector.ui.refit.UiReflection;
 
 import java.util.ArrayList;
@@ -9,14 +10,12 @@ public final class RefitFiltersCompat {
 
     public static final String MOD_ID = "refitfilters";
     public static final List<String> TESTED_VERSIONS = List.of("4.0.0");
-    public static final String PICKER_CLASS = "com.fs.starfarer.coreui.refit.WeaponPickerDialog";
-    public static final String FIGHTER_PICKER_CLASS = "com.fs.starfarer.coreui.refit.FighterPickerDialog";
     public static final String REBUILD_PICKER = "notifyFilterChanged";
     public static final String PLACE_PICKER_VERTICALLY = "updateYPosition";
     public static final String PICKER_INNER_PANEL = "getInnerPanel";
     public static final List<String> PICKER_METHODS = List.of(REBUILD_PICKER, PLACE_PICKER_VERTICALLY, PICKER_INNER_PANEL, "getSlotButton");
     public static final CompatTarget TARGET = new CompatTarget("Refit Filters", List.of(MOD_ID), TESTED_VERSIONS,
-            () -> missingPickerMethods(PICKER_CLASS, FIGHTER_PICKER_CLASS));
+            () -> missingPickerMethods(RefitPicker.WEAPONS.dialogClassName(), RefitPicker.FIGHTERS.dialogClassName()));
 
     private RefitFiltersCompat() {
     }

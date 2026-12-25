@@ -28,6 +28,7 @@ import exiledsector.skills.npc.ship.NpcWeaponShare;
 import exiledsector.skills.npc.elitefleet.NpcElitePlanRecord;
 import exiledsector.skills.skilleffect.weapon.WeaponSkillEffect;
 import exiledsector.skills.tags.ShipProfile;
+import exiledsector.skills.npc.fleet.NpcFleetSeeds;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -121,7 +122,7 @@ public final class NpcEliteShips {
         FleetMemberAPI flagship = fleet.getFlagship();
         boolean capitalLed = flagship != null && flagship.getHullSpec() != null && flagship.getHullSpec().getHullSize() == HullSize.CAPITAL_SHIP;
         Picks picks = pick(candidates, capitalLed ? CAPITAL_LED_AURA_SHIPS : AURA_SHIPS, auraWeights, AURA_ITEM_RESERVATION,
-                NpcFleetLeveller.fleetRandom(fleet, SEED_PURPOSE));
+                NpcFleetSeeds.fleetRandom(fleet, SEED_PURPOSE));
         write(fleet, picks);
     }
 

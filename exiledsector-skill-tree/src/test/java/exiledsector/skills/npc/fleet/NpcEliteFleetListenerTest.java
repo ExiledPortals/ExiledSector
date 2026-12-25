@@ -1,4 +1,4 @@
-package exiledsector.effects;
+package exiledsector.skills.npc.fleet;
 
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.campaign.LocationAPI;

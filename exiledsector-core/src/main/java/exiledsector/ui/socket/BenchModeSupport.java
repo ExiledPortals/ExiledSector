@@ -36,10 +36,10 @@ public interface BenchModeSupport {
     record OpenCheck(boolean allowsOpening, String reasonKey) {
     }
 
-    record OpenOutcome(boolean opened, String messageKey, boolean destroyedItem) {
+    record OpenOutcome(boolean opened, String messageKey, boolean destroyedItem, Item itemAfter) {
 
         public OpenOutcome(boolean opened, String messageKey) {
-            this(opened, messageKey, false);
+            this(opened, messageKey, false, null);
         }
     }
 

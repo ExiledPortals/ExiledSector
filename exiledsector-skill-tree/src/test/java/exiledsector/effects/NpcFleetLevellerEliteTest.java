@@ -87,7 +87,7 @@ class NpcFleetLevellerEliteTest {
     void levellingAnEliteFleetGrowsReservationIntoItsAuraShipAndCriticalStrikePayoffsIntoItsCriticalStrikeShips() {
         CampaignFleetAPI fleet = eliteFleet();
 
-        NpcFleetLeveller.FleetLevelContext context = NpcFleetLeveller.FleetLevelContext.of(fleet, FORTY_NODES);
+        FleetLevelContext context = FleetLevelContext.of(fleet, FORTY_NODES);
 
         List<FleetMemberAPI> auraShips = new ArrayList<>();
         List<FleetMemberAPI> criticalStrikeShips = new ArrayList<>();
@@ -116,7 +116,7 @@ class NpcFleetLevellerEliteTest {
         assertTrue(criticalStrikePayoff, String.join("\n", builds));
     }
 
-    private static NpcTreeBuild grow(CampaignFleetAPI fleet, NpcFleetLeveller.FleetLevelContext context, FleetMemberAPI member) {
+    private static NpcTreeBuild grow(CampaignFleetAPI fleet, FleetLevelContext context, FleetMemberAPI member) {
         NpcFleetLeveller.MemberTree tree = NpcFleetLeveller.MemberTree.start(member, NpcShipJobs.jobFor(fleet, member, context.doctrine()), null,
                 context, new Random(member.getId().hashCode()), new Random(1L));
         while (!tree.isComplete()) {

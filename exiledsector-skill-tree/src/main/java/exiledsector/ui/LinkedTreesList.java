@@ -1,12 +1,9 @@
 package exiledsector.ui;
 
 import com.fs.starfarer.api.Global;
-import com.fs.starfarer.api.campaign.BaseCustomUIPanelPlugin;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
-import com.fs.starfarer.api.input.InputEventAPI;
 import com.fs.starfarer.api.ui.CustomPanelAPI;
 import com.fs.starfarer.api.ui.LabelAPI;
-import com.fs.starfarer.api.ui.PositionAPI;
 import com.fs.starfarer.api.ui.TooltipMakerAPI;
 import com.fs.starfarer.api.util.Misc;
 import exiledsector.PlayerFleet;
@@ -17,8 +14,6 @@ import exiledsector.items.custody.SocketCustody;
 import exiledsector.skills.link.HullTypes;
 import exiledsector.skills.link.TreeLinkRules;
 import exiledsector.skills.link.TreeLinks;
-import exiledsector.ui.util.BorderedPanel;
-import exiledsector.ui.util.Rects;
 
 import java.awt.Color;
 import java.util.ArrayList;
@@ -27,37 +22,31 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
 
-final class LinkedTreesList extends BaseCustomUIPanelPlugin {
+final class LinkedTreesList extends ShipPopupList {
 
-    static final float ROW_GAP = 6f;
     private static final float CARD_SIZE = 64f;
     private static final float TEXT_GAP = 10f;
     private static final float TEXT_WIDTH = 330f;
     private static final float ROW_WIDTH = CARD_SIZE + TEXT_GAP + TEXT_WIDTH;
     private static final float HEADER_HEIGHT = 44f;
-    private static final float SCROLLBAR_ROOM = 14f;
     private static final float LINE_PAD = 3f;
     private static final float BLOCKED_ROW_OPACITY = 0.6f;
 
     record Candidate(FleetMemberAPI member, boolean linked, TreeLinkRules.LinkBlock block, int cost, int heldBackCount) {
     }
 
-    private final CustomPanelAPI hostPanel;
     private final FleetMemberAPI parent;
     private final Consumer<FleetMemberAPI> linksChanged;
     private final DeleteConfirmation confirmation = new DeleteConfirmation();
-    private final List<ShipCardClickTarget> clickTargets = new ArrayList<>();
     private final Map<String, LabelAPI> statusLabels = new LinkedHashMap<>();
     private final Map<String, Candidate> candidatesById = new LinkedHashMap<>();
-    private CustomPanelAPI listPanel;
-    private PositionAPI listPosition;
     private float openedLeft;
     private float openedBottom;
     private float openedMaxHeight;
     private boolean wasArmed;
 
     LinkedTreesList(CustomPanelAPI hostPanel, FleetMemberAPI parent, Consumer<FleetMemberAPI> linksChanged) {
-        this.hostPanel = hostPanel;
+        super(hostPanel);
         this.parent = parent;
         this.linksChanged = linksChanged;
     }
@@ -93,14 +82,6 @@ final class LinkedTreesList extends BaseCustomUIPanelPlugin {
         return false;
     }
 
-    boolean isOpen() {
-        return listPanel != null;
-    }
-
-    boolean contains(float x, float y) {
-        return listPosition != null && Rects.contains(listPosition, x, y);
-    }
-
     void open(float left, float bottom, float maxHeight) {
         if (isOpen()) {
             return;
@@ -113,13 +94,9 @@ final class LinkedTreesList extends BaseCustomUIPanelPlugin {
         List<Candidate> candidates = candidates(parent, PlayerFleet.members(), feedstock);
         candidates.forEach(candidate -> candidatesById.put(candidate.member().getId(), candidate));
         float outset = SkillTreeChrome.SHIP_CARD_FRAME_OUTSET;
-        float rowsHeight = candidates.size() * CARD_SIZE + Math.max(0, candidates.size() - 1) * ROW_GAP;
-        float maxRowsHeight = Math.max(CARD_SIZE, maxHeight - HEADER_HEIGHT - outset * 2f);
-        boolean scrolls = rowsHeight > maxRowsHeight;
-        float shownRowsHeight = Math.min(rowsHeight, maxRowsHeight);
-        float elementWidth = ROW_WIDTH + (scrolls ? SCROLLBAR_ROOM : 0f);
-        listPanel = Global.getSettings().createCustom(elementWidth + outset * 2f, HEADER_HEIGHT + shownRowsHeight + outset * 2f, this);
-        hostPanel.addComponent(listPanel).inBL(left, bottom);
+        Layout layout = layout(candidates.size(), -1, CARD_SIZE, Math.max(CARD_SIZE, maxHeight - HEADER_HEIGHT - outset * 2f));
+        float elementWidth = ROW_WIDTH + (layout.scrolls() ? SCROLLBAR_ROOM : 0f);
+        CustomPanelAPI listPanel = showListPanel(elementWidth + outset * 2f, HEADER_HEIGHT + layout.innerHeight() + outset * 2f, left, bottom);
 
         TooltipMakerAPI header = listPanel.createUIElement(elementWidth, HEADER_HEIGHT, false);
         I18n.forGameText(() -> {
@@ -129,15 +106,12 @@ final class LinkedTreesList extends BaseCustomUIPanelPlugin {
         });
         listPanel.addUIElement(header).inTL(outset, outset);
 
-        TooltipMakerAPI rows = listPanel.createUIElement(elementWidth, shownRowsHeight, scrolls);
+        TooltipMakerAPI rows = listPanel.createUIElement(elementWidth, layout.innerHeight(), layout.scrolls());
         for (int index = 0; index < candidates.size(); index++) {
             rows.addCustom(rowPanel(candidates.get(index)), index == 0 ? 0f : ROW_GAP);
         }
         listPanel.addUIElement(rows).inTL(outset, outset + HEADER_HEIGHT);
-        PositionAPI visibleArea = rows.getExternalScroller() != null ? rows.getExternalScroller().getPosition() : rows.getPosition();
-        for (ShipCardClickTarget clickTarget : clickTargets) {
-            clickTarget.clipTo(visibleArea);
-        }
+        clipClickTargetsTo(rows);
         SkillTreeSounds.panelOpened();
     }
 
@@ -241,24 +215,16 @@ final class LinkedTreesList extends BaseCustomUIPanelPlugin {
         return member == null ? "" : member.getShipName();
     }
 
+    @Override
     void close() {
-        if (listPanel == null) {
+        if (!isOpen()) {
             return;
         }
         confirmation.disarm();
         wasArmed = false;
-        clickTargets.forEach(ShipCardClickTarget::hideTooltip);
-        clickTargets.clear();
         statusLabels.clear();
         candidatesById.clear();
-        hostPanel.removeComponent(listPanel);
-        listPanel = null;
-        listPosition = null;
-    }
-
-    @Override
-    public void positionChanged(PositionAPI listPosition) {
-        this.listPosition = listPosition;
+        super.close();
     }
 
     @Override
@@ -276,33 +242,5 @@ final class LinkedTreesList extends BaseCustomUIPanelPlugin {
             }
         }
         return false;
-    }
-
-    @Override
-    public void renderBelow(float alphaMult) {
-        if (listPosition != null) {
-            BorderedPanel.draw(listPosition, alphaMult);
-        }
-    }
-
-    @Override
-    public void processInput(List<InputEventAPI> events) {
-        if (listPosition == null) {
-            return;
-        }
-        for (InputEventAPI event : events) {
-            if (event.isConsumed()) {
-                continue;
-            }
-            boolean inside = Rects.contains(listPosition, event.getX(), event.getY());
-            if (event.isMouseDownEvent() && !inside) {
-                event.consume();
-                close();
-                return;
-            }
-            if ((event.isMouseDownEvent() || event.isMouseScrollEvent()) && inside) {
-                event.consume();
-            }
-        }
     }
 }

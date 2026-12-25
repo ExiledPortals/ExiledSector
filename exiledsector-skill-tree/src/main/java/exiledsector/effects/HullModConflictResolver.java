@@ -69,7 +69,7 @@ public final class HullModConflictResolver {
         return true;
     }
 
-    static boolean isRemovableConflict(ShipVariantAPI variant, String hullModId) {
+    public static boolean isRemovableConflict(ShipVariantAPI variant, String hullModId) {
         return variant.hasHullMod(hullModId) && InstalledHullMods.isRemovable(variant, hullModId)
                 && !InstalledHullMods.isInstalledBySkillTree(variant, hullModId);
     }

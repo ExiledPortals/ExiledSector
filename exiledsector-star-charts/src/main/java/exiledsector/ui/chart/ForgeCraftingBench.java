@@ -223,7 +223,7 @@ public final class ForgeCraftingBench implements BenchModeSupport {
         CraftingMaterials materials = materials();
         ForgeResult result = ChartForge.run(run, site, pick.order().program(), loaded, pick.choice(), materials, random);
         if (result != null) {
-            return new OpenOutcome(true, ranMessageKey(pick.order().program(), result), result.destroyed());
+            return new OpenOutcome(true, ranMessageKey(pick.order().program(), result), result.destroyed(), result.item());
         }
         UseVerdict verdict = ChartForge.verdict(run, site, pick.order().program(), loaded, materials);
         return new OpenOutcome(false, verdict.allowed() ? ChartForge.FAILED.refusalKey() : verdict.refusalKey());

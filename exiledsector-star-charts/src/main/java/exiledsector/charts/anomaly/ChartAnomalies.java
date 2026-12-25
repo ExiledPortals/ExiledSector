@@ -34,10 +34,10 @@ import exiledsector.charts.atlas.AtlasRunNode;
 import exiledsector.charts.atlas.AtlasState;
 import exiledsector.compat.ChartModGates;
 import exiledsector.compat.FirstFailureLog;
-import exiledsector.charts.effect.ChartModifier;
 import exiledsector.charts.generation.ChartGenContext;
 import exiledsector.charts.run.ChartRun;
 import exiledsector.charts.table.BuiltInTable;
+import exiledsector.charts.table.ChartEffectColumn;
 import exiledsector.data.CsvRows;
 import exiledsector.data.CsvTable;
 import org.apache.log4j.Logger;
@@ -140,15 +140,7 @@ public final class ChartAnomalies {
                 excludes.add(excluded);
             }
         }
-        List<ChartGenContext.AppliedEffect> effects = new ArrayList<>();
-        csv.weights(row, "effects", id, null, true).forEach((name, value) -> {
-            ChartModifier effect = ChartModifier.byNameOrNull(name);
-            if (effect == null) {
-                csv.problem(id, "effects", name + " (not a chart effect)");
-            } else {
-                effects.add(new ChartGenContext.AppliedEffect(effect, value));
-            }
-        });
+        List<ChartGenContext.AppliedEffect> effects = ChartEffectColumn.parse(csv, row, id);
         float openingChance = csv.number(row, "opening_chance", 0f, id);
         if (openingChance > 0f && (replacesStar || !biomes.isEmpty())) {
             csv.problem(id, "opening_chance", openingChance + " (an anomaly that replaces the star or is placed once per biome can't roll when a chart opens)");

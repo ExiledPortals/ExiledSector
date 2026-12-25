@@ -52,7 +52,7 @@ record InhibitorTrayEntry(CraftingInhibitor inhibitor) implements BenchTrayEntry
         } else if (ownedCount > 0) {
             VanillaText.plainPara(tooltip, Translation.text("ui.craftingBench.inhibitor.off"), HoloPanel.GAP, Misc.getGrayColor());
         }
-        VanillaText.plainPara(tooltip, CraftingBenchPanel.growHint(inhibitor), HoloPanel.GAP, Misc.getGrayColor());
+        VanillaText.plainPara(tooltip, CraftingBenchMaterialTiles.growHint(inhibitor), HoloPanel.GAP, Misc.getGrayColor());
     }
 
     @Override

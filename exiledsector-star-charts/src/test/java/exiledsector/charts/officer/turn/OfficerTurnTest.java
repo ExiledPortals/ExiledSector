@@ -173,7 +173,7 @@ class OfficerTurnTest {
         state.claim(openRunCell, PIRATE_CENTRE);
         declare(state, Intent.push(HEGEMONY_OFFICER, PIRATE_BORDER, PIRATE_OFFICER));
 
-        TurnResult result = take(state, TurnCause.forced(), setup(ATTACKER_WINS, IntentResolvers.ABSTRACT, openRunCell, Intent.NO_OFFICER));
+        TurnResult result = take(state, TurnCause.forced(), setup(ATTACKER_WINS, openRunCell, Intent.NO_OFFICER));
 
         assertEquals(PIRATE_CENTRE, state.commandCentreOf(PIRATE_BORDER));
         assertNull(resolved(result, IntentKind.PUSH));
@@ -185,7 +185,7 @@ class OfficerTurnTest {
         AtlasState state = borderingTerritories();
         declare(state, Intent.expand(PIRATE_OFFICER, new AtlasCell(3, 1)), Intent.challenge(HEGEMONY_OFFICER, PIRATE_OFFICER));
 
-        TurnResult result = take(state, TurnCause.forced(), setup(ATTACKER_WINS, IntentResolvers.ABSTRACT, PIRATE_CENTRE, PIRATE_OFFICER));
+        TurnResult result = take(state, TurnCause.forced(), setup(ATTACKER_WINS, PIRATE_CENTRE, PIRATE_OFFICER));
 
         assertTrue(result.resolvedIntents().isEmpty());
         assertTrue(OfficerTurn.decodeIntents(state.declaredIntents()).stream()
@@ -216,8 +216,8 @@ class OfficerTurnTest {
         AtlasState undecided = borderingTerritories();
         declare(undecided, challenge);
 
-        TurnResult decidedResult = take(decided, TurnCause.forced(), setup(DEFENDER_WINS, IntentResolvers.ABSTRACT, PIRATE_BORDER, HEGEMONY_OFFICER));
-        TurnResult undecidedResult = take(undecided, TurnCause.forced(), setup(DEFENDER_WINS, IntentResolvers.ABSTRACT, PIRATE_BORDER, HEGEMONY_OFFICER));
+        TurnResult decidedResult = take(decided, TurnCause.forced(), setup(DEFENDER_WINS, PIRATE_BORDER, HEGEMONY_OFFICER));
+        TurnResult undecidedResult = take(undecided, TurnCause.forced(), setup(DEFENDER_WINS, PIRATE_BORDER, HEGEMONY_OFFICER));
 
         assertTrue(resolved(decidedResult, IntentKind.CHALLENGE).succeeded());
         assertNull(resolved(undecidedResult, IntentKind.CHALLENGE));
@@ -504,7 +504,7 @@ class OfficerTurnTest {
         declare(state, challenge);
 
         TurnResult result = take(state, TurnCause.forced(),
-                setup(ATTACKER_WINS, IntentResolvers.ABSTRACT, PIRATE_BORDER, Set.of(HEGEMONY_OFFICER, PIRATE_OFFICER)));
+                setup(ATTACKER_WINS, PIRATE_BORDER, Set.of(HEGEMONY_OFFICER, PIRATE_OFFICER)));
 
         assertNull(resolved(result, IntentKind.CHALLENGE));
         assertTrue(OfficerTurn.decodeIntents(state.declaredIntents()).contains(challenge));

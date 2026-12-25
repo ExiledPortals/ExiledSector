@@ -1,4 +1,4 @@
-package exiledsector.effects;
+package exiledsector.effects.module;
 
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
@@ -7,16 +7,20 @@ import com.fs.starfarer.api.loading.VariantSource;
 import exiledsector.persistence.ShipRecords;
 import exiledsector.skills.AllocatedNode;
 import exiledsector.skills.ShipSkillData;
+import exiledsector.effects.HullModConflictResolver;
+import exiledsector.effects.ModuleLinks;
+import exiledsector.effects.SkillConflictWarningHullMod;
+import exiledsector.effects.SkillConflictWarnings;
 
 import java.util.List;
 import java.util.Set;
 
-final class ModuleHullModCopies {
+public final class ModuleHullModCopies {
 
     private ModuleHullModCopies() {
     }
 
-    static boolean remove(FleetMemberAPI parentMember, ShipVariantAPI parentVariant, ShipSkillData parentData, List<AllocatedNode> allocatedNodes) {
+    public static boolean remove(FleetMemberAPI parentMember, ShipVariantAPI parentVariant, ShipSkillData parentData, List<AllocatedNode> allocatedNodes) {
         if (parentMember == null || parentVariant == null || allocatedNodes.isEmpty() || !ModuleLinks.hasModules(parentVariant) || ModuleTrees.active()
                 || ModuleShareSetting.shareFor(parentMember.isStation()) < 1f) {
             return false;

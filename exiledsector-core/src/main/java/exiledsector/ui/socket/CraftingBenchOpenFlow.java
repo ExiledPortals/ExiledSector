@@ -230,7 +230,7 @@ final class CraftingBenchOpenFlow {
         }
     }
 
-    private void confirmOpen(Item openedItem, Object openedTarget) {
+    void confirmOpen(Item openedItem, Object openedTarget) {
         if (openedItem == null || openedItem != bench.loaded()) {
             return;
         }
@@ -249,8 +249,12 @@ final class CraftingBenchOpenFlow {
             return;
         }
         support.playOpened();
-        rebuild();
-        bench.refreshOpacity();
+        if (outcome.itemAfter() != null) {
+            bench.showOpenedItem(outcome.itemAfter());
+        } else {
+            rebuild();
+            bench.refreshOpacity();
+        }
         bench.listener().targetOpened(message);
     }
 }

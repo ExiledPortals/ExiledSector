@@ -277,23 +277,6 @@ public final class UiReflection {
         throw new NoSuchFieldException(field.owner().getName() + "." + field.name());
     }
 
-    static float[] declaredFloats(Object target) throws Throwable {
-        if (target == null) return new float[0];
-        List<Float> values = new ArrayList<>();
-        for (Object candidate : (Object[]) GET_DECLARED_FIELDS.invoke(target.getClass())) {
-            if (FIELD_TYPE.invoke(candidate) == float.class && ((int) FIELD_MODIFIERS.invoke(candidate) & STATIC_MODIFIER) == 0
-                    && (boolean) FIELD_TRY_SET_ACCESSIBLE.invoke(candidate)
-                    && FIELD_GET.invoke(candidate, target) instanceof Float value) {
-                values.add(value);
-            }
-        }
-        float[] floats = new float[values.size()];
-        for (int index = 0; index < floats.length; index++) {
-            floats[index] = values.get(index);
-        }
-        return floats;
-    }
-
     public static boolean replaceFirstDeclaredFloat(Object target, Class<?> declaringType, float currentValue, float newValue) throws Throwable {
         if (target == null || !declaringType.isInstance(target)) return false;
         for (Object candidate : (Object[]) GET_DECLARED_FIELDS.invoke(declaringType)) {

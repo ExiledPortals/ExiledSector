@@ -2,7 +2,6 @@ package exiledsector.charts.officer;
 
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.BattleAPI;
-import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import exiledsector.charts.atlas.AtlasCell;
 import exiledsector.charts.atlas.AtlasState;
 
@@ -45,22 +44,8 @@ public final class OfficerSightings {
         }
         AtlasState state = AtlasState.getIfCreated(Global.getSector());
         if (state != null) {
-            identify(state, officersIn(battle.getNonPlayerSideSnapshot()));
+            identify(state, OfficerFleets.recordIdsIn(battle.getNonPlayerSideSnapshot()));
         }
-    }
-
-    static List<Integer> officersIn(List<CampaignFleetAPI> fleets) {
-        List<Integer> recordIds = new ArrayList<>();
-        if (fleets == null) {
-            return recordIds;
-        }
-        for (CampaignFleetAPI fleet : fleets) {
-            Object recordId = fleet.getMemoryWithoutUpdate().get(OfficerFleets.RECORD_MEMORY_KEY);
-            if (recordId instanceof Number number) {
-                recordIds.add(number.intValue());
-            }
-        }
-        return recordIds;
     }
 
     public static Set<AtlasCell> shownSystems(AtlasState state) {

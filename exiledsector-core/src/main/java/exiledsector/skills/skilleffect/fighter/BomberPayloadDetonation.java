@@ -27,6 +27,7 @@ import exiledsector.ExiledSector;
 import exiledsector.compat.CombatGlow;
 import exiledsector.skills.skilleffect.Chance;
 import exiledsector.skills.skilleffect.CombatQueries;
+import exiledsector.skills.skilleffect.WeaponTypeStats;
 import org.apache.log4j.Logger;
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -287,7 +288,7 @@ final class BomberPayloadDetonation implements AdvanceableListener {
         float flat = 0f;
         float mult = 1f;
         MutableStat beamBonus = weapon.isBeam() ? stats.getBeamWeaponDamageMult() : null;
-        MutableStat typeBonus = weaponTypeDamageBonus(stats, weapon.getType());
+        MutableStat typeBonus = WeaponTypeStats.damage(stats, weapon.getType());
         for (MutableStat bonus : new MutableStat[]{beamBonus, typeBonus}) {
             if (bonus != null) {
                 percent += bonus.getPercentMod();
@@ -296,18 +297,6 @@ final class BomberPayloadDetonation implements AdvanceableListener {
             }
         }
         return Math.max(0f, (1f + percent / 100f + flat) * mult);
-    }
-
-    private static MutableStat weaponTypeDamageBonus(MutableShipStatsAPI stats, WeaponAPI.WeaponType type) {
-        if (type == null) {
-            return null;
-        }
-        return switch (type) {
-            case ENERGY -> stats.getEnergyWeaponDamageMult();
-            case BALLISTIC -> stats.getBallisticWeaponDamageMult();
-            case MISSILE -> stats.getMissileWeaponDamageMult();
-            default -> null;
-        };
     }
 
     private static DamageType damageTypeOr(DamageType damageType) {

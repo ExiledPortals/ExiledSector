@@ -36,6 +36,7 @@ import exiledsector.skills.npc.splash.NpcSplashRates;
 import exiledsector.skills.npc.elitefleet.NpcElitePlanRecord;
 import exiledsector.skills.npc.weapon.NpcArmamentRules;
 import exiledsector.skills.tags.ShipProfile;
+import exiledsector.skills.npc.fleet.NpcFleetSeeds;
 
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -141,7 +142,7 @@ final class NpcWeaponStep {
         List<FighterWingSpecAPI> fleetWings = fleetFighters == null ? List.of()
                 : fleetFighters.stream().map(AvailableFighter::getWingSpec).filter(Objects::nonNull).toList();
         NpcConvertedHangarFit.install(variant, fleetWings, knownWings(paletteFaction),
-                NpcFleetLeveller.shipRandom(fleet, member, CONVERTED_HANGAR_WING_SEED));
+                NpcFleetSeeds.shipRandom(fleet, member, CONVERTED_HANGAR_WING_SEED));
     }
 
     private static List<FighterWingSpecAPI> knownWings(FactionAPI paletteFaction) {
@@ -183,12 +184,12 @@ final class NpcWeaponStep {
             takeSlotRoleAndJob(fleetMemory, member, slot);
         }
         NpcFitRoles.roleFor(fleetMemory, member, ShipProfile.of(member), NpcWeaponShare.of(template), doctrine,
-                NpcFleetLeveller.shipRandom(fleet, member, FIT_ROLE_SEED));
+                NpcFleetSeeds.shipRandom(fleet, member, FIT_ROLE_SEED));
         String jobId = NpcShipJobs.jobFor(fleet, member, doctrine);
-        boolean asymmetric = NpcSymmetry.shipIsAsymmetric(fleetAllowsAsymmetry, NpcFleetLeveller.shipRandom(fleet, member, SYMMETRY_SEED));
+        boolean asymmetric = NpcSymmetry.shipIsAsymmetric(fleetAllowsAsymmetry, NpcFleetSeeds.shipRandom(fleet, member, SYMMETRY_SEED));
         boolean slotSafetyOverrides = slot != null && slot.requires(NpcSafetyOverrides.TYPE_ID, member.getHullSpec())
-                && safetyOverridesPossible(member);
-        Random convertedHangarRandom = NpcFleetLeveller.shipRandom(fleet, member, CONVERTED_HANGAR_SEED);
+                && NpcSafetyOverrides.possibleOn(fleetMemory, member);
+        Random convertedHangarRandom = NpcFleetSeeds.shipRandom(fleet, member, CONVERTED_HANGAR_SEED);
         boolean convertedHangar = slot == null ? NpcConvertedHangar.rolls(member, template, strikecraftLean, convertedHangarRandom)
                 : slot.requires(NpcConvertedHangar.TYPE_ID, member.getHullSpec()) && NpcConvertedHangar.possibleOn(member, template);
         NpcPaletteBiases.ShipToFit shipToFit = new NpcPaletteBiases.ShipToFit(member, template, jobId, buildQuality, NpcElitePlanRecord.planOf(fleet),
@@ -205,11 +206,6 @@ final class NpcWeaponStep {
         if (slot.jobId() != null && NpcShipJobs.stored(fleetMemory, member) == null) {
             NpcShipJobs.store(fleetMemory, member, slot.jobId());
         }
-    }
-
-    private static boolean safetyOverridesPossible(FleetMemberAPI member) {
-        ShipProfile profile = ShipProfile.of(member);
-        return member.getHullSpec() != null && NpcSafetyOverrides.possibleOn(profile, NpcHullFrame.of(member, profile));
     }
 
     private NpcFleetPlan fleetPlan() {

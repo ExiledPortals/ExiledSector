@@ -15,7 +15,6 @@ import exiledsector.skills.EffectTotals;
 import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.SkillTypeEffect;
 import exiledsector.skills.skilleffect.SkillEffect;
-import exiledsector.skills.skilleffect.aura.Aura;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -55,22 +54,6 @@ public final class OfficerSkillEffectSource implements ShipEffectSource {
         }
         SkillSpecAPI spec = Global.getSettings().getSkillSpec(skillOrigin.skillId());
         return spec == null ? null : spec.getName();
-    }
-
-    public static List<EffectContribution> ownModuleItemModifiers(ShipEffectContext parentContext, boolean moduleHasAuras) {
-        List<EffectContribution> modifiers = new ArrayList<>();
-        for (EffectContribution contribution : contributions(levels(captainOf(parentContext)))) {
-            List<SkillTypeEffect> effects = contribution.effects().stream()
-                    .filter(effect -> modifiesOwnModuleItems(effect.effect(), moduleHasAuras)).toList();
-            if (!effects.isEmpty()) {
-                modifiers.add(contribution.withEffects(effects));
-            }
-        }
-        return modifiers;
-    }
-
-    private static boolean modifiesOwnModuleItems(SkillEffect effect, boolean moduleHasAuras) {
-        return effect.socketedItemScaling() != null || moduleHasAuras && Aura.isAuraEffect(effect) && Aura.withMainEffect(effect) == null;
     }
 
     static List<EffectContribution> contributions(Map<String, Float> levels) {

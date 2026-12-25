@@ -171,7 +171,7 @@ class NpcFleetAuditorTest {
     void aBalancedFleetPassesEveryCheckAndGetsNoRepairs() {
         NpcAuditedFleet balanced = fleet(ship("flag").hullSize(HullSize.CRUISER).flagship().job(NpcShipJobs.ANCHOR), ship("a"), ship("b"));
 
-        assertEquals(List.of(), NpcFleetAuditor.failedCheckIds(balanced));
+        assertEquals(List.of(), NpcAuditFacts.failedCheckIds(balanced));
         assertEquals(List.of(), candidates(balanced));
     }
 
@@ -300,7 +300,7 @@ class NpcFleetAuditorTest {
         NpcAuditedFleet improved = fleet(ship("a").share(NpcWeaponAxis.ARMOUR_CRACKING, 0.5f), ship("b").share(NpcWeaponAxis.ARMOUR_CRACKING, 0f));
         ShipVariantAPI armedEverywhere = armed(true, true);
         NpcAuditProgress.Trial roleTrial = new NpcAuditProgress.Trial("a", NpcDamageCoverageCheck.ID, new NpcDamageCoverageCheck().shortfall(before),
-                NpcFleetAuditor.passingCheckIds(before), NpcShipJobs.LINE, BRAWLER, List.of(), NpcAuditWeapons.filledMountsOutside(armedEverywhere, List.of()));
+                NpcFleetAuditor.passingCheckIds(before), NpcShipJobs.LINE, BRAWLER, List.of(), NpcAuditFacts.filledMountsOutside(armedEverywhere, List.of()));
 
         assertEquals(3, roleTrial.otherFilledMounts());
         assertTrue(NpcFleetAuditor.keeps(improved, roleTrial, armed(true, true)));

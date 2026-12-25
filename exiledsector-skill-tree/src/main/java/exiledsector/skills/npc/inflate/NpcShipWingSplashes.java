@@ -6,13 +6,13 @@ import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.impl.campaign.fleets.DefaultFleetInflaterParams;
 import com.fs.starfarer.api.loading.FighterWingSpecAPI;
-import exiledsector.effects.NpcFleetLeveller;
 import exiledsector.skills.npc.identity.NpcConvertedHangar;
 import exiledsector.skills.npc.level.NpcBuildQuality;
 import exiledsector.skills.npc.splash.NpcSplashRates;
 import exiledsector.skills.npc.splash.NpcWingSplashPool;
 import exiledsector.skills.npc.splash.NpcWingSplashes;
 import exiledsector.skills.tags.ShipProfile;
+import exiledsector.skills.npc.fleet.NpcFleetSeeds;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -51,7 +51,7 @@ final class NpcShipWingSplashes {
         }
         for (FleetMemberAPI member : fittedMembers) {
             if (hasRoom(member, candidates, rate.maxTier())) {
-                Random random = NpcFleetLeveller.shipRandom(fleet, member, WING_SPLASH_SEED);
+                Random random = NpcFleetSeeds.shipRandom(fleet, member, WING_SPLASH_SEED);
                 if (random.nextFloat() < rate.shipChance()) {
                     splashShip(member, candidates, rate.maxTier(), random);
                 }

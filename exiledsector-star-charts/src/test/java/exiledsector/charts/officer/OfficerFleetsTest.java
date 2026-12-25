@@ -17,6 +17,7 @@ import exiledsector.testkit.TestPerson;
 import exiledsector.testkit.TestVariant;
 import org.junit.jupiter.api.Test;
 
+import java.util.List;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -44,6 +45,18 @@ class OfficerFleetsTest {
         assertEquals(12, OfficerFleets.recordIdOfRunData("12"));
         assertNull(OfficerFleets.recordIdOfRunData(null));
         assertNull(OfficerFleets.recordIdOfRunData("officer twelve"));
+    }
+
+    @Test
+    void foughtFleetsNameTheirOfficersInOrder() {
+        CampaignFleetAPI firstOfficerFleet = TestFleet.fleet().build();
+        firstOfficerFleet.getMemoryWithoutUpdate().set(OfficerFleets.RECORD_MEMORY_KEY, 4);
+        CampaignFleetAPI plainFleet = TestFleet.fleet().build();
+        CampaignFleetAPI secondOfficerFleet = TestFleet.fleet().build();
+        secondOfficerFleet.getMemoryWithoutUpdate().set(OfficerFleets.RECORD_MEMORY_KEY, 2);
+
+        assertEquals(List.of(4, 2), OfficerFleets.recordIdsIn(List.of(firstOfficerFleet, plainFleet, secondOfficerFleet)));
+        assertTrue(OfficerFleets.recordIdsIn(null).isEmpty());
     }
 
     @Test

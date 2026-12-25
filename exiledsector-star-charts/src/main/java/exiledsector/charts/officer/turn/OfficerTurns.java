@@ -117,7 +117,7 @@ public final class OfficerTurns {
                 ? CommissionHandover.handOver(generator, state, AtlasReach.visible(generator, state), context)
                 : List.of();
         AtlasCell openRunCell = context.openRunCell();
-        TurnSetup setup = new TurnSetup(context.rolls().boons().applyTo(OfficerTurnTables.rules()), OfficerRanks.all(), IntentResolvers.ABSTRACT, openRunCell,
+        TurnSetup setup = new TurnSetup(context.rolls().boons().applyTo(OfficerTurnTables.rules()), OfficerRanks.all(), openRunCell,
                 openRunOfficerIds(state, cause, openRunCell, context.openRunOfficerIds()), context.rolls());
         TurnResult result = OfficerTurn.take(TurnTerrain.of(generator, state, openRunCell), state, cause, setup);
         OfficerPortraits.assign(state, context);

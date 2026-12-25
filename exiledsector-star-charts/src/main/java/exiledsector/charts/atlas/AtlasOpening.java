@@ -117,8 +117,8 @@ public final class AtlasOpening {
         return owner(generator, state, cell, generator.infestationAt(cell));
     }
 
-    public static String territoryOwnerOf(AtlasGenerator generator, AtlasState state, AtlasCell cell) {
-        String claimed = state.claimedFaction(cell);
+    public static String territoryOwnerOf(AtlasGenerator generator, AtlasMemory memory, AtlasCell cell) {
+        String claimed = memory.claimedFaction(cell);
         return claimed != null ? claimed : generator.unclaimedFactionAt(cell);
     }
 

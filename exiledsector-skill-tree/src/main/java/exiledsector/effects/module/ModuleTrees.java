@@ -1,4 +1,4 @@
-package exiledsector.effects;
+package exiledsector.effects.module;
 
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
@@ -21,6 +21,10 @@ import exiledsector.skills.progression.ShipLevelSystem;
 import exiledsector.skills.skilleffect.Flagships;
 
 import exiledsector.skills.template.TemplateLevelUp;
+import exiledsector.effects.ModuleLinks;
+import exiledsector.effects.OpReserveHullMods;
+import exiledsector.effects.ShipTreeSync;
+import exiledsector.effects.SkillTreeHullMod;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
