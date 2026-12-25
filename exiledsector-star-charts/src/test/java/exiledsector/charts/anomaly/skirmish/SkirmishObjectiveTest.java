@@ -3,12 +3,11 @@ package exiledsector.charts.anomaly.skirmish;
 import com.fs.starfarer.api.campaign.BattleAPI;
 import com.fs.starfarer.api.campaign.CampaignEventListener.FleetDespawnReason;
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
+import com.fs.starfarer.api.campaign.CargoAPI;
 import com.fs.starfarer.api.campaign.FleetAssignment;
 import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.campaign.SectorEntityToken;
 import com.fs.starfarer.api.campaign.StarSystemAPI;
-import com.fs.starfarer.api.combat.EngagementResultAPI;
-import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.util.MutableValue;
 import exiledsector.charts.ChartIds;
 import exiledsector.charts.anomaly.AnomalyState;
@@ -18,7 +17,9 @@ import exiledsector.charts.content.FakeChartContentEngine;
 import exiledsector.charts.objective.ChartObjectives;
 import exiledsector.charts.run.ChartRun;
 import exiledsector.charts.run.ChartRuns;
-import exiledsector.effects.PlayerEngagement;
+import exiledsector.charts.objective.BossDefeatLootSource;
+import exiledsector.loot.BattleEngagement;
+import exiledsector.loot.BattleLoot;
 import exiledsector.testkit.RecordedKitMocks;
 import exiledsector.testkit.TestFleet;
 import exiledsector.testkit.TestGame;
@@ -29,7 +30,7 @@ import org.junit.jupiter.api.extension.RegisterExtension;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Set;
+import java.util.Random;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -128,18 +129,34 @@ class SkirmishObjectiveTest {
     void aFlagshipThePlayerDestroysInALostEngagementStillCountsAsBeaten() {
         ChartRun run = openSkirmishRun();
         CampaignFleetAPI defender = fleet(DEFENDER);
-        List<FleetMemberAPI> losses = defender.getFleetData().getMembersListCopy();
-        BattleAPI battle = battle(true);
-        when(battle.getSourceFleet(losses.get(0))).thenReturn(defender);
-        EngagementResultAPI result = mock(EngagementResultAPI.class);
-        when(result.getBattle()).thenReturn(battle);
+        BattleLoot battle = new BattleLoot(new Random(1L), new Random(2L));
 
-        ChartObjectives.afterPlayerEngagement(new PlayerEngagement(result, true, losses, 0f, 1f, Set.of()));
-        assertEquals(0, SkirmishFlagships.of(run).fallenCount());
+        BossDefeatLootSource.INSTANCE.engagementLost(battle, new BattleEngagement(member -> defender, 1f, 0f,
+                defender.getFleetData().getMembersListCopy()));
 
-        ChartObjectives.afterPlayerEngagement(new PlayerEngagement(result, false, losses, 0f, 1f, Set.of()));
         assertEquals(FlagshipFall.BEATEN_BY_PLAYER, SkirmishFlagships.of(run).defender().fall());
         assertFalse(run.isObjectiveComplete());
+    }
+
+    @Test
+    void aFlagshipThePlayerDestroyedBeforeLosingTheBattleStillCountsAsBeatenAndIsNotCreditedAgainOnALaterLootScreen() {
+        ChartRun run = openSkirmishRun();
+        CampaignFleetAPI defender = fleet(DEFENDER);
+        BattleLoot battle = new BattleLoot(new Random(1L), new Random(2L));
+        battle.setPlayerWon(true);
+        BossDefeatLootSource.INSTANCE.recordEngagement(battle, new BattleEngagement(member -> defender, 1f, 0f,
+                defender.getFleetData().getMembersListCopy()));
+        assertEquals(0, SkirmishFlagships.of(run).fallenCount());
+
+        battle.setPlayerWon(false);
+        BossDefeatLootSource.INSTANCE.engagementLost(battle, new BattleEngagement(member -> null, 1f, 0f, List.of()));
+
+        assertEquals(FlagshipFall.BEATEN_BY_PLAYER, SkirmishFlagships.of(run).defender().fall());
+        assertEquals(1, SkirmishFlagships.of(run).fallenCount());
+        battle.setPlayerWon(true);
+        BossDefeatLootSource.INSTANCE.addEncounterLoot(battle, mock(CargoAPI.class));
+        assertEquals(1, SkirmishFlagships.of(run).fallenCount());
+        assertEquals(1, SkirmishFlagships.of(run).defender().fallOrder());
     }
 
     @Test

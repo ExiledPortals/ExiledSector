@@ -4,14 +4,10 @@ import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.campaign.CargoAPI;
 import com.fs.starfarer.api.campaign.CargoStackAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
-import com.fs.starfarer.api.campaign.CustomCampaignEntityAPI;
 import com.fs.starfarer.api.campaign.FleetAssignment;
-import com.fs.starfarer.api.campaign.LocationAPI;
 import com.fs.starfarer.api.campaign.SectorEntityToken;
-import com.fs.starfarer.api.impl.campaign.CargoPodsEntityPlugin;
 import com.fs.starfarer.api.impl.campaign.ids.Entities;
 import com.fs.starfarer.api.impl.campaign.procgen.SalvageEntityGenDataSpec.DropData;
-import exiledsector.charts.ChartIds;
 import exiledsector.charts.content.FakeChartContentEngine;
 import exiledsector.charts.generation.ChartGenContext;
 import exiledsector.charts.loot.TestChartLoot;
@@ -21,17 +17,12 @@ import exiledsector.testkit.TestMember;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.junit.jupiter.api.Test;
-import org.lwjgl.util.vector.Vector2f;
 
 import java.util.List;
 import java.util.Random;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -121,30 +112,6 @@ class ConvoyCargoTest {
         when(stack.getData()).thenReturn(data);
         when(stack.getSize()).thenReturn(size);
         return stack;
-    }
-
-    @Test
-    void cargoPodsLandWhereTheFreightersFellAndLastForTheRun() {
-        LocationAPI system = mock(LocationAPI.class);
-        CustomCampaignEntityAPI pods = new FakeChartContentEngine().tagged(mock(CustomCampaignEntityAPI.class));
-        CargoAPI podCargo = mock(CargoAPI.class);
-        CargoPodsEntityPlugin plugin = mock(CargoPodsEntityPlugin.class);
-        when(pods.getLocation()).thenReturn(new Vector2f());
-        when(pods.getVelocity()).thenReturn(new Vector2f());
-        when(pods.getCargo()).thenReturn(podCargo);
-        when(pods.getCustomPlugin()).thenReturn(plugin);
-        when(system.addCustomEntity(any(), any(), eq(Entities.CARGO_PODS), any())).thenReturn(pods);
-        CargoAPI dropped = mock(CargoAPI.class);
-
-        assertSame(pods, ConvoyCargo.dropPods(system, "run1", dropped, new Vector2f(300f, -200f)));
-
-        assertEquals(new Vector2f(300f, -200f), pods.getLocation());
-        verify(podCargo).addAll(dropped);
-        verify(plugin).setNeverExpire(true);
-        verify(pods).addTag(ChartIds.runTag("run1"));
-        CargoAPI empty = mock(CargoAPI.class);
-        when(empty.isEmpty()).thenReturn(true);
-        assertNull(ConvoyCargo.dropPods(system, "run1", empty, new Vector2f()));
     }
 
     @Test

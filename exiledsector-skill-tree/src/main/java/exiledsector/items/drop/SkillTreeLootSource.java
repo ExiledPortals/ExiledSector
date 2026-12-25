@@ -108,13 +108,6 @@ public final class SkillTreeLootSource implements LootSource, FleetDifficulty, M
         WormholeAnchorDefinitions.recordFound(drops, Global.getSector(), BATTLE_FIND);
     }
 
-    @Override
-    public void deliverBattleLoot(BattleLoot battle, CargoAPI playerCargo) {
-        List<ItemData> drops = battleDrops(battle);
-        LootDelivery.deliver(playerCargo, new Loot(drops, List.of(), Map.of()), DropOrigin.ANYWHERE);
-        WormholeAnchorDefinitions.recordFound(drops, Global.getSector(), BATTLE_FIND);
-    }
-
     private List<ItemData> battleDrops(BattleLoot battle) {
         List<ItemData> drops = new ArrayList<>(factionFleetDrops(battle));
         drops.addAll(GateRewardAnchors.claim(battle, drops, Global.getSector()));

@@ -19,7 +19,9 @@ import exiledsector.charts.anomaly.LootShaper;
 import exiledsector.charts.anomaly.breach.EventHorizon;
 import exiledsector.charts.effect.ChartEliteShips;
 import exiledsector.charts.effect.ChartEnemyShipEffects;
+import exiledsector.charts.content.ChartAnomalyFleets;
 import exiledsector.charts.run.ChartRun;
+import exiledsector.charts.run.ChartRuns;
 import exiledsector.compat.Guarded;
 import exiledsector.items.drop.TechMiningItemListener;
 import exiledsector.items.ItemData;
@@ -146,8 +148,11 @@ public final class StarChartLootSource implements LootSource {
     }
 
     @Override
-    public void deliverBattleLoot(BattleLoot battle, CargoAPI playerCargo) {
-        LootDelivery.deliver(playerCargo, battleLoot(battle), DropOrigin.BATTLE);
+    public void lootPodsDropped(SectorEntityToken pods) {
+        ChartRun run = ChartRuns.liveIn(pods.getContainingLocation());
+        if (run != null) {
+            ChartAnomalyFleets.tag(pods, run.runId());
+        }
     }
 
     private Loot battleLoot(BattleLoot battle) {

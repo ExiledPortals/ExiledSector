@@ -93,20 +93,6 @@ class AnchorFindRecordingTest {
     }
 
     @Test
-    void deliveredBattleLootRecordsTheFindToo() {
-        BattleLoot battle = new BattleLoot(new Random(3L), new Random(4L));
-        battle.setPlayerWon(true);
-        battle.<Map<String, Float>>state(SkillTreeLootSource.INSTANCE, LinkedHashMap::new).put("hegemony", 100000f);
-        CargoAPI playerCargo = mock(CargoAPI.class);
-
-        for (int attempt = 0; attempt < 20 && !nightcrossFound(); attempt++) {
-            SkillTreeLootSource.INSTANCE.deliverBattleLoot(battle, playerCargo);
-        }
-
-        assertTrue(nightcrossFound());
-    }
-
-    @Test
     void buyingAnAnchorRecordsItButOtherItemsDoNot() {
         SkillTreeLootSource.INSTANCE.itemsBought(List.of(anchor(HEGEMONY_ANCHOR)));
         assertFalse(nightcrossFound());

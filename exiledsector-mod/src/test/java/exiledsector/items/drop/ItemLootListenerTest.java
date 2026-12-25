@@ -1,6 +1,11 @@
 package exiledsector.items.drop;
 
+import com.fs.starfarer.api.FactoryAPI;
+import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.BattleAPI;
+import com.fs.starfarer.api.campaign.CustomCampaignEntityAPI;
+import com.fs.starfarer.api.impl.campaign.ids.Entities;
+import org.lwjgl.util.vector.Vector2f;
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.campaign.CargoAPI;
 import com.fs.starfarer.api.campaign.FactionAPI;
@@ -75,11 +80,26 @@ class ItemLootListenerTest {
     final TestGame game = TestGame.inCampaign();
 
     private CargoAPI playerCargo;
+    private CargoAPI battleCargo;
+    private LocationAPI battleSystem;
+    private CustomCampaignEntityAPI pods;
     private final ItemLootListener listener = new ItemLootListener();
 
     @BeforeEach
     void setUp() throws Exception {
         playerCargo = game.cargo();
+        battleCargo = mock(CargoAPI.class);
+        FactoryAPI factory = mock(FactoryAPI.class);
+        when(factory.createCargo(true)).thenReturn(battleCargo);
+        game.global().when(Global::getFactory).thenReturn(factory);
+        battleSystem = mock(LocationAPI.class);
+        pods = mock(CustomCampaignEntityAPI.class);
+        when(pods.getLocation()).thenReturn(new Vector2f());
+        when(pods.getVelocity()).thenReturn(new Vector2f());
+        when(pods.getCargo()).thenReturn(mock(CargoAPI.class));
+        when(battleSystem.addCustomEntity(any(), any(), Mockito.eq(Entities.CARGO_PODS), any())).thenReturn(pods);
+        when(game.playerFleet().getContainingLocation()).thenReturn(battleSystem);
+        when(game.playerFleet().getLocation()).thenReturn(new Vector2f(10f, 20f));
         game.playerFleetData();
         game.playerLevel(1);
         SkillType rootType = new SkillType.Builder("root_type", "root", "a.png", SkillTier.ROOT).build();
@@ -191,14 +211,21 @@ class ItemLootListenerTest {
     }
 
     @Test
-    void aWonBattleWithNoLootScreenPutsTheItemStraightIntoTheCargo() {
+    void aWonBattleWithNoLootScreenDropsTheItemAsCargoPodsWhereTheEnemyFell() {
         ItemLootListener luckyListener = new ItemLootListener(alwaysLucky());
         BattleAPI battle = mock(BattleAPI.class);
-        luckyListener.holdLoot(PlayerEngagement.of(engagement(battle, List.of(factionShip(battle, "wrecked")), List.of()), 1f));
+        FleetMemberAPI wreck = factionShip(battle, "wrecked");
+        CampaignFleetAPI enemyFleet = battle.getSourceFleet(wreck);
+        when(enemyFleet.getContainingLocation()).thenReturn(battleSystem);
+        when(enemyFleet.getLocation()).thenReturn(new Vector2f(-300f, 450f));
+        luckyListener.holdLoot(PlayerEngagement.of(engagement(battle, List.of(wreck), List.of()), 1f));
 
         luckyListener.reportBattleFinished(null, battle);
 
-        assertEquals(1, lootData(playerCargo, 1).size());
+        assertEquals(1, lootData(battleCargo, 1).size());
+        verify(pods.getCargo()).addAll(battleCargo);
+        assertEquals(new Vector2f(-300f, 450f), pods.getLocation());
+        verify(playerCargo, never()).addSpecial(any(), anyFloat());
     }
 
     @Test
@@ -212,6 +239,7 @@ class ItemLootListenerTest {
         luckyListener.reportBattleFinished(null, battle);
 
         verify(playerCargo, never()).addSpecial(any(), anyFloat());
+        verify(battleSystem, never()).addCustomEntity(any(), any(), any(), any());
     }
 
     @Test
@@ -227,7 +255,7 @@ class ItemLootListenerTest {
         luckyListener.reportBattleFinished(null, battle);
 
         verify(loot, never()).addSpecial(any(), anyFloat());
-        verify(playerCargo, never()).addSpecial(any(), anyFloat());
+        verify(battleSystem, never()).addCustomEntity(any(), any(), any(), any());
     }
 
     @Test
@@ -241,7 +269,7 @@ class ItemLootListenerTest {
         luckyListener.reportBattleFinished(null, battle);
 
         assertEquals(1, lootData(loot, 1).size());
-        verify(playerCargo, never()).addSpecial(any(), anyFloat());
+        verify(battleSystem, never()).addCustomEntity(any(), any(), any(), any());
     }
 
     @Test
@@ -286,7 +314,7 @@ class ItemLootListenerTest {
         }
 
         verify(lootScreen, never()).addSpecial(any(), anyFloat());
-        verify(playerCargo, never()).addSpecial(any(), anyFloat());
+        verify(battleSystem, never()).addCustomEntity(any(), any(), any(), any());
     }
 
     private static FleetMemberAPI warship(String id, float deploymentPoints) {
@@ -420,7 +448,7 @@ class ItemLootListenerTest {
         assertEquals(1, systemCharts.size());
         assertEquals(8, ItemData.ofStarChart(systemCharts.get(0)).preview().tier());
 
-        when(playerFleet.getContainingLocation()).thenReturn(mock(LocationAPI.class));
+        when(playerFleet.getContainingLocation()).thenReturn(battleSystem);
         BattleAPI weakBattle = mock(BattleAPI.class);
         chartListener.holdLoot(PlayerEngagement.of(engagement(weakBattle, List.of(warship("b", 100f)), List.of()), 1f));
         CargoAPI weakLoot = mock(CargoAPI.class);
@@ -430,7 +458,7 @@ class ItemLootListenerTest {
         BattleAPI strongBattle = mock(BattleAPI.class);
         chartListener.holdLoot(PlayerEngagement.of(engagement(strongBattle, List.of(warship("c", 200f), warship("d", 200f)), List.of()), 1f));
         chartListener.reportBattleFinished(null, strongBattle);
-        List<SpecialItemData> strongCharts = starCharts(playerCargo);
+        List<SpecialItemData> strongCharts = starCharts(battleCargo);
         assertEquals(1, strongCharts.size());
         assertEquals(1, ItemData.ofStarChart(strongCharts.get(0)).preview().tier(), "ships without NPC trees count as level 0");
     }

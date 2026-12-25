@@ -1,6 +1,5 @@
 package exiledsector.charts.objective;
 
-import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.BattleAPI;
 import com.fs.starfarer.api.campaign.CampaignEventListener.FleetDespawnReason;
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
@@ -9,6 +8,7 @@ import com.fs.starfarer.api.campaign.StarSystemAPI;
 import com.fs.starfarer.api.campaign.comm.IntelInfoPlugin;
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
+import exiledsector.CurrentDialog;
 import exiledsector.ExiledSector;
 import exiledsector.FleetMembers;
 import exiledsector.Seeds;
@@ -25,13 +25,11 @@ import exiledsector.charts.loot.ChartDrops;
 import exiledsector.charts.loot.ChartFleetLedger;
 import exiledsector.charts.loot.ChartLootContext;
 import exiledsector.charts.officer.OfficerDefeat;
-import exiledsector.effects.PlayerEngagement;
 import exiledsector.items.ItemData;
-import exiledsector.loot.BattleEngagement;
 import exiledsector.loot.DropOrigin;
 import exiledsector.loot.Loot;
 import exiledsector.loot.LootDelivery;
-import exiledsector.loot.LootTaken;
+import exiledsector.loot.LootPods;
 import org.apache.log4j.Logger;
 
 import java.util.List;
@@ -64,7 +62,7 @@ public final class ChartObjectives {
         }
         if (SkirmishObjective.tracks(run)) {
             boolean inPlayerBattle = param instanceof BattleAPI battle && battle.isPlayerInvolved();
-            return deliverOutsideBattle(sector, afterSkirmishFall(sector, run, SkirmishObjective.fleetGone(sector, run, fleet, inPlayerBattle), fleet));
+            return dropOutsideBattle(afterSkirmishFall(sector, run, SkirmishObjective.fleetGone(sector, run, fleet, inPlayerBattle), fleet), fleet);
         }
         if (!isBossFleet(run, fleet)) {
             return false;
@@ -75,7 +73,7 @@ public final class ChartObjectives {
 
     public static boolean reconcile(SectorAPI sector) {
         ChartRun run = trackedRun();
-        if (run == null) {
+        if (run == null || CurrentDialog.isOpen(sector)) {
             return false;
         }
         StarSystemAPI system = run.system(sector);
@@ -83,7 +81,7 @@ public final class ChartObjectives {
             return false;
         }
         if (SkirmishObjective.tracks(run)) {
-            return deliverOutsideBattle(sector, afterSkirmishFall(sector, run, SkirmishObjective.reconcile(sector, run, system), null));
+            return dropOutsideBattle(afterSkirmishFall(sector, run, SkirmishObjective.reconcile(sector, run, system), null), null);
         }
         boolean bossStanding = false;
         CampaignFleetAPI bossFleet = null;
@@ -168,46 +166,30 @@ public final class ChartObjectives {
         return guaranteedBossCharts(run, BOSS_CHARTS_SEED_PREFIX + run.runId() + TWIN_BOSS_CHARTS_SEED_SUFFIX);
     }
 
-    public static void afterPlayerEngagement(PlayerEngagement engagement) {
-        if (engagement.playerWon() || engagement.result() == null) {
-            return;
-        }
-        try {
-            flagshipsLostInLostEngagement(Global.getSector(), engagement.result().getBattle(), engagement.enemyLosses());
-        } catch (RuntimeException | LinkageError e) {
-            LOG.error(ExiledSector.LOG_PREFIX + "Checking whether a Faction Skirmish flagship fell in a lost engagement failed", e);
-        }
-    }
-
-    static boolean flagshipsLostInLostEngagement(SectorAPI sector, BattleAPI battle, List<FleetMemberAPI> enemyLosses) {
+    static boolean skirmishFlagshipsFellInLostBattle(SectorAPI sector, Map<CampaignFleetAPI, List<FleetMemberAPI>> lostBySourceFleet) {
         ChartRun run = trackedRun();
-        if (run == null || battle == null || !SkirmishObjective.tracks(run)) {
+        if (run == null || !SkirmishObjective.tracks(run)) {
             return false;
         }
-        Map<CampaignFleetAPI, List<FleetMemberAPI>> lostBySourceFleet = new BattleEngagement(battle, 1f, 0f, enemyLosses).lostEnemiesBySourceFleet();
         boolean anyFell = false;
         for (Map.Entry<CampaignFleetAPI, List<FleetMemberAPI>> lost : lostBySourceFleet.entrySet()) {
             SkirmishProgress progress = SkirmishObjective.fellInBattle(sector, run, lost.getKey(), lost.getValue());
-            anyFell |= deliverOutsideBattle(sector, afterSkirmishFall(sector, run, progress, lost.getKey()));
+            anyFell |= dropOutsideBattle(afterSkirmishFall(sector, run, progress, lost.getKey()), lost.getKey());
         }
         return anyFell;
     }
 
     private static void completedOutsideBattle(SectorAPI sector, ChartRun run, CampaignFleetAPI fallenFleet) {
-        deliverToPlayerCargo(sector, completed(sector, run, fallenFleet));
+        dropAsPods(completed(sector, run, fallenFleet), fallenFleet);
     }
 
-    private static boolean deliverOutsideBattle(SectorAPI sector, SkirmishProgress progress) {
-        deliverToPlayerCargo(sector, progress.loot());
+    private static boolean dropOutsideBattle(SkirmishProgress progress, CampaignFleetAPI fallenFleet) {
+        dropAsPods(progress.loot(), fallenFleet);
         return progress.flagshipFell();
     }
 
-    private static void deliverToPlayerCargo(SectorAPI sector, Loot loot) {
-        CampaignFleetAPI playerFleet = sector.getPlayerFleet();
-        if (!loot.isEmpty() && playerFleet != null && playerFleet.getCargo() != null) {
-            LootDelivery.deliver(playerFleet.getCargo(), loot, DropOrigin.ANYWHERE);
-            LootTaken.report();
-        }
+    private static void dropAsPods(Loot loot, CampaignFleetAPI fallenFleet) {
+        LootDelivery.toPods(LootPods.Spot.of(fallenFleet), loot, DropOrigin.ANYWHERE);
     }
 
     private static SkirmishProgress afterSkirmishFall(SectorAPI sector, ChartRun run, SkirmishProgress progress, CampaignFleetAPI fallenFleet) {

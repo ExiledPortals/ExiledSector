@@ -1,6 +1,18 @@
 package exiledsector.charts.objective;
 
+import com.fs.starfarer.api.FactoryAPI;
+import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.CampaignEventListener.FleetDespawnReason;
+import com.fs.starfarer.api.campaign.CargoAPI;
+import com.fs.starfarer.api.campaign.CustomCampaignEntityAPI;
+import com.fs.starfarer.api.campaign.InteractionDialogAPI;
+import com.fs.starfarer.api.campaign.LocationAPI;
+import com.fs.starfarer.api.campaign.SpecialItemData;
+import com.fs.starfarer.api.impl.campaign.ids.Entities;
+import exiledsector.loot.BattleEngagement;
+import exiledsector.loot.BattleLoot;
+import org.lwjgl.util.vector.Vector2f;
+import org.mockito.ArgumentCaptor;
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.campaign.FleetDataAPI;
 import com.fs.starfarer.api.campaign.SectorAPI;
@@ -31,12 +43,15 @@ import org.mockito.Mockito;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Random;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyFloat;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -260,6 +275,144 @@ class ChartObjectivesTest {
         assertEquals(1, chartsIn(twinLoot));
         assertEquals(8, twinLoot.items().get(0).preview().tier());
         assertTrue(ChartObjectives.bossFellInBattle(sector, twin, List.of(twinFlagship)).isEmpty());
+    }
+
+    private CargoAPI podCargo() {
+        CargoAPI podCargo = mock(CargoAPI.class);
+        FactoryAPI factory = mock(FactoryAPI.class);
+        when(factory.createCargo(true)).thenReturn(podCargo);
+        game.global().when(Global::getFactory).thenReturn(factory);
+        return podCargo;
+    }
+
+    private CustomCampaignEntityAPI podsLandIn(LocationAPI location) {
+        CustomCampaignEntityAPI pods = tags.tagged(mock(CustomCampaignEntityAPI.class));
+        when(pods.getLocation()).thenReturn(new Vector2f());
+        when(pods.getVelocity()).thenReturn(new Vector2f());
+        when(pods.getCargo()).thenReturn(mock(CargoAPI.class));
+        when(pods.getContainingLocation()).thenReturn(location);
+        when(location.addCustomEntity(any(), any(), eq(Entities.CARGO_PODS), any())).thenReturn(pods);
+        return pods;
+    }
+
+    private void useGuaranteedBossChart() throws Exception {
+        StarChartFixtures.registerShipped();
+        TestChartDrops.use(game.settings(), new JSONArray().put(new JSONObject().put("source", "chart_boss").put("guaranteed", "1")
+                .put("same_tier", "0").put("plus_1", "1")));
+    }
+
+    private static BattleLoot wonBattle() {
+        BattleLoot battle = new BattleLoot(new Random(1L), new Random(2L));
+        battle.setPlayerWon(true);
+        return battle;
+    }
+
+    private static BattleEngagement engagementLosing(CampaignFleetAPI sourceFleet, List<FleetMemberAPI> lost) {
+        return new BattleEngagement(member -> sourceFleet, 1f, 0f, lost);
+    }
+
+    private static int chartsAddedTo(CargoAPI cargo) {
+        ArgumentCaptor<SpecialItemData> specials = ArgumentCaptor.forClass(SpecialItemData.class);
+        verify(cargo, Mockito.atLeast(0)).addSpecial(specials.capture(), anyFloat());
+        return (int) specials.getAllValues().stream().filter(special -> ItemData.STAR_CHART_ITEM_ID.equals(special.getId())).count();
+    }
+
+    @Test
+    void aBossFallingInAWonEngagementCountsOnlyOnceItsRewardsReachTheLootScreen() throws Exception {
+        useGuaranteedBossChart();
+        ChartRun run = openBossRun("flagship");
+        CampaignFleetAPI boss = bossFleet("flagship", "escort");
+        BattleLoot battle = wonBattle();
+
+        BossDefeatLootSource.INSTANCE.recordEngagement(battle, engagementLosing(boss, boss.getFleetData().getMembersListCopy()));
+        assertFalse(run.isObjectiveComplete());
+
+        CargoAPI lootScreen = mock(CargoAPI.class);
+        BossDefeatLootSource.INSTANCE.addEncounterLoot(battle, lootScreen);
+        BossDefeatLootSource.INSTANCE.addEncounterLoot(battle, lootScreen);
+
+        assertTrue(run.isObjectiveComplete());
+        assertEquals(1, chartsAddedTo(lootScreen));
+        verify(game.cargo(), never()).addSpecial(Mockito.any(), anyFloat());
+    }
+
+    @Test
+    void aBossThatFellBeforeTheBattleWasLostIsLeftOpenUntilTheDialogClosesThenDropsItsRewardsAsPodsBesideItsFleet() throws Exception {
+        useGuaranteedBossChart();
+        ChartRun run = openBossRun("flagship");
+        CampaignFleetAPI boss = bossFleet("flagship", "escort");
+        BattleLoot battle = wonBattle();
+        BossDefeatLootSource.INSTANCE.recordEngagement(battle, engagementLosing(boss, List.of(boss.getFleetData().getMembersListCopy().get(0))));
+        battle.setPlayerWon(false);
+        BossDefeatLootSource.INSTANCE.engagementLost(battle, engagementLosing(boss, List.of()));
+        assertFalse(run.isObjectiveComplete());
+
+        CampaignFleetAPI survivingEscort = bossFleet("escort");
+        when(survivingEscort.getContainingLocation()).thenReturn(system);
+        when(survivingEscort.getLocation()).thenReturn(new Vector2f(500f, -100f));
+        systemFleets.add(survivingEscort);
+        when(system.getId()).thenReturn(ChartIds.systemId(RUN_ID));
+        CargoAPI podCargo = podCargo();
+        CustomCampaignEntityAPI pods = podsLandIn(system);
+        when(game.campaignUI().getCurrentInteractionDialog()).thenReturn(mock(InteractionDialogAPI.class));
+        assertFalse(ChartObjectives.reconcile(sector));
+        assertFalse(run.isObjectiveComplete());
+
+        when(game.campaignUI().getCurrentInteractionDialog()).thenReturn(null);
+        assertTrue(ChartObjectives.reconcile(sector));
+
+        assertTrue(run.isObjectiveComplete());
+        assertEquals(1, chartsAddedTo(podCargo));
+        verify(pods.getCargo()).addAll(podCargo);
+        assertEquals(new Vector2f(500f, -100f), pods.getLocation());
+        assertTrue(ChartIds.belongsToRun(pods, RUN_ID));
+        verify(game.cargo(), never()).addSpecial(Mockito.any(), anyFloat());
+    }
+
+    @Test
+    void aBossDestroyedWithNoLootScreenDropsItsRewardsAsPodsWhereItFellInsteadOfIntoTheCargo() throws Exception {
+        useGuaranteedBossChart();
+        ChartRun run = openBossRun("flagship");
+        CampaignFleetAPI boss = bossFleet("flagship");
+        when(boss.getContainingLocation()).thenReturn(system);
+        when(boss.getLocation()).thenReturn(new Vector2f(-20f, 80f));
+        CargoAPI podCargo = podCargo();
+        CustomCampaignEntityAPI pods = podsLandIn(system);
+
+        assertTrue(ChartObjectives.fleetGone(sector, boss, FleetDespawnReason.DESTROYED_BY_BATTLE, null));
+
+        assertTrue(run.isObjectiveComplete());
+        assertEquals(1, chartsAddedTo(podCargo));
+        assertEquals(new Vector2f(-20f, 80f), pods.getLocation());
+        verify(game.cargo(), never()).addSpecial(Mockito.any(), anyFloat());
+    }
+
+    @Test
+    void aTwinnedBossThatFellInALostBattleKeepsItsChartsUnclaimed() throws Exception {
+        useGuaranteedBossChart();
+        openBossRun("flagship");
+        CampaignFleetAPI twin = fleet("twin", true);
+        MemoryAPI twinMemory = FakeChartContentEngine.memory();
+        when(twin.getMemoryWithoutUpdate()).thenReturn(twinMemory);
+        twinMemory.set(ChartIds.fleetRunKey(RUN_ID), true);
+        ChartFleetMarks.markTwinBoss(twin, "twinFlagship");
+        FleetMemberAPI twinFlagship = mock(FleetMemberAPI.class);
+        when(twinFlagship.getId()).thenReturn("twinFlagship");
+        BattleLoot lostBattle = wonBattle();
+
+        BossDefeatLootSource.INSTANCE.recordEngagement(lostBattle, engagementLosing(twin, List.of(twinFlagship)));
+        lostBattle.setPlayerWon(false);
+        BossDefeatLootSource.INSTANCE.engagementLost(lostBattle, engagementLosing(twin, List.of()));
+
+        assertFalse(twinMemory.getBoolean(ChartIds.TWIN_BOSS_CHARTS_GIVEN_MEMORY_KEY));
+
+        BattleLoot wonBattle = wonBattle();
+        BossDefeatLootSource.INSTANCE.recordEngagement(wonBattle, engagementLosing(twin, List.of(twinFlagship)));
+        CargoAPI lootScreen = mock(CargoAPI.class);
+        BossDefeatLootSource.INSTANCE.addEncounterLoot(wonBattle, lootScreen);
+
+        assertEquals(1, chartsAddedTo(lootScreen));
+        assertTrue(twinMemory.getBoolean(ChartIds.TWIN_BOSS_CHARTS_GIVEN_MEMORY_KEY));
     }
 
     private static int chartsIn(Loot loot) {

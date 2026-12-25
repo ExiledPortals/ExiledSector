@@ -20,10 +20,13 @@ public interface LootSource {
     default void recordEngagement(BattleLoot battle, BattleEngagement engagement) {
     }
 
+    default void engagementLost(BattleLoot battle, BattleEngagement engagement) {
+    }
+
     default void addEncounterLoot(BattleLoot battle, CargoAPI loot) {
     }
 
-    default void deliverBattleLoot(BattleLoot battle, CargoAPI playerCargo) {
+    default void lootPodsDropped(SectorEntityToken pods) {
     }
 
     default FleetLootRules fleetLootRules(CampaignFleetAPI fleet) {

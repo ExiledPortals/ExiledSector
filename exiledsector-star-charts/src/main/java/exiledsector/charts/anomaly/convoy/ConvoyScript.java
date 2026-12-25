@@ -28,6 +28,7 @@ import exiledsector.charts.generation.ChartGenContext;
 import exiledsector.charts.loot.ChartFleetLedger;
 import exiledsector.charts.run.ChartRun;
 import exiledsector.charts.run.ChartRunEffects;
+import exiledsector.loot.LootPods;
 import org.lwjgl.util.vector.Vector2f;
 
 import java.util.ArrayList;
@@ -275,7 +276,7 @@ public final class ConvoyScript extends AnomalyRunScript implements FleetEventLi
         }
         Random dropRandom = new Random(convoy.nextDropSeed());
         float feedstockScale = playerInBreach(sector) ? FeedstockBonus.breachShare(context) : 1f;
-        ConvoyCargo.dropPods(system(), runId(), ConvoyCargo.lostCargo(sector, run, convoy, lostShare * ConvoyRules.POD_SHARE, feedstockScale, dropRandom), at);
+        LootPods.drop(system(), at, ConvoyCargo.lostCargo(sector, run, convoy, lostShare * ConvoyRules.POD_SHARE, feedstockScale, dropRandom));
     }
 
     boolean playerInBreach(SectorAPI sector) {

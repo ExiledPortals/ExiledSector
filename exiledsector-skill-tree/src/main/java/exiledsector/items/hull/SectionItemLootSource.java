@@ -39,11 +39,6 @@ public final class SectionItemLootSource implements LootSource {
         LootDelivery.toLootScreen(loot, battleItemDrops(battle), DropOrigin.BATTLE);
     }
 
-    @Override
-    public void deliverBattleLoot(BattleLoot battle, CargoAPI playerCargo) {
-        LootDelivery.deliver(playerCargo, battleItemDrops(battle), DropOrigin.BATTLE, LootDelivery.ITEMS_BY_RARITY);
-    }
-
     private Loot battleItemDrops(BattleLoot battle) {
         SectorAPI sector = Global.getSector();
         if (!battle.playerWon() || sector == null) {

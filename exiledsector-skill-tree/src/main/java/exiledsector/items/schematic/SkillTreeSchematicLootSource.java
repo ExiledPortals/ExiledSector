@@ -33,11 +33,6 @@ public final class SkillTreeSchematicLootSource implements LootSource {
     }
 
     @Override
-    public void deliverBattleLoot(BattleLoot battle, CargoAPI playerCargo) {
-        LootDelivery.deliver(playerCargo, new Loot(List.of(), battleDrops(battle), Map.of()), DropOrigin.ANYWHERE);
-    }
-
-    @Override
     public void addSiteFinds(SiteFind find) {
         for (SkillTreeSchematicDrops drop : SkillTreeSchematicDrops.values()) {
             if (SkillTreeSchematicDrops.rollSiteFind(find.dropSite(), find.random(), find.chances())) {

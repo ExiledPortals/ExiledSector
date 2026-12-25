@@ -2,11 +2,9 @@ package exiledsector.loot;
 
 import com.fs.starfarer.api.campaign.CargoAPI;
 import exiledsector.data.RandomRounding;
-import exiledsector.i18n.Translation;
 import exiledsector.items.crafting.ItemDisassembly;
 import exiledsector.items.crafting.material.MaterialItems;
 import exiledsector.items.drop.CraftingDrops;
-import exiledsector.ui.cargo.MaterialDropAnnouncer;
 
 import java.util.List;
 import java.util.Map;
@@ -28,24 +26,6 @@ public final class CraftingLootSource implements LootSource {
         }
         rollCraftingItems(losses, OutsideChartShare.current(), battle.random())
                 .forEach((itemId, quantity) -> MaterialItems.add(loot, itemId, quantity));
-    }
-
-    @Override
-    public void deliverBattleLoot(BattleLoot battle, CargoAPI playerCargo) {
-        List<FleetLoss> losses = battle.losses().engagementLossesAtRecordTime();
-        Map<String, Integer> craftingItems = rollCraftingItems(losses, OutsideChartShare.current(), battle.random());
-        craftingItems.forEach((itemId, quantity) -> MaterialItems.add(playerCargo, itemId, quantity));
-        MaterialDropAnnouncer.announce(craftingItems);
-        int wholeFeedstock = RandomRounding.round(feedstock(losses), battle.random());
-        if (wholeFeedstock > 0) {
-            MaterialItems.add(playerCargo, ItemDisassembly.FEEDSTOCK_ITEM_ID, wholeFeedstock);
-            announceFeedstock(wholeFeedstock);
-        }
-    }
-
-    private static void announceFeedstock(int wholeFeedstock) {
-        String feedstockName = MaterialItems.displayName(ItemDisassembly.FEEDSTOCK_ITEM_ID);
-        LootDelivery.announceSalvaged(() -> Translation.msg("socketable.techMining.material").arg("count", wholeFeedstock).arg("name", feedstockName).text());
     }
 
     static float feedstock(List<FleetLoss> engagementLosses) {

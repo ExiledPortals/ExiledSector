@@ -35,11 +35,6 @@ public final class UnlockedItemLootSource implements LootSource {
         LootDelivery.toLootScreen(loot, battleDrops(battle), DropOrigin.BATTLE);
     }
 
-    @Override
-    public void deliverBattleLoot(BattleLoot battle, CargoAPI playerCargo) {
-        LootDelivery.deliver(playerCargo, battleDrops(battle), DropOrigin.BATTLE, LootDelivery.ITEMS_BY_RARITY);
-    }
-
     public static Loot battleDrops(BattleLoot battle) {
         SectorAPI sector = Global.getSector();
         if (!battle.playerWon() || sector == null || !UnlockedItemsSettings.dropsOpen(sector)) {

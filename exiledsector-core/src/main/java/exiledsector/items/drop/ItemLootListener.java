@@ -1,5 +1,6 @@
 package exiledsector.items.drop;
 
+import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.BaseCampaignEventListener;
 import com.fs.starfarer.api.campaign.BattleAPI;
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
@@ -16,6 +17,7 @@ import exiledsector.effects.PlayerEngagement;
 import exiledsector.loot.BattleEngagement;
 import exiledsector.loot.BattleLoot;
 import exiledsector.loot.EncounterSalvage;
+import exiledsector.loot.LootPods;
 import exiledsector.fleet.FleetDifficulties;
 import exiledsector.loot.LootSources;
 import exiledsector.skills.skilleffect.logistics.ForgeSupplies;
@@ -31,6 +33,7 @@ public class ItemLootListener extends BaseCampaignEventListener implements ShipR
     private static final class Pending {
         private final BattleLoot battleLoot;
         private float defeatedDeploymentPoints;
+        private LootPods.Spot fallenAt;
 
         Pending(BattleLoot battleLoot) {
             this.battleLoot = battleLoot;
@@ -64,12 +67,28 @@ public class ItemLootListener extends BaseCampaignEventListener implements ShipR
                 key -> new Pending(new BattleLoot(lootRandom, chartRandom)));
         pendingLoot.battleLoot.setPlayerWon(engagement.playerWon());
         if (!engagement.playerWon()) {
+            BattleEngagement lostEngagement = new BattleEngagement(engagementResult.getBattle(), 1f, 0f, engagement.enemyLosses());
+            LootSources.all().forEach(source -> source.engagementLost(pendingLoot.battleLoot, lostEngagement));
             return;
         }
         float difficultyMultiplier = FleetDifficulties.difficultyMultiplier(engagement.difficulty());
         float defeatedDp = engagement.enemyDeploymentPointsDefeated();
         pendingLoot.defeatedDeploymentPoints += defeatedDp;
-        record(pendingLoot, new BattleEngagement(engagementResult.getBattle(), difficultyMultiplier, defeatedDp, engagement.enemyLosses()));
+        BattleEngagement wonEngagement = new BattleEngagement(engagementResult.getBattle(), difficultyMultiplier, defeatedDp, engagement.enemyLosses());
+        if (pendingLoot.fallenAt == null) {
+            pendingLoot.fallenAt = whereEnemiesFell(wonEngagement);
+        }
+        record(pendingLoot, wonEngagement);
+    }
+
+    private static LootPods.Spot whereEnemiesFell(BattleEngagement engagement) {
+        for (CampaignFleetAPI sourceFleet : engagement.lostEnemiesBySourceFleet().keySet()) {
+            LootPods.Spot spot = LootPods.Spot.of(sourceFleet);
+            if (spot != null) {
+                return spot;
+            }
+        }
+        return null;
     }
 
     private static void record(Pending pendingLoot, BattleEngagement battleEngagement) {
@@ -120,8 +139,11 @@ public class ItemLootListener extends BaseCampaignEventListener implements ShipR
         if (pendingLoot == null || !pendingLoot.battleLoot.playerWon() || playerFleet == null) {
             return;
         }
-        LootSources.all().forEach(source -> source.deliverBattleLoot(pendingLoot.battleLoot, playerFleet.getCargo()));
-        ForgeSupplies.addExtra(playerFleet, playerFleet.getCargo(), pendingLoot.defeatedDeploymentPoints, lootRandom);
+        pendingLoot.battleLoot.setEncounterSalvage(EncounterSalvage.NO_WRECKS);
+        CargoAPI podCargo = Global.getFactory().createCargo(true);
+        addEncounterLoot(pendingLoot, podCargo);
+        ForgeSupplies.addExtra(playerFleet, podCargo, pendingLoot.defeatedDeploymentPoints, lootRandom);
+        LootPods.drop(pendingLoot.fallenAt, podCargo);
     }
 
     @Override

@@ -5,17 +5,11 @@ import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.campaign.CargoAPI;
 import com.fs.starfarer.api.campaign.CargoStackAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
-import com.fs.starfarer.api.campaign.CustomCampaignEntityAPI;
-import com.fs.starfarer.api.campaign.LocationAPI;
 import com.fs.starfarer.api.campaign.SectorAPI;
-import com.fs.starfarer.api.campaign.SectorEntityToken;
-import com.fs.starfarer.api.impl.campaign.CargoPodsEntityPlugin;
-import com.fs.starfarer.api.util.Misc;
 import exiledsector.data.RandomRounding;
 import exiledsector.i18n.I18n;
 import exiledsector.i18n.StyledText;
 import exiledsector.i18n.Translation;
-import exiledsector.charts.content.ChartAnomalyFleets;
 import exiledsector.charts.generation.ChartTiers;
 import exiledsector.charts.loot.ChartCargoLoot;
 import exiledsector.charts.loot.ChartDropRules;
@@ -26,7 +20,6 @@ import exiledsector.items.drop.ItemLootListener;
 import exiledsector.items.crafting.material.InfusedFeedstock;
 import exiledsector.items.drop.SalvageSiteDrops;
 import exiledsector.loot.DropType;
-import org.lwjgl.util.vector.Vector2f;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -137,18 +130,5 @@ final class ConvoyCargo {
             }
         }
         cargo.removeEmptyStacks();
-    }
-
-    static SectorEntityToken dropPods(LocationAPI location, String runId, CargoAPI cargo, Vector2f at) {
-        if (cargo == null || cargo.isEmpty()) {
-            return null;
-        }
-        CustomCampaignEntityAPI pods = Misc.addCargoPods(location, at);
-        pods.getCargo().addAll(cargo);
-        if (pods.getCustomPlugin() instanceof CargoPodsEntityPlugin plugin) {
-            plugin.setNeverExpire(true);
-        }
-        ChartAnomalyFleets.tag(pods, runId);
-        return pods;
     }
 }
