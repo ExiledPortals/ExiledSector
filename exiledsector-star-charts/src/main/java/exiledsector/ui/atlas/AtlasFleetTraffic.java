@@ -4,7 +4,7 @@ import exiledsector.charts.atlas.AtlasCell;
 import exiledsector.charts.atlas.AtlasNode;
 import exiledsector.charts.atlas.AtlasOpening;
 import exiledsector.ui.decoration.DepthLens;
-import exiledsector.ui.decoration.LaneFleetTraffic;
+import exiledsector.ui.ships.LaneFleetTraffic;
 import exiledsector.ui.node.NodeMetrics;
 import exiledsector.ui.node.NodeRingArt;
 

@@ -4,6 +4,7 @@ import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.combat.ShipHullSpecAPI;
 import exiledsector.ExiledSector;
 import exiledsector.ui.perf.LoadCounters;
+import exiledsector.ui.ships.HullEngines;
 import org.apache.log4j.Logger;
 
 import java.io.IOException;

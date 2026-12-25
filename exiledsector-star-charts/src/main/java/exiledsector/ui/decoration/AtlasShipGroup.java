@@ -6,6 +6,11 @@ import com.fs.starfarer.api.graphics.SpriteAPI;
 import exiledsector.ExiledSector;
 import exiledsector.ui.util.SpriteCache;
 import exiledsector.ui.util.SpriteDraw;
+import exiledsector.ui.ships.DrawnShips;
+import exiledsector.ui.ships.FleetFormation;
+import exiledsector.ui.ships.FleetShipDrift;
+import exiledsector.ui.ships.HullEngines;
+import exiledsector.ui.ships.RoamingShip;
 import org.apache.log4j.Logger;
 
 import java.awt.Color;

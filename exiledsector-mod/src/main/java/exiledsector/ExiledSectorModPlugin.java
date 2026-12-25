@@ -72,7 +72,7 @@ import exiledsector.ui.refit.TooltipWatcher;
 import exiledsector.ui.refit.filter.PickerFilters;
 import exiledsector.ui.ShownScreens;
 import exiledsector.ui.cargo.LootAlertListener;
-import exiledsector.ui.decoration.FleetHulls;
+import exiledsector.ui.ships.FleetHulls;
 import exiledsector.ui.util.TexturePreloader;
 
 import java.util.ArrayList;

@@ -13,7 +13,7 @@ import exiledsector.charts.atlas.TerritoryFactions;
 import exiledsector.charts.atlas.TestAtlasRules;
 import exiledsector.charts.atlas.TestTerritories;
 import exiledsector.ui.TreeViewport;
-import exiledsector.ui.decoration.LaneFleetTraffic;
+import exiledsector.ui.ships.LaneFleetTraffic;
 import exiledsector.ui.node.NodeMetrics;
 import org.junit.jupiter.api.Test;
 

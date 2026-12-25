@@ -1,7 +1,7 @@
 package exiledsector.ui;
 
 import exiledsector.Easing;
-import exiledsector.ui.decoration.ShipPart;
+import exiledsector.ui.ships.ShipPart;
 
 import java.util.ArrayList;
 import java.util.Comparator;

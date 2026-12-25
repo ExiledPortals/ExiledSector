@@ -7,6 +7,8 @@ import exiledsector.skills.decoration.Star;
 import exiledsector.skills.layout.Rotation;
 import exiledsector.skills.tags.SkillTags;
 import exiledsector.testkit.TestMember;
+import exiledsector.ui.ships.FleetFlight;
+import exiledsector.ui.ships.FleetShipDrift;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;

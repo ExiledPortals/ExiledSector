@@ -4,6 +4,7 @@ import exiledsector.skills.SkillNode;
 import exiledsector.skills.decoration.Star;
 import exiledsector.skills.layout.SkillNodeDecoration;
 import exiledsector.skills.tags.SkillTags;
+import exiledsector.ui.ships.FleetFlight;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;

@@ -5,38 +5,38 @@ import exiledsector.Easing;
 import java.util.Objects;
 import java.util.Random;
 
-final class RoamVolume {
+public final class RoamVolume {
 
     private final float innerRadius;
     private final float outerRadius;
     private float centerX;
     private float centerY;
 
-    RoamVolume(float centerX, float centerY, float innerRadius, float outerRadius) {
+    public RoamVolume(float centerX, float centerY, float innerRadius, float outerRadius) {
         this.centerX = centerX;
         this.centerY = centerY;
         this.innerRadius = innerRadius;
         this.outerRadius = outerRadius;
     }
 
-    float centerX() {
+    public float centerX() {
         return centerX;
     }
 
-    float centerY() {
+    public float centerY() {
         return centerY;
     }
 
-    float outerRadius() {
+    public float outerRadius() {
         return outerRadius;
     }
 
-    void moveTo(float newCenterX, float newCenterY) {
+    public void moveTo(float newCenterX, float newCenterY) {
         centerX = newCenterX;
         centerY = newCenterY;
     }
 
-    void randomPoint(Random random, float[] pointOut) {
+    public void randomPoint(Random random, float[] pointOut) {
         float radiusSquared = innerRadius * innerRadius + random.nextFloat() * (outerRadius * outerRadius - innerRadius * innerRadius);
         float radius = (float) Math.sqrt(radiusSquared);
         double angle = random.nextDouble() * Math.PI * 2;
@@ -44,7 +44,7 @@ final class RoamVolume {
         pointOut[1] = centerY + radius * (float) Math.sin(angle);
     }
 
-    boolean segmentClearsStar(float fromX, float fromY, float toX, float toY) {
+    public boolean segmentClearsStar(float fromX, float fromY, float toX, float toY) {
         float segmentX = toX - fromX;
         float segmentY = toY - fromY;
         float lengthSquared = segmentX * segmentX + segmentY * segmentY;

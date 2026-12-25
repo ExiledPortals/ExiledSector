@@ -7,7 +7,7 @@ import exiledsector.skills.HullSizeTable;
 import exiledsector.ui.util.SpriteCache;
 import exiledsector.compat.RandomAssortmentCompat;
 import exiledsector.ui.TreeViewport;
-import exiledsector.ui.decoration.HullEngines;
+import exiledsector.ui.ships.HullEngines;
 import exiledsector.ui.util.HoloShapes;
 import exiledsector.ui.util.TexturedQuadBatch;
 import exiledsector.ui.util.WobblyOrbit;

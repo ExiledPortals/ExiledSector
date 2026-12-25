@@ -6,6 +6,8 @@ import exiledsector.ui.util.SpriteCache;
 import exiledsector.ui.util.GlScope;
 import exiledsector.ui.util.HoloShapes;
 import exiledsector.ui.util.SpriteDraw;
+import exiledsector.ui.ships.DrawnShips;
+import exiledsector.ui.ships.RoamingShip;
 
 import java.awt.Color;
 import java.util.ArrayList;

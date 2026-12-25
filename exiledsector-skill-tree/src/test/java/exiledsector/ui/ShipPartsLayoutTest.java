@@ -1,6 +1,6 @@
 package exiledsector.ui;
 
-import exiledsector.ui.decoration.ShipPart;
+import exiledsector.ui.ships.ShipPart;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;

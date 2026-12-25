@@ -1,7 +1,7 @@
 package exiledsector.ui.exoship;
 
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
-import exiledsector.ui.decoration.HullEngines;
+import exiledsector.ui.ships.HullEngines;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;

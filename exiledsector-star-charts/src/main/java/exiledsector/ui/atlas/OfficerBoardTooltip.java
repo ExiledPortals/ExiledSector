@@ -21,7 +21,7 @@ import exiledsector.ui.SkillTreePanelStyle;
 import exiledsector.ui.tooltip.TooltipText;
 import exiledsector.ui.cargo.IconCrossFade;
 import exiledsector.ui.cargo.IconFxClock;
-import exiledsector.ui.decoration.RefitShipPortrait;
+import exiledsector.ui.ships.RefitShipPortrait;
 import exiledsector.ui.util.GLDraw;
 import exiledsector.ui.util.SpriteDraw;
 import exiledsector.ui.util.TextLabel;

@@ -6,7 +6,7 @@ import com.fs.starfarer.api.graphics.SpriteAPI;
 import exiledsector.Easing;
 import exiledsector.ui.util.SpriteCache;
 import exiledsector.ui.TreeViewport;
-import exiledsector.ui.decoration.HullEngines;
+import exiledsector.ui.ships.HullEngines;
 import exiledsector.ui.util.ColorUtil;
 import exiledsector.ui.util.SpriteDraw;
 

@@ -7,6 +7,13 @@ import exiledsector.PlayerFleet;
 import exiledsector.ui.util.SpriteCache;
 import exiledsector.skills.SkillTree;
 import exiledsector.ui.TreeViewport;
+import exiledsector.ui.ships.DrawnShips;
+import exiledsector.ui.ships.FleetFlight;
+import exiledsector.ui.ships.FleetFormation;
+import exiledsector.ui.ships.FleetHullVisuals;
+import exiledsector.ui.ships.FleetShipDrift;
+import exiledsector.ui.ships.RoamingShip;
+import exiledsector.ui.ships.VanillaShipView;
 
 import java.util.ArrayList;
 import java.util.List;

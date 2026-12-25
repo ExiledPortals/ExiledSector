@@ -8,7 +8,7 @@ import com.fs.starfarer.api.combat.ShipHullSpecAPI.ShipTypeHints;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import exiledsector.ExiledSector;
 import exiledsector.data.WeightedPick;
-import exiledsector.ui.decoration.FleetHulls;
+import exiledsector.ui.ships.FleetHulls;
 import org.apache.log4j.Logger;
 
 import java.util.ArrayList;

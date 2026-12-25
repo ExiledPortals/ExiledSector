@@ -5,6 +5,7 @@ import com.fs.starfarer.api.graphics.SpriteAPI;
 import exiledsector.Seeds;
 import exiledsector.ui.util.SpriteCache;
 import exiledsector.ui.util.TexturedQuadBatch;
+import exiledsector.ui.ships.FleetShipDrift;
 
 import java.awt.Color;
 import java.util.ArrayList;
