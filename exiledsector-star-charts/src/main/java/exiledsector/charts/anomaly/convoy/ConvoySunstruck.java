@@ -7,7 +7,7 @@ import com.fs.starfarer.api.campaign.SectorEntityToken;
 import com.fs.starfarer.api.campaign.StarSystemAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.fleet.RepairTrackerAPI;
-import exiledsector.charts.anomaly.StellarFlares;
+import exiledsector.charts.anomaly.stellarflares.StellarFlares;
 import exiledsector.charts.effect.ChartModifier;
 import exiledsector.charts.run.ChartRun;
 import exiledsector.charts.run.ChartRunEffects;

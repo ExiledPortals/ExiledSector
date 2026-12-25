@@ -1,14 +1,16 @@
-package exiledsector.charts.anomaly;
+package exiledsector.charts.anomaly.magneticstorm;
 
 import com.fs.starfarer.api.campaign.PlanetAPI;
 import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.campaign.SectorEntityToken;
 import com.fs.starfarer.api.impl.campaign.ids.Terrain;
 import com.fs.starfarer.api.impl.campaign.terrain.MagneticFieldTerrainPlugin.MagneticFieldParams;
-import exiledsector.charts.anomaly.magneticstorm.Auroras;
-import exiledsector.charts.anomaly.magneticstorm.IonFront;
-import exiledsector.charts.anomaly.magneticstorm.MagneticStormTuning;
 import exiledsector.charts.generation.ChartGenContext;
+import exiledsector.charts.anomaly.AnomalyLayoutSite;
+import exiledsector.charts.anomaly.AnomalyRun;
+import exiledsector.charts.anomaly.LayoutShaper;
+import exiledsector.charts.anomaly.LootShaper;
+import exiledsector.charts.anomaly.RunParticipant;
 
 import java.awt.Color;
 import java.util.ArrayList;

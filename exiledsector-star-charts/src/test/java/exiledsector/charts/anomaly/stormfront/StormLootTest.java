@@ -1,7 +1,7 @@
 package exiledsector.charts.anomaly.stormfront;
 
 import exiledsector.charts.anomaly.LiveAnomalyRuns;
-import exiledsector.charts.anomaly.StellarFlares;
+import exiledsector.charts.anomaly.stellarflares.StellarFlares;
 import exiledsector.charts.effect.ChartModifier;
 import exiledsector.charts.generation.ChartGenContext.AppliedEffect;
 import exiledsector.charts.loot.BiomeModifiers;

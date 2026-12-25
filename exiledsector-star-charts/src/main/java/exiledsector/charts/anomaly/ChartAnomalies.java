@@ -40,6 +40,8 @@ import exiledsector.charts.table.BuiltInTable;
 import exiledsector.charts.table.ChartEffectColumn;
 import exiledsector.data.CsvRows;
 import exiledsector.data.CsvTable;
+import exiledsector.charts.anomaly.magneticstorm.MagneticStorm;
+import exiledsector.charts.anomaly.stellarflares.StellarFlares;
 import org.apache.log4j.Logger;
 import org.json.JSONArray;
 import org.json.JSONException;

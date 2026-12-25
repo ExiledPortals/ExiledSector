@@ -8,7 +8,7 @@ import com.fs.starfarer.api.combat.StatBonus;
 import com.fs.starfarer.api.fleet.MutableFleetStatsAPI;
 import exiledsector.charts.ChartIds;
 import exiledsector.charts.ChartTables;
-import exiledsector.charts.anomaly.MagneticStorm;
+import exiledsector.charts.anomaly.magneticstorm.MagneticStorm;
 import exiledsector.charts.content.ChartContent;
 import exiledsector.charts.effect.ChartPlayerModifiers;
 import exiledsector.charts.effect.ChartFleetStat;

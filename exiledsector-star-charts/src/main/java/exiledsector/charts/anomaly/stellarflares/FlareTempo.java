@@ -7,7 +7,6 @@ import com.fs.starfarer.api.impl.campaign.terrain.FlareManager;
 import com.fs.starfarer.api.impl.campaign.terrain.StarCoronaTerrainPlugin;
 import com.fs.starfarer.api.util.Misc;
 import exiledsector.charts.anomaly.AnomalyRunScript;
-import exiledsector.charts.anomaly.StellarFlares;
 import exiledsector.charts.run.ChartRun;
 
 import java.util.ArrayList;

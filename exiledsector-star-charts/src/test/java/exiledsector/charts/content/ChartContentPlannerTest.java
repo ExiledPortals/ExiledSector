@@ -2,7 +2,7 @@ package exiledsector.charts.content;
 
 import exiledsector.charts.StarChartSettings;
 import exiledsector.charts.anomaly.ChartAnomalies;
-import exiledsector.charts.anomaly.MagneticStorm;
+import exiledsector.charts.anomaly.magneticstorm.MagneticStorm;
 import exiledsector.charts.effect.ChartModifier;
 import exiledsector.charts.generation.ChartGenContext;
 import exiledsector.charts.ChartTables;

@@ -4,7 +4,7 @@ import exiledsector.charts.atlas.TestAtlasRules;
 import exiledsector.i18n.StyledText;
 import exiledsector.i18n.Translation;
 import exiledsector.charts.anomaly.ChartAnomalies;
-import exiledsector.charts.anomaly.StellarFlares;
+import exiledsector.charts.anomaly.stellarflares.StellarFlares;
 import exiledsector.charts.anomaly.relay.RelayStages;
 import exiledsector.charts.anomaly.relay.RelayNetwork;
 import exiledsector.charts.ChartTables;

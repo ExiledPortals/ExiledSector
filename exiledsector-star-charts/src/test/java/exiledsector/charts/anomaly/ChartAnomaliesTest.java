@@ -11,6 +11,7 @@ import exiledsector.charts.effect.ChartModifier;
 import exiledsector.charts.generation.ChartGenContext;
 import exiledsector.loot.DropType;
 import exiledsector.testkit.TestGame;
+import exiledsector.charts.anomaly.magneticstorm.MagneticStorm;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.junit.jupiter.api.Test;

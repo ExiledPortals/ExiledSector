@@ -1,7 +1,7 @@
 package exiledsector.charts.loot;
 
 import exiledsector.charts.anomaly.LootShaper;
-import exiledsector.charts.anomaly.MagneticStorm;
+import exiledsector.charts.anomaly.magneticstorm.MagneticStorm;
 import exiledsector.charts.effect.ChartModifier;
 import exiledsector.charts.generation.ChartGenContext;
 import exiledsector.charts.generation.ChartGenContext.AppliedEffect;

@@ -3,7 +3,6 @@ package exiledsector.charts.anomaly.magneticstorm;
 import com.fs.starfarer.api.campaign.SectorEntityToken;
 import com.fs.starfarer.api.impl.campaign.terrain.MagneticFieldTerrainPlugin;
 import com.fs.starfarer.api.impl.campaign.terrain.MagneticFieldTerrainPlugin.MagneticFieldParams;
-import exiledsector.charts.anomaly.MagneticStorm;
 import exiledsector.charts.anomaly.stormfront.StormBattles;
 import exiledsector.charts.anomaly.stormfront.StormFrontTerrainPlugin;
 import exiledsector.charts.run.ChartRun;

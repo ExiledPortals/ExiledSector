@@ -26,7 +26,7 @@ import exiledsector.charts.anomaly.AnomalyContentSite;
 import exiledsector.charts.anomaly.AnomalyRun;
 import exiledsector.charts.anomaly.LiveAnomalyRuns;
 import exiledsector.charts.anomaly.StarAnomalies;
-import exiledsector.charts.anomaly.StellarFlares;
+import exiledsector.charts.anomaly.stellarflares.StellarFlares;
 import exiledsector.charts.anomaly.debris.DormantFleets;
 import exiledsector.charts.effect.ChartModifier;
 import exiledsector.charts.generation.ChartGenContext;

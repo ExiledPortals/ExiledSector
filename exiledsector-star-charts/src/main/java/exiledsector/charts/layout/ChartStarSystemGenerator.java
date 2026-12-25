@@ -30,7 +30,7 @@ import exiledsector.charts.anomaly.AnomalyLayoutSite;
 import exiledsector.charts.anomaly.ChartAnomaly;
 import exiledsector.charts.anomaly.LayoutShaper;
 import exiledsector.charts.anomaly.StarRule;
-import exiledsector.charts.anomaly.StellarFlares;
+import exiledsector.charts.anomaly.stellarflares.StellarFlares;
 import exiledsector.charts.table.BuiltInTable;
 import exiledsector.compat.UnknownSkiesCompat;
 import exiledsector.data.WeightedPick;

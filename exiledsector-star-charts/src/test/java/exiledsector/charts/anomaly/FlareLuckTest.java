@@ -5,6 +5,8 @@ import exiledsector.charts.generation.ChartGenContext;
 import exiledsector.charts.generation.ChartGenContext.AppliedEffect;
 import exiledsector.items.modifier.Luck;
 import exiledsector.loot.DropType;
+import exiledsector.charts.anomaly.magneticstorm.MagneticStorm;
+import exiledsector.charts.anomaly.stellarflares.StellarFlares;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;

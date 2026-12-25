@@ -9,6 +9,8 @@ import exiledsector.items.ItemData;
 import exiledsector.items.modifier.Luck;
 import exiledsector.items.modifier.LuckyRolls;
 import exiledsector.items.modifier.RolledModifier;
+import exiledsector.charts.anomaly.magneticstorm.MagneticStorm;
+import exiledsector.charts.anomaly.stellarflares.StellarFlares;
 
 import java.util.Collection;
 import java.util.List;

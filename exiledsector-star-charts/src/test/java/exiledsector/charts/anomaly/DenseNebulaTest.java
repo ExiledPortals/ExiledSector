@@ -6,6 +6,7 @@ import exiledsector.charts.run.ChartRun;
 import exiledsector.charts.run.ChartRuns;
 import exiledsector.testkit.TestGame;
 import exiledsector.ui.atlas.AtlasNodeText;
+import exiledsector.charts.anomaly.stellarflares.StellarFlares;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
 

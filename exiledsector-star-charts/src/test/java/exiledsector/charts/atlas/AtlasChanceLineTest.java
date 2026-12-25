@@ -1,7 +1,7 @@
 package exiledsector.charts.atlas;
 
 import exiledsector.charts.anomaly.DenseNebula;
-import exiledsector.charts.anomaly.MagneticStorm;
+import exiledsector.charts.anomaly.magneticstorm.MagneticStorm;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;

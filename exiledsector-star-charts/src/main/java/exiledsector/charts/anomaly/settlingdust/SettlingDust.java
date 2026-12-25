@@ -4,7 +4,7 @@ import exiledsector.charts.anomaly.AnomalyRun;
 import exiledsector.charts.anomaly.AnomalyState;
 import exiledsector.charts.anomaly.ChartAnomaly;
 import exiledsector.charts.anomaly.DenseNebula;
-import exiledsector.charts.anomaly.MagneticStorm;
+import exiledsector.charts.anomaly.magneticstorm.MagneticStorm;
 import exiledsector.charts.anomaly.RunWideRule;
 import exiledsector.charts.anomaly.stormfront.StormFront;
 import exiledsector.charts.run.ChartRun;

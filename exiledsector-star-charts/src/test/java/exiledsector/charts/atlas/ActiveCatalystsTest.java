@@ -1,7 +1,7 @@
 package exiledsector.charts.atlas;
 
 import exiledsector.charts.ChartTables;
-import exiledsector.charts.anomaly.MagneticStorm;
+import exiledsector.charts.anomaly.magneticstorm.MagneticStorm;
 import exiledsector.charts.anomaly.ChartAnomalies;
 import exiledsector.charts.anomaly.StarAnomalies;
 import exiledsector.charts.anomaly.breach.SpatialBreach;

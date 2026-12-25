@@ -19,7 +19,7 @@ import exiledsector.charts.anomaly.ContentPlacer;
 import exiledsector.charts.anomaly.LootShaper;
 import exiledsector.charts.anomaly.RunParticipant;
 import exiledsector.charts.anomaly.StarAnomalies;
-import exiledsector.charts.anomaly.StellarFlares;
+import exiledsector.charts.anomaly.stellarflares.StellarFlares;
 import exiledsector.charts.anomaly.debris.DormantFleets;
 import exiledsector.charts.generation.ChartGenContext;
 import exiledsector.items.ItemData;

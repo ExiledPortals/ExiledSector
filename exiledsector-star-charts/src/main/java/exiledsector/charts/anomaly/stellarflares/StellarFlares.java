@@ -1,11 +1,10 @@
-package exiledsector.charts.anomaly;
+package exiledsector.charts.anomaly.stellarflares;
 
 import com.fs.starfarer.api.campaign.LocationAPI;
 import com.fs.starfarer.api.campaign.PlanetAPI;
 import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.impl.campaign.terrain.StarCoronaTerrainPlugin;
 import com.fs.starfarer.api.util.Misc;
-import exiledsector.charts.anomaly.stellarflares.FlareTempo;
 import exiledsector.charts.atlas.AtlasCell;
 import exiledsector.charts.atlas.AtlasGenerator;
 import exiledsector.charts.atlas.AtlasOpening;
@@ -16,6 +15,13 @@ import exiledsector.charts.run.ChartRuns;
 import exiledsector.items.ItemData;
 import exiledsector.items.modifier.LuckyRolls;
 import exiledsector.items.modifier.RolledModifier;
+import exiledsector.charts.anomaly.AnomalyContentSite;
+import exiledsector.charts.anomaly.AnomalyLayoutSite;
+import exiledsector.charts.anomaly.AtlasRule;
+import exiledsector.charts.anomaly.ContentPlacer;
+import exiledsector.charts.anomaly.FlareLuck;
+import exiledsector.charts.anomaly.LayoutShaper;
+import exiledsector.charts.anomaly.LootShaper;
 
 import java.util.List;
 import java.util.function.Predicate;
