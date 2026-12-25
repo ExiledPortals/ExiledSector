@@ -41,6 +41,17 @@ class SkirmishFlagshipsTest {
     }
 
     @Test
+    void theWinnerCountsAsBeatenByThePlayerOnlyWhenThePlayerFelledItAfterTheLoser() {
+        assertTrue(new SkirmishFlagships(ATTACKER.fallen(FlagshipFall.BEATEN_BY_PLAYER, 2),
+                DEFENDER.fallen(FlagshipFall.LOST_TO_RIVAL, 1)).winnerBeatenByPlayer());
+        assertFalse(new SkirmishFlagships(ATTACKER.fallen(FlagshipFall.LOST_TO_RIVAL, 2),
+                DEFENDER.fallen(FlagshipFall.BEATEN_BY_PLAYER, 1)).winnerBeatenByPlayer());
+        assertFalse(new SkirmishFlagships(ATTACKER, DEFENDER.fallen(FlagshipFall.LOST_TO_RIVAL, 1)).winnerBeatenByPlayer());
+        assertFalse(new SkirmishFlagships(ATTACKER.fallen(FlagshipFall.BEATEN_BY_PLAYER, 1),
+                DEFENDER.fallen(FlagshipFall.BEATEN_BY_PLAYER, 2)).winnerBeatenByPlayer());
+    }
+
+    @Test
     void theFightEndsOnlyOnceEveryTrackedFlagshipHasFallen() {
         SkirmishFlagships oneDown = new SkirmishFlagships(ATTACKER.fallen(FlagshipFall.BEATEN_BY_PLAYER, 1), DEFENDER);
 

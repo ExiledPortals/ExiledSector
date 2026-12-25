@@ -198,7 +198,7 @@ class OfficerTurnTest {
         AtlasState state = borderingTerritories();
         Intent challenge = Intent.challenge(HEGEMONY_OFFICER, PIRATE_OFFICER);
         declare(state, challenge);
-        state.decideContest(challenge.encode(), true, false);
+        state.decideContest(challenge.encode(), true, false, false);
 
         TurnResult result = take(state, TurnCause.forced(), setup(DEFENDER_WINS));
 
@@ -212,7 +212,7 @@ class OfficerTurnTest {
         AtlasState decided = borderingTerritories();
         Intent challenge = Intent.challenge(HEGEMONY_OFFICER, PIRATE_OFFICER);
         declare(decided, challenge);
-        decided.decideContest(challenge.encode(), true, false);
+        decided.decideContest(challenge.encode(), true, false, false);
         AtlasState undecided = borderingTerritories();
         declare(undecided, challenge);
 
@@ -420,7 +420,7 @@ class OfficerTurnTest {
         place(state, 7, "pirates", "lieutenant", new AtlasCell(6, 6));
         Intent challenge = Intent.challenge(7, HEGEMONY_OFFICER);
         declare(state, challenge);
-        state.decideContest(challenge.encode(), true, false);
+        state.decideContest(challenge.encode(), true, false, false);
 
         TurnResult result = take(state, TurnCause.forced(), setup(DEFENDER_WINS));
 
@@ -435,7 +435,7 @@ class OfficerTurnTest {
         update(state, PIRATE_OFFICER, officer -> officer.withRenown(6));
         Intent challenge = Intent.challenge(HEGEMONY_OFFICER, PIRATE_OFFICER);
         declare(state, challenge);
-        state.decideContest(challenge.encode(), true, true);
+        state.decideContest(challenge.encode(), true, true, false);
 
         TurnResult result = take(state, TurnCause.officerDefeated(PIRATE_OFFICER), setup(DEFENDER_WINS));
 
@@ -448,12 +448,29 @@ class OfficerTurnTest {
     }
 
     @Test
+    void aSkirmishWinnerThePlayerBeatGainsNothingFromTheWinAndKeepsItsLastChanceMark() {
+        AtlasState state = borderingTerritories();
+        update(state, PIRATE_OFFICER, officer -> officer.withRenown(6));
+        Intent challenge = Intent.challenge(PIRATE_OFFICER, HEGEMONY_OFFICER);
+        declare(state, challenge);
+        state.decideContest(challenge.encode(), true, false, true);
+
+        TurnResult result = take(state, TurnCause.officerDefeated(PIRATE_OFFICER), setup(DEFENDER_WINS));
+
+        AtlasOfficer winner = state.officer(PIRATE_OFFICER);
+        assertTrue(resolved(result, IntentKind.CHALLENGE).succeeded());
+        assertEquals(3, winner.renown());
+        assertTrue(winner.lastChance());
+        assertEquals(LossKind.LOST_CHALLENGE, lossOf(result, HEGEMONY_OFFICER).kind());
+    }
+
+    @Test
     void aSkirmishLoserThePlayerBeatKeepsItsRankAgainstALaterChallengeThatTurn() {
         AtlasState state = borderingTerritories();
         place(state, THIRD_OFFICER, "tritachyon", "commander", new AtlasCell(0, 2), new AtlasCell(0, 1));
         Intent skirmish = Intent.challenge(THIRD_OFFICER, HEGEMONY_OFFICER);
         declare(state, skirmish, Intent.challenge(PIRATE_OFFICER, HEGEMONY_OFFICER));
-        state.decideContest(skirmish.encode(), true, true);
+        state.decideContest(skirmish.encode(), true, true, false);
 
         take(state, TurnCause.forced(), setup(ATTACKER_WINS));
 
@@ -468,7 +485,7 @@ class OfficerTurnTest {
         update(state, PIRATE_OFFICER, officer -> officer.withRenown(0));
         Intent challenge = Intent.challenge(HEGEMONY_OFFICER, PIRATE_OFFICER);
         declare(state, challenge);
-        state.decideContest(challenge.encode(), false, false);
+        state.decideContest(challenge.encode(), false, false, false);
 
         TurnResult result = take(state, TurnCause.officerDefeated(PIRATE_OFFICER), setup(ATTACKER_WINS));
 

@@ -79,7 +79,7 @@ class OfficerTurnBoonsTest {
     @Test
     void aSkirmishWinnerTakesNothingFromALoserThePlayerBeatAndTheLoserKeepsWhatItHeld() {
         AtlasState state = challengedBoard();
-        state.decideContest(Intent.challenge(HEGEMONY_OFFICER, PIRATE_OFFICER).encode(), true, true);
+        state.decideContest(Intent.challenge(HEGEMONY_OFFICER, PIRATE_OFFICER).encode(), true, true, false);
 
         take(state, TurnCause.forced(), boosted(ATTACKER_WINS, ScavengeRoll.NONE, CERTAIN_TROPHIES, TrophyRefit.NONE));
 
@@ -88,10 +88,26 @@ class OfficerTurnBoonsTest {
     }
 
     @Test
+    void aSkirmishWinnerThePlayerBeatTakesNoTrophiesAndIsNotRefitted() {
+        AtlasState state = challengedBoard();
+        state.decideContest(Intent.challenge(HEGEMONY_OFFICER, PIRATE_OFFICER).encode(), true, false, true);
+        List<List<CarriedItem>> refitInputs = new ArrayList<>();
+        TrophyRefit refits = (officer, random) -> {
+            refitInputs.add(officer.carried());
+            return List.of(REFITTED);
+        };
+
+        take(state, TurnCause.forced(), boosted(ATTACKER_WINS, ScavengeRoll.NONE, new OfficerBoons(100f, 0f, true, 0f, 0f, false), refits));
+
+        assertEquals(List.of(KERNEL), state.officer(HEGEMONY_OFFICER).carried());
+        assertEquals(List.of(), refitInputs);
+    }
+
+    @Test
     void aSkirmishLoserThePlayerBeatWithNothingLeftIsDealtAFreshItem() {
         AtlasState state = challengedBoard();
         update(state, PIRATE_OFFICER, officer -> officer.withCarried(List.of()));
-        state.decideContest(Intent.challenge(HEGEMONY_OFFICER, PIRATE_OFFICER).encode(), true, true);
+        state.decideContest(Intent.challenge(HEGEMONY_OFFICER, PIRATE_OFFICER).encode(), true, true, false);
         TurnSetup setup = new TurnSetup(ATTACKER_WINS, OfficerRanks.all(), IntentResolvers.ABSTRACT, null, Set.of(),
                 new OfficerRolls(FlagshipCatalogue.NONE, (officer, random) -> REFITTED, ScavengeRoll.NONE, OfficerBoons.NONE, TrophyRefit.NONE));
 
@@ -104,7 +120,7 @@ class OfficerTurnBoonsTest {
     @Test
     void aSkirmishWinnerStillTakesFromALoserItsRivalBeat() {
         AtlasState state = challengedBoard();
-        state.decideContest(Intent.challenge(HEGEMONY_OFFICER, PIRATE_OFFICER).encode(), true, false);
+        state.decideContest(Intent.challenge(HEGEMONY_OFFICER, PIRATE_OFFICER).encode(), true, false, false);
 
         take(state, TurnCause.forced(), boosted(ATTACKER_WINS, ScavengeRoll.NONE, OfficerBoons.NONE, TrophyRefit.NONE));
 

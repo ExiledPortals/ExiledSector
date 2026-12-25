@@ -125,14 +125,15 @@ public final class FactionSkirmish implements AtlasRule, RunParticipant, Content
         SkirmishFlagships flagships = SkirmishFlagships.of(run);
         if (fight != null && fight.contest() != null && flagships != null) {
             settle(AtlasRuntime.generator(sector), AtlasState.get(sector), AtlasCell.unpack(run.atlasNode().cell()), fight.contest(), flagships.result(),
-                    flagships.loserBeatenByPlayer());
+                    flagships.loserBeatenByPlayer(), flagships.winnerBeatenByPlayer());
         }
     }
 
-    static boolean settle(AtlasGenerator generator, AtlasState state, AtlasCell cell, Intent contest, SkirmishResult result, boolean loserBeatenByPlayer) {
+    static boolean settle(AtlasGenerator generator, AtlasState state, AtlasCell cell, Intent contest, SkirmishResult result, boolean loserBeatenByPlayer,
+                          boolean winnerBeatenByPlayer) {
         return switch (result) {
-            case ATTACKER_WINS -> ContestOutcomes.settle(generator, state, contest, cell, true, loserBeatenByPlayer);
-            case DEFENDER_WINS -> ContestOutcomes.settle(generator, state, contest, cell, false, loserBeatenByPlayer);
+            case ATTACKER_WINS -> ContestOutcomes.settle(generator, state, contest, cell, true, loserBeatenByPlayer, winnerBeatenByPlayer);
+            case DEFENDER_WINS -> ContestOutcomes.settle(generator, state, contest, cell, false, loserBeatenByPlayer, winnerBeatenByPlayer);
             case DROPPED -> {
                 ContestOutcomes.drop(state, contest);
                 yield false;

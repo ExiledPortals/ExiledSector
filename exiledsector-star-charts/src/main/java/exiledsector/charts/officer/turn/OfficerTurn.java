@@ -278,14 +278,20 @@ public final class OfficerTurn {
         Random trophyRandom = Seeds.derived(state.seed(),
                 TROPHY_SALT + state.officerTurn() * Seeds.GOLDEN_GAMMA + ((long) winner.recordId() << 20) + loser.recordId());
         boolean loserBeatenByPlayer = state.contestLoserBeatenByPlayer(intent.encode());
-        List<CarriedItem> taken = loserBeatenByPlayer ? List.of() : setup.rolls().boons().withTrophyDuplicates(loser.carried(), trophyRandom);
-        state.putOfficer(withChallengeHistory(winner.withRenown(winner.renown() + renownGained).withLastChance(false)
-                .withCarried(CarriedItem.joined(winner.carried(), taken)), CHALLENGE_WON_HISTORY, loser));
+        boolean winnerBeatenByPlayer = state.contestWinnerBeatenByPlayer(intent.encode());
+        List<CarriedItem> taken = loserBeatenByPlayer || winnerBeatenByPlayer ? List.of()
+                : setup.rolls().boons().withTrophyDuplicates(loser.carried(), trophyRandom);
+        AtlasOfficer rewardedWinner = winnerBeatenByPlayer ? winner
+                : winner.withRenown(winner.renown() + renownGained).withLastChance(false).withCarried(CarriedItem.joined(winner.carried(), taken));
+        state.putOfficer(withChallengeHistory(rewardedWinner, CHALLENGE_WON_HISTORY, loser));
         state.putOfficer(withChallengeHistory(loserBeatenByPlayer ? loser : loser.withCarried(List.of()), CHALLENGE_LOST_HISTORY, winner));
+        if (winnerBeatenByPlayer) {
+            beatenThisTurn.add(winner.recordId());
+        }
         if (lowerRankWon && !beatenThisTurn.contains(winner.recordId()) && !beatenThisTurn.contains(loser.recordId())) {
             swapRanks(winner.recordId(), loser.recordId());
         }
-        if (setup.rolls().boons().trophyRefit()) {
+        if (setup.rolls().boons().trophyRefit() && !winnerBeatenByPlayer) {
             AtlasOfficer refitting = state.officer(winner.recordId());
             state.putOfficer(refitting.withCarried(setup.rolls().refits().refitted(refitting, trophyRandom)));
         }

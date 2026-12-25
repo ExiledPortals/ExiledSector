@@ -56,6 +56,7 @@ public final class AtlasState implements AtlasMemory {
     private List<String> leftBehindItems = new ArrayList<>();
     private Map<String, Boolean> decidedContests = new HashMap<>();
     private Set<String> contestsWithLoserBeatenByPlayer = new HashSet<>();
+    private Set<String> contestsWithWinnerBeatenByPlayer = new HashSet<>();
     private int atlasPoints;
     private Integer pointsSpentBeforeCaps;
     private Set<String> atlasTreeNodeIds;
@@ -138,6 +139,9 @@ public final class AtlasState implements AtlasMemory {
         }
         if (contestsWithLoserBeatenByPlayer == null) {
             contestsWithLoserBeatenByPlayer = new HashSet<>();
+        }
+        if (contestsWithWinnerBeatenByPlayer == null) {
+            contestsWithWinnerBeatenByPlayer = new HashSet<>();
         }
         repairLoadouts();
         if (treeEffectSnapshots == null) {
@@ -556,12 +560,17 @@ public final class AtlasState implements AtlasMemory {
         return decidedContests.get(intentLine);
     }
 
-    public void decideContest(String intentLine, boolean attackerWins, boolean loserBeatenByPlayer) {
+    public void decideContest(String intentLine, boolean attackerWins, boolean loserBeatenByPlayer, boolean winnerBeatenByPlayer) {
         decidedContests.put(intentLine, attackerWins);
-        if (loserBeatenByPlayer) {
-            contestsWithLoserBeatenByPlayer.add(intentLine);
+        markContest(contestsWithLoserBeatenByPlayer, intentLine, loserBeatenByPlayer);
+        markContest(contestsWithWinnerBeatenByPlayer, intentLine, winnerBeatenByPlayer);
+    }
+
+    private static void markContest(Set<String> contests, String intentLine, boolean marked) {
+        if (marked) {
+            contests.add(intentLine);
         } else {
-            contestsWithLoserBeatenByPlayer.remove(intentLine);
+            contests.remove(intentLine);
         }
     }
 
@@ -569,9 +578,14 @@ public final class AtlasState implements AtlasMemory {
         return contestsWithLoserBeatenByPlayer.contains(intentLine);
     }
 
+    public boolean contestWinnerBeatenByPlayer(String intentLine) {
+        return contestsWithWinnerBeatenByPlayer.contains(intentLine);
+    }
+
     public void clearDecidedContests() {
         decidedContests.clear();
         contestsWithLoserBeatenByPlayer.clear();
+        contestsWithWinnerBeatenByPlayer.clear();
     }
 
     public List<String> lastTurnResult() {

@@ -73,22 +73,22 @@ class FactionSkirmishTest {
 
     @Test
     void theAttackersWinMovesTheCellAndTheDefendersWinKeepsIt() {
-        assertFalse(FactionSkirmish.settle(generator, state, border.contested(), push, SkirmishResult.DEFENDER_WINS, false));
+        assertFalse(FactionSkirmish.settle(generator, state, border.contested(), push, SkirmishResult.DEFENDER_WINS, false, false));
         assertEquals(border.defender().commandCentre(), state.commandCentreOf(border.contested()));
         assertTrue(state.declaredIntents().isEmpty());
 
         state.setDeclaredIntents(List.of(push.encode()));
-        assertTrue(FactionSkirmish.settle(generator, state, border.contested(), push, SkirmishResult.ATTACKER_WINS, false));
+        assertTrue(FactionSkirmish.settle(generator, state, border.contested(), push, SkirmishResult.ATTACKER_WINS, false, false));
         assertEquals(border.attacker().commandCentre(), state.commandCentreOf(border.contested()));
         assertEquals("tritachyon", AtlasOpening.territoryOwnerOf(generator, state, border.contested()));
     }
 
     @Test
     void aDroppedFightEndsWithoutAWinnerAndAnUndecidedOneWaitsForTheNextTurn() {
-        assertFalse(FactionSkirmish.settle(generator, state, border.contested(), push, SkirmishResult.UNDECIDED, false));
+        assertFalse(FactionSkirmish.settle(generator, state, border.contested(), push, SkirmishResult.UNDECIDED, false, false));
         assertEquals(List.of(push.encode()), state.declaredIntents());
 
-        assertFalse(FactionSkirmish.settle(generator, state, border.contested(), push, SkirmishResult.DROPPED, false));
+        assertFalse(FactionSkirmish.settle(generator, state, border.contested(), push, SkirmishResult.DROPPED, false, false));
         assertTrue(state.declaredIntents().isEmpty());
         assertEquals(border.defender().commandCentre(), state.commandCentreOf(border.contested()));
     }

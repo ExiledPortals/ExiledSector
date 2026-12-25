@@ -69,4 +69,13 @@ record SkirmishFlagships(SkirmishFlagship attacker, SkirmishFlagship defender) {
         };
         return loser != null && loser.fall() == FlagshipFall.BEATEN_BY_PLAYER;
     }
+
+    boolean winnerBeatenByPlayer() {
+        SkirmishFlagship winner = switch (result()) {
+            case ATTACKER_WINS -> attacker;
+            case DEFENDER_WINS -> defender;
+            default -> null;
+        };
+        return winner != null && winner.fall() == FlagshipFall.BEATEN_BY_PLAYER;
+    }
 }

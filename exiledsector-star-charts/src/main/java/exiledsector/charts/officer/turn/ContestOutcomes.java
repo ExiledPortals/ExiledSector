@@ -24,7 +24,7 @@ public final class ContestOutcomes {
     }
 
     public static boolean settle(AtlasGenerator generator, AtlasState state, Intent intent, AtlasCell contestedCell, boolean attackerWins,
-                                 boolean loserBeatenByPlayer) {
+                                 boolean loserBeatenByPlayer, boolean winnerBeatenByPlayer) {
         AtlasOfficer attacker = state.officer(intent.officerRecordId());
         AtlasOfficer defender = state.officer(intent.targetRecordId());
         List<Intent> declared = OfficerTurns.declaredIntents(state);
@@ -39,7 +39,7 @@ public final class ContestOutcomes {
             }
             drop(state, intent);
         } else if (intent.kind() == IntentKind.CHALLENGE && declared.contains(intent)) {
-            state.decideContest(intent.encode(), attackerWins, loserBeatenByPlayer);
+            state.decideContest(intent.encode(), attackerWins, loserBeatenByPlayer, winnerBeatenByPlayer);
         }
         return moved;
     }
