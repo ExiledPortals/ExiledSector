@@ -11,6 +11,7 @@ import com.fs.starfarer.api.impl.campaign.ids.MemFlags;
 import com.fs.starfarer.api.impl.campaign.rulecmd.salvage.SalvageGenFromSeed.SDMParams;
 import com.fs.starfarer.api.impl.campaign.rulecmd.salvage.SalvageGenFromSeed.SalvageDefenderModificationPlugin;
 import exiledsector.charts.ChartIds;
+import exiledsector.charts.anomaly.stormfront.StormFront;
 import exiledsector.charts.content.ChartAnomalyFleets;
 import exiledsector.charts.run.ChartRun;
 import exiledsector.charts.run.ChartRunEffects;
@@ -79,6 +80,7 @@ public final class ChartDefenderTallies implements SalvageDefenderModificationPl
         ChartRun run = p == null || fleet == null ? null : ChartRuns.liveOwning(p.entity);
         if (run != null) {
             ChartAnomalyFleets.prepare(fleet, run.runId(), run.tier(), seedOf(p.entity), false, ChartRunEffects.contextOf(run));
+            StormFront.reinforceAt(p.entity.getContainingLocation(), fleet);
         }
     }
 

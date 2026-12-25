@@ -5,13 +5,18 @@ import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.campaign.CampaignTerrainAPI;
 import com.fs.starfarer.api.campaign.FactionAPI;
 import com.fs.starfarer.api.campaign.PlanetAPI;
+import com.fs.starfarer.api.campaign.SectorEntityToken;
 import com.fs.starfarer.api.campaign.StarSystemAPI;
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.combat.StatBonus;
 import com.fs.starfarer.api.fleet.MutableFleetStatsAPI;
+import com.fs.starfarer.api.impl.campaign.ids.Factions;
+import com.fs.starfarer.api.impl.campaign.ids.MemFlags;
 import com.fs.starfarer.api.impl.campaign.ids.ShipRoles;
+import com.fs.starfarer.api.impl.campaign.rulecmd.salvage.SalvageGenFromSeed.SDMParams;
+import com.fs.starfarer.campaign.rules.Memory;
 import exiledsector.charts.ChartIds;
 import exiledsector.charts.ChartTables;
 import exiledsector.charts.anomaly.AnomalyContentSite;
@@ -24,6 +29,7 @@ import exiledsector.charts.effect.ChartModifier;
 import exiledsector.charts.generation.ChartGenContext;
 import exiledsector.charts.run.ChartRun;
 import exiledsector.charts.run.ChartRuns;
+import exiledsector.charts.run.cleanup.ChartDefenderTallies;
 import exiledsector.testkit.TestFleet;
 import exiledsector.testkit.TestGame;
 import exiledsector.testkit.TestVariant;
@@ -360,6 +366,26 @@ class StormFrontTest {
 
         dormant.getMemoryWithoutUpdate().unset(DormantFleets.DORMANT_KEY);
         StormFront.reinforce(dormant);
+        assertEquals(List.of(FRIGATE_VARIANT), joinedVariants);
+    }
+
+    @Test
+    void salvageDefendersBuiltAtASiteInsideTheFrontDrawTheRedactedFrigatesOnlyOnce() {
+        CampaignFleetAPI defenders = fleetFightingInTheFront();
+        when(defenders.getContainingLocation()).thenReturn(null);
+        when(defenders.isHostileTo(game.playerFleet())).thenAnswer(call -> defenders.getMemoryWithoutUpdate().getBoolean(MemFlags.MEMORY_KEY_MAKE_HOSTILE));
+        SectorEntityToken site = mock(SectorEntityToken.class);
+        when(site.getContainingLocation()).thenReturn(system);
+        when(site.hasTag(ChartIds.runTag(LiveAnomalyRuns.RUN_ID))).thenReturn(true);
+        when(site.getMemoryWithoutUpdate()).thenReturn(new Memory());
+        SDMParams params = new SDMParams();
+        params.entity = site;
+        params.factionId = Factions.DERELICT;
+        ChartDefenderTallies tallies = new ChartDefenderTallies();
+
+        tallies.modifyFleet(params, defenders, new Random(1L), false);
+        tallies.modifyFleet(params, defenders, new Random(1L), false);
+
         assertEquals(List.of(FRIGATE_VARIANT), joinedVariants);
     }
 }

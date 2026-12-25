@@ -94,22 +94,26 @@ public final class StormFront implements ContentPlacer, RunParticipant, LootShap
     @Override
     public InteractionDialogPlugin dialogFor(AnomalyRun run, SectorEntityToken target) {
         if (target instanceof CampaignFleetAPI fleet) {
-            reinforce(run, fleet);
+            reinforce(run, fleet, fleet.getContainingLocation());
         }
         return null;
     }
 
     public static void reinforce(CampaignFleetAPI engagedFleet) {
-        AnomalyRun run = engagedFleet == null ? null : AnomalyRun.in(engagedFleet.getContainingLocation());
+        reinforceAt(engagedFleet == null ? null : engagedFleet.getContainingLocation(), engagedFleet);
+    }
+
+    public static void reinforceAt(LocationAPI fightLocation, CampaignFleetAPI engagedFleet) {
+        AnomalyRun run = fightLocation == null || engagedFleet == null ? null : AnomalyRun.in(fightLocation);
         if (run != null) {
-            reinforce(run, engagedFleet);
+            reinforce(run, engagedFleet, fightLocation);
         }
     }
 
-    private static void reinforce(AnomalyRun run, CampaignFleetAPI engagedFleet) {
+    private static void reinforce(AnomalyRun run, CampaignFleetAPI engagedFleet, LocationAPI fightLocation) {
         StormFrontTerrainPlugin front = StormBattles.playerFront();
         if (front != null && run.runId() != null && run.runId().equals(front.runId()) && !DormantFleets.isDormant(engagedFleet)) {
-            RedactedFront.reinforce(run, engagedFleet);
+            RedactedFront.reinforce(run, engagedFleet, fightLocation);
         }
     }
 

@@ -5,6 +5,7 @@ import com.fs.starfarer.api.SettingsAPI;
 import com.fs.starfarer.api.campaign.AICoreOfficerPlugin;
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.campaign.FactionAPI;
+import com.fs.starfarer.api.campaign.LocationAPI;
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
@@ -34,11 +35,11 @@ final class RedactedFront {
     private RedactedFront() {
     }
 
-    static void reinforce(AnomalyRun run, CampaignFleetAPI fleet) {
+    static void reinforce(AnomalyRun run, CampaignFleetAPI fleet, LocationAPI fightLocation) {
         StormTuning tuning = StormTuning.of(run.run());
         CampaignFleetAPI playerFleet = PlayerFleet.orNull();
         if (tuning.redactedFrigatesMost() <= 0 || fleet == null || playerFleet == null || fleet == playerFleet || fleet.getFleetData() == null
-                || !fleet.isHostileTo(playerFleet) || fleet.getContainingLocation() != run.system()) {
+                || !fleet.isHostileTo(playerFleet) || fightLocation != run.system()) {
             return;
         }
         MemoryAPI memory = fleet.getMemoryWithoutUpdate();
