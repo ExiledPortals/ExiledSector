@@ -979,7 +979,7 @@
     "ui.forge.refused.twice_corrupt": "该物品无法被二次腐化。",
     "ui.forge.refused.graft": "这件物品没有可供熔炉嫁接词缀的空位。",
     "ui.forge.refused.excise": "这件物品没有熔炉可以移除的词缀。",
-    "ui.forge.refused.perfect": "这件物品的每条词缀都已达到其范围的上限。",
+    "ui.forge.refused.perfect": "这件物品没有熔炉可以改进的词缀。",
     "ui.forge.refused.infuse.unique": "独特物品无法获得深渊词缀。",
     "ui.forge.refused.infuse.none": "这类船体物品没有深渊词缀。",
     "ui.forge.refused.infuse.present": "此物品已拥有其深渊词缀。",
