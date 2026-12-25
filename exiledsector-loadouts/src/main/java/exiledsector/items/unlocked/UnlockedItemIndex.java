@@ -41,8 +41,8 @@ public final class UnlockedItemIndex {
     private final Storage storage;
     private final int fileCharacterLimit;
     private Map<String, Entry> entriesByKey;
-    private int lastFileNumber;
-    private String lastFileText;
+    private int appendFileNumber = 1;
+    private String appendFileText = "";
 
     UnlockedItemIndex(Storage storage, int fileCharacterLimit) {
         this.storage = storage;
@@ -86,16 +86,16 @@ public final class UnlockedItemIndex {
         }
         String tagged = UNTAGGED_FAMILY.equals(family) ? "" : family + FIELD_SEPARATOR;
         String line = tagged + uid + FIELD_SEPARATOR + baseId + LINE_SEPARATOR;
-        int fileNumber = Math.max(1, lastFileNumber);
-        String fileText = lastFileText == null ? "" : lastFileText;
+        int fileNumber = appendFileNumber;
+        String fileText = appendFileText;
         if (!fileText.isEmpty() && fileText.length() + line.length() > fileCharacterLimit) {
             fileNumber++;
             fileText = "";
         }
         String updatedText = fileText + line;
         storage.write(fileName(fileNumber), updatedText);
-        lastFileNumber = fileNumber;
-        lastFileText = updatedText;
+        appendFileNumber = fileNumber;
+        appendFileText = updatedText;
         entries.put(entry.key(), entry);
     }
 
@@ -108,21 +108,23 @@ public final class UnlockedItemIndex {
 
     private Map<String, Entry> readAll() {
         Map<String, Entry> entries = new LinkedHashMap<>();
-        lastFileNumber = 0;
-        lastFileText = null;
+        appendFileNumber = 1;
+        appendFileText = "";
         for (int fileNumber = 1; storage.exists(fileName(fileNumber)); fileNumber++) {
             String fileText;
             try {
                 fileText = storage.read(fileName(fileNumber));
             } catch (IOException e) {
                 LOG.error(ExiledSector.LOG_PREFIX + "Could not read the DRM-unlocked item index " + fileName(fileNumber), e);
-                fileText = "";
+                appendFileNumber = fileNumber + 1;
+                appendFileText = "";
+                continue;
             }
             for (Entry entry : parse(fileText, fileName(fileNumber))) {
                 entries.putIfAbsent(entry.key(), entry);
             }
-            lastFileNumber = fileNumber;
-            lastFileText = fileText;
+            appendFileNumber = fileNumber;
+            appendFileText = fileText;
         }
         return entries;
     }

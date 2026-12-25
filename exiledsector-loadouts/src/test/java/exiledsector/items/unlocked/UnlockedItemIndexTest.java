@@ -2,6 +2,7 @@ package exiledsector.items.unlocked;
 
 import org.junit.jupiter.api.Test;
 
+import java.io.IOException;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -83,6 +84,36 @@ public class UnlockedItemIndexTest {
 
         assertEquals("aaa\tlightmortar\nbbb\theavymauler\n", storage.filesByName.get(UnlockedItemIndex.FIRST_FILE_NAME));
         assertFalse(storage.exists(UnlockedItemIndex.fileName(2)));
+    }
+
+    @Test
+    void aFileThatCannotBeReadIsNeverRewrittenByTheNextEntry() throws Exception {
+        MemoryStorage storage = new MemoryStorage();
+        storage.write(UnlockedItemIndex.FIRST_FILE_NAME, "aaa\tlightmortar\n");
+        UnlockedItemIndex.Storage firstFileLocked = new UnlockedItemIndex.Storage() {
+            @Override
+            public boolean exists(String fileName) {
+                return storage.exists(fileName);
+            }
+
+            @Override
+            public String read(String fileName) throws IOException {
+                if (UnlockedItemIndex.FIRST_FILE_NAME.equals(fileName)) {
+                    throw new IOException("locked");
+                }
+                return storage.read(fileName);
+            }
+
+            @Override
+            public void write(String fileName, String text) {
+                storage.write(fileName, text);
+            }
+        };
+
+        new UnlockedItemIndex(firstFileLocked, 1000).append(WEAPONS, "bbb", "heavymauler");
+
+        assertEquals("aaa\tlightmortar\n", storage.filesByName.get(UnlockedItemIndex.FIRST_FILE_NAME));
+        assertEquals("bbb\theavymauler\n", storage.filesByName.get(UnlockedItemIndex.fileName(2)));
     }
 
     @Test
