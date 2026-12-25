@@ -1,8 +1,8 @@
 package exiledsector.items.weapon;
 
 import com.fs.starfarer.api.combat.DamageType;
-import exiledsector.skills.skilleffect.DamageMix;
-import exiledsector.skills.skilleffect.DamageMixPreview;
+import exiledsector.skills.skilleffect.damage.DamageMix;
+import exiledsector.skills.skilleffect.damage.DamageMixPreview;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;

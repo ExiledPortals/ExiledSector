@@ -7,7 +7,7 @@ import com.fs.starfarer.api.combat.MutableShipStatsAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.ShipEngineControllerAPI;
 import com.fs.starfarer.api.combat.WeaponAPI;
-import exiledsector.skills.skilleffect.HitMix;
+import exiledsector.skills.skilleffect.damage.HitMix;
 import exiledsector.testkit.TestGame;
 import exiledsector.testkit.TestShip;
 import org.junit.jupiter.api.BeforeEach;

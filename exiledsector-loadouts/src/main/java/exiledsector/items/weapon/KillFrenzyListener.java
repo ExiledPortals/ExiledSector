@@ -5,7 +5,7 @@ import com.fs.starfarer.api.combat.DamageAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.WeaponAPI;
 import com.fs.starfarer.api.combat.listeners.AdvanceableListener;
-import exiledsector.skills.skilleffect.HitSideEffectListener;
+import exiledsector.skills.skilleffect.damage.HitSideEffectListener;
 import exiledsector.skills.skilleffect.KillWatch;
 import exiledsector.skills.skilleffect.weapon.WeaponCycles;
 import org.lwjgl.util.vector.Vector2f;

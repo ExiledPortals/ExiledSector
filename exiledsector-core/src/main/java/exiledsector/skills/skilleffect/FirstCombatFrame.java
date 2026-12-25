@@ -4,7 +4,7 @@ import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.listeners.AdvanceableListener;
 import exiledsector.combat.LiveCombat;
 
-final class FirstCombatFrame implements AdvanceableListener {
+public final class FirstCombatFrame implements AdvanceableListener {
 
     private final ShipAPI waitingShip;
     private final Runnable joinCombat;
@@ -14,7 +14,7 @@ final class FirstCombatFrame implements AdvanceableListener {
         this.joinCombat = joinCombat;
     }
 
-    static void join(ShipAPI ship, Runnable joinCombat) {
+    public static void join(ShipAPI ship, Runnable joinCombat) {
         if (LiveCombat.engineOrNull() != null) {
             joinCombat.run();
         } else if (ship != null) {

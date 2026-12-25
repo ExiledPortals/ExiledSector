@@ -7,6 +7,7 @@ import com.fs.starfarer.api.combat.listeners.ApplyDamageResultAPI;
 import exiledsector.skills.skilleffect.ShipDestructionWatch.DestroyedShip;
 import exiledsector.testkit.TestGame;
 import exiledsector.testkit.TestShip;
+import exiledsector.skills.skilleffect.damage.EmpOnlyHits;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
 

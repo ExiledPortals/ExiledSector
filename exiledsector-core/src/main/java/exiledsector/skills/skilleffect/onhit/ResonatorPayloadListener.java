@@ -10,7 +10,7 @@ import com.fs.starfarer.api.loading.WeaponSpecAPI;
 import exiledsector.skills.skilleffect.Chance;
 import exiledsector.combat.CombatQueries;
 import exiledsector.skills.skilleffect.ParameterBonus;
-import exiledsector.skills.skilleffect.HitSideEffectListener;
+import exiledsector.skills.skilleffect.damage.HitSideEffectListener;
 import exiledsector.skills.skilleffect.weapon.RiftSeries;
 import org.lwjgl.util.vector.Vector2f;
 

@@ -7,7 +7,7 @@ import com.fs.starfarer.api.combat.WeaponAPI;
 import com.fs.starfarer.api.impl.combat.RealityDisruptorChargeGlow.RDRepairRateDebuff;
 import exiledsector.skills.skilleffect.Chance;
 import exiledsector.combat.CombatQueries;
-import exiledsector.skills.skilleffect.HitSideEffectListener;
+import exiledsector.skills.skilleffect.damage.HitSideEffectListener;
 import exiledsector.skills.skilleffect.SkillEffectSupport;
 import org.lwjgl.util.vector.Vector2f;
 

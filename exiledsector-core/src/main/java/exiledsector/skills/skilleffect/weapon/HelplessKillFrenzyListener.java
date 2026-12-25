@@ -3,7 +3,7 @@ package exiledsector.skills.skilleffect.weapon;
 import com.fs.starfarer.api.combat.CombatEntityAPI;
 import com.fs.starfarer.api.combat.DamageAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
-import exiledsector.skills.skilleffect.HitSideEffectListener;
+import exiledsector.skills.skilleffect.damage.HitSideEffectListener;
 import exiledsector.skills.skilleffect.KillWatch;
 import org.lwjgl.util.vector.Vector2f;
 

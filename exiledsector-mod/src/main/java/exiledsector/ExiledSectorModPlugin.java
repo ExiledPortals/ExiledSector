@@ -14,7 +14,7 @@ import exiledsector.i18n.Languages;
 import exiledsector.i18n.SpecLocalisation;
 import exiledsector.items.drop.SalvageSiteDrops;
 import exiledsector.skills.skilleffect.CsvIdList;
-import exiledsector.skills.skilleffect.DamageTypeMults;
+import exiledsector.skills.skilleffect.damage.DamageTypeMults;
 import exiledsector.skills.skilleffect.EffectAliases;
 import exiledsector.skills.skilleffect.aura.AuraReservations;
 import exiledsector.skills.skilleffect.logistics.FleetCrewLedger;

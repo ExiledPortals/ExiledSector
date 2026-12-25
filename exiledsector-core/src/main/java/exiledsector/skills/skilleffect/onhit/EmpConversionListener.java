@@ -6,9 +6,9 @@ import com.fs.starfarer.api.combat.DamageType;
 import com.fs.starfarer.api.combat.MutableShipStatsAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import exiledsector.combat.CombatQueries;
-import exiledsector.skills.skilleffect.EmpOnlyHits;
-import exiledsector.skills.skilleffect.HitMix;
-import exiledsector.skills.skilleffect.HitMixListener;
+import exiledsector.skills.skilleffect.damage.EmpOnlyHits;
+import exiledsector.skills.skilleffect.damage.HitMix;
+import exiledsector.skills.skilleffect.damage.HitMixListener;
 import org.lwjgl.util.vector.Vector2f;
 
 abstract class EmpConversionListener extends HitMixListener {

@@ -4,9 +4,9 @@ import com.fs.starfarer.api.combat.MutableShipStatsAPI;
 import com.fs.starfarer.api.combat.StatBonus;
 import com.fs.starfarer.api.combat.WeaponAPI;
 import com.fs.starfarer.api.loading.WeaponSpecAPI;
-import exiledsector.skills.skilleffect.DamageMix;
-import exiledsector.skills.skilleffect.WeaponMixContext;
-import exiledsector.skills.skilleffect.WeaponMixes;
+import exiledsector.skills.skilleffect.damage.DamageMix;
+import exiledsector.skills.skilleffect.damage.WeaponMixContext;
+import exiledsector.skills.skilleffect.damage.WeaponMixes;
 import exiledsector.skills.skilleffect.WeaponTypeStats;
 
 import java.util.ArrayList;

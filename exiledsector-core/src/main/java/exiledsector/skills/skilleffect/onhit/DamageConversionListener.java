@@ -4,11 +4,11 @@ import com.fs.starfarer.api.combat.BeamAPI;
 import com.fs.starfarer.api.combat.DamageType;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.WeaponAPI;
-import exiledsector.skills.skilleffect.ArcWeapons;
+import exiledsector.skills.skilleffect.damage.ArcWeapons;
 import exiledsector.skills.skilleffect.Chance;
-import exiledsector.skills.skilleffect.HitMix;
-import exiledsector.skills.skilleffect.HitMixListener;
-import exiledsector.skills.skilleffect.TypeShares;
+import exiledsector.skills.skilleffect.damage.HitMix;
+import exiledsector.skills.skilleffect.damage.HitMixListener;
+import exiledsector.skills.skilleffect.damage.TypeShares;
 
 import java.util.List;
 import java.util.Random;

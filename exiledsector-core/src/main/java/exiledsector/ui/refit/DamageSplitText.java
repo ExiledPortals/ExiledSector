@@ -5,8 +5,8 @@ import com.fs.starfarer.api.combat.WeaponAPI;
 import com.fs.starfarer.api.loading.WeaponSpecAPI;
 import com.fs.starfarer.api.util.Misc;
 import exiledsector.i18n.Translation;
-import exiledsector.skills.skilleffect.DamageMix;
-import exiledsector.skills.skilleffect.WeaponMixes;
+import exiledsector.skills.skilleffect.damage.DamageMix;
+import exiledsector.skills.skilleffect.damage.WeaponMixes;
 
 import java.util.ArrayList;
 import java.util.HashSet;

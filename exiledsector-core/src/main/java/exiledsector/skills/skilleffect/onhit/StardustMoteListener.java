@@ -10,7 +10,7 @@ import exiledsector.motes.MoteKind;
 import exiledsector.motes.Motes;
 import exiledsector.combat.CombatQueries;
 import exiledsector.skills.skilleffect.ParameterBonus;
-import exiledsector.skills.skilleffect.HitSideEffectListener;
+import exiledsector.skills.skilleffect.damage.HitSideEffectListener;
 import exiledsector.skills.skilleffect.weapon.HelixBeams;
 import org.lwjgl.util.vector.Vector2f;
 

@@ -6,7 +6,7 @@ import com.fs.starfarer.api.combat.DamageAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.WeaponAPI;
 import exiledsector.combat.CombatQueries;
-import exiledsector.skills.skilleffect.HitSideEffectListener;
+import exiledsector.skills.skilleffect.damage.HitSideEffectListener;
 import org.lwjgl.util.vector.Vector2f;
 
 final class ArmorBurnListener extends HitSideEffectListener {

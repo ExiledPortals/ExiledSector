@@ -9,9 +9,9 @@ import com.fs.starfarer.api.ui.LabelAPI;
 import com.fs.starfarer.api.ui.TooltipMakerAPI;
 import com.fs.starfarer.api.ui.UIComponentAPI;
 import exiledsector.i18n.I18n;
-import exiledsector.skills.skilleffect.DamageMix;
-import exiledsector.skills.skilleffect.WeaponMixContext;
-import exiledsector.skills.skilleffect.WeaponMixes;
+import exiledsector.skills.skilleffect.damage.DamageMix;
+import exiledsector.skills.skilleffect.damage.WeaponMixContext;
+import exiledsector.skills.skilleffect.damage.WeaponMixes;
 
 import java.util.HashMap;
 import java.util.List;

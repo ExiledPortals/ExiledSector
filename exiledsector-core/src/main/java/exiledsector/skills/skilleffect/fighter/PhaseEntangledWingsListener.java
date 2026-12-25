@@ -12,7 +12,7 @@ import com.fs.starfarer.api.combat.listeners.DamageListener;
 import com.fs.starfarer.api.combat.listeners.DamageTakenModifier;
 import exiledsector.skills.CombatGate;
 import exiledsector.combat.CombatQueries;
-import exiledsector.skills.skilleffect.HitDamageRestorer;
+import exiledsector.skills.skilleffect.damage.HitDamageRestorer;
 import exiledsector.skills.skilleffect.HullLoss;
 import org.lwjgl.util.vector.Vector2f;
 

@@ -25,7 +25,7 @@ import exiledsector.skills.npc.grant.NpcGrantMigration;
 import exiledsector.skills.npc.grant.NpcGrantOrigin;
 import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.SkillTypeEffect;
-import exiledsector.skills.skilleffect.WeaponMixSource;
+import exiledsector.skills.skilleffect.damage.WeaponMixSource;
 import exiledsector.ui.cargo.ItemIconLooks;
 import exiledsector.ui.inspect.CodexModifierPage;
 import exiledsector.ui.inspect.CodexModifierTable;

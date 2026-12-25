@@ -1,10 +1,10 @@
 package exiledsector.skills.skilleffect.weapon;
 
 import com.fs.starfarer.api.combat.DamageType;
-import exiledsector.skills.skilleffect.DamageMixPreview;
+import exiledsector.skills.skilleffect.damage.DamageMixPreview;
 import exiledsector.skills.skilleffect.SkillEffectSupport;
-import exiledsector.skills.skilleffect.WeaponMixContext;
-import exiledsector.skills.skilleffect.WeaponMixSource;
+import exiledsector.skills.skilleffect.damage.WeaponMixContext;
+import exiledsector.skills.skilleffect.damage.WeaponMixSource;
 
 import java.util.Map;
 

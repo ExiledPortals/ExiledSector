@@ -4,8 +4,8 @@ import com.fs.starfarer.api.combat.DamageType;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.WeaponAPI;
 import exiledsector.combat.CombatQueries;
-import exiledsector.skills.skilleffect.HitMix;
-import exiledsector.skills.skilleffect.HitMixListener;
+import exiledsector.skills.skilleffect.damage.HitMix;
+import exiledsector.skills.skilleffect.damage.HitMixListener;
 
 import java.util.EnumMap;
 import java.util.Map;

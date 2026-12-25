@@ -17,7 +17,7 @@ import exiledsector.items.weapon.UnlockedWeaponAffinity;
 import exiledsector.items.weapon.UnlockedWeaponCombat;
 import exiledsector.items.weapon.UnlockedWeaponMixSource;
 import exiledsector.loot.LootSource;
-import exiledsector.skills.skilleffect.WeaponMixSource;
+import exiledsector.skills.skilleffect.damage.WeaponMixSource;
 import exiledsector.ui.inspect.CodexModifierPage;
 import exiledsector.ui.refit.UnlockedRefitWatcher;
 import exiledsector.ui.refit.TooltipDresser;

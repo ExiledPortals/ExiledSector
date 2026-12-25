@@ -12,7 +12,7 @@ import com.fs.starfarer.api.combat.listeners.DamageDealtModifier;
 import exiledsector.combat.LiveCombat;
 import exiledsector.combat.CombatQueries;
 import exiledsector.skills.skilleffect.FluxMoves;
-import exiledsector.skills.skilleffect.HitDamageRestorer;
+import exiledsector.skills.skilleffect.damage.HitDamageRestorer;
 import exiledsector.skills.skilleffect.ShipCombatListener;
 import org.lazywizard.lazylib.MathUtils;
 import org.lazywizard.lazylib.VectorUtils;

@@ -7,6 +7,7 @@ import com.fs.starfarer.api.combat.DamageType;
 import com.fs.starfarer.api.combat.EmpArcEntityAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import exiledsector.ModSounds;
+import exiledsector.skills.skilleffect.damage.HitDamageRestorer;
 import org.lwjgl.util.vector.Vector2f;
 
 import java.awt.Color;

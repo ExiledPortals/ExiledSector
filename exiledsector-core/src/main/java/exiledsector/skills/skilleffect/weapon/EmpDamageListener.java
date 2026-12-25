@@ -1,9 +1,9 @@
 package exiledsector.skills.skilleffect.weapon;
 
 import com.fs.starfarer.api.combat.ShipAPI;
-import exiledsector.skills.skilleffect.EmpOnlyHits;
-import exiledsector.skills.skilleffect.HitMix;
-import exiledsector.skills.skilleffect.HitMixListener;
+import exiledsector.skills.skilleffect.damage.EmpOnlyHits;
+import exiledsector.skills.skilleffect.damage.HitMix;
+import exiledsector.skills.skilleffect.damage.HitMixListener;
 import exiledsector.skills.skilleffect.SkillEffectSupport;
 
 final class EmpDamageListener extends HitMixListener {

@@ -7,7 +7,7 @@ import com.fs.starfarer.api.combat.DamagingProjectileAPI;
 import com.fs.starfarer.api.combat.MissileAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.WeaponAPI;
-import exiledsector.skills.skilleffect.HitMix;
+import exiledsector.skills.skilleffect.damage.HitMix;
 import exiledsector.skills.skilleffect.weapon.HelixBeams;
 import exiledsector.testkit.RecordedKitMocks;
 import exiledsector.testkit.TestShip;

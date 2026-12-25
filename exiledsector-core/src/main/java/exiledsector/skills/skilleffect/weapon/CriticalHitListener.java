@@ -10,7 +10,7 @@ import com.fs.starfarer.api.combat.listeners.DamageDealtModifier;
 import com.fs.starfarer.api.loading.WeaponSpecAPI;
 import exiledsector.combat.LiveCombat;
 import exiledsector.combat.CombatQueries;
-import exiledsector.skills.skilleffect.EmpOnlyHits;
+import exiledsector.skills.skilleffect.damage.EmpOnlyHits;
 import exiledsector.skills.skilleffect.FluxMoves;
 import exiledsector.skills.skilleffect.ShipCombatListener;
 import org.lwjgl.util.vector.Vector2f;

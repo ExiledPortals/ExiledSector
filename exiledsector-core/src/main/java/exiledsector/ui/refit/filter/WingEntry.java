@@ -4,7 +4,7 @@ import com.fs.starfarer.api.combat.MutableShipStatsAPI;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.loading.FighterWingSpecAPI;
 import com.fs.starfarer.api.loading.WeaponSpecAPI;
-import exiledsector.skills.skilleffect.WeaponMixes;
+import exiledsector.skills.skilleffect.damage.WeaponMixes;
 
 import java.util.ArrayList;
 import java.util.EnumSet;

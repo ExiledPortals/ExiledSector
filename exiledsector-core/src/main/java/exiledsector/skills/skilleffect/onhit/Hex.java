@@ -6,7 +6,7 @@ import com.fs.starfarer.api.combat.DamageType;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.listeners.AdvanceableListener;
 import exiledsector.combat.CombatQueries;
-import exiledsector.skills.skilleffect.HitDamageRestorer;
+import exiledsector.skills.skilleffect.damage.HitDamageRestorer;
 import exiledsector.skills.skilleffect.ShipFramePoint;
 import exiledsector.skills.skilleffect.SkillEffectSupport;
 import exiledsector.combat.TickTimer;

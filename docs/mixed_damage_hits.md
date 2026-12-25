@@ -1,6 +1,6 @@
 # Mixed Damage Hits
 
-How Exiled Sector makes one Starsector hit carry several damage types at once, without patching the engine. Written for modders whose damage listeners run next to it. Classes are in `exiledsector.skills.skilleffect`; engine behaviour was confirmed by decompiling 0.98a-RC8.
+How Exiled Sector makes one Starsector hit carry several damage types at once, without patching the engine. Written for modders whose damage listeners run next to it. Classes are in `exiledsector.skills.skilleffect.damage`; engine behaviour was confirmed by decompiling 0.98a-RC8.
 
 ## 1. What it does
 

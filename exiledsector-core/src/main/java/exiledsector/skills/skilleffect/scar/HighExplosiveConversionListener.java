@@ -2,12 +2,12 @@ package exiledsector.skills.skilleffect.scar;
 
 import com.fs.starfarer.api.combat.DamageType;
 import com.fs.starfarer.api.combat.ShipAPI;
-import exiledsector.skills.skilleffect.ArcWeapons;
+import exiledsector.skills.skilleffect.damage.ArcWeapons;
 import exiledsector.skills.skilleffect.Chance;
 import exiledsector.combat.CombatQueries;
-import exiledsector.skills.skilleffect.HitMix;
-import exiledsector.skills.skilleffect.HitMixListener;
-import exiledsector.skills.skilleffect.TypeShares;
+import exiledsector.skills.skilleffect.damage.HitMix;
+import exiledsector.skills.skilleffect.damage.HitMixListener;
+import exiledsector.skills.skilleffect.damage.TypeShares;
 
 import java.util.Random;
 

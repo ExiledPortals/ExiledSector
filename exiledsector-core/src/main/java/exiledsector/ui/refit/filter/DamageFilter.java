@@ -1,7 +1,7 @@
 package exiledsector.ui.refit.filter;
 
 import com.fs.starfarer.api.combat.DamageType;
-import exiledsector.skills.skilleffect.DamageMix;
+import exiledsector.skills.skilleffect.damage.DamageMix;
 
 import java.util.EnumSet;
 import java.util.Set;

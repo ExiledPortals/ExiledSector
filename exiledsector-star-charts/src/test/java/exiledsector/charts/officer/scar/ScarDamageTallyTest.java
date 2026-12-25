@@ -5,7 +5,7 @@ import com.fs.starfarer.api.combat.DamageType;
 import com.fs.starfarer.api.combat.DamagingProjectileAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import exiledsector.charts.officer.scar.ScarEvidence.FiredAs;
-import exiledsector.skills.skilleffect.HitMix;
+import exiledsector.skills.skilleffect.damage.HitMix;
 import exiledsector.testkit.TestGame;
 import exiledsector.testkit.TestShip;
 import org.junit.jupiter.api.BeforeEach;
