@@ -8,9 +8,9 @@ import com.fs.starfarer.api.impl.campaign.ids.MemFlags;
 import exiledsector.effects.SkillTreeHullMod;
 import exiledsector.persistence.ShipSkillDataManager;
 
-public final class NpcFleetIdentity {
+public final class NpcFleetChecks {
 
-    private NpcFleetIdentity() {
+    private NpcFleetChecks() {
     }
 
     public static boolean isStation(CampaignFleetAPI fleet) {

@@ -17,7 +17,7 @@ import exiledsector.skills.npc.ship.NpcWeaponShare;
 import exiledsector.skills.npc.elitefleet.NpcElitePlan;
 import exiledsector.skills.npc.elitefleet.NpcElitePlanRecord;
 import exiledsector.skills.tags.ShipProfile;
-import exiledsector.skills.npc.fleet.NpcFleetIdentity;
+import exiledsector.skills.npc.fleet.NpcFleetChecks;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -75,7 +75,7 @@ public record NpcAuditedFleet(List<NpcAuditShip> ships, List<String> neededRoleI
 
     private static boolean isCombatShip(FleetMemberAPI member) {
         return member.getHullSpec() != null && member.getVariant() != null && !member.isCivilian() && !member.isFighterWing() && !member.isStation()
-                && !NpcFleetIdentity.isPlayerShip(member);
+                && !NpcFleetChecks.isPlayerShip(member);
     }
 
     static NpcAuditShip shipOf(MemoryAPI fleetMemory, FleetMemberAPI member, String treeRecord, boolean refittable) {

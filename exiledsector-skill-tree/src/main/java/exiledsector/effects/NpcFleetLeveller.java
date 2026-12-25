@@ -63,7 +63,7 @@ import exiledsector.fleet.FleetDifficulties;
 import exiledsector.fleet.FleetFactions;
 import exiledsector.skills.npc.level.NpcNodeRange;
 import exiledsector.skills.npc.faction.NpcPersonalities;
-import exiledsector.skills.npc.fleet.NpcFleetIdentity;
+import exiledsector.skills.npc.fleet.NpcFleetChecks;
 import exiledsector.skills.npc.fleet.NpcFleetSeeds;
 
 import java.util.ArrayList;
@@ -111,7 +111,7 @@ public final class NpcFleetLeveller {
     }
 
     public static boolean buildsTreesFor(CampaignFleetAPI fleet) {
-        return fleet != null && !fleet.isPlayerFleet() && (!NpcFleetIdentity.isStation(fleet) || NpcTreeConfig.levelsStations()) && NpcTreeConfig.isEnabled();
+        return fleet != null && !fleet.isPlayerFleet() && (!NpcFleetChecks.isStation(fleet) || NpcTreeConfig.levelsStations()) && NpcTreeConfig.isEnabled();
     }
 
     static boolean waitsForOurFit(CampaignFleetAPI fleet) {
@@ -207,7 +207,7 @@ public final class NpcFleetLeveller {
             dropStaleGrowingTree(members, recordsByMemberId);
             for (int memberIndex = 0; memberIndex < members.size(); memberIndex++) {
                 FleetMemberAPI member = members.get(memberIndex);
-                if (NpcFleetIdentity.isPlayerShip(member)) {
+                if (NpcFleetChecks.isPlayerShip(member)) {
                     recordsByMemberId.remove(member.getId());
                     ShipTreeSync.dropNpcTree(member);
                     continue;
@@ -251,7 +251,7 @@ public final class NpcFleetLeveller {
                 return;
             }
             FleetMemberAPI growingMember = growingTree.member();
-            if (!members.contains(growingMember) || NpcFleetIdentity.isPlayerShip(growingMember) || recordsByMemberId.containsKey(growingMember.getId())) {
+            if (!members.contains(growingMember) || NpcFleetChecks.isPlayerShip(growingMember) || recordsByMemberId.containsKey(growingMember.getId())) {
                 growingTree = null;
             }
         }
@@ -303,7 +303,7 @@ public final class NpcFleetLeveller {
         Map<String, String> recordsByMemberId = NpcTreeRecords.peek(npcFleet.getMemoryWithoutUpdate());
         int unassessed = 0;
         for (FleetMemberAPI member : npcFleet.getFleetData().getMembersListCopy()) {
-            if (!NpcFleetIdentity.isPlayerShip(member) && !recordsByMemberId.containsKey(member.getId())) {
+            if (!NpcFleetChecks.isPlayerShip(member) && !recordsByMemberId.containsKey(member.getId())) {
                 unassessed++;
             }
         }
@@ -315,7 +315,7 @@ public final class NpcFleetLeveller {
     }
 
     static boolean isLevellable(CampaignFleetAPI fleet) {
-        return fleet != null && !fleet.isPlayerFleet() && (!NpcFleetIdentity.isStation(fleet) || NpcTreeConfig.levelsStations())
+        return fleet != null && !fleet.isPlayerFleet() && (!NpcFleetChecks.isStation(fleet) || NpcTreeConfig.levelsStations())
                 && fleet.getContainingLocation() != null && fleet.getFleetData() != null;
     }
 

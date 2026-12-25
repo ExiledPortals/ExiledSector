@@ -20,7 +20,7 @@ import exiledsector.skills.npc.record.NpcTreeRecords;
 import exiledsector.skills.npc.role.NpcRole;
 import exiledsector.skills.npc.role.NpcRoles;
 import exiledsector.skills.npc.fleet.NpcFleetSeeds;
-import exiledsector.skills.npc.fleet.NpcFleetIdentity;
+import exiledsector.skills.npc.fleet.NpcFleetChecks;
 
 import java.util.HashSet;
 import java.util.List;
@@ -44,7 +44,7 @@ public final class NpcFleetAudit {
 
     public static boolean isDue(CampaignFleetAPI fleet) {
         MemoryAPI fleetMemory = fleet.getMemoryWithoutUpdate();
-        return fleetMemory != null && !NpcFleetAudits.isAudited(fleetMemory) && fleet.isInflated() && !NpcFleetIdentity.isStation(fleet)
+        return fleetMemory != null && !NpcFleetAudits.isAudited(fleetMemory) && fleet.isInflated() && !NpcFleetChecks.isStation(fleet)
                 && fleet.getInflater() instanceof NpcFleetInflater inflater && inflater.fitsThroughWeaponStep(fleet);
     }
 
