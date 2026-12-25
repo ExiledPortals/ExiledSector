@@ -736,12 +736,12 @@ effect|BLACK_HOLE_HULL_ITEM_PERCENT|12.5	0	Your fleet has <good>12.5%</good> inc
 effect|BLACK_HOLE_HULL_ITEM_PERCENT|100.0	0	Your fleet has <good>100%</good> increased quantity of hull items found in Star Chart systems with a black hole.
 effect|BLACK_HOLE_HULL_ITEM_PERCENT|-10.0	0	Your fleet has <bad>10%</bad> reduced quantity of hull items found in Star Chart systems with a black hole.
 effect|BLACK_HOLE_HULL_ITEM_PERCENT|-12.5	0	Your fleet has <bad>12.5%</bad> reduced quantity of hull items found in Star Chart systems with a black hole.
-effect|BOMBER_PAYLOAD_DETONATION_CHANCE_PERCENT|1.0	1	Every <hl>3</hl> seconds, each bomber launched from this ship that still carries any payload has a <bad>1%</bad> chance to set off one full salvo from every loaded weapon at once, destroying itself and damaging every ship nearby, friend or foe. Bombers within <hl>600</hl> su of this ship's hull never detonate.
-effect|BOMBER_PAYLOAD_DETONATION_CHANCE_PERCENT|10.0	1	Every <hl>3</hl> seconds, each bomber launched from this ship that still carries any payload has a <bad>10%</bad> chance to set off one full salvo from every loaded weapon at once, destroying itself and damaging every ship nearby, friend or foe. Bombers within <hl>600</hl> su of this ship's hull never detonate.
-effect|BOMBER_PAYLOAD_DETONATION_CHANCE_PERCENT|12.5	1	Every <hl>3</hl> seconds, each bomber launched from this ship that still carries any payload has a <bad>12.5%</bad> chance to set off one full salvo from every loaded weapon at once, destroying itself and damaging every ship nearby, friend or foe. Bombers within <hl>600</hl> su of this ship's hull never detonate.
-effect|BOMBER_PAYLOAD_DETONATION_CHANCE_PERCENT|100.0	1	Every <hl>3</hl> seconds, each bomber launched from this ship that still carries any payload has a <bad>100%</bad> chance to set off one full salvo from every loaded weapon at once, destroying itself and damaging every ship nearby, friend or foe. Bombers within <hl>600</hl> su of this ship's hull never detonate.
-effect|BOMBER_PAYLOAD_DETONATION_CHANCE_PERCENT|-10.0	1	Every <hl>3</hl> seconds, each bomber launched from this ship that still carries any payload has a <bad>-10%</bad> chance to set off one full salvo from every loaded weapon at once, destroying itself and damaging every ship nearby, friend or foe. Bombers within <hl>600</hl> su of this ship's hull never detonate.
-effect|BOMBER_PAYLOAD_DETONATION_CHANCE_PERCENT|-12.5	1	Every <hl>3</hl> seconds, each bomber launched from this ship that still carries any payload has a <bad>-12.5%</bad> chance to set off one full salvo from every loaded weapon at once, destroying itself and damaging every ship nearby, friend or foe. Bombers within <hl>600</hl> su of this ship's hull never detonate.
+effect|BOMBER_PAYLOAD_DETONATION_CHANCE_PERCENT|1.0	1	Every <hl>3</hl> seconds, each bomber launched from this ship that still carries any payload has a <good>1%</good> chance to set off one full salvo from every loaded weapon at once, destroying itself and damaging every ship nearby, friend or foe. Bombers within <hl>600</hl> su of this ship's hull never detonate.
+effect|BOMBER_PAYLOAD_DETONATION_CHANCE_PERCENT|10.0	1	Every <hl>3</hl> seconds, each bomber launched from this ship that still carries any payload has a <good>10%</good> chance to set off one full salvo from every loaded weapon at once, destroying itself and damaging every ship nearby, friend or foe. Bombers within <hl>600</hl> su of this ship's hull never detonate.
+effect|BOMBER_PAYLOAD_DETONATION_CHANCE_PERCENT|12.5	1	Every <hl>3</hl> seconds, each bomber launched from this ship that still carries any payload has a <good>12.5%</good> chance to set off one full salvo from every loaded weapon at once, destroying itself and damaging every ship nearby, friend or foe. Bombers within <hl>600</hl> su of this ship's hull never detonate.
+effect|BOMBER_PAYLOAD_DETONATION_CHANCE_PERCENT|100.0	1	Every <hl>3</hl> seconds, each bomber launched from this ship that still carries any payload has a <good>100%</good> chance to set off one full salvo from every loaded weapon at once, destroying itself and damaging every ship nearby, friend or foe. Bombers within <hl>600</hl> su of this ship's hull never detonate.
+effect|BOMBER_PAYLOAD_DETONATION_CHANCE_PERCENT|-10.0	1	Every <hl>3</hl> seconds, each bomber launched from this ship that still carries any payload has a <good>-10%</good> chance to set off one full salvo from every loaded weapon at once, destroying itself and damaging every ship nearby, friend or foe. Bombers within <hl>600</hl> su of this ship's hull never detonate.
+effect|BOMBER_PAYLOAD_DETONATION_CHANCE_PERCENT|-12.5	1	Every <hl>3</hl> seconds, each bomber launched from this ship that still carries any payload has a <good>-12.5%</good> chance to set off one full salvo from every loaded weapon at once, destroying itself and damaging every ship nearby, friend or foe. Bombers within <hl>600</hl> su of this ship's hull never detonate.
 effect|BOMBER_PAYLOAD_DETONATION_SPARES_ALLIES|1.0	0	Payload detonations of bombers launched from this ship <good>don't damage allied ships</good>.
 effect|BOMBER_PAYLOAD_DETONATION_SPARES_ALLIES|10.0	0	Payload detonations of bombers launched from this ship <good>don't damage allied ships</good>.
 effect|BOMBER_PAYLOAD_DETONATION_SPARES_ALLIES|12.5	0	Payload detonations of bombers launched from this ship <good>don't damage allied ships</good>.
@@ -2764,12 +2764,12 @@ effect|MISSILE_AUTOLOADER_CAPACITY_PERCENT|12.5	0	Small missile weapons in small
 effect|MISSILE_AUTOLOADER_CAPACITY_PERCENT|100.0	0	Small missile weapons in small missile mounts reload when they run out of ammo, drawing on <good>100%</good> of Missile Autoloader's shared reload capacity.
 effect|MISSILE_AUTOLOADER_CAPACITY_PERCENT|-10.0	0	Small missile weapons in small missile mounts reload when they run out of ammo, drawing on <good>-10%</good> of Missile Autoloader's shared reload capacity.
 effect|MISSILE_AUTOLOADER_CAPACITY_PERCENT|-12.5	0	Small missile weapons in small missile mounts reload when they run out of ammo, drawing on <good>-12.5%</good> of Missile Autoloader's shared reload capacity.
-effect|MISSILE_AUTOLOADER_COOLDOWN_FLAT|1.0	1	Reloaded weapons can't fire for <bad>1</bad> seconds.
-effect|MISSILE_AUTOLOADER_COOLDOWN_FLAT|10.0	1	Reloaded weapons can't fire for <bad>10</bad> seconds.
-effect|MISSILE_AUTOLOADER_COOLDOWN_FLAT|12.5	1	Reloaded weapons can't fire for <bad>12.5</bad> seconds.
-effect|MISSILE_AUTOLOADER_COOLDOWN_FLAT|100.0	1	Reloaded weapons can't fire for <bad>100</bad> seconds.
-effect|MISSILE_AUTOLOADER_COOLDOWN_FLAT|-10.0	1	Reloaded weapons can't fire for <bad>-10</bad> seconds.
-effect|MISSILE_AUTOLOADER_COOLDOWN_FLAT|-12.5	1	Reloaded weapons can't fire for <bad>-12.5</bad> seconds.
+effect|MISSILE_AUTOLOADER_COOLDOWN_FLAT|1.0	1	Reloaded weapons can't fire for <good>1</good> seconds.
+effect|MISSILE_AUTOLOADER_COOLDOWN_FLAT|10.0	1	Reloaded weapons can't fire for <good>10</good> seconds.
+effect|MISSILE_AUTOLOADER_COOLDOWN_FLAT|12.5	1	Reloaded weapons can't fire for <good>12.5</good> seconds.
+effect|MISSILE_AUTOLOADER_COOLDOWN_FLAT|100.0	1	Reloaded weapons can't fire for <good>100</good> seconds.
+effect|MISSILE_AUTOLOADER_COOLDOWN_FLAT|-10.0	1	Reloaded weapons can't fire for <good>-10</good> seconds.
+effect|MISSILE_AUTOLOADER_COOLDOWN_FLAT|-12.5	1	Reloaded weapons can't fire for <good>-12.5</good> seconds.
 effect|MISSILE_EJECTION_CHANCE_PERCENT|1.0	0	<good>1%</good> chance for missiles about to hit armor or hull to be ejected into p-space, dealing no damage.
 effect|MISSILE_EJECTION_CHANCE_PERCENT|10.0	0	<good>10%</good> chance for missiles about to hit armor or hull to be ejected into p-space, dealing no damage.
 effect|MISSILE_EJECTION_CHANCE_PERCENT|12.5	0	<good>12.5%</good> chance for missiles about to hit armor or hull to be ejected into p-space, dealing no damage.
@@ -3376,12 +3376,12 @@ effect|PEAK_CR_DURATION_PERCENT_PER_HIGH_TECH_AFFINITY|12.5	0	<good>12.5%</good>
 effect|PEAK_CR_DURATION_PERCENT_PER_HIGH_TECH_AFFINITY|100.0	0	<good>100%</good> increased peak performance time for every <hl>25</hl> High Tech Affinity.
 effect|PEAK_CR_DURATION_PERCENT_PER_HIGH_TECH_AFFINITY|-10.0	0	<bad>10%</bad> reduced peak performance time for every <hl>25</hl> High Tech Affinity.
 effect|PEAK_CR_DURATION_PERCENT_PER_HIGH_TECH_AFFINITY|-12.5	0	<bad>12.5%</bad> reduced peak performance time for every <hl>25</hl> High Tech Affinity.
-effect|PEAK_TIME_CREW_LOSS_FLAT|1.0	1	Loses up to <bad>1%</bad> of its crew over its peak performance time in combat, even without taking hull damage.
-effect|PEAK_TIME_CREW_LOSS_FLAT|10.0	1	Loses up to <bad>10%</bad> of its crew over its peak performance time in combat, even without taking hull damage.
-effect|PEAK_TIME_CREW_LOSS_FLAT|12.5	1	Loses up to <bad>12.5%</bad> of its crew over its peak performance time in combat, even without taking hull damage.
-effect|PEAK_TIME_CREW_LOSS_FLAT|100.0	1	Loses up to <bad>100%</bad> of its crew over its peak performance time in combat, even without taking hull damage.
-effect|PEAK_TIME_CREW_LOSS_FLAT|-10.0	1	Loses up to <bad>-10%</bad> of its crew over its peak performance time in combat, even without taking hull damage.
-effect|PEAK_TIME_CREW_LOSS_FLAT|-12.5	1	Loses up to <bad>-12.5%</bad> of its crew over its peak performance time in combat, even without taking hull damage.
+effect|PEAK_TIME_CREW_LOSS_FLAT|1.0	1	Loses up to <good>1%</good> of its crew over its peak performance time in combat, even without taking hull damage.
+effect|PEAK_TIME_CREW_LOSS_FLAT|10.0	1	Loses up to <good>10%</good> of its crew over its peak performance time in combat, even without taking hull damage.
+effect|PEAK_TIME_CREW_LOSS_FLAT|12.5	1	Loses up to <good>12.5%</good> of its crew over its peak performance time in combat, even without taking hull damage.
+effect|PEAK_TIME_CREW_LOSS_FLAT|100.0	1	Loses up to <good>100%</good> of its crew over its peak performance time in combat, even without taking hull damage.
+effect|PEAK_TIME_CREW_LOSS_FLAT|-10.0	1	Loses up to <good>-10%</good> of its crew over its peak performance time in combat, even without taking hull damage.
+effect|PEAK_TIME_CREW_LOSS_FLAT|-12.5	1	Loses up to <good>-12.5%</good> of its crew over its peak performance time in combat, even without taking hull damage.
 effect|PEAK_TIME_PAUSED_WHILE_PHASED|1.0	0	The peak performance timer pauses while phased.
 effect|PEAK_TIME_PAUSED_WHILE_PHASED|10.0	0	The peak performance timer pauses while phased.
 effect|PEAK_TIME_PAUSED_WHILE_PHASED|12.5	0	The peak performance timer pauses while phased.

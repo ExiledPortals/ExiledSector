@@ -47,7 +47,7 @@ public final class StarChartFixtures {
     }
 
     private static JSONArray withTestModifiers(JSONArray rows) throws JSONException {
-        return rows.put(HullItemRows.modifierRow("TEST_SENSOR_RANGE", "prefix", "star_chart", "CHART_SENSOR_RANGE_PERCENT:low=-50/mid=-50/high=-50", ""))
+        return rows.put(HullItemRows.modifierRow("TEST_SENSOR_RANGE", "prefix", "star_chart", "CHART_SENSOR_RANGE_MULT:low=-50/mid=-50/high=-50", ""))
                 .put(HullItemRows.modifierRow("TEST_EXTRA_POIS", "suffix", "star_chart", "CHART_EXTRA_POIS:low=4/mid=6/high=6", ""))
                 .put(HullItemRows.modifierRow("TEST_GATED_BOSS_SIZE", "prefix", "star_chart", "CHART_BOSS_SIZE_PERCENT:low=200/mid=700/high=700", ""))
                 .put(HullItemRows.modifierRow("TEST_GATED_BOSS_SPOILS", "suffix", "star_chart", "CHART_BOSS_SPOILS_PERCENT:low=100/mid=150/high=150", ""));

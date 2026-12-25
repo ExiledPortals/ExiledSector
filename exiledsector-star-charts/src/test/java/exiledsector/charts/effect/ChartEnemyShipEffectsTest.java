@@ -87,9 +87,9 @@ class ChartEnemyShipEffectsTest {
     private static final float TOLERANCE = 0.0001f;
 
     private static ChartGenContext enemyRules() {
-        return ChartGenContext.of(List.of(new AppliedEffect(ChartModifier.CHART_ENEMY_OBJECTIVE_CAPTURE_RATE_PERCENT, 50f),
-                new AppliedEffect(ChartModifier.CHART_ENEMY_KINETIC_DAMAGE_PERCENT, 20f),
-                new AppliedEffect(ChartModifier.CHART_TOP_SPEED_PERCENT, -20f)));
+        return ChartGenContext.of(List.of(new AppliedEffect(ChartModifier.CHART_ENEMY_OBJECTIVE_CAPTURE_RATE_MULT, 50f),
+                new AppliedEffect(ChartModifier.CHART_ENEMY_KINETIC_DAMAGE_MULT, 20f),
+                new AppliedEffect(ChartModifier.CHART_TOP_SPEED_MULT, -20f)));
     }
 
     private static CampaignFleetAPI fleetWith(FleetMemberAPI... members) {
@@ -179,7 +179,7 @@ class ChartEnemyShipEffectsTest {
         FleetMemberAPI member = memberWith(variant);
         CampaignFleetAPI fleet = fleetWith(member);
         ChartGenContext context = ChartGenContext.of(List.of(new AppliedEffect(ChartModifier.CHART_ENEMY_FREEBOOTERS_CHARGE, 1f),
-                new AppliedEffect(ChartModifier.CHART_ENEMY_HULLBREACHER_ROUNDS, 1f), new AppliedEffect(ChartModifier.CHART_ENEMY_KINETIC_DAMAGE_PERCENT, 20f)));
+                new AppliedEffect(ChartModifier.CHART_ENEMY_HULLBREACHER_ROUNDS, 1f), new AppliedEffect(ChartModifier.CHART_ENEMY_KINETIC_DAMAGE_MULT, 20f)));
 
         ChartEnemyShipEffects.grant(fleet, context);
 
@@ -356,7 +356,7 @@ class ChartEnemyShipEffectsTest {
                 new AppliedEffect(ChartModifier.CHART_ENEMY_CRITICAL_STRIKE_CHANCE_PERCENT, 25f),
                 new AppliedEffect(ChartModifier.CHART_ENEMY_CRITICAL_STRIKE_MULTIPLIER_FLAT, 30f),
                 new AppliedEffect(ChartModifier.CHART_ENEMY_AURA_AREA_OF_EFFECT_PERCENT, 40f),
-                new AppliedEffect(ChartModifier.CHART_ENEMY_CRITICAL_STRIKE_DAMAGE_TAKEN_PERCENT, -40f)));
+                new AppliedEffect(ChartModifier.CHART_ENEMY_CRITICAL_STRIKE_DAMAGE_TAKEN_MULT, -40f)));
     }
 
     private static Map<SkillEffect, Float> magnitudes(List<SkillTypeEffect> effects) {

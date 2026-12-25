@@ -64,7 +64,7 @@ describe('star chart modifiers', () => {
 
   it('parses tier groups, including negative ranges, fixed values and a line without low, and formats them back', () => {
     const text =
-      'CHART_SENSOR_RANGE_PERCENT:low=-25--15/mid=-35--25/high=-50--40; CHART_EXTRA_FLEETS:low=1/mid=2/high=3; CHART_COLONY_ITEM_PERCENT:mid=40-60/high=90-120; CHART_POI_BUDGET_PERCENT:5:10';
+      'CHART_SENSOR_RANGE_MULT:low=-25--15/mid=-35--25/high=-50--40; CHART_EXTRA_FLEETS:low=1/mid=2/high=3; CHART_COLONY_ITEM_PERCENT:mid=40-60/high=90-120; CHART_POI_BUDGET_PERCENT:5:10';
     const lines = parseModifierLines(text);
     expect(lines[0].tierGroups).toEqual([
       { group: 'low', min: '-25', max: '-15' },

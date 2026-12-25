@@ -193,8 +193,8 @@ class StarChartTest {
 
     @Test
     void aChartNeverRollsMoreThanOneModifierThatCripplesShieldsArmourOrPhase() {
-        Set<String> crippling = Set.of("CHART_UNSHIELDED_SHIELD_DAMAGE_TAKEN_PERCENT", "CHART_PHASELOCKED_PHASE_ACTIVATION_COST_PERCENT",
-                "CHART_ARMOR_PERCENT");
+        Set<String> crippling = Set.of("CHART_UNSHIELDED_SHIELD_DAMAGE_TAKEN_MULT", "CHART_PHASELOCKED_PHASE_ACTIVATION_COST_MULT",
+                "CHART_ARMOR_MULT");
         crippling.forEach(modifierId -> assertEquals(Set.of("crippled_defense"), ItemModifiers.exclusiveGroups(modifierId)));
         ItemDefinition single = ItemDefinitions.get(SINGLE);
         boolean rolledOne = false;
@@ -599,7 +599,7 @@ class StarChartTest {
     @Test
     void aTierlessViewListsEveryGroupsWholeRange() {
         ModifierLine fleetSize = ModifierLine.parse("CHART_FLEET_SIZE_PERCENT:low=15-20/mid=50-70/high=150-200").line();
-        ModifierLine sensorRange = ModifierLine.parse("CHART_SENSOR_RANGE_PERCENT:mid=-25--15/high=-35--25").line();
+        ModifierLine sensorRange = ModifierLine.parse("CHART_SENSOR_RANGE_MULT:mid=-25--15/high=-35--25").line();
         ModifierLine extraFleets = ModifierLine.parse("CHART_EXTRA_FLEETS:low=1/mid=2/high=3").line();
         ModifierEffects chartEffects = ItemEffects.forType(ItemType.STAR_CHART);
 
@@ -609,7 +609,7 @@ class StarChartTest {
         assertEquals("15-20/50-70/150-200% increased enemy fleet size",
                 new RolledLine("CHART_FLEET_SIZE_PERCENT", 45f).rangeDescription(chartEffects, fleetSize).plain());
         assertEquals("Your fleet has 15-25/25-35% less sensor range while in the system",
-                new RolledLine("CHART_SENSOR_RANGE_PERCENT", -35f).scaledValuesDescription(chartEffects, sensorRange).plain());
+                new RolledLine("CHART_SENSOR_RANGE_MULT", -35f).scaledValuesDescription(chartEffects, sensorRange).plain());
         assertTrue(new RolledLine("CHART_EXTRA_FLEETS", 3f).scaledValuesDescription(chartEffects, extraFleets).plain().startsWith("1/2/3 "));
     }
 

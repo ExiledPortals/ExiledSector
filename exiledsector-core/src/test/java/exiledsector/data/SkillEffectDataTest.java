@@ -3,6 +3,7 @@ package exiledsector.data;
 import exiledsector.ProjectFiles;
 import exiledsector.TestCsv;
 import exiledsector.i18n.HeadlessGameText;
+import exiledsector.i18n.Style;
 import exiledsector.i18n.StyledText;
 import exiledsector.skills.skilleffect.EffectAliases;
 import exiledsector.skills.skilleffect.SkillEffect;
@@ -36,6 +37,9 @@ class SkillEffectDataTest {
     private static final Pattern ADDITIVE_WORDING = Pattern.compile("\\d%\\s+(increased|reduced)\\b");
     private static final Set<String> PERCENT_REDUCTIONS_THAT_MUST_BE_LESS = Set.of("EMP_DAMAGE_TAKEN_PERCENT", "DAMAGE_TAKEN_PERCENT");
     private static final Pattern MULTIPLICATIVE_WORDING = Pattern.compile("\\d%\\s+(more|less)\\b");
+    private static final Set<String> POSITIVE_IS_A_REDUCTION = Set.of("ESCORT_SHIELD_AND_ARMOR_DAMAGE_TAKEN_MULT",
+            "FLEET_BOMBARD_COST_REDUCTION_FLAT", "SURVEY_COST_REDUCTION_HEAVY_MACHINERY", "SURVEY_COST_REDUCTION_SUPPLIES",
+            "SENSOR_PROFILE_PERCENT_PER_SHROUDED_SHIP", "TRANSPONDER_OFF_SENSOR_PROFILE_PERCENT");
 
     @Test
     void everyEffectAliasLeadsInOneHopFromARetiredNameToTheRegisteredEffectOrIsRetired() throws Exception {
@@ -88,6 +92,27 @@ class SkillEffectDataTest {
 
         assertEquals(List.of(), violations, "Name an effect _MULT when it applies as its own multiplier (more/less) and _PERCENT"
                 + " when it is summed with the stat's other sources (increased/reduced). See docs/tooltip_wording.md.");
+    }
+
+    @Test
+    void everyEffectWithInvertedColoursShowsAPositiveMagnitudeAsBad() throws Exception {
+        List<String> violations = new ArrayList<>();
+        try (HeadlessGameText ignored = HeadlessGameText.install(() -> true)) {
+            for (String name : new TreeSet<>(SkillEffectNames.all())) {
+                SkillEffect effect = SkillEffect.byName(name);
+                if (!effect.invertsDescriptionColours() || POSITIVE_IS_A_REDUCTION.contains(name)) {
+                    continue;
+                }
+                StyledText description = effect.description(10f);
+                Style shown = description == null ? null : firstJudgedStyle(description.inverted());
+                if (shown == Style.GOOD) {
+                    violations.add(name + ": " + description.plain());
+                }
+            }
+        }
+
+        assertEquals(List.of(), violations, "These effects invert their colours, so their strings must colour a positive value"
+                + " <good> to show it <bad>.");
     }
 
     @Test
@@ -235,5 +260,14 @@ class SkillEffectDataTest {
             }
         }
         return auras;
+    }
+
+    private static Style firstJudgedStyle(StyledText text) {
+        for (StyledText.Span span : text.spans()) {
+            if (span.style() == Style.GOOD || span.style() == Style.BAD) {
+                return span.style();
+            }
+        }
+        return null;
     }
 }

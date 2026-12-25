@@ -186,8 +186,8 @@ class ChartGenContextTest {
         assertEquals(1.6f, context.dropMult(DropType.DOCTRINE_ARCHIVE), TOLERANCE, "the hull item line reaches Doctrine Archives");
         assertEquals(1.1f, context.dropMult(DropType.STAR_CHART), TOLERANCE, "the hull item line leaves Star Charts out");
         assertEquals(BASE.fleetSize(), context.adjust(BASE).fleetSize(), TOLERANCE);
-        assertEquals(0.7f, with(ChartModifier.CHART_SENSOR_RANGE_PERCENT, -30f).sensorRangeMult(), TOLERANCE);
-        assertEquals(ChartGenContext.MIN_SENSOR_RANGE_MULT, with(ChartModifier.CHART_SENSOR_RANGE_PERCENT, -400f).sensorRangeMult(), TOLERANCE);
+        assertEquals(0.7f, with(ChartModifier.CHART_SENSOR_RANGE_MULT, -30f).sensorRangeMult(), TOLERANCE);
+        assertEquals(ChartGenContext.MIN_SENSOR_RANGE_MULT, with(ChartModifier.CHART_SENSOR_RANGE_MULT, -400f).sensorRangeMult(), TOLERANCE);
         assertTrue(context.describe().contains("site budgets cache x1.30"), context.describe());
     }
 
@@ -279,8 +279,8 @@ class ChartGenContextTest {
 
     @Test
     void aNegativeEffectValueReadsAsItsSize() {
-        assertTrue(ChartModifier.CHART_SENSOR_RANGE_PERCENT.description(-30f).plain().contains("30%"));
-        assertFalse(ChartModifier.CHART_SENSOR_RANGE_PERCENT.description(-30f).plain().contains("-30"));
+        assertTrue(ChartModifier.CHART_SENSOR_RANGE_MULT.description(-30f).plain().contains("30%"));
+        assertFalse(ChartModifier.CHART_SENSOR_RANGE_MULT.description(-30f).plain().contains("-30"));
     }
 
     @Test
@@ -303,7 +303,7 @@ class ChartGenContextTest {
 
     @Test
     void modifierEffectMakesMisfiresMoreFrequentLikeEveryOtherDrawbackGrows() {
-        assertEquals(15f, ChartModifier.CHART_SHIELD_DAMAGE_TAKEN_PERCENT.withModifierEffect(10f, 1.5f), TOLERANCE);
+        assertEquals(15f, ChartModifier.CHART_SHIELD_DAMAGE_TAKEN_MULT.withModifierEffect(10f, 1.5f), TOLERANCE);
         assertEquals(20f, ChartModifier.CHART_WEAPON_MISFIRE_SECONDS.withModifierEffect(30f, 1.5f), TOLERANCE);
     }
 
@@ -510,12 +510,12 @@ class ChartGenContextTest {
     void systemRuleLinesSetTheirFlagsAndEnemyNodeGrantsCollapse() {
         ChartGenContext context = ChartGenContext.of(List.of(new AppliedEffect(ChartModifier.CHART_TWINNED_BOSS, 1f),
                 new AppliedEffect(ChartModifier.CHART_NO_COMBAT_CRUISERS, 1f), new AppliedEffect(ChartModifier.CHART_NO_COMBAT_FRIGATES, 1f),
-                new AppliedEffect(ChartModifier.CHART_SHIELD_DAMAGE_TAKEN_PERCENT, 20f), new AppliedEffect(ChartModifier.CHART_UNSHIELDED_SHIELD_DAMAGE_TAKEN_PERCENT, 100f),
-                new AppliedEffect(ChartModifier.CHART_ARMOR_PERCENT, -90f), new AppliedEffect(ChartModifier.CHART_NO_SHIP_SYSTEMS, 1f),
-                new AppliedEffect(ChartModifier.CHART_COMMAND_POINT_RATE_PERCENT, -40f),
-                new AppliedEffect(ChartModifier.CHART_SEVERED_COMMAND_POINT_RATE_PERCENT, -90f), new AppliedEffect(ChartModifier.CHART_FORCED_AUTOPILOT, 1f),
+                new AppliedEffect(ChartModifier.CHART_SHIELD_DAMAGE_TAKEN_MULT, 20f), new AppliedEffect(ChartModifier.CHART_UNSHIELDED_SHIELD_DAMAGE_TAKEN_MULT, 100f),
+                new AppliedEffect(ChartModifier.CHART_ARMOR_MULT, -90f), new AppliedEffect(ChartModifier.CHART_NO_SHIP_SYSTEMS, 1f),
+                new AppliedEffect(ChartModifier.CHART_COMMAND_POINT_RATE_MULT, -40f),
+                new AppliedEffect(ChartModifier.CHART_SEVERED_COMMAND_POINT_RATE_MULT, -90f), new AppliedEffect(ChartModifier.CHART_FORCED_AUTOPILOT, 1f),
                 new AppliedEffect(ChartModifier.CHART_ARC_STRIKE_EMP_FLAT, 800f), new AppliedEffect(ChartModifier.CHART_WEAPON_MISFIRE_SECONDS, 30f),
-                new AppliedEffect(ChartModifier.CHART_WEAPON_AND_ENGINE_REPAIR_SPEED_PERCENT, -40f),
+                new AppliedEffect(ChartModifier.CHART_WEAPON_AND_ENGINE_REPAIR_SPEED_MULT, -40f),
                 new AppliedEffect(ChartModifier.CHART_ENEMY_REFRACTING_PROJECTILES, 1f),
                 new AppliedEffect(ChartModifier.CHART_ENEMY_REFRACTING_PROJECTILES, 1f)));
 

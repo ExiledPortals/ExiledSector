@@ -60,11 +60,11 @@ class AtlasTreeNodeTextTest {
                 TREE + ChartModifier.CHART_ARC_STRIKE_EMP_FLAT.name(), "tree {seconds} {value}",
                 ChartModifier.CHART_WEAPON_MISFIRE_SECONDS.key(), "chart {delay} {value}",
                 TREE + ChartModifier.CHART_WEAPON_MISFIRE_SECONDS.name(), "tree {delay} {value}",
-                ChartModifier.CHART_SENSOR_RANGE_PERCENT.key(), "chart {value}",
-                TREE + ChartModifier.CHART_SENSOR_RANGE_PERCENT.name(), "tree {value}"));
+                ChartModifier.CHART_SENSOR_RANGE_MULT.key(), "chart {value}",
+                TREE + ChartModifier.CHART_SENSOR_RANGE_MULT.name(), "tree {value}"));
 
         for (ChartModifier effect : List.of(ChartModifier.CHART_ARC_STRIKE_EMP_FLAT, ChartModifier.CHART_WEAPON_MISFIRE_SECONDS,
-                ChartModifier.CHART_SENSOR_RANGE_PERCENT)) {
+                ChartModifier.CHART_SENSOR_RANGE_MULT)) {
             String chart = effect.description(-30f).plain();
             assertEquals("tree" + chart.substring("chart".length()), chartLine(effect, -30f), effect.name());
         }
