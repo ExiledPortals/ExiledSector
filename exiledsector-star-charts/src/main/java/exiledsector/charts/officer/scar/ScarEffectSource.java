@@ -3,8 +3,8 @@ package exiledsector.charts.officer.scar;
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import exiledsector.charts.effect.ChartFleetMembers;
-import exiledsector.effects.ShipEffectContext;
-import exiledsector.effects.ShipEffectSource;
+import exiledsector.effectsource.ShipEffectContext;
+import exiledsector.effectsource.ShipEffectSource;
 import exiledsector.skills.EffectContribution;
 import exiledsector.skills.SkillTypeEffect;
 

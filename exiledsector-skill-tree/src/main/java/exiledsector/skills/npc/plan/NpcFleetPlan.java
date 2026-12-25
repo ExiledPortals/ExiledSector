@@ -3,7 +3,7 @@ package exiledsector.skills.npc.plan;
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.combat.ShipHullSpecAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
-import exiledsector.effects.NpcFleetLeveller;
+import exiledsector.effectsource.NpcFleetLeveller;
 import exiledsector.skills.npc.elitefleet.NpcElitePlanRecord;
 
 import java.util.ArrayList;

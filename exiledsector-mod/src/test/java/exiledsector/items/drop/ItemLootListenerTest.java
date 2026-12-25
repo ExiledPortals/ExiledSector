@@ -13,7 +13,7 @@ import com.fs.starfarer.api.campaign.InteractionDialogAPI;
 import com.fs.starfarer.api.campaign.InteractionDialogPlugin;
 import data.scripts.campaign.plugins.amemory.SotfAMemoryFEContext;
 import exiledsector.TestCsv;
-import exiledsector.effects.PlayerEngagement;
+import exiledsector.effectsource.PlayerEngagement;
 import exiledsector.items.crafting.material.MaterialItems;
 import exiledsector.charts.content.ChartContent;
 import exiledsector.charts.loot.TestChartDrops;

@@ -5,7 +5,7 @@ import exiledsector.i18n.StyledText;
 import exiledsector.i18n.Translation;
 import exiledsector.skills.skilleffect.SkillEffect;
 import exiledsector.skills.skilleffect.aura.FluxReservation;
-import exiledsector.effects.SkillTreeEffectSource;
+import exiledsector.effectsource.SkillTreeEffectSource;
 import exiledsector.skills.integration.IntegratedNodes;
 import exiledsector.skills.allocation.AllocatedNode;
 import exiledsector.skills.shiptree.ShipSkillData;

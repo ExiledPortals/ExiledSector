@@ -9,7 +9,7 @@ import exiledsector.skills.skilleffect.shipsystem.ShipSystemSkillEffect;
 import exiledsector.skills.skilleffect.weapon.ScopedWeaponEffect;
 import exiledsector.skills.skilleffect.weapon.WeaponScope;
 import exiledsector.skills.skilleffect.weapon.WeaponStatFamily;
-import exiledsector.effects.SkillTreeEffectSource;
+import exiledsector.effectsource.SkillTreeEffectSource;
 import exiledsector.skills.shiptree.ShipSkillData;
 import exiledsector.skills.shiptree.ShipTrees;
 import exiledsector.skills.shiptree.StartingRoots;

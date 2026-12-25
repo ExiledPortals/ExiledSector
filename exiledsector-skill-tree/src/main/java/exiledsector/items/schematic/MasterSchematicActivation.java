@@ -5,7 +5,7 @@ import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import exiledsector.ExiledSector;
 import exiledsector.PlayerFleet;
-import exiledsector.effects.PlayerFleetStats;
+import exiledsector.effectsource.PlayerFleetStats;
 import exiledsector.items.ItemStore;
 import exiledsector.persistence.ShipSkillDataManager;
 import exiledsector.skills.shiptree.ShipSkillData;

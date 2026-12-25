@@ -7,7 +7,7 @@ import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.loading.VariantSource;
-import exiledsector.effects.SkillTreeHullMod;
+import exiledsector.effectsource.SkillTreeHullMod;
 import exiledsector.testkit.RecordedKitMocks;
 import exiledsector.testkit.TestMember;
 import exiledsector.testkit.TestVariant;

@@ -3,7 +3,7 @@ package exiledsector.compat;
 import com.fs.starfarer.api.SettingsAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.graphics.SpriteAPI;
-import exiledsector.effects.phantom.PhantomHullModVisual;
+import exiledsector.effectsource.phantom.PhantomHullModVisual;
 import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

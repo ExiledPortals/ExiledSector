@@ -4,7 +4,7 @@ import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.campaign.FleetDataAPI;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
-import exiledsector.effects.NpcBonusScale;
+import exiledsector.effectsource.NpcBonusScale;
 import exiledsector.skills.shiptree.ShipSkillData;
 import exiledsector.skills.shiptree.SkillDataResolver;
 import exiledsector.skills.StatBaseline;

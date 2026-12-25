@@ -3,7 +3,7 @@ package exiledsector.console;
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.campaign.FleetDataAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
-import exiledsector.effects.ShipTreeSync;
+import exiledsector.effectsource.ShipTreeSync;
 import exiledsector.skills.progression.ShipLevelSystem;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;

@@ -3,7 +3,7 @@ package exiledsector.skills.npc;
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
-import exiledsector.effects.SkillTreeHullMod;
+import exiledsector.effectsource.SkillTreeHullMod;
 import exiledsector.skills.npc.grant.NpcGrantOrigin;
 import exiledsector.skills.npc.grant.NpcGrantRecord;
 import exiledsector.skills.npc.grant.NpcGrants;

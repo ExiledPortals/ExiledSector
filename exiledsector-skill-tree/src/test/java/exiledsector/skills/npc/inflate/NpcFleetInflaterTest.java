@@ -12,7 +12,7 @@ import com.fs.starfarer.api.plugins.AutofitPlugin.AvailableWeapon;
 import exiledsector.skills.npc.elitefleet.NpcElitePlanRecord;
 import exiledsector.TestCsv;
 import exiledsector.compat.VariantsLibCompat;
-import exiledsector.effects.SkillTreeHullMod;
+import exiledsector.effectsource.SkillTreeHullMod;
 import exiledsector.skills.SkillTier;
 import exiledsector.skills.TestTrees;
 import exiledsector.skills.npc.identity.NpcSafetyOverrides;

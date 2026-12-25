@@ -2,7 +2,7 @@ package exiledsector.skills.link;
 
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
-import exiledsector.effects.OpReserveParity;
+import exiledsector.effectsource.OpReserveParity;
 import exiledsector.skills.shiptree.ShipSkillData;
 import exiledsector.skills.shiptree.ShipTrees;
 import exiledsector.skills.progression.ShipOpBudget;

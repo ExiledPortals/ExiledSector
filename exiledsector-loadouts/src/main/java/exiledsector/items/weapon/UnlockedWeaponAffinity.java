@@ -2,8 +2,8 @@ package exiledsector.items.weapon;
 
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import exiledsector.ExiledSector;
-import exiledsector.effects.ShipEffectContext;
-import exiledsector.effects.ShipEffectSource;
+import exiledsector.effectsource.ShipEffectContext;
+import exiledsector.effectsource.ShipEffectSource;
 import exiledsector.items.ItemType;
 import exiledsector.items.unlocked.UnlockedItemLines;
 import exiledsector.items.unlocked.UnlockedItemLoan;

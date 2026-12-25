@@ -15,7 +15,7 @@ import exiledsector.skills.skilleffect.StatMode;
 import exiledsector.ui.util.FallbackSupport;
 import exiledsector.skills.skilleffect.shield.ShieldSkillEffect;
 import exiledsector.skills.skilleffect.weapon.ScopedWeaponEffect;
-import exiledsector.effects.ResolvedTree;
+import exiledsector.effectsource.ResolvedTree;
 import exiledsector.skills.allocation.AllocatedNode;
 import exiledsector.skills.allocation.AllocatedSkillEffects;
 import exiledsector.skills.shiptree.ShipSkillData;

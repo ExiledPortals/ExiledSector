@@ -13,7 +13,7 @@ import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.campaign.SectorEntityToken;
 import com.fs.starfarer.api.impl.campaign.fleets.DefaultFleetInflaterParams;
 import exiledsector.PlayerFleet;
-import exiledsector.effects.NpcFleetLeveller;
+import exiledsector.effectsource.NpcFleetLeveller;
 
 public class NpcInflaterPlugin extends BaseCampaignPlugin {
 

@@ -1,7 +1,7 @@
 package exiledsector.ui.node;
 
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
-import exiledsector.effects.SkillTreeHullMod;
+import exiledsector.effectsource.SkillTreeHullMod;
 import exiledsector.skills.SkillTypeEffect;
 import exiledsector.skills.TypeAffinity;
 import exiledsector.skills.skilleffect.SkillEffect;

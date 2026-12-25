@@ -1,10 +1,10 @@
 package exiledsector.ui;
 
 import exiledsector.ModSettingsListener;
-import exiledsector.effects.module.ModuleShareSetting;
-import exiledsector.effects.module.ModuleTrees;
-import exiledsector.effects.ShipTreeSync;
-import exiledsector.effects.NpcBonusScale;
+import exiledsector.effectsource.module.ModuleShareSetting;
+import exiledsector.effectsource.module.ModuleTrees;
+import exiledsector.effectsource.ShipTreeSync;
+import exiledsector.effectsource.NpcBonusScale;
 import exiledsector.i18n.Translation;
 import exiledsector.items.anchor.AnchorJanusGate;
 import exiledsector.items.drop.HullItemDropSetting;

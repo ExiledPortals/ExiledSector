@@ -13,7 +13,7 @@ import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTree;
 import exiledsector.skills.SkillTreeTopology;
 import exiledsector.skills.SkillType;
-import exiledsector.effects.PlayerShipFacts;
+import exiledsector.effectsource.PlayerShipFacts;
 import org.apache.log4j.Logger;
 
 import java.util.ArrayList;

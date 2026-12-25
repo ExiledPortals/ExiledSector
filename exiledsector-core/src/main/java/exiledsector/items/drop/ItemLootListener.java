@@ -13,7 +13,7 @@ import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import exiledsector.ExiledSector;
 import exiledsector.PlayerFleet;
 import exiledsector.compat.SecretsOfTheFrontierCompat;
-import exiledsector.effects.PlayerEngagement;
+import exiledsector.effectsource.PlayerEngagement;
 import exiledsector.loot.BattleEngagement;
 import exiledsector.loot.BattleLoot;
 import exiledsector.loot.EncounterSalvage;

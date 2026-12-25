@@ -6,7 +6,7 @@ import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import exiledsector.ExiledSector;
 import exiledsector.data.WeightedPick;
-import exiledsector.effects.NpcFleetLeveller;
+import exiledsector.effectsource.NpcFleetLeveller;
 import exiledsector.skills.npc.grant.NpcGrantAuras;
 import exiledsector.skills.npc.grant.NpcGrantOrigin;
 import exiledsector.skills.npc.grant.NpcGrantSet;

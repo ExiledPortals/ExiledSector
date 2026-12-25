@@ -6,7 +6,7 @@ import com.fs.starfarer.api.campaign.FleetDataAPI;
 import com.fs.starfarer.api.characters.PersonAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.impl.campaign.ids.Factions;
-import exiledsector.effects.ShipTreeSync;
+import exiledsector.effectsource.ShipTreeSync;
 import exiledsector.skills.npc.grant.NpcGrantRecord;
 import exiledsector.skills.npc.grant.NpcGrants;
 import exiledsector.persistence.ShipSkillDataManager;

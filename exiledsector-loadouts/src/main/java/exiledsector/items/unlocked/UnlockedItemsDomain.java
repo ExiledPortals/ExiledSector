@@ -6,7 +6,7 @@ import com.thoughtworks.xstream.XStream;
 import exiledsector.compat.CompatTarget;
 import exiledsector.compat.RefitFiltersCompat;
 import exiledsector.domain.ExiledSectorDomain;
-import exiledsector.effects.ShipEffectSource;
+import exiledsector.effectsource.ShipEffectSource;
 import exiledsector.items.ItemDataRules;
 import exiledsector.items.ItemStore;
 import exiledsector.items.ItemTypeSupport;

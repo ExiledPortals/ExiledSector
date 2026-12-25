@@ -3,7 +3,7 @@ package exiledsector.harness;
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
-import exiledsector.effects.ModuleLinks;
+import exiledsector.effectsource.ModuleLinks;
 import exiledsector.items.HullItem;
 import exiledsector.items.Item;
 import exiledsector.items.ItemDefinition;

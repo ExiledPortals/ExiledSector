@@ -1,7 +1,7 @@
 package exiledsector.skills;
 
 import exiledsector.domain.DomainSwitch;
-import exiledsector.effects.ShipTreeSync;
+import exiledsector.effectsource.ShipTreeSync;
 import exiledsector.items.schematic.MasterSchematicActivation;
 
 public final class SkillTreeSetting {

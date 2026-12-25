@@ -26,7 +26,7 @@ import exiledsector.charts.officer.scar.ScarMemory;
 import exiledsector.charts.officer.scar.ScarTable;
 import exiledsector.charts.officer.scar.Scars;
 import exiledsector.charts.run.ChartRun;
-import exiledsector.effects.SkillTreeHullMod;
+import exiledsector.effectsource.SkillTreeHullMod;
 import exiledsector.items.ItemData;
 import exiledsector.items.ItemDefinitions;
 import exiledsector.items.HullItemType;

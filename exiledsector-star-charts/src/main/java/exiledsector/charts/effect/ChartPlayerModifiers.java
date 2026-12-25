@@ -6,9 +6,9 @@ import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import exiledsector.charts.ChartIds;
-import exiledsector.effects.ModuleParents;
-import exiledsector.effects.PlayerFleetStats;
-import exiledsector.effects.SkillTreeHullMod;
+import exiledsector.effectsource.ModuleParents;
+import exiledsector.effectsource.PlayerFleetStats;
+import exiledsector.effectsource.SkillTreeHullMod;
 
 import java.util.EnumMap;
 import java.util.Map;

@@ -34,7 +34,7 @@ import exiledsector.compat.RuthlessSectorCompat;
 import exiledsector.compat.UnknownSkiesCompat;
 import exiledsector.compat.VaultsOfKnowledgeCompat;
 import exiledsector.domain.ExiledSectorDomain;
-import exiledsector.effects.ShipEffectSource;
+import exiledsector.effectsource.ShipEffectSource;
 import exiledsector.i18n.I18n;
 import exiledsector.i18n.SpecLocalisation;
 import exiledsector.i18n.Translation;

@@ -1,7 +1,7 @@
 package exiledsector.ui.node;
 
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
-import exiledsector.effects.SkillTreeEffectSource;
+import exiledsector.effectsource.SkillTreeEffectSource;
 import exiledsector.i18n.StyledText;
 import exiledsector.skills.AffinityScaling;
 import exiledsector.skills.AffinitySteps;

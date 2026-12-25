@@ -4,7 +4,7 @@ import exiledsector.items.HullItem;
 import exiledsector.items.HullItemOrigin;
 import exiledsector.items.HullItemType;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
-import exiledsector.effects.SkillTreeEffectSource;
+import exiledsector.effectsource.SkillTreeEffectSource;
 import exiledsector.items.HullItemRows;
 import exiledsector.items.Item;
 import exiledsector.items.ItemDefinitions;

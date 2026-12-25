@@ -3,7 +3,7 @@ package exiledsector.skills.npc.audit;
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
-import exiledsector.effects.NpcFleetLeveller;
+import exiledsector.effectsource.NpcFleetLeveller;
 import exiledsector.fleet.FleetFactions;
 import exiledsector.skills.npc.faction.NpcVolumeGrants;
 import exiledsector.skills.npc.flux.NpcFluxBalance;

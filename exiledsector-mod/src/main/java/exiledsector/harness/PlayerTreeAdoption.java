@@ -1,6 +1,6 @@
 package exiledsector.harness;
 
-import exiledsector.effects.ShipTreeSync;
+import exiledsector.effectsource.ShipTreeSync;
 import exiledsector.items.drop.NpcItems;
 import exiledsector.skills.shiptree.ShipSkillData;
 import exiledsector.skills.shiptree.ShipTrees;

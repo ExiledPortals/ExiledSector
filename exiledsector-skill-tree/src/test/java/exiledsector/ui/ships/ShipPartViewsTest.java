@@ -1,7 +1,7 @@
 package exiledsector.ui.ships;
 
 import com.fs.starfarer.api.combat.ShipVariantAPI;
-import exiledsector.effects.SkillTreeHullMod;
+import exiledsector.effectsource.SkillTreeHullMod;
 import exiledsector.persistence.ShipRecords;
 import exiledsector.testkit.TestVariant;
 import org.junit.jupiter.api.Test;

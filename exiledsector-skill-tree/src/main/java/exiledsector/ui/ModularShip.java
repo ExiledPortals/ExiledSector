@@ -3,7 +3,7 @@ package exiledsector.ui;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import exiledsector.PlayerFleet;
-import exiledsector.effects.module.ModuleTrees;
+import exiledsector.effectsource.module.ModuleTrees;
 import exiledsector.skills.SkillTreeSetting;
 
 import java.util.List;

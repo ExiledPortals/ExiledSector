@@ -20,7 +20,7 @@ import exiledsector.skills.skilleffect.defense.DefenseSkillEffect;
 import exiledsector.skills.skilleffect.shield.ShieldSkillEffect;
 import exiledsector.skills.skilleffect.special.HullItemTypeEffect;
 import exiledsector.skills.skilleffect.special.SpecialSkillEffect;
-import exiledsector.effects.SkillTreeEffectSource;
+import exiledsector.effectsource.SkillTreeEffectSource;
 import exiledsector.skills.shiptree.ShipSkillData;
 import exiledsector.skills.shiptree.ShipTrees;
 import exiledsector.skills.SkillNode;

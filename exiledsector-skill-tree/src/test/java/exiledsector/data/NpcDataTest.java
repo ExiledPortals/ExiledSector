@@ -3,7 +3,7 @@ package exiledsector.data;
 import com.fs.starfarer.api.combat.ShieldAPI.ShieldType;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import exiledsector.TestCsv;
-import exiledsector.effects.SkillTreeEffectSource;
+import exiledsector.effectsource.SkillTreeEffectSource;
 import exiledsector.skills.AffinitySteps;
 import exiledsector.skills.shiptree.ShipSkillData;
 import exiledsector.skills.shiptree.StartingRoots;

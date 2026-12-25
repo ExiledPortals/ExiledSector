@@ -6,7 +6,7 @@ import exiledsector.skills.hullmod.HullModNames;
 import exiledsector.skills.shiptree.ShipSkillData;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTree;
-import exiledsector.effects.HullModConflictResolver;
+import exiledsector.effectsource.HullModConflictResolver;
 
 import java.util.ArrayList;
 import java.util.LinkedHashSet;

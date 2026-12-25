@@ -1,7 +1,7 @@
 package exiledsector.harness;
 
 import com.fs.starfarer.api.combat.ShipVariantAPI;
-import exiledsector.effects.SkillTreeHullMod;
+import exiledsector.effectsource.SkillTreeHullMod;
 import exiledsector.testkit.TestVariant;
 import org.json.JSONException;
 import org.json.JSONObject;

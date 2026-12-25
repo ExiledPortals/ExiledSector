@@ -6,7 +6,7 @@ import exiledsector.data.EnumKeys;
 import exiledsector.charts.generation.ChartGenContext;
 import exiledsector.charts.content.ChartPoi;
 import exiledsector.charts.anomaly.stormfront.StormRules;
-import exiledsector.effects.GrantedNodes;
+import exiledsector.effectsource.GrantedNodes;
 import exiledsector.i18n.Message;
 import exiledsector.i18n.StyledText;
 import exiledsector.i18n.Translation;

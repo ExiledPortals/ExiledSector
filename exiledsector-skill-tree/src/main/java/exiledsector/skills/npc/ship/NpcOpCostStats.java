@@ -1,7 +1,7 @@
 package exiledsector.skills.npc.ship;
 
 import com.fs.starfarer.api.combat.ShipVariantAPI;
-import exiledsector.effects.SkillTreeHullMod;
+import exiledsector.effectsource.SkillTreeHullMod;
 
 public final class NpcOpCostStats {
 

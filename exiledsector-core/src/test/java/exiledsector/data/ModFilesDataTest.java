@@ -2,7 +2,7 @@ package exiledsector.data;
 
 import com.fs.starfarer.api.impl.campaign.ids.Tags;
 import exiledsector.ProjectFiles;
-import exiledsector.effects.SkillTreeHullMod;
+import exiledsector.effectsource.SkillTreeHullMod;
 import exiledsector.items.ItemData;
 import exiledsector.items.RetiredItems;
 import org.json.JSONArray;

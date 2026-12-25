@@ -9,7 +9,7 @@ import com.fs.starfarer.api.combat.StatBonus;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.fleet.MutableFleetStatsAPI;
 import com.fs.starfarer.api.impl.hullmods.PhaseField;
-import exiledsector.effects.SkillTreeHullMod;
+import exiledsector.effectsource.SkillTreeHullMod;
 import exiledsector.skills.skilleffect.logistics.FleetWideEffects;
 import exiledsector.skills.skilleffect.logistics.LogisticsSkillEffect;
 import exiledsector.testkit.TestGame;

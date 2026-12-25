@@ -10,7 +10,7 @@ import exiledsector.ExiledSector;
 import exiledsector.OwnedVariants;
 import exiledsector.domain.DomainContributions;
 import exiledsector.domain.ExiledSectorDomain;
-import exiledsector.effects.SkillTreeHullMod;
+import exiledsector.effectsource.SkillTreeHullMod;
 
 import java.util.List;
 

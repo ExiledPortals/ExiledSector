@@ -15,7 +15,7 @@ import com.fs.starfarer.api.loading.WeaponSpecAPI;
 import com.fs.starfarer.api.plugins.AutofitPlugin.AvailableFighter;
 import com.fs.starfarer.api.plugins.AutofitPlugin.AvailableWeapon;
 import exiledsector.compat.VariantsLibCompat;
-import exiledsector.effects.NpcFleetLeveller;
+import exiledsector.effectsource.NpcFleetLeveller;
 import exiledsector.fleet.FleetFactions;
 import exiledsector.skills.npc.audit.NpcFleetAudits;
 import exiledsector.skills.npc.flux.NpcFluxBalance;

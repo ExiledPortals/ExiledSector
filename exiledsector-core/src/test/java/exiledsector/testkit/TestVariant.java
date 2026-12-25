@@ -12,8 +12,8 @@ import com.fs.starfarer.api.loading.HullModSpecAPI;
 import com.fs.starfarer.api.loading.VariantSource;
 import com.fs.starfarer.api.loading.WeaponSlotAPI;
 import com.fs.starfarer.api.loading.WeaponSpecAPI;
-import exiledsector.effects.ModuleHullMod;
-import exiledsector.effects.ModuleLinks;
+import exiledsector.effectsource.ModuleHullMod;
+import exiledsector.effectsource.ModuleLinks;
 import org.mockito.invocation.InvocationOnMock;
 import org.mockito.stubbing.Answer;
 

@@ -7,7 +7,7 @@ import exiledsector.skills.AffinitySteps;
 import exiledsector.skills.BallisticEnergyMirror;
 import exiledsector.skills.EffectContribution;
 import exiledsector.compat.SecondInCommandCompat;
-import exiledsector.effects.ResolvedTree;
+import exiledsector.effectsource.ResolvedTree;
 import exiledsector.items.HullItemOrigin;
 import exiledsector.items.subroutine.RadiusLineOrigin;
 import exiledsector.skills.allocation.AllocatedNode;

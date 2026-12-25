@@ -1,7 +1,7 @@
 package exiledsector.items.unlocked;
 
 import exiledsector.ExiledSector;
-import exiledsector.effects.ShipEffectSources;
+import exiledsector.effectsource.ShipEffectSources;
 import exiledsector.items.ItemEffects;
 import exiledsector.items.ItemType;
 import exiledsector.items.lpc.UnlockedLpcModifier;

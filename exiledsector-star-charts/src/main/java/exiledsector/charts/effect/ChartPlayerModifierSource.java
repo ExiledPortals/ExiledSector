@@ -2,9 +2,9 @@ package exiledsector.charts.effect;
 
 import com.fs.starfarer.api.combat.MutableShipStatsAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
-import exiledsector.effects.ResolvedTree;
-import exiledsector.effects.ShipEffectContext;
-import exiledsector.effects.ShipEffectSource;
+import exiledsector.effectsource.ResolvedTree;
+import exiledsector.effectsource.ShipEffectContext;
+import exiledsector.effectsource.ShipEffectSource;
 
 public final class ChartPlayerModifierSource implements ShipEffectSource {
 

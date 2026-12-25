@@ -3,7 +3,7 @@ package exiledsector.ui.node;
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
-import exiledsector.effects.phantom.PhantomConflictWatch;
+import exiledsector.effectsource.phantom.PhantomConflictWatch;
 import exiledsector.items.Item;
 import exiledsector.items.ItemStore;
 import exiledsector.items.anchor.WormholeAnchor;

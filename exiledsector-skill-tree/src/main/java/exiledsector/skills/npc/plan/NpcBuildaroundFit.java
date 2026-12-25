@@ -13,7 +13,7 @@ import com.fs.starfarer.api.loading.WeaponSlotAPI;
 import com.fs.starfarer.api.loading.WeaponSpecAPI;
 import exiledsector.GameSpecs;
 import exiledsector.compat.SecretsOfTheFrontierCompat;
-import exiledsector.effects.NpcFleetLeveller;
+import exiledsector.effectsource.NpcFleetLeveller;
 import exiledsector.items.anchor.WormholeAnchorDefinitions;
 import exiledsector.skills.allocation.NodeEligibility;
 import exiledsector.skills.ShipFacts;

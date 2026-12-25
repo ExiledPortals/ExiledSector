@@ -1,9 +1,9 @@
 package exiledsector.harness;
 
 import com.fs.starfarer.api.combat.ShipVariantAPI;
-import exiledsector.effects.OpReserveHullMods;
-import exiledsector.effects.SkillConflictWarningHullMod;
-import exiledsector.effects.SkillTreeHullMod;
+import exiledsector.effectsource.OpReserveHullMods;
+import exiledsector.effectsource.SkillConflictWarningHullMod;
+import exiledsector.effectsource.SkillTreeHullMod;
 import exiledsector.skills.hullmod.InstalledHullMods;
 import org.json.JSONArray;
 import org.json.JSONException;

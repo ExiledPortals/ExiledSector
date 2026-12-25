@@ -20,7 +20,7 @@ import com.fs.starfarer.api.loading.HullModSpecAPI;
 import com.fs.starfarer.api.loading.WeaponSpecAPI;
 import exiledsector.ProjectFiles;
 import exiledsector.TestCsv;
-import exiledsector.effects.SkillTreeHullMod;
+import exiledsector.effectsource.SkillTreeHullMod;
 import exiledsector.skills.npc.grant.NpcGrants;
 import exiledsector.skills.hullmod.InstalledHullMods;
 import exiledsector.skills.SkillTreeDomain;

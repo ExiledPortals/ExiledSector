@@ -1,8 +1,8 @@
 package exiledsector.domain;
 
 import exiledsector.ExiledSector;
-import exiledsector.effects.ShipEffectSources;
-import exiledsector.effects.SkillTreeEffectSource;
+import exiledsector.effectsource.ShipEffectSources;
+import exiledsector.effectsource.SkillTreeEffectSource;
 import exiledsector.items.drop.SkillTreeLootSource;
 import exiledsector.items.ItemDefinition;
 import exiledsector.items.hull.SectionItemLootSource;

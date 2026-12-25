@@ -6,7 +6,7 @@ import com.fs.starfarer.api.characters.MutableCharacterStatsAPI;
 import com.fs.starfarer.api.characters.PersonAPI;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
-import exiledsector.effects.SkillTreeHullMod;
+import exiledsector.effectsource.SkillTreeHullMod;
 import exiledsector.skills.npc.grant.NpcGrantRecord;
 import exiledsector.skills.npc.grant.NpcGrantSet;
 import exiledsector.skills.npc.grant.NpcGrants;

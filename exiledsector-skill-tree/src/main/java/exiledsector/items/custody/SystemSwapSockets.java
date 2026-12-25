@@ -1,7 +1,7 @@
 package exiledsector.items.custody;
 
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
-import exiledsector.effects.SkillTreeEffectSource;
+import exiledsector.effectsource.SkillTreeEffectSource;
 import exiledsector.items.HullItemOrigin;
 import exiledsector.items.Item;
 import exiledsector.items.ItemStore;
