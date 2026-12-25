@@ -323,12 +323,12 @@ class ChartTransverseJumpTest {
         ChartRunScript watchdog = new ChartRunScript();
         when(playerFleet.getContainingLocation()).thenReturn(chartSystem);
 
-        watchdog.watch(sector, ChartRuns.currentOrNull(), 0f);
+        watchdog.watch(sector, ChartRuns.currentOrNull());
 
         assertInstanceOf(ChartTransverseJumpAbility.class, abilities.get(Abilities.TRANSVERSE_JUMP));
 
         when(playerFleet.getContainingLocation()).thenReturn(hyperspace);
-        watchdog.watch(sector, ChartRuns.currentOrNull(), 0f);
+        watchdog.watch(sector, ChartRuns.currentOrNull());
 
         assertEquals(FractureJumpAbility.class, abilities.get(Abilities.TRANSVERSE_JUMP).getClass());
     }

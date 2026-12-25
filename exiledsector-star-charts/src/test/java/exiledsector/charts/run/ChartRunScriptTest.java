@@ -28,7 +28,6 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
@@ -224,34 +223,6 @@ class ChartRunScriptTest {
         advanceUntilClosed();
 
         assertTrue(run.isObjectiveComplete());
-        assertNull(ChartRuns.currentOrNull());
-    }
-    @Test
-    void aCloseWhoseStepFailedKeepsTheRunAndRetriesItAfterAPause() {
-        ChartRun run = storeRun(1);
-        CampaignFleetAPI systemFleet = mock(CampaignFleetAPI.class);
-        doThrow(new IllegalStateException("engine changed")).doNothing().when(systemFleet).despawn(any(), any());
-        when(system.getFleets()).thenReturn(List.of(systemFleet));
-        playerIn(system);
-        watchdog.advance(0.1f);
-        playerIn(hyperspace);
-
-        for (int frame = 0; frame < 40 && run.closeRetries() == 0; frame++) {
-            watchdog.advance(0.1f);
-        }
-        assertSame(run, ChartRuns.currentOrNull());
-        assertEquals(ChartRunState.CLOSING, run.runState());
-        verify(systemFleet, times(1)).despawn(any(), any());
-
-        for (int frame = 0; frame < (int) (ChartRunScript.CLOSE_RETRY_SECONDS / 0.1f) - 2; frame++) {
-            watchdog.advance(0.1f);
-        }
-        verify(systemFleet, times(1)).despawn(any(), any());
-        for (int frame = 0; frame < 20 && ChartRuns.currentOrNull() != null; frame++) {
-            watchdog.advance(0.1f);
-        }
-
-        verify(systemFleet, times(2)).despawn(any(), any());
         assertNull(ChartRuns.currentOrNull());
     }
     @Test

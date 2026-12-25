@@ -31,7 +31,6 @@ import org.apache.log4j.Logger;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Set;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.function.Function;
@@ -41,8 +40,7 @@ import java.util.function.Predicate;
 public final class ChartRunCloser {
 
     private static final Logger LOG = Logger.getLogger(ChartRunCloser.class);
-    private static final String DELETE_RUN_RECORD_STEP = "delete the run record";
-    static final int MAX_CLOSE_RETRIES = 5;
+    private static final CloseStep DELETE_RUN_RECORD = new CloseStep("delete the run record", ChartRunCloser::deleteRunRecord);
 
     static final List<CloseStep> STEPS = List.of(
             new CloseStep("record the failed atlas system", whenRunKnown(AtlasProgress::closed)),
@@ -62,7 +60,7 @@ public final class ChartRunCloser {
             new CloseStep("remove the system's entities", ChartRunCloser::removeSystemEntities),
             new CloseStep("remove the wormholes and tagged entities", ChartRunCloser::removeWormholesAndTaggedEntities),
             new CloseStep("remove the star system", ChartRunCloser::removeSystem),
-            new CloseStep(DELETE_RUN_RECORD_STEP, ChartRunCloser::deleteRunRecord));
+            DELETE_RUN_RECORD);
 
     private ChartRunCloser() {
     }
@@ -89,14 +87,12 @@ public final class ChartRunCloser {
     public static final class Closing {
 
         private final CloseTarget target;
-        private final Set<String> stepsToRetry;
         private int ownStepsDone;
         private int failedSteps;
         private boolean finished;
 
         private Closing(CloseTarget target) {
             this.target = target;
-            this.stepsToRetry = target.run() == null ? Set.of() : target.run().failedCloseSteps();
         }
 
         public boolean isDone() {
@@ -129,48 +125,20 @@ public final class ChartRunCloser {
         private void runNextStep() {
             CloseStep step = STEPS.get(stepsDone());
             countStepDone();
-            boolean deletesRecord = DELETE_RUN_RECORD_STEP.equals(step.name());
-            if (deletesRecord && keepsRunForRetry()) {
-                finished = true;
-                target.run().retryClose();
-                return;
+            boolean lastStep = stepsDone() >= STEPS.size();
+            try {
+                step.action().accept(target);
+            } catch (RuntimeException | LinkageError e) {
+                failedSteps++;
+                LOG.warn(ExiledSector.LOG_PREFIX + "Closing Star Chart run " + target.runId() + " could not " + step.name() + "; the remaining steps still run", e);
+                if (step == DELETE_RUN_RECORD && target.run() != null) {
+                    target.run().markCloseStepUndone();
+                }
             }
-            if (deletesRecord || stepsToRetry.isEmpty() || stepsToRetry.contains(step.name())) {
-                run(step);
-            }
-            if (stepsDone() >= STEPS.size()) {
+            if (lastStep) {
                 finished = true;
                 LOG.info(ExiledSector.LOG_PREFIX + "Closed Star Chart run " + target.runId() + (failedSteps == 0 ? "" : " with " + failedSteps + " failed step(s)"));
             }
-        }
-
-        private void run(CloseStep step) {
-            try {
-                step.action().accept(target);
-                if (target.run() != null) {
-                    target.run().recordCloseStepSucceeded(step.name());
-                }
-            } catch (RuntimeException | LinkageError e) {
-                failedSteps++;
-                boolean firstFailure = target.run() == null || target.run().recordCloseStepFailed(step.name());
-                if (firstFailure) {
-                    LOG.warn(ExiledSector.LOG_PREFIX + "Closing Star Chart run " + target.runId() + " could not " + step.name()
-                            + "; the remaining steps still run and the run is kept to retry it", e);
-                }
-            }
-        }
-
-        private boolean keepsRunForRetry() {
-            ChartRun run = target.run();
-            if (run == null || run.failedCloseSteps().isEmpty()) {
-                return false;
-            }
-            if (run.closeRetries() < MAX_CLOSE_RETRIES) {
-                return true;
-            }
-            LOG.error(ExiledSector.LOG_PREFIX + "Closing Star Chart run " + target.runId() + " still could not " + String.join(", ", run.failedCloseSteps())
-                    + " after " + MAX_CLOSE_RETRIES + " retries; deleting the run record anyway");
-            return false;
         }
     }
 

@@ -42,7 +42,9 @@ import org.mockito.InOrder;
 import org.mockito.Mockito;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.atomic.AtomicLong;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -353,34 +355,45 @@ class ChartRunCloserTest {
         verify(systemFleet).despawn(FleetDespawnReason.PLAYER_FAR_AWAY, null);
         verify(system).removeEntity(star);
         verify(sector).removeStarSystemNextFrame(system);
-        assertSame(run, ChartRuns.currentOrNull());
+        assertNull(ChartRuns.currentOrNull());
     }
 
     @Test
-    void aCloseWithAFailedStepKeepsTheRunRecordAndARetryRunsOnlyTheFailedStepsBeforeDeletingIt() {
+    void aFailedStepIsNotRunAgainByALaterClose() {
         doThrow(new IllegalStateException("engine changed")).doNothing().when(systemFleet).despawn(FleetDespawnReason.PLAYER_FAR_AWAY, null);
+
+        assertEquals(1, ChartRunCloser.close(sector, run));
+        assertNull(ChartRuns.currentOrNull());
+        assertEquals(0, ChartRunCloser.close(sector, run));
+
+        verify(systemFleet, times(1)).despawn(FleetDespawnReason.PLAYER_FAR_AWAY, null);
+        verify(sector, times(1)).removeStarSystemNextFrame(system);
+    }
+
+    @Test
+    void aFailedRunRecordDeletionKeepsTheRunAndTheNextCloseRunsOnlyTheDeletionAgain() {
+        Map<String, Object> savedData = new HashMap<>(sector.getPersistentData()) {
+            private boolean deletionFailed;
+
+            @Override
+            public Object remove(Object key) {
+                if (!deletionFailed && get(key) instanceof ChartRun) {
+                    deletionFailed = true;
+                    throw new IllegalStateException("engine changed");
+                }
+                return super.remove(key);
+            }
+        };
+        when(sector.getPersistentData()).thenReturn(savedData);
 
         assertEquals(1, ChartRunCloser.close(sector, run));
         assertSame(run, ChartRuns.currentOrNull());
         assertEquals(0, ChartRunCloser.close(sector, run));
 
         assertNull(ChartRuns.currentOrNull());
-        verify(systemFleet, times(2)).despawn(FleetDespawnReason.PLAYER_FAR_AWAY, null);
+        verify(systemFleet, times(1)).despawn(FleetDespawnReason.PLAYER_FAR_AWAY, null);
         verify(sector, times(1)).removeStarSystemNextFrame(system);
         verify(playerFleet, times(1)).setInteractionTarget(null);
-    }
-
-    @Test
-    void aStepThatNeverSucceedsStopsHoldingTheRunRecordAfterTheLastRetry() {
-        doThrow(new IllegalStateException("engine changed")).when(systemFleet).despawn(FleetDespawnReason.PLAYER_FAR_AWAY, null);
-
-        for (int attempt = 0; attempt <= ChartRunCloser.MAX_CLOSE_RETRIES; attempt++) {
-            assertSame(run, ChartRuns.currentOrNull());
-            assertEquals(1, ChartRunCloser.close(sector, run));
-        }
-
-        assertNull(ChartRuns.currentOrNull());
-        verify(systemFleet, times(ChartRunCloser.MAX_CLOSE_RETRIES + 1)).despawn(FleetDespawnReason.PLAYER_FAR_AWAY, null);
     }
 
     @Test
