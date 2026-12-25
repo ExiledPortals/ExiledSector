@@ -2,12 +2,12 @@ package exiledsector.skills.npc.splash;
 
 import com.fs.starfarer.api.loading.WeaponSlotAPI;
 import com.fs.starfarer.api.loading.WeaponSpecAPI;
+import exiledsector.data.WeightedPick;
 import exiledsector.skills.npc.splash.NpcAutofitTags.CategoryTag;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
-import java.util.function.ToDoubleFunction;
 
 public final class NpcSplashes {
 
@@ -57,25 +57,7 @@ public final class NpcSplashes {
     }
 
     public static NpcSplashPool.Candidate pick(List<Weighted> weighted, Random random) {
-        Weighted picked = pickWeighted(weighted, Weighted::weight, random);
+        Weighted picked = WeightedPick.pick(weighted, Weighted::weight, random);
         return picked == null ? null : picked.candidate();
-    }
-
-    static <T> T pickWeighted(List<T> entries, ToDoubleFunction<T> weightOf, Random random) {
-        float totalWeight = 0f;
-        for (T entry : entries) {
-            totalWeight += (float) weightOf.applyAsDouble(entry);
-        }
-        if (totalWeight <= 0f) {
-            return null;
-        }
-        float roll = random.nextFloat() * totalWeight;
-        for (T entry : entries) {
-            roll -= (float) weightOf.applyAsDouble(entry);
-            if (roll < 0f) {
-                return entry;
-            }
-        }
-        return entries.get(entries.size() - 1);
     }
 }

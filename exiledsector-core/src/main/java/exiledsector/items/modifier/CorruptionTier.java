@@ -1,5 +1,6 @@
 package exiledsector.items.modifier;
 
+import exiledsector.data.WeightedPick;
 import exiledsector.modifiers.Modifier;
 
 import java.util.Arrays;
@@ -62,26 +63,7 @@ public enum CorruptionTier {
     }
 
     public static CorruptionTier roll(Collection<CorruptionTier> available, Random random) {
-        float total = 0f;
-        for (CorruptionTier tier : values()) {
-            if (available.contains(tier)) {
-                total += tier.weight;
-            }
-        }
-        if (!(total > 0f)) {
-            return null;
-        }
-        float roll = random.nextFloat() * total;
-        CorruptionTier picked = null;
-        for (CorruptionTier tier : values()) {
-            if (available.contains(tier)) {
-                picked = tier;
-                roll -= tier.weight;
-                if (roll < 0f) {
-                    break;
-                }
-            }
-        }
-        return picked;
+        List<CorruptionTier> availableInOrder = Arrays.stream(values()).filter(available::contains).toList();
+        return WeightedPick.pick(availableInOrder, tier -> tier.weight, random);
     }
 }
