@@ -4,7 +4,6 @@ import com.fs.starfarer.api.campaign.OptionPanelAPI;
 import com.fs.starfarer.api.campaign.SectorEntityToken;
 import com.fs.starfarer.api.impl.campaign.graid.GroundRaidObjectivePlugin;
 import com.fs.starfarer.api.util.Misc;
-import exiledsector.i18n.I18n;
 import exiledsector.i18n.Translation;
 import exiledsector.charts.anomaly.AnomalyDialog;
 import exiledsector.charts.anomaly.ChartRaid;
@@ -52,14 +51,12 @@ public class ConvoyCacheDialog extends AnomalyDialog {
         OptionPanelAPI options = options();
         options.clearOptions();
         List<ConvoyState> caches = script == null ? List.of() : script.cachesAt(planet);
-        String planetName = planet.getName();
         if (caches.isEmpty()) {
-            VanillaText.plainPara(text(), I18n.forGameText(() -> Translation.msg("chart.anomaly.supply_convoy.cache.empty").arg("planet", planetName).text()));
+            planetPara(text(), "chart.anomaly.supply_convoy.cache.empty", planet);
         } else {
             Set<String> feedstockIds = new HashSet<>();
             caches.forEach(convoy -> feedstockIds.addAll(convoy.feedstock().keySet()));
-            VanillaText.plainPara(text(), I18n.forGameText(() -> Translation.msg("chart.anomaly.supply_convoy.cache.description")
-                    .arg("planet", planetName).text()));
+            planetPara(text(), "chart.anomaly.supply_convoy.cache.description", planet);
             VanillaText.addPara(text(), ConvoyCargo.manifestLine(script.tier(), feedstockIds), Misc.getTextColor());
             options.addOption(Translation.gameText("chart.anomaly.supply_convoy.cache.option.raid"), RAID_OPTION);
         }

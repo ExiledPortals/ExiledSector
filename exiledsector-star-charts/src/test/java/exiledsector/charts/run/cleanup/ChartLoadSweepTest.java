@@ -63,6 +63,7 @@ class ChartLoadSweepTest {
         when(sector.getStarSystems()).thenReturn(List.of(system));
         when(sector.getStarSystem(ChartIds.systemId(RUN_ID))).thenReturn(system);
         when(sector.getHyperspace()).thenReturn(hyperspace);
+        when(sector.getAllLocations()).thenReturn(List.of(system, hyperspace));
         when(playerFleet.getContainingLocation()).thenReturn(hyperspace);
     }
 
@@ -160,6 +161,7 @@ class ChartLoadSweepTest {
         ChartRuns.store(runInState(ChartRunState.OPEN));
         when(sector.getStarSystem(ChartIds.systemId(RUN_ID))).thenReturn(null);
         when(sector.getStarSystems()).thenReturn(List.of());
+        when(sector.getAllLocations()).thenReturn(List.of(hyperspace));
         SectorEntityToken outer = taggedEntity(RUN_ID, hyperspace);
         when(sector.getEntityById(ChartIds.outerWormholeId(RUN_ID))).thenReturn(outer);
 
@@ -174,6 +176,7 @@ class ChartLoadSweepTest {
         SectorEntityToken leftover = taggedEntity("dead", hyperspace);
         when(hyperspace.getEntitiesWithTag(ChartIds.ENTITY_TAG)).thenReturn(List.of(leftover));
         when(sector.getStarSystems()).thenReturn(List.of());
+        when(sector.getAllLocations()).thenReturn(List.of(hyperspace));
 
         ChartLoadSweep.sweep(sector);
 

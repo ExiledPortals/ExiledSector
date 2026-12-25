@@ -2,7 +2,6 @@ package exiledsector.charts.anomaly.stormfront;
 
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.SettingsAPI;
-import com.fs.starfarer.api.campaign.AICoreOfficerPlugin;
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.campaign.FactionAPI;
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
@@ -11,11 +10,10 @@ import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.impl.campaign.ids.Factions;
 import com.fs.starfarer.api.impl.campaign.ids.ShipRoles;
-import com.fs.starfarer.api.util.Misc;
 import exiledsector.PlayerFleet;
 import exiledsector.Seeds;
 import exiledsector.charts.anomaly.AnomalyRun;
-import exiledsector.charts.anomaly.debris.DebrisRules;
+import exiledsector.charts.anomaly.debris.DormantFleets;
 import exiledsector.fleet.FleetFactions;
 
 import java.util.ArrayList;
@@ -57,7 +55,7 @@ final class RedactedFront {
         for (int index = 0; index < joining; index++) {
             FleetMemberAPI frigate = fleet.getFleetData().addFleetMember(frigates.get(random.nextInt(frigates.size())));
             if (frigate != null) {
-                crew(frigate, run.tier(), random);
+                DormantFleets.crewWithCore(frigate, run.tier(), 0, FACTION_ID, random);
                 factionIdsByMember.put(frigate, FACTION_ID);
             }
         }
@@ -94,14 +92,5 @@ final class RedactedFront {
             }
         }
         return factionIdsByMember;
-    }
-
-    private static void crew(FleetMemberAPI frigate, int tier, Random random) {
-        String coreId = DebrisRules.coreId(DebrisRules.coreLevel(tier, random), 0);
-        AICoreOfficerPlugin core = Misc.getAICoreOfficerPlugin(coreId);
-        if (core != null) {
-            frigate.setCaptain(core.createPerson(coreId, FACTION_ID, random));
-        }
-        frigate.getRepairTracker().setCR(frigate.getRepairTracker().getMaxCR());
     }
 }

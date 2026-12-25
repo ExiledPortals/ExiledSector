@@ -12,7 +12,6 @@ import com.fs.starfarer.api.campaign.FactionAPI.ShipPickParams;
 import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.campaign.StarSystemAPI;
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
-import com.fs.starfarer.api.characters.PersonAPI;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.fleet.ShipRolePick;
@@ -193,11 +192,14 @@ public final class DormantFleets {
         if (dMods > 0) {
             DModManager.addDMods(member, false, dMods, random);
         }
+        crewWithCore(member, tier, corruptions, FACTION_ID, random);
+    }
+
+    public static void crewWithCore(FleetMemberAPI member, int tier, int corruptions, String factionId, Random random) {
         String coreId = DebrisRules.coreId(DebrisRules.coreLevel(tier, random), corruptions);
         AICoreOfficerPlugin core = Misc.getAICoreOfficerPlugin(coreId);
         if (core != null) {
-            PersonAPI captain = core.createPerson(coreId, FACTION_ID, random);
-            member.setCaptain(captain);
+            member.setCaptain(core.createPerson(coreId, factionId, random));
         }
         member.getRepairTracker().setCR(member.getRepairTracker().getMaxCR());
     }

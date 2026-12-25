@@ -39,6 +39,7 @@ public class ExcavationSiteDialog extends PlanetSiteDialog {
     static final String DEEPER = "exiledSector_excavationDeeper";
     static final String CORRUPT_DEEPER = "exiledSector_excavationCorruptDeeper";
     static final String SURFACE = "exiledSector_excavationSurface";
+    private static final String CLEARED_KEY = "chart.anomaly.excavation_sites.dialog.cleared";
     static final String SCOUTED_KEY_PREFIX = "chart.anomaly.excavation_sites.dialog.scouted.";
     static final String NO_SHAFT_SHIPS_KEY = "chart.anomaly.excavation_sites.dialog.noShaftShips";
     static final String FRIGATES_SUFFIX = ".frigates";
@@ -65,14 +66,13 @@ public class ExcavationSiteDialog extends PlanetSiteDialog {
         if (site == null) {
             return false;
         }
-        String planetName = planet.getName();
         if (site.cleared()) {
-            VanillaText.plainPara(dialog.getTextPanel(), clearedText(planetName));
+            planetPara(dialog.getTextPanel(), CLEARED_KEY, planet);
             return true;
         }
         boolean scouted = ExcavationStates.scouted(ExcavationStates.of(host), site);
         String descriptionKey = scouted ? descriptionKey(site.access()) : "chart.anomaly.excavation_sites.dialog.found";
-        VanillaText.plainPara(dialog.getTextPanel(), I18n.forGameText(() -> Translation.msg(descriptionKey).arg("planet", planetName).text()));
+        planetPara(dialog.getTextPanel(), descriptionKey, planet);
         OptionPanelAPI options = dialog.getOptionPanel();
         if (!options.hasOption(PLANET_OPTION)) {
             options.addOption(Translation.gameText(scouted ? "chart.anomaly.excavation_sites.dialog.option.explore"
@@ -90,10 +90,6 @@ public class ExcavationSiteDialog extends PlanetSiteDialog {
         dialog.setPlugin(excavation);
         excavation.init(dialog);
         return true;
-    }
-
-    private static String clearedText(String planetName) {
-        return I18n.forGameText(() -> Translation.msg("chart.anomaly.excavation_sites.dialog.cleared").arg("planet", planetName).text());
     }
 
     static boolean hasExcavationShips(List<FleetMemberAPI> combatReady, int maxShipSize) {
@@ -152,7 +148,7 @@ public class ExcavationSiteDialog extends PlanetSiteDialog {
         ExcavationSite site = site();
         if (site == null || site.cleared()) {
             secondCavernOffered = false;
-            VanillaText.plainPara(text, clearedText(planet().getName()));
+            planetPara(text, CLEARED_KEY, planet());
         } else if (secondCavernOffered && site.hasOpenShaft()) {
             showSecondCavern();
             return;
