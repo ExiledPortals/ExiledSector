@@ -52,7 +52,7 @@ public final class FleetShipDrift {
         pickNextTarget();
     }
 
-    public static float maxOffset(float fleetRadius, float largestSizeNum, float sizeNum, boolean onlyLargest) {
+    static float maxOffset(float fleetRadius, float largestSizeNum, float sizeNum, boolean onlyLargest) {
         if (onlyLargest || largestSizeNum <= 0f) {
             return 0f;
         }
@@ -85,7 +85,7 @@ public final class FleetShipDrift {
         facingDeg += Math.max(-maxTurn, Math.min(maxTurn, turn));
     }
 
-    public static float shortestTurn(float fromDeg, float toDeg) {
+    static float shortestTurn(float fromDeg, float toDeg) {
         float turn = (toDeg - fromDeg) % 360f;
         if (turn > 180f) {
             turn -= 360f;
