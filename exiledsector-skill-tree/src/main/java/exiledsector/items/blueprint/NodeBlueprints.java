@@ -22,6 +22,7 @@ import java.util.Set;
 public final class NodeBlueprints {
 
     public static final String ITEM_ID = "exiledSector_node_blueprint";
+    public static final String LISTING_ITEM_ID = "exiledSector_node_blueprint_listing";
     static final String KNOWN_KEY_PREFIX = "$exiledSector_nodeBlueprint_";
 
     private NodeBlueprints() {
@@ -31,8 +32,12 @@ public final class NodeBlueprints {
         return new SpecialItemData(ITEM_ID, blueprintId);
     }
 
-    public static boolean is(SpecialItemData special) {
-        return special != null && ITEM_ID.equals(special.getId());
+    public static SpecialItemData marketListing(String blueprintId) {
+        return new SpecialItemData(LISTING_ITEM_ID, blueprintId);
+    }
+
+    public static boolean isMarketListing(SpecialItemData special) {
+        return special != null && LISTING_ITEM_ID.equals(special.getId());
     }
 
     public static boolean isKnown(String blueprintId) {
