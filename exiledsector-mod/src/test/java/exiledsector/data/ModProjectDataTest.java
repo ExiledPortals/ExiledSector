@@ -38,6 +38,9 @@ class ModProjectDataTest {
     private static final String GRAPHICS_LIB_PACKAGE = "org.dark.";
     private static final List<String> GRAPHICS_LIB_BRIDGE = List.of("exiledsector/compat/GraphicsLibCompat.java", "exiledsector/compat/GraphicsLibGlow.java");
     private static final String GRAPHICS_LIB_CHECK = "exiledsector/compat/GraphicsLibCompat.java";
+    private static final String SHIP_SYSTEM_WRITE = ".setShipSystemId(";
+    private static final List<String> SHIP_SYSTEM_WRITERS = List.of("exiledsector/skills/skilleffect/shipsystem/ShipSystemSwap.java",
+            "exiledsector/items/lpc/WingSpecEdit.java");
     private static final Pattern LITERAL_TRANSLATION_KEY = Pattern.compile("Translation\\.(?:text|msg|styled|gameText)\\(\\s*\"([^\"]+)\"");
     private static final List<String> PLURAL_FORMS = List.of(".one", ".other");
     private static final String METADATA_PREFIX = "meta.";
@@ -135,6 +138,17 @@ class ModProjectDataTest {
         compatCheck.lines().filter(line -> line.contains(GRAPHICS_LIB_PACKAGE) && !line.contains("\"" + GRAPHICS_LIB_PACKAGE))
                 .forEach(line -> violations.add(GRAPHICS_LIB_CHECK + " uses a GraphicsLib type: " + line.trim()));
         assertEquals(List.of(), violations);
+    }
+
+    @Test
+    void onlyTheSystemSwapChangesAShipsSystemAndOnlyLpcEditsGiveAPrivateFighterOne() throws IOException {
+        List<String> writers = new ArrayList<>();
+        for (Map.Entry<String, Path> source : ProjectFiles.mainSources().entrySet()) {
+            if (Files.readString(source.getValue(), StandardCharsets.UTF_8).contains(SHIP_SYSTEM_WRITE)) {
+                writers.add(source.getKey());
+            }
+        }
+        assertEquals(new TreeSet<>(SHIP_SYSTEM_WRITERS), new TreeSet<>(writers));
     }
 
     @Test

@@ -26,7 +26,7 @@ import exiledsector.skills.skilleffect.logistics.PlayerFleetConditionScript;
 import exiledsector.skills.skilleffect.shield.ConcordShieldBacking;
 import exiledsector.skills.skilleffect.shield.ConcordShieldSwap;
 import exiledsector.skills.skilleffect.shipsystem.ShipSystemSwap;
-import exiledsector.skills.skilleffect.shipsystem.SystemSwapBacking;
+import exiledsector.skills.skilleffect.shipsystem.SystemSwaps;
 import exiledsector.skills.skilleffect.weapon.SlotConversionBacking;
 import exiledsector.skills.skilleffect.weapon.WeaponSlotConversion;
 import exiledsector.ExiledSector;
@@ -151,13 +151,12 @@ public class SkillTreeHullMod extends BaseHullMod implements HullModFleetEffect 
     }
 
     static String swappedSystem(ResolvedTree resolvedTree) {
-        for (ResolvedTree.Entry entry : resolvedTree.entries()) {
-            String systemId = entry instanceof ResolvedTree.EffectEntry effectEntry ? SystemSwapBacking.systemOf(effectEntry.effect()) : null;
-            if (systemId != null) {
-                return systemId;
-            }
-        }
-        return null;
+        return SystemSwaps.appliedSystem(SystemSwaps.of(resolvedTree.contributions()));
+    }
+
+    public static boolean systemSwapConflict(ShipSkillData shipData, ShipVariantAPI variant) {
+        ResolvedTree resolvedTree = variant == null ? null : resolve(shipData, null, variant);
+        return resolvedTree != null && SystemSwaps.conflicting(SystemSwaps.of(resolvedTree.contributions()));
     }
 
     static boolean grantsConcordShield(ResolvedTree resolvedTree) {

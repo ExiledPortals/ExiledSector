@@ -2,8 +2,11 @@ package exiledsector.skills;
 
 import com.fs.starfarer.api.combat.ShieldAPI.ShieldType;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
+import exiledsector.i18n.Translation;
+import exiledsector.items.custody.SystemSwapSockets;
 import exiledsector.items.doctrine.DoctrineOverrides;
 import exiledsector.skills.skilleffect.shield.ShieldSkillEffect;
+import exiledsector.skills.skilleffect.shipsystem.SystemSwaps;
 import exiledsector.skills.tags.NodeRequirements;
 import exiledsector.skills.tags.ShipProfile;
 import exiledsector.skills.tags.ShipRequirement;
@@ -49,10 +52,17 @@ public final class NodeEligibility {
 
     public record Context(List<AllocatedNode> allocated, ShieldType shieldType, ShipFacts shipFacts, Predicate<SkillType> locked,
                           ShipProfile profile, ToDoubleFunction<String> heldItems, Predicate<SkillNode> gated, LogisticsRule logistics,
-                          UnaryOperator<String> copyPartner, Set<String> campaignTypeIds) {
+                          UnaryOperator<String> copyPartner, Set<String> campaignTypeIds, Set<String> systemSwapSocketIds) {
 
         public Context {
             campaignTypeIds = campaignTypeIds == null ? Set.of() : Set.copyOf(campaignTypeIds);
+            systemSwapSocketIds = systemSwapSocketIds == null ? Set.of() : Set.copyOf(systemSwapSocketIds);
+        }
+
+        public Context(List<AllocatedNode> allocated, ShieldType shieldType, ShipFacts shipFacts, Predicate<SkillType> locked,
+                       ShipProfile profile, ToDoubleFunction<String> heldItems, Predicate<SkillNode> gated, LogisticsRule logistics,
+                       UnaryOperator<String> copyPartner, Set<String> campaignTypeIds) {
+            this(allocated, shieldType, shipFacts, locked, profile, heldItems, gated, logistics, copyPartner, campaignTypeIds, null);
         }
 
         public Context(List<AllocatedNode> allocated, ShieldType shieldType, ShipFacts shipFacts, Predicate<SkillType> locked,
@@ -66,11 +76,13 @@ public final class NodeEligibility {
         }
 
         public Context withLogistics(LogisticsRule rule) {
-            return new Context(allocated, shieldType, shipFacts, locked, profile, heldItems, gated, rule, copyPartner, campaignTypeIds);
+            return new Context(allocated, shieldType, shipFacts, locked, profile, heldItems, gated, rule, copyPartner, campaignTypeIds,
+                    systemSwapSocketIds);
         }
 
         public Context withCampaignTypes(Set<String> typeIds) {
-            return new Context(allocated, shieldType, shipFacts, locked, profile, heldItems, gated, logistics, copyPartner, typeIds);
+            return new Context(allocated, shieldType, shipFacts, locked, profile, heldItems, gated, logistics, copyPartner, typeIds,
+                    systemSwapSocketIds);
         }
 
         public Context withLogisticsChangesAllowed(boolean allowed) {
@@ -89,7 +101,7 @@ public final class NodeEligibility {
         public static Context of(ShipSkillData data, ShipFacts shipFacts, Predicate<SkillType> locked, ToDoubleFunction<String> heldItems) {
             return new Context(AllocatedNode.of(data), currentShieldType(data, shipFacts.hullSize(), shipFacts.hullShieldType()), shipFacts, locked,
                     null, heldItems, node -> NodeGates.isLocked(node, data), LogisticsRule.forShip(data),
-                    nodeId -> DoctrineOverrides.layer(data).copyPartner(nodeId), null);
+                    nodeId -> DoctrineOverrides.layer(data).copyPartner(nodeId), null, SystemSwapSockets.socketIds(data, shipFacts.hullSize()));
         }
 
         public Context excluding(String nodeId, ShipSkillData data) {
@@ -100,7 +112,7 @@ public final class NodeEligibility {
             ToDoubleFunction<String> heldAfterRefund = refund == null || heldItems == null ? heldItems
                     : itemId -> heldItems.applyAsDouble(itemId) + (itemId.equals(refund.itemId()) ? refund.quantity() : 0f);
             return new Context(remaining, remainingShieldType, shipFacts, locked, profile, heldAfterRefund, gated, logistics, copyPartner,
-                    campaignTypeIds);
+                    campaignTypeIds, systemSwapSocketIds);
         }
     }
 
@@ -173,14 +185,30 @@ public final class NodeEligibility {
         if (conflicting != null) {
             return new Block(Kind.TYPE_CONFLICT, conflicting.effectiveType().getId(), conflicting.effectiveType());
         }
-        for (SkillTypeEffect effect : candidate.effectiveType().effectsFor(hullSize)) {
+        List<SkillTypeEffect> candidateEffects = candidate.effectiveType().effectsFor(hullSize);
+        for (SkillTypeEffect effect : candidateEffects) {
             String reason = effect.effect().blockAllocationReason(shipFacts, context.shieldType());
             if (reason != null) {
                 return new Block(Kind.EFFECT_BLOCK, reason, null);
             }
         }
+        boolean candidateSwapsSystem = SystemSwaps.anySwap(candidateEffects) || context.systemSwapSocketIds().contains(node.getId());
+        if (candidateSwapsSystem && anotherSystemSwap(node, context, hullSize)) {
+            return new Block(Kind.EFFECT_BLOCK, Translation.text("node.block.systemSwap"), null);
+        }
         Block logisticsBlock = logisticsBlock(candidate.effectiveType(), context);
         return logisticsBlock != null ? logisticsBlock : itemCostBlock(itemCost(node, option), context.heldItems());
+    }
+
+    private static boolean anotherSystemSwap(SkillNode node, Context context, HullSize hullSize) {
+        for (AllocatedNode existing : context.allocated()) {
+            String existingId = existing.node().getId();
+            if (!existingId.equals(node.getId())
+                    && (SystemSwaps.anySwap(existing.effectiveType().effectsFor(hullSize)) || context.systemSwapSocketIds().contains(existingId))) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static AllocatedNode allocatedCopyPartner(SkillNode node, Context context) {

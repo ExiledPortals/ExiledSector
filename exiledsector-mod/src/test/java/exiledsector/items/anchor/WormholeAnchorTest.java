@@ -271,8 +271,8 @@ class WormholeAnchorTest {
         WormholeAnchor hegemony = (WormholeAnchor) anchor(HEGEMONY_ANCHOR);
         WormholeAnchor abyss = (WormholeAnchor) anchor(ABYSS_ANCHOR);
 
-        assertTrue(hegemony.socketRefusal("stable", Map.of(), () -> null).allowed());
-        assertEquals(ABYSS_ANCHOR + " name can't be installed: it is inert while the Abyss volume is turned off.", abyss.socketRefusal("stable", Map.of(), () -> null).text(abyss.name()));
+        assertTrue(hegemony.socketRefusal("stable", new ShipSkillData(), () -> null).allowed());
+        assertEquals(ABYSS_ANCHOR + " name can't be installed: it is inert while the Abyss volume is turned off.", abyss.socketRefusal("stable", new ShipSkillData(), () -> null).text(abyss.name()));
         assertEquals(List.of(), hegemony.statusLines());
         assertEquals(List.of("Leads to the Hegemony volume."), hegemony.effectLines(false).stream().map(StyledText::plain).toList());
         assertEquals(1, abyss.statusLines().size());

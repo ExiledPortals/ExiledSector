@@ -35,7 +35,6 @@ import exiledsector.skills.unlock.SkillTypeUnlockStatus;
 import java.awt.Color;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 import java.util.function.Supplier;
 
@@ -244,9 +243,9 @@ public final class WormholeAnchor extends Item implements NodeSocketable {
     }
 
     @Override
-    public UseVerdict socketRefusal(String socketNodeId, Map<String, String> socketedItemIds, Supplier<ShipProfile> fit) {
+    public UseVerdict socketRefusal(String socketNodeId, ShipSkillData shipData, Supplier<ShipProfile> fit) {
         UseVerdict volumeOffRefusal = volumeOffRefusal();
-        return volumeOffRefusal.allowed() ? SocketLimits.refusal(this, socketNodeId, socketedItemIds) : volumeOffRefusal;
+        return volumeOffRefusal.allowed() ? SocketLimits.refusal(this, socketNodeId, shipData.getSocketedItems()) : volumeOffRefusal;
     }
 
     @Override

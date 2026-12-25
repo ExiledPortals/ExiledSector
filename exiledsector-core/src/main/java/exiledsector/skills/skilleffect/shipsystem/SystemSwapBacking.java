@@ -1,6 +1,5 @@
 package exiledsector.skills.skilleffect.shipsystem;
 
-import com.fs.starfarer.api.combat.MutableShipStatsAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import exiledsector.i18n.StyledText;
 import exiledsector.skills.skilleffect.BackedSkillEffect;
@@ -19,13 +18,6 @@ public record SystemSwapBacking(String systemId, Consumer<ShipAPI> onShipCreated
 
     public static String systemOf(SkillEffect effect) {
         return effect instanceof BackedSkillEffect backed && backed.backing() instanceof SystemSwapBacking systemSwap ? systemSwap.systemId() : null;
-    }
-
-    @Override
-    public void apply(MutableShipStatsAPI stats, String modId, float magnitude) {
-        if (stats.getFleetMember() != null) {
-            ShipSystemSwap.sync(stats.getVariant(), systemId);
-        }
     }
 
     @Override

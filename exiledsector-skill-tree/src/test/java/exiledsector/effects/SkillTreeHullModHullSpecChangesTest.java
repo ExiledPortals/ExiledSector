@@ -6,6 +6,7 @@ import com.fs.starfarer.api.combat.ShipSystemSpecAPI;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.combat.WeaponAPI.WeaponType;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
+import exiledsector.compat.EmergentThreatsSubsystems;
 import exiledsector.compat.SecretsOfTheFrontierCompat;
 import exiledsector.skills.TestTrees;
 import exiledsector.skills.skilleffect.CloneableTestHullSpec;
@@ -32,6 +33,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.doAnswer;
@@ -144,6 +146,23 @@ class SkillTreeHullModHullSpecChangesTest {
         SkillTreeHullMod.syncHullSpecChanges(member, variant);
         assertEquals(BURN_DRIVE, variant.getHullSpec().getShipSystemId());
         assertFalse(ShipSystemSwap.swapped(variant.getHullSpec()));
+    }
+
+    @Test
+    void twoSystemSwapsThatStillMeetOnOneShipLeaveItsOwnSystemAndShowAConflict() {
+        when(game.settings().getShipSystemSpec(SecretsOfTheFrontierCompat.CONCORD_SHIFT_SYSTEM_ID)).thenReturn(mock(ShipSystemSpecAPI.class));
+        when(game.settings().getShipSystemSpec(EmergentThreatsSubsystems.FLEET_JUMP_SYSTEM_ID)).thenReturn(mock(ShipSystemSpecAPI.class));
+        ShipVariantAPI variant = refitVariant(hullSpec(new LinkedHashSet<>(), new RetypableTestSlot(SLOT_ID, WeaponType.BALLISTIC, false)));
+        ShipTrees.allocate(ShipSkillDataManager.get(SHIP_ID), TestTrees.node("concord_1", TestTrees.typeWithEffect("concord", "Concord",
+                SkillTier.NOTABLE, ShipSystemSkillEffect.REPLACE_SYSTEM_WITH_CONCORD_SHIFT, 1f)), 1);
+        ShipTrees.allocate(ShipSkillDataManager.get(SHIP_ID), TestTrees.node("jump_1", TestTrees.typeWithEffect("jump", "Jump",
+                SkillTier.NOTABLE, ShipSystemSkillEffect.REPLACE_SYSTEM_WITH_FLEET_JUMP, 1f)), 1);
+
+        SkillTreeHullMod.syncHullSpecChanges(member(), variant);
+
+        assertEquals(BURN_DRIVE, variant.getHullSpec().getShipSystemId());
+        assertTrue(SkillTreeHullMod.systemSwapConflict(ShipSkillDataManager.get(SHIP_ID), variant));
+        assertFalse(SkillTreeHullMod.systemSwapConflict(ShipSkillDataManager.get("no-tree"), variant));
     }
 
     @Test

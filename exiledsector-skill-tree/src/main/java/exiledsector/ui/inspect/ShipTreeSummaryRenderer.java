@@ -132,6 +132,7 @@ public final class ShipTreeSummaryRenderer {
         renderFluxReserved(info, bonusSummary.fluxReservedPercent(),
                 FluxReservation.reservesFragments(bonusSummary.permanentTotals(), shipTree.variant()));
         renderSlotConflicts(info, shipTree);
+        renderSystemSwapConflict(info, shipTree);
 
         boolean sheetShown = sheet != null && StatSheetPanelPlugin.addTo(info, sheet, HULL_MOD_SHEET_WIDTH, HULL_MOD_SHEET_COLUMNS, SECTION_PAD);
         if (!sheetShown && !bonusSummary.bonuses().isEmpty()) {
@@ -170,6 +171,12 @@ public final class ShipTreeSummaryRenderer {
         if (shownPercent > 0f) {
             VanillaText.addPara(info, Translation.msg(reservesFragments ? "summary.fragmentsReserved" : "summary.fluxReserved").arg("percent", shownPercent).styled(), LINE_PAD,
                     Misc.getTextColor());
+        }
+    }
+
+    private static void renderSystemSwapConflict(TooltipMakerAPI info, ShipTreeLookup.ShipTree shipTree) {
+        if (SkillTreeHullMod.systemSwapConflict(shipTree.skillData(), shipTree.variant())) {
+            VanillaText.addPara(info, Translation.msg("summary.systemSwapConflict").styled(), LINE_PAD, Misc.getTextColor());
         }
     }
 
