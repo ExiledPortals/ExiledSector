@@ -5,9 +5,9 @@ import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.CharacterDataAPI;
 import com.fs.starfarer.api.campaign.PersistentUIDataAPI;
 import com.fs.starfarer.api.campaign.SectorAPI;
+import exiledsector.TransientScripts;
 import exiledsector.charts.StarChartSettings;
 import exiledsector.compat.VaultsOfKnowledgeCompat;
-import exiledsector.effects.TransientScripts;
 
 public final class ColonyFreeAtlas {
 

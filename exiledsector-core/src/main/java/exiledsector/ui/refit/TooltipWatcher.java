@@ -5,6 +5,7 @@ import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.campaign.listeners.CampaignInputListener;
 import com.fs.starfarer.api.input.InputEventAPI;
+import exiledsector.TransientScripts;
 import exiledsector.domain.DomainContributions;
 import exiledsector.domain.ExiledSectorDomain;
 
@@ -31,9 +32,8 @@ public final class TooltipWatcher implements EveryFrameScript, CampaignInputList
     }
 
     public static void register(SectorAPI sector) {
-        if (!sector.hasTransientScript(TooltipWatcher.class)) {
-            TooltipWatcher watcher = new TooltipWatcher();
-            sector.addTransientScript(watcher);
+        TooltipWatcher watcher = TransientScripts.addIfMissing(sector, TooltipWatcher.class, TooltipWatcher::new);
+        if (watcher != null) {
             sector.getListenerManager().addListener(watcher, true);
         }
     }

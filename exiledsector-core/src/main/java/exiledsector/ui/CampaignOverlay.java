@@ -7,7 +7,7 @@ import com.fs.starfarer.api.campaign.InteractionDialogAPI;
 import com.fs.starfarer.api.ui.CustomPanelAPI;
 import com.fs.starfarer.api.ui.UIPanelAPI;
 import exiledsector.ExiledSector;
-import exiledsector.effects.TransientScripts;
+import exiledsector.TransientScripts;
 import exiledsector.ui.perf.ScreenPerformance;
 import exiledsector.ui.perf.TimedPanelPlugin;
 import exiledsector.ui.refit.RefitScreenExit;
