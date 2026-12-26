@@ -1,4 +1,4 @@
-package exiledsector.effectsource;
+package exiledsector.skills.progression;
 
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.campaign.TextPanelAPI;
@@ -6,14 +6,15 @@ import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.util.Misc;
 import exiledsector.CurrentDialog;
 import exiledsector.PlayerFleet;
+import exiledsector.effectsource.NpcBonusScale;
+import exiledsector.effectsource.PlayerEngagement;
+import exiledsector.effectsource.ShipTreeSync;
 import exiledsector.i18n.I18n;
 import exiledsector.i18n.Message;
 import exiledsector.i18n.StyledText;
 import exiledsector.i18n.Translation;
 import exiledsector.persistence.ShipSkillDataManager;
 import exiledsector.skills.SkillTreeSetting;
-import exiledsector.skills.progression.ShipLevelConfig;
-import exiledsector.skills.progression.ShipLevelSystem;
 import exiledsector.ui.VanillaText;
 
 import java.util.ArrayList;

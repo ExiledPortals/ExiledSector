@@ -1,4 +1,4 @@
-package exiledsector.effectsource;
+package exiledsector.skills.allocation;
 
 import com.fs.starfarer.api.campaign.LocationAPI;
 import com.fs.starfarer.api.campaign.SectorEntityToken;

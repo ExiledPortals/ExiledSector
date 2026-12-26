@@ -1,4 +1,4 @@
-package exiledsector.effectsource;
+package exiledsector.skills.progression;
 
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.EngagementResultForFleetAPI;
@@ -12,12 +12,14 @@ import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.impl.campaign.FleetEncounterContext;
 import com.fs.starfarer.api.ui.LabelAPI;
+import exiledsector.effectsource.PlayerEngagementPipeline;
+import exiledsector.effectsource.ShipTreeSync;
+import exiledsector.effectsource.SkillTreeHullMod;
 import exiledsector.persistence.ShipSkillDataManager;
 import exiledsector.skills.shiptree.ShipSkillData;
 import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillTreeSetting;
 import exiledsector.skills.TestTrees;
-import exiledsector.skills.progression.ShipLevelConfig;
 import exiledsector.testkit.RecordedKitMocks;
 import exiledsector.testkit.TestGame;
 import exiledsector.testkit.TestHullSpec;

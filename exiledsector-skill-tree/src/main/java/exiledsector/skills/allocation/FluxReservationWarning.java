@@ -1,6 +1,8 @@
-package exiledsector.effectsource;
+package exiledsector.skills.allocation;
 
 import com.fs.starfarer.api.combat.ShipVariantAPI;
+import exiledsector.effectsource.AuraOverflow;
+import exiledsector.effectsource.ResolvedTree;
 import exiledsector.i18n.Style;
 import exiledsector.i18n.StyledText;
 import exiledsector.i18n.Translation;

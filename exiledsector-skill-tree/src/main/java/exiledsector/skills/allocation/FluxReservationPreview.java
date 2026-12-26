@@ -1,7 +1,11 @@
-package exiledsector.effectsource;
+package exiledsector.skills.allocation;
 
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
+import exiledsector.effectsource.ResolvedTree;
+import exiledsector.effectsource.ShipEffectContext;
+import exiledsector.effectsource.ShipEffectSource;
+import exiledsector.effectsource.ShipEffectSources;
 import exiledsector.i18n.Translation;
 import exiledsector.skills.DiminishingReturns;
 import exiledsector.skills.shiptree.ShipSkillData;

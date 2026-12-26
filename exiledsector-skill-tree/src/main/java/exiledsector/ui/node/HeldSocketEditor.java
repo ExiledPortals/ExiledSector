@@ -1,7 +1,7 @@
 package exiledsector.ui.node;
 
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
-import exiledsector.effectsource.FluxReservationPreview;
+import exiledsector.skills.allocation.FluxReservationPreview;
 import exiledsector.items.Item;
 import exiledsector.items.custody.HeldItem;
 import exiledsector.items.custody.SocketCustody;

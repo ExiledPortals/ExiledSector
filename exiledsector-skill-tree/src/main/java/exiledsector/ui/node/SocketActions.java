@@ -1,6 +1,6 @@
 package exiledsector.ui.node;
 
-import exiledsector.effectsource.FluxReservationPreview;
+import exiledsector.skills.allocation.FluxReservationPreview;
 import exiledsector.i18n.StyledText;
 import exiledsector.i18n.Translation;
 import exiledsector.items.Item;

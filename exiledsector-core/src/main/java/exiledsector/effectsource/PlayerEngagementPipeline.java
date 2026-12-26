@@ -28,7 +28,7 @@ public final class PlayerEngagementPipeline extends BaseCampaignEventListener {
 
     private final Map<Stage, Step> stepsByStage;
 
-    PlayerEngagementPipeline(Map<Stage, Step> stepsByStage) {
+    public PlayerEngagementPipeline(Map<Stage, Step> stepsByStage) {
         super(false);
         this.stepsByStage = new EnumMap<>(stepsByStage);
     }

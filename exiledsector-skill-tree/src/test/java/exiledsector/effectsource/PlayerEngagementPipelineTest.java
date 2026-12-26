@@ -13,6 +13,7 @@ import exiledsector.effectsource.PlayerEngagementPipeline.Stage;
 import exiledsector.effectsource.PlayerEngagementPipeline.Step;
 import exiledsector.items.custody.SocketCustody;
 import exiledsector.items.drop.ItemLootListener;
+import exiledsector.skills.progression.CombatXpAward;
 import exiledsector.skills.skilleffect.logistics.FleetWideEffects;
 import exiledsector.testkit.TestGame;
 import exiledsector.testkit.TestMember;
