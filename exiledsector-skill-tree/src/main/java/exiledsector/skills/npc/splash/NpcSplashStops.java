@@ -4,14 +4,10 @@ import com.fs.starfarer.api.combat.WeaponAPI.AIHints;
 import com.fs.starfarer.api.loading.FighterWingSpecAPI;
 import com.fs.starfarer.api.loading.WeaponSpecAPI;
 import exiledsector.ExiledSector;
-import exiledsector.data.CsvRows;
 import exiledsector.data.CsvTable;
 import org.apache.log4j.Logger;
-import org.json.JSONArray;
-import org.json.JSONException;
 
 import java.util.Collections;
-import java.util.HashSet;
 import java.util.Set;
 
 public final class NpcSplashStops {
@@ -22,10 +18,8 @@ public final class NpcSplashStops {
     public static final String WING_COLUMN = "wing";
     public static final Set<String> STOP_TAGS = Set.of("restricted", "no_drop", "omega", "threat", "dweller");
     private static final Logger LOG = Logger.getLogger(NpcSplashStops.class);
-    private static final CsvTable<Set<String>> EXCLUDED_WEAPON_IDS = new CsvTable<>(DATA_PATH, WEAPON_COLUMN, LOG, Set.of(),
-            (csv, rows) -> parseTable(rows, WEAPON_COLUMN));
-    private static final CsvTable<Set<String>> EXCLUDED_WING_IDS = new CsvTable<>(WING_DATA_PATH, WING_COLUMN, LOG, Set.of(),
-            (csv, rows) -> parseTable(rows, WING_COLUMN));
+    private static final CsvTable<Set<String>> EXCLUDED_WEAPON_IDS = CsvTable.idSet(DATA_PATH, WEAPON_COLUMN, LOG);
+    private static final CsvTable<Set<String>> EXCLUDED_WING_IDS = CsvTable.idSet(WING_DATA_PATH, WING_COLUMN, LOG);
 
     private NpcSplashStops() {
     }
@@ -33,12 +27,6 @@ public final class NpcSplashStops {
     public static void load() {
         EXCLUDED_WEAPON_IDS.load();
         EXCLUDED_WING_IDS.load();
-    }
-
-    private static Set<String> parseTable(JSONArray rows, String idColumn) throws JSONException {
-        Set<String> excludedIds = new HashSet<>();
-        CsvRows.forEachIdRow(rows, idColumn, (excludedId, row) -> excludedIds.add(excludedId));
-        return Collections.unmodifiableSet(excludedIds);
     }
 
     public static boolean stops(WeaponSpecAPI weapon) {

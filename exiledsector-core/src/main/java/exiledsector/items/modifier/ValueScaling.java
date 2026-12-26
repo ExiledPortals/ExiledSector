@@ -115,7 +115,7 @@ public sealed interface ValueScaling permits ValueScaling.Unscaled, ValueScaling
 
         @Override
         public int pointFor(ScaleContext context) {
-            return context != null && ShipHullSizes.isShipSize(context.hullSize()) ? ShipHullSizes.ORDER.indexOf(context.hullSize()) : NO_POINT;
+            return context == null ? NO_POINT : ShipHullSizes.rank(context.hullSize());
         }
     }
 

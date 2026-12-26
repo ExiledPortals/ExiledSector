@@ -5,6 +5,7 @@ import com.fs.starfarer.api.combat.WeaponAPI.WeaponType;
 import com.fs.starfarer.api.impl.campaign.ids.Tags;
 import com.fs.starfarer.api.loading.WeaponSpecAPI;
 import exiledsector.ExiledSector;
+import exiledsector.data.CsvTable;
 import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemType;
 import exiledsector.items.modifier.CorruptionImplicitPool;
@@ -12,7 +13,6 @@ import exiledsector.items.modifier.ModifierScope;
 import exiledsector.items.unlocked.UnlockedCatalogue;
 import exiledsector.items.unlocked.UnlockedDataRules;
 import exiledsector.items.unlocked.UnlockedDefinitions;
-import exiledsector.items.unlocked.UnlockedExclusions;
 import exiledsector.items.unlocked.UnlockedItemSupport;
 import exiledsector.items.unlocked.UnlockedModifierCodex;
 import exiledsector.items.unlocked.UnlockedModifierEffects;
@@ -40,7 +40,7 @@ public final class UnlockedWeapons {
     static final String CONDITION_KEY_PREFIX = "unlockedWeapon.condition.";
     private static final Set<WeaponType> WRAPPED_TYPES = EnumSet.of(WeaponType.BALLISTIC, WeaponType.ENERGY, WeaponType.MISSILE);
 
-    public static final UnlockedExclusions EXCLUSIONS = new UnlockedExclusions(EXCLUSIONS_PATH, EXCLUSIONS_COLUMN);
+    public static final CsvTable<Set<String>> EXCLUSIONS = CsvTable.idSet(EXCLUSIONS_PATH, EXCLUSIONS_COLUMN, Logger.getLogger(UnlockedWeapons.class));
     public static final UnlockedModifierEffects EFFECTS = new UnlockedModifierEffects(ItemType.WEAPON, List.of(UnlockedWeaponModifier.values()));
     public static final UnlockedModifierPool<WeaponSpecAPI> POOL = new UnlockedModifierPool<>(new UnlockedModifierPool.Shape<>(ModifierScope.WEAPON,
             MODIFIERS_PATH, List.of(WeaponCondition.values()), "weapon", COMMON_ID, RARE_ID, UnlockedWeaponSpecs::baseSpec));
@@ -70,7 +70,7 @@ public final class UnlockedWeapons {
 
     public static boolean canWrap(WeaponSpecAPI spec) {
         if (spec == null || spec.getWeaponId() == null || UnlockedWeaponSpecs.isUnlockedWeaponId(spec.getWeaponId())
-                || EXCLUSIONS.excluded(spec.getWeaponId())) {
+                || EXCLUSIONS.get().contains(spec.getWeaponId())) {
             return false;
         }
         if (!WRAPPED_TYPES.contains(spec.getType()) || spec.getAIHints().contains(AIHints.SYSTEM)) {

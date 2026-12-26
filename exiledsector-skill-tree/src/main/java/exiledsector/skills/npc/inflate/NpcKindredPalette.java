@@ -1,6 +1,5 @@
 package exiledsector.skills.npc.inflate;
 
-import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.campaign.FactionAPI;
 import com.fs.starfarer.api.combat.WeaponAPI.WeaponSize;
@@ -9,6 +8,7 @@ import com.fs.starfarer.api.impl.campaign.fleets.DefaultFleetInflater;
 import com.fs.starfarer.api.impl.campaign.fleets.DefaultFleetInflaterParams;
 import com.fs.starfarer.api.loading.WeaponSpecAPI;
 import com.fs.starfarer.api.plugins.AutofitPlugin.AvailableWeapon;
+import exiledsector.GameSpecs;
 import exiledsector.skills.npc.splash.NpcKindredWeapons;
 import exiledsector.skills.npc.splash.NpcSplashPool;
 import exiledsector.skills.npc.fleet.NpcFleetSeeds;
@@ -59,7 +59,7 @@ final class NpcKindredPalette {
         }
         Map<Group, Integer> knownPerGroup = new HashMap<>();
         for (String weaponId : pool.knownWeaponIds()) {
-            WeaponSpecAPI known = Global.getSettings().getWeaponSpec(weaponId);
+            WeaponSpecAPI known = GameSpecs.weaponOrNull(weaponId);
             if (known != null) {
                 knownPerGroup.merge(Group.of(known), 1, Integer::sum);
             }

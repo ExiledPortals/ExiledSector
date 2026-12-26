@@ -2,49 +2,33 @@ package exiledsector.items.lpc;
 
 import com.fs.starfarer.api.combat.CombatEntityAPI;
 import com.fs.starfarer.api.combat.DamageAPI;
-import com.fs.starfarer.api.combat.FighterWingAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.WeaponAPI;
 import com.fs.starfarer.api.combat.listeners.DamageDealtModifier;
-import exiledsector.combat.LiveCombat;
+import exiledsector.combat.CombatData;
 import exiledsector.combat.CombatQueries;
+import exiledsector.combat.HitMarks;
+import exiledsector.combat.LiveCombat;
 import org.lwjgl.util.vector.Vector2f;
-
-import java.util.IdentityHashMap;
-import java.util.Map;
 
 final class WingMarkListener implements DamageDealtModifier {
 
     static final float MAX_DAMAGE_PERCENT = 10f;
-    static final float RESET_AFTER_SECONDS = 2f;
-    private static final int PRUNE_ABOVE_MARKS = 16;
     private static final String MOD_ID = "exiledSector_unlockedLpcWingMark";
     private static final String WING_DATA_KEY = "exiledSector_unlockedLpcWingMarks";
 
     private final ShipAPI strikecraft;
-    private final WingMarks wingMarks;
+    private final HitMarks wingMarks;
     private final float percentPerHit;
 
     WingMarkListener(ShipAPI strikecraft, float percentPerHit) {
         this.strikecraft = strikecraft;
-        this.wingMarks = marksOf(strikecraft.getWing());
+        this.wingMarks = CombatData.getOrCreate(strikecraft.getWing(), WING_DATA_KEY, HitMarks.class, HitMarks::new);
         this.percentPerHit = percentPerHit;
     }
 
     static StrikecraftLine line() {
         return StrikecraftLine.listener(WingMarkListener.class, (strikecraft, carrier, value) -> new WingMarkListener(strikecraft, value));
-    }
-
-    static WingMarks marksOf(FighterWingAPI wing) {
-        if (wing == null) {
-            return new WingMarks();
-        }
-        if (!(wing.getCustomData().get(WING_DATA_KEY) instanceof WingMarks marks)) {
-            WingMarks created = new WingMarks();
-            wing.getCustomData().put(WING_DATA_KEY, created);
-            return created;
-        }
-        return marks;
     }
 
     @Override
@@ -54,35 +38,12 @@ final class WingMarkListener implements DamageDealtModifier {
         if (targetShip == null || weapon == null || weapon.getShip() != strikecraft) {
             return null;
         }
-        float appliedPercent = wingMarks.hit(targetShip, percentPerHit * (damage.isDps() ? damage.getDpsDuration() : 1f), LiveCombat.elapsedSeconds());
+        float appliedPercent = wingMarks.hit(targetShip, percentPerHit * (damage.isDps() ? damage.getDpsDuration() : 1f), MAX_DAMAGE_PERCENT,
+                LiveCombat.elapsedSeconds());
         if (appliedPercent <= 0f) {
             return null;
         }
         damage.getModifier().modifyPercent(MOD_ID, appliedPercent);
         return MOD_ID;
-    }
-
-    static final class WingMarks {
-
-        private final Map<ShipAPI, Mark> marksByTarget = new IdentityHashMap<>();
-
-        float hit(ShipAPI target, float addedPercent, float nowSeconds) {
-            Mark mark = marksByTarget.computeIfAbsent(target, ignored -> new Mark());
-            if (nowSeconds - mark.lastHitSeconds > RESET_AFTER_SECONDS) {
-                mark.percent = 0f;
-            }
-            float appliedPercent = mark.percent;
-            mark.percent = Math.min(MAX_DAMAGE_PERCENT, mark.percent + addedPercent);
-            mark.lastHitSeconds = nowSeconds;
-            if (marksByTarget.size() > PRUNE_ABOVE_MARKS) {
-                marksByTarget.values().removeIf(other -> nowSeconds - other.lastHitSeconds > RESET_AFTER_SECONDS);
-            }
-            return appliedPercent;
-        }
-    }
-
-    private static final class Mark {
-        private float percent;
-        private float lastHitSeconds = Float.NEGATIVE_INFINITY;
     }
 }

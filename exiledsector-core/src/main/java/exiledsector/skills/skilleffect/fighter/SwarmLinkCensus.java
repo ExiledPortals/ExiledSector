@@ -5,8 +5,8 @@ import com.fs.starfarer.api.combat.BaseEveryFrameCombatPlugin;
 import com.fs.starfarer.api.combat.CombatEngineAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.input.InputEventAPI;
+import exiledsector.combat.CombatData;
 import exiledsector.combat.LiveCombat;
-import exiledsector.persistence.CombatData;
 import exiledsector.combat.CombatQueries;
 
 import java.util.ArrayList;

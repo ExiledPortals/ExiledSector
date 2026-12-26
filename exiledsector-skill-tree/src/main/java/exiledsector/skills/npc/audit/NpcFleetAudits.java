@@ -7,6 +7,7 @@ import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import exiledsector.SectorMemory;
 import exiledsector.skills.npc.inflate.NpcInflaterAdoption;
+import exiledsector.skills.npc.record.NpcMemberMemory;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -29,47 +30,26 @@ public final class NpcFleetAudits {
     }
 
     static void storeProgress(MemoryAPI fleetMemory, NpcAuditProgress progress) {
-        if (!(fleetMemory.get(MEMORY_KEY) instanceof Map<?, ?>)) {
-            fleetMemory.set(MEMORY_KEY, new HashMap<String, String>());
-        }
+        NpcMemberMemory.of(fleetMemory, MEMORY_KEY);
         fleetMemory.set(PROGRESS_MEMORY_KEY, new HashMap<>(progress.encode()));
     }
 
     static void finish(MemoryAPI fleetMemory) {
-        if (!(fleetMemory.get(MEMORY_KEY) instanceof Map<?, ?>)) {
-            fleetMemory.set(MEMORY_KEY, new HashMap<String, String>());
-        }
+        NpcMemberMemory.of(fleetMemory, MEMORY_KEY);
         fleetMemory.unset(PROGRESS_MEMORY_KEY);
     }
 
     static void storeRepair(MemoryAPI fleetMemory, NpcAuditRepair repair) {
-        Map<String, String> repairsByMemberId = storedRepairs(fleetMemory);
-        repairsByMemberId.put(repair.memberId(), repair.encode());
-        fleetMemory.set(MEMORY_KEY, repairsByMemberId);
+        NpcMemberMemory.of(fleetMemory, MEMORY_KEY).put(repair.memberId(), repair.encode());
     }
 
     static void forgetRepair(MemoryAPI fleetMemory, String memberId) {
-        Map<String, String> repairsByMemberId = storedRepairs(fleetMemory);
-        repairsByMemberId.remove(memberId);
-        fleetMemory.set(MEMORY_KEY, repairsByMemberId);
-    }
-
-    private static Map<String, String> storedRepairs(MemoryAPI fleetMemory) {
-        Map<String, String> repairsByMemberId = new HashMap<>();
-        if (fleetMemory.get(MEMORY_KEY) instanceof Map<?, ?> stored) {
-            stored.forEach((memberId, encoded) -> {
-                if (memberId instanceof String id && encoded instanceof String code) {
-                    repairsByMemberId.put(id, code);
-                }
-            });
-        }
-        return repairsByMemberId;
+        NpcMemberMemory.of(fleetMemory, MEMORY_KEY).remove(memberId);
     }
 
     public static NpcAuditRepair repairOf(MemoryAPI fleetMemory, FleetMemberAPI member) {
-        Object stored = fleetMemory == null ? null : fleetMemory.get(MEMORY_KEY);
-        return stored instanceof Map<?, ?> repairsByMemberId && repairsByMemberId.get(member.getId()) instanceof String encoded
-                ? NpcAuditRepair.decode(member.getId(), encoded) : null;
+        String encoded = NpcMemberMemory.peek(fleetMemory, MEMORY_KEY, member.getId());
+        return encoded == null ? null : NpcAuditRepair.decode(member.getId(), encoded);
     }
 
     public static Map<String, String> swapsOf(MemoryAPI fleetMemory, FleetMemberAPI member) {

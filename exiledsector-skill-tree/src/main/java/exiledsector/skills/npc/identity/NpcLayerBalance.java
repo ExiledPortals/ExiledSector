@@ -1,5 +1,6 @@
 package exiledsector.skills.npc.identity;
 
+import exiledsector.GameSpecs;
 import exiledsector.SpecTraits;
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.SettingsAPI;
@@ -31,8 +32,8 @@ public final class NpcLayerBalance {
     }
 
     public static boolean balanced(String hullId) {
-        SettingsAPI settings = Global.getSettings();
-        return hullId != null && settings != null && balanced(settings.getHullSpec(hullId));
+        ShipHullSpecAPI hullSpec = GameSpecs.hullOrNull(hullId);
+        return hullSpec != null && balanced(hullSpec);
     }
 
     public static boolean balanced(ShipHullSpecAPI hullSpec) {

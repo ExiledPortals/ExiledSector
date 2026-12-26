@@ -1,6 +1,6 @@
 package exiledsector.tools;
 
-import exiledsector.effectsource.NpcSampleFleets;
+import exiledsector.skills.npc.report.NpcSampleFleets;
 import exiledsector.skills.npc.modpool.EnabledModList;
 import exiledsector.skills.npc.modpool.GameContent;
 import exiledsector.skills.npc.modpool.ModPool;

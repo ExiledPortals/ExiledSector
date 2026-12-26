@@ -9,6 +9,7 @@ import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.impl.campaign.ids.Stats;
 import com.fs.starfarer.api.impl.hullmods.ConvertedHangar;
 import com.fs.starfarer.api.loading.WingRole;
+import exiledsector.combat.HitMarks;
 import exiledsector.compat.EmergentThreatsSubsystems;
 import exiledsector.i18n.StyledText;
 import exiledsector.i18n.Translation;
@@ -458,7 +459,7 @@ public enum FighterSkillEffect implements BackedSkillEffect {
 
         @Override
         public StyledText description(float magnitude) {
-            return EffectText.msg(this).arg("value", magnitude).arg("reset", HardlightMarking.RESET_AFTER_SECONDS).styled();
+            return EffectText.msg(this).arg("value", magnitude).arg("reset", HitMarks.RESET_AFTER_SECONDS).styled();
         }
     },
     HARDLIGHT_MARKING_MAX_DAMAGE_PERCENT(HardlightMarking.backing(HardlightMarking.MAX_PERCENT_KEY));

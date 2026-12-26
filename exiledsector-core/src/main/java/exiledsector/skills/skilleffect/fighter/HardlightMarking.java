@@ -4,24 +4,20 @@ import com.fs.starfarer.api.combat.CombatEntityAPI;
 import com.fs.starfarer.api.combat.DamageAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.listeners.DamageDealtModifier;
-import exiledsector.combat.LiveCombat;
 import exiledsector.combat.CombatQueries;
+import exiledsector.combat.HitMarks;
+import exiledsector.combat.LiveCombat;
 import exiledsector.skills.skilleffect.ShipCombatListener;
 import exiledsector.skills.skilleffect.SkillEffectSupport;
 import org.lwjgl.util.vector.Vector2f;
-
-import java.util.IdentityHashMap;
-import java.util.Map;
 
 final class HardlightMarking extends ShipCombatListener {
 
     static final String PERCENT_PER_HIT_KEY = "exiledSector_fighterFocusFirePercentPerHit";
     static final String MAX_PERCENT_KEY = "exiledSector_fighterFocusFireMaxPercent";
-    static final float RESET_AFTER_SECONDS = 2f;
-    private static final int PRUNE_ABOVE_MARKS = 16;
     private static final String MOD_ID_PREFIX = "exiledSector_fighterFocusFire_";
 
-    private final Map<ShipAPI, Mark> marksByTarget = new IdentityHashMap<>();
+    private final HitMarks hitMarks = new HitMarks();
 
     HardlightMarking(ShipAPI carrier) {
         super(carrier, MOD_ID_PREFIX);
@@ -36,23 +32,7 @@ final class HardlightMarking extends ShipCombatListener {
     }
 
     float hit(ShipAPI target, float hitsWorth) {
-        float now = LiveCombat.elapsedSeconds();
-        Mark mark = marksByTarget.computeIfAbsent(target, ignored -> new Mark());
-        if (now - mark.lastHitSeconds > RESET_AFTER_SECONDS) {
-            mark.percent = 0f;
-        }
-        float appliedPercent = mark.percent;
-        mark.percent = Math.min(magnitude(MAX_PERCENT_KEY), mark.percent + magnitude(PERCENT_PER_HIT_KEY) * hitsWorth);
-        mark.lastHitSeconds = now;
-        if (marksByTarget.size() > PRUNE_ABOVE_MARKS) {
-            marksByTarget.values().removeIf(other -> now - other.lastHitSeconds > RESET_AFTER_SECONDS);
-        }
-        return appliedPercent;
-    }
-
-    private static final class Mark {
-        private float percent;
-        private float lastHitSeconds = Float.NEGATIVE_INFINITY;
+        return hitMarks.hit(target, magnitude(PERCENT_PER_HIT_KEY) * hitsWorth, magnitude(MAX_PERCENT_KEY), LiveCombat.elapsedSeconds());
     }
 
     static final class FighterHits implements DamageDealtModifier {

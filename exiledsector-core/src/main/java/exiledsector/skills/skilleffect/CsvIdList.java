@@ -1,14 +1,10 @@
 package exiledsector.skills.skilleffect;
 
 import exiledsector.ExiledSector;
-import exiledsector.data.CsvRows;
 import exiledsector.data.CsvTable;
 import org.apache.log4j.Logger;
-import org.json.JSONArray;
-import org.json.JSONException;
 
 import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
@@ -28,12 +24,10 @@ public final class CsvIdList {
     public static final CsvIdList LOGISTICS_DMODS =
             register("logistics_dmods.csv", "hullmod");
 
-    private final String idColumn;
     private final CsvTable<Set<String>> ids;
 
     private CsvIdList(String csvFile, String idColumn) {
-        this.idColumn = idColumn;
-        this.ids = new CsvTable<>(ExiledSector.configPath(csvFile), idColumn, LOG, Set.of(), (csv, rows) -> parseIds(rows));
+        this.ids = CsvTable.idSet(ExiledSector.configPath(csvFile), idColumn, LOG);
     }
 
     private static CsvIdList register(String csvFile, String idColumn) {
@@ -46,12 +40,6 @@ public final class CsvIdList {
         for (CsvIdList blocklist : ALL) {
             blocklist.ids.load();
         }
-    }
-
-    private Set<String> parseIds(JSONArray rows) throws JSONException {
-        Set<String> loaded = new HashSet<>();
-        CsvRows.forEachIdRow(rows, idColumn, (id, row) -> loaded.add(id));
-        return Set.copyOf(loaded);
     }
 
     public boolean contains(String id) {

@@ -40,22 +40,22 @@ Ruled: only friendly auras count, so Repair Coordinator counts and enemy debuffs
 
 ## 4. Abstractions
 
-- [ ] One `NpcMemberMemory.of/peek` in `skills.npc.record` for the per-member string maps in fleet memory, written six times with the same unchecked cast (`NpcTreeRecords`, `NpcFluxImprint`, `NpcFitRoles`, `NpcShipJobs`, `NpcOfficerFits`, `NpcFleetAudits`).
-- [ ] Use `GameSpecs.hullOrNull/weaponOrNull/wingOrNull` at the about 13 sites that hand-roll the lookup; the raw lookups followed by a null check don't do what they suggest if the engine throws on unknown ids.
-- [ ] One `CsvTable.idSet` for the seven "id column to a set" parsers; `UnlockedExclusions` collapses into it.
-- [ ] One `HitMarks` in `combat` for the focus-fire mark ledger in `HardlightMarking` and `WingMarkListener`, plus one wing custom data getter for `WingMarkListener` and `WingLossDamageListener`.
+- [x] One `NpcMemberMemory.of/peek` in `skills.npc.record` for the per-member string maps in fleet memory, written six times with the same unchecked cast (`NpcTreeRecords`, `NpcFluxImprint`, `NpcFitRoles`, `NpcShipJobs`, `NpcOfficerFits`, `NpcFleetAudits`).
+- [x] Use `GameSpecs.hullOrNull/weaponOrNull/wingOrNull` at the about 13 sites that hand-roll the lookup; the raw lookups followed by a null check don't do what they suggest if the engine throws on unknown ids. Done: `CompatTarget.specExists` callers (which catch on purpose), live combat specs, `ChartShipSalvage`, `UnfitWeapons` and `FighterBayOverflow` were left as they are; `FactionFlagships` keeps its try/catch for the variant lookups.
+- [x] One `CsvTable.idSet` for the seven "id column to a set" parsers; `UnlockedExclusions` collapses into it. Done: `CsvTable` already sits in core `exiledsector.data`, so nothing moved and CLAUDE.md needed no change. `TerritoryExclusions` and `ChartBlockedAbilities` were left as they are because they merge two files or a fixed list.
+- [x] One `HitMarks` in `combat` for the focus-fire mark ledger in `HardlightMarking` and `WingMarkListener`, plus one wing custom data getter for `WingMarkListener` and `WingLossDamageListener`.
 - [x] `ChartContentGenerator`: move the fleet preparation API into `ChartAnomalyFleets` (which only forwards to it) and `patrolSystem`/`ASSIGNMENT_DAYS` into `ChartFleetOrders`, leaving the generator as generation. Done; `tagContent` went to `ChartIds` instead, since sites and loot pods use it too, and the preparation tests moved to `ChartAnomalyFleetsTest`.
-- [ ] Delete `NpcAuditSwapPlanner.extraCost`, a copy of `NpcSlotSwap.extraCost`.
-- [ ] Use `ShipHullSizes` where its order, `of(member)` and a new `rank(size)` are retyped (seven sites, plus the two 1-4 switches in `ExcavationRules` and `StormRules`).
-- [ ] Move core `ConsoleShips` and `ui.decoration.GhostFlightPool` to skill-tree, their only users.
-- [ ] Move the star-charts persistence guard's walk into the core testkit, add the missing saved roles (`Script` assignments, submarket plugins, fleet inflaters, non-transient campaign plugins) and run it in every module against its own aliases.
+- [x] Delete `NpcAuditSwapPlanner.extraCost`, a copy of `NpcSlotSwap.extraCost`.
+- [x] Use `ShipHullSizes` where its order, `of(member)` and a new `rank(size)` are retyped (seven sites, plus the two 1-4 switches in `ExcavationRules` and `StormRules`). Done: `NpcShipJobs` still compares ordinals for its size bands, but it now reads sizes through `ShipHullSizes.of`.
+- [x] Move core `ConsoleShips` and `ui.decoration.GhostFlightPool` to skill-tree, their only users.
+- [x] Move the star-charts persistence guard's walk into the core testkit, add the missing saved roles (`Script` assignments, submarket plugins, fleet inflaters, non-transient campaign plugins) and run it in every module against its own aliases. Done: `testkit.SavedClassGuard`, with one `*SavedClassesTest` per module and an optional `persistence/saved_class_names.txt` list of names a release wrote. A class name is only counted when XStream writes it into the save (roots and collection or array elements, not exactly typed fields). No unaliased move turned up in any release from 0.10.0 to 0.15.7.
 
 ## 5. Package moves
 
 None of these classes can be in a save.
-- [ ] `persistence.CombatData` → `exiledsector.combat` (a combat custom data wrapper, nothing to do with saves).
-- [ ] Skill-tree `effectsource` classes that gather no effect sources: `CombatXpAward` → `skills.progression`; `LogisticsDocking`, `FluxReservationPreview`, `FluxReservationWarning` → `skills.allocation`, with their tests.
-- [ ] Tests that don't mirror main: `SkillEffectTest` → `skills.skilleffect`, `FleetWideEffectsTest` → `skilleffect.logistics`, `NpcBonusScalingTest` → `skills`.
+- [x] `persistence.CombatData` → `exiledsector.combat` (a combat custom data wrapper, nothing to do with saves).
+- [x] Skill-tree `effectsource` classes that gather no effect sources: `CombatXpAward` → `skills.progression`; `LogisticsDocking`, `FluxReservationPreview`, `FluxReservationWarning` → `skills.allocation`, with their tests.
+- [x] Tests that don't mirror main: `SkillEffectTest` → `skills.skilleffect`, `FleetWideEffectsTest` → `skilleffect.logistics`, `NpcBonusScalingTest` → `skills`. Done: `NpcBonusScalingTest` stays in mod `effectsource`; moving it would open `ResolvedTree`'s entries and scaled factory just for a test.
 - [x] Star-charts `HyperspaceClouds` and `PlanetClouds` → `ui.atlas`, their only users, with their tests.
-- [ ] After the NPC plan work lands: the 29 NPC report and tooling test files in skill-tree test `effectsource` → a test-only `skills.npc.report`.
-- [ ] CLAUDE.md Layout: the tree topology lives in core `skills.layout`, core's `skills` root holds effect totalling and scaling, and core `exiledsector.loot` (the loot framework) needs a mention.
+- [x] After the NPC plan work lands: the 29 NPC report and tooling test files in skill-tree test `effectsource` → a test-only `skills.npc.report`.
+- [x] CLAUDE.md Layout: the tree topology lives in core `skills.layout`, core's `skills` root holds effect totalling and scaling, and core `exiledsector.loot` (the loot framework) needs a mention.

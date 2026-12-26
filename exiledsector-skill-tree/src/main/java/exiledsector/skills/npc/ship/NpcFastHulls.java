@@ -5,6 +5,8 @@ import com.fs.starfarer.api.SettingsAPI;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import com.fs.starfarer.api.combat.ShipHullSpecAPI;
 import com.fs.starfarer.api.combat.ShipHullSpecAPI.ShipTypeHints;
+import exiledsector.GameSpecs;
+import exiledsector.skills.ShipHullSizes;
 
 import java.util.ArrayList;
 import java.util.EnumMap;
@@ -16,7 +18,6 @@ import java.util.Set;
 public final class NpcFastHulls {
 
     public static final float FAST_SHARE = 0.25f;
-    static final Set<HullSize> COMBAT_SIZES = EnumSet.of(HullSize.FRIGATE, HullSize.DESTROYER, HullSize.CRUISER, HullSize.CAPITAL_SHIP);
     static final Set<ShipTypeHints> NON_COMBAT_HINTS = EnumSet.of(ShipTypeHints.STATION, ShipTypeHints.MODULE, ShipTypeHints.CIVILIAN);
 
     private static List<ShipHullSpecAPI> measuredHulls;
@@ -26,8 +27,7 @@ public final class NpcFastHulls {
     }
 
     public static boolean fast(String hullId) {
-        SettingsAPI settings = Global.getSettings();
-        return hullId != null && settings != null && fast(settings.getHullSpec(hullId));
+        return fast(GameSpecs.hullOrNull(hullId));
     }
 
     public static boolean fast(ShipHullSpecAPI hullSpec) {
@@ -72,7 +72,7 @@ public final class NpcFastHulls {
     }
 
     static boolean countsAsCombatHull(ShipHullSpecAPI hull) {
-        if (hull == null || !COMBAT_SIZES.contains(hull.getHullSize()) || hull.getEngineSpec() == null) {
+        if (hull == null || !ShipHullSizes.isShipSize(hull.getHullSize()) || hull.getEngineSpec() == null) {
             return false;
         }
         Set<ShipTypeHints> hints = hull.getHints();

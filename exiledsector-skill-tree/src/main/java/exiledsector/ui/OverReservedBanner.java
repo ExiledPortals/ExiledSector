@@ -3,7 +3,7 @@ package exiledsector.ui;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.util.Misc;
-import exiledsector.effectsource.FluxReservationWarning;
+import exiledsector.skills.allocation.FluxReservationWarning;
 import exiledsector.effectsource.SkillTreeHullMod;
 import exiledsector.i18n.Style;
 import exiledsector.i18n.StyledText;

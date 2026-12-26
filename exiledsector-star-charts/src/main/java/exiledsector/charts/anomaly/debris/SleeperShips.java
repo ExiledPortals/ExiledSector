@@ -9,6 +9,7 @@ import com.fs.starfarer.api.combat.ShipHullSpecAPI;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.impl.campaign.ids.Factions;
+import exiledsector.skills.ShipHullSizes;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -23,7 +24,6 @@ import java.util.function.Function;
 public final class SleeperShips {
 
     static final float WHOLE_SHARE = 100f;
-    static final List<HullSize> SHIP_SIZES = List.of(HullSize.FRIGATE, HullSize.DESTROYER, HullSize.CRUISER, HullSize.CAPITAL_SHIP);
 
     public record Shares(float remnantPercent, float threatPercent, float dwellerPercent) {
 
@@ -97,9 +97,9 @@ public final class SleeperShips {
     }
 
     private static int sizeGap(HullSize first, HullSize second) {
-        int firstIndex = SHIP_SIZES.indexOf(first);
-        int secondIndex = SHIP_SIZES.indexOf(second);
-        return firstIndex < 0 || secondIndex < 0 ? SHIP_SIZES.size() : Math.abs(firstIndex - secondIndex);
+        int firstRank = ShipHullSizes.rank(first);
+        int secondRank = ShipHullSizes.rank(second);
+        return firstRank < 0 || secondRank < 0 ? ShipHullSizes.ORDER.size() : Math.abs(firstRank - secondRank);
     }
 
     static List<Candidate> candidatesOf(String factionId) {
@@ -119,7 +119,7 @@ public final class SleeperShips {
         for (String variantId : variantIds) {
             ShipVariantAPI variant = settings.doesVariantExist(variantId) ? settings.getVariant(variantId) : null;
             ShipHullSpecAPI hull = variant == null ? null : variant.getHullSpec();
-            if (hull != null && SHIP_SIZES.contains(hull.getHullSize())) {
+            if (hull != null && ShipHullSizes.isShipSize(hull.getHullSize())) {
                 candidates.add(new Candidate(variantId, hull.getHullSize(), hull.getSuppliesToRecover()));
             }
         }

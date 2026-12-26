@@ -1,6 +1,7 @@
 package exiledsector.items.unlocked;
 
 import exiledsector.ModCsv;
+import exiledsector.data.CsvTable;
 import exiledsector.items.ItemDataIntegrity;
 import exiledsector.items.ItemDataRules;
 import exiledsector.items.modifier.CorruptionImplicitPool;
@@ -10,12 +11,13 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.io.IOException;
+import java.util.Set;
 import java.util.function.Predicate;
 
 public final class UnlockedDataRules implements ItemDataRules {
 
     public record Shape(ModifierScope scope, UnlockedModifierPool<?> pool, UnlockedDefinitions definitions, String implicitsPath,
-                        String corruptionPoolNoun, Predicate<String> isPrivateId, UnlockedExclusions exclusions, String privateNoun) {
+                        String corruptionPoolNoun, Predicate<String> isPrivateId, CsvTable<Set<String>> exclusions, String privateNoun) {
     }
 
     private final Shape shape;
@@ -62,7 +64,7 @@ public final class UnlockedDataRules implements ItemDataRules {
             integrity.error(file, line, definitionId + " has no " + baseColumn);
         } else if (shape.isPrivateId().test(baseId)) {
             integrity.error(file, line, definitionId + " is built on " + baseId + ", which is itself a " + shape.privateNoun());
-        } else if (shape.exclusions().excluded(baseId)) {
+        } else if (shape.exclusions().get().contains(baseId)) {
             integrity.error(file, line, definitionId + " is built on " + baseId + ", which " + shape.exclusions().path() + " excludes");
         }
         integrity.checkUniqueSources(file, line, definitionId, ModCsv.text(row, UnlockedDefinitions.SOURCE_COLUMN));

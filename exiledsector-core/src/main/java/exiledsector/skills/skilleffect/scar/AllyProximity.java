@@ -3,7 +3,7 @@ package exiledsector.skills.skilleffect.scar;
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.combat.CombatEngineAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
-import exiledsector.persistence.CombatData;
+import exiledsector.combat.CombatData;
 import exiledsector.combat.CombatQueries;
 
 public final class AllyProximity {

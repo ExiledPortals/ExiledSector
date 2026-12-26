@@ -7,7 +7,9 @@ import com.fs.starfarer.api.combat.ShipHullSpecAPI;
 import com.fs.starfarer.api.combat.ShipHullSpecAPI.ShipTypeHints;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import exiledsector.ExiledSector;
+import exiledsector.GameSpecs;
 import exiledsector.data.WeightedPick;
+import exiledsector.skills.ShipHullSizes;
 import exiledsector.ui.ships.FleetHulls;
 import org.apache.log4j.Logger;
 
@@ -28,7 +30,6 @@ public final class FactionFlagships implements FlagshipCatalogue {
     static final Map<HullSize, Float> HIGHEST_RANK_SIZE_WEIGHTS = Map.of(HullSize.FRIGATE, 0f, HullSize.DESTROYER, 0f,
             HullSize.CRUISER, 1f, HullSize.CAPITAL_SHIP, 4f);
     static final float SMALL_HULL_DP_SHARE = 0.5f;
-    private static final List<HullSize> SIZES = List.of(HullSize.FRIGATE, HullSize.DESTROYER, HullSize.CRUISER, HullSize.CAPITAL_SHIP);
     private static final Set<ShipTypeHints> LOGISTICS_HINTS = Set.of(ShipTypeHints.CIVILIAN, ShipTypeHints.FREIGHTER, ShipTypeHints.TANKER,
             ShipTypeHints.LINER, ShipTypeHints.TRANSPORT);
     private static final Set<String> LOGISTICS_DESIGNATION_WORDS = Set.of("freighter", "superfreighter", "tanker", "transport", "tender",
@@ -66,7 +67,7 @@ public final class FactionFlagships implements FlagshipCatalogue {
     }
 
     private static HullSize pickSize(Set<HullSize> available, float rankShare, Random random) {
-        List<HullSize> sizes = SIZES.stream().filter(available::contains).toList();
+        List<HullSize> sizes = ShipHullSizes.ORDER.stream().filter(available::contains).toList();
         float totalWeight = 0f;
         for (HullSize size : sizes) {
             totalWeight += sizeWeight(size, rankShare);
@@ -113,7 +114,7 @@ public final class FactionFlagships implements FlagshipCatalogue {
         List<Candidate> candidates = new ArrayList<>();
         for (String hullId : faction.getKnownShips().stream().sorted().toList()) {
             try {
-                ShipHullSpecAPI hullSpec = Global.getSettings().getHullSpec(hullId);
+                ShipHullSpecAPI hullSpec = GameSpecs.hullOrNull(hullId);
                 List<String> variantIds = FleetHulls.roams(hullSpec) && !isLogistics(hullSpec) ? fittedVariants(hullId) : List.of();
                 if (!variantIds.isEmpty()) {
                     candidates.add(new Candidate(hullId, hullSpec.getHullSize(), hullSpec.getSuppliesToRecover(), variantIds));
