@@ -33,6 +33,7 @@ export interface PlanSlot {
   treeFocus: string;
   officerSkills: string;
   buildaround: string;
+  minSpeed: string;
   note: string;
 }
 
@@ -103,6 +104,7 @@ export const PLAN_COLUMNS: readonly CsvColumn<PlanRow>[] = [
   { column: 'tree_focus', field: 'treeFocus' },
   { column: 'officer_skills', field: 'officerSkills' },
   { column: 'buildaround', field: 'buildaround' },
+  { column: 'min_speed', field: 'minSpeed' },
   { column: 'note', field: 'note' },
 ];
 
@@ -179,6 +181,14 @@ export function slotBuildIds(slot: PlanSlot): string[] {
 
 export function slotBuildarounds(slot: PlanSlot): WeightedEntry[] {
   return parseWeights(slot.buildaround);
+}
+
+export function slotMinSpeed(slot: PlanSlot): number | null {
+  if (slot.minSpeed === '') {
+    return 0;
+  }
+  const minSpeed = Number(slot.minSpeed);
+  return Number.isFinite(minSpeed) && minSpeed >= 0 ? minSpeed : null;
 }
 
 export function parseWeights(text: string): WeightedEntry[] {

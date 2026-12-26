@@ -96,7 +96,7 @@ class NpcPlanMinimumsTest {
     }
 
     private static NpcPlanHull hull(HullSize hullSize, Map<WeaponType, Float> slotWeights) {
-        return new NpcPlanHull(hullSize, true, false, new NpcHullFrame(false, false, 0, false, slotWeights));
+        return new NpcPlanHull(hullSize, true, false, new NpcHullFrame(false, false, 0, false, slotWeights), 0f);
     }
 
     private static NpcPlanSlot slot(String slotId, Set<HullSize> hullSizes, NpcPlanShare share, NpcWeaponFamily mainGroup) {

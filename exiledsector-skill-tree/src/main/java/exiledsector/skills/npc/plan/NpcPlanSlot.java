@@ -7,7 +7,7 @@ import java.util.Random;
 import java.util.function.Predicate;
 
 public record NpcPlanSlot(String id, NpcPlanShare share, List<NpcShipBuild> shipBuilds, Map<String, Float> treeFocus, Map<String, Float> officerSkills,
-                          List<NpcWeightedBuildaround> buildarounds) {
+                          List<NpcWeightedBuildaround> buildarounds, float minSpeed) {
 
     public NpcPlanSlot {
         shipBuilds = List.copyOf(shipBuilds);
@@ -18,23 +18,30 @@ public record NpcPlanSlot(String id, NpcPlanShare share, List<NpcShipBuild> ship
 
     public NpcPlanSlot(String id, NpcPlanShare share, List<NpcShipBuild> shipBuilds, Map<String, Float> treeFocus, Map<String, Float> officerSkills,
                        NpcBuildaround buildaround) {
-        this(id, share, shipBuilds, treeFocus, officerSkills, buildaround == null ? List.of() : List.of(new NpcWeightedBuildaround(buildaround, 1f)));
+        this(id, share, shipBuilds, treeFocus, officerSkills, buildaround == null ? List.of() : List.of(new NpcWeightedBuildaround(buildaround, 1f)), 0f);
     }
 
     public boolean admits(NpcPlanHull hull) {
-        return shipBuilds.stream().anyMatch(shipBuild -> shipBuild.admits(hull));
+        return fastEnough(hull) && shipBuilds.stream().anyMatch(shipBuild -> shipBuild.admits(hull));
     }
 
     public boolean allowsHull(NpcPlanHull hull) {
-        return shipBuilds.stream().anyMatch(shipBuild -> shipBuild.allowsHull(hull));
+        return fastEnough(hull) && shipBuilds.stream().anyMatch(shipBuild -> shipBuild.allowsHull(hull));
     }
 
     public float score(NpcPlanHull hull) {
+        if (!fastEnough(hull)) {
+            return 0f;
+        }
         float bestScore = 0f;
         for (NpcShipBuild shipBuild : shipBuilds) {
             bestScore = Math.max(bestScore, shipBuild.score(hull));
         }
         return bestScore;
+    }
+
+    public boolean fastEnough(NpcPlanHull hull) {
+        return hull.maxSpeed() >= minSpeed;
     }
 
     public NpcShipBuild shipBuildFor(NpcPlanHull hull) {

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { readRepositoryFile } from '../../../test/testServer.ts';
 import { repositoryVocabulary } from '../../../test/testVocabulary.ts';
-import type { BuildPlanFacts } from './facts.ts';
+import { slotHullIds, type BuildPlanFacts, type HullFacts } from './facts.ts';
 import { buildaroundIssues, parseShare, planIssues, type PlanCheckContext } from './planChecks.ts';
 import { parseBuildaroundsCsv, type Buildaround, type BuildPlan, type ElitePlan, type PlanSlot, type ShipBuild, type WeightedEntry } from './plans.ts';
 import { blankBuildaround, blankShipBuild, blankSlot } from './testSlots.ts';
@@ -289,4 +289,35 @@ describe('build plan checks', () => {
       'Weapon weight names not_a_gun, which is not a vanilla weapon',
     ]);
   });
+
+  it("keeps only hulls as fast as the slot's min speed and flags a min speed that is not a top speed", () => {
+    const plan: BuildPlan = {
+      id: 'hegemony_siege_line',
+      slots: [
+        slot({ slot: 'runner', share: '0.2', builds: 'line', minSpeed: '130' }),
+        slot({ slot: 'sprinter', share: '0.2', builds: 'line', minSpeed: '200' }),
+        slot({ slot: 'odd', builds: 'line', minSpeed: 'fast' }),
+      ],
+    };
+    const facts: BuildPlanFacts = {
+      factions: ['hegemony'],
+      hulls: { wolf: speedHull('Wolf', 150), onslaught: speedHull('Onslaught', 50) },
+      weapons: {},
+      wings: {},
+      factionNames: { hegemony: 'Hegemony' },
+      skillNames: {},
+      plans: {
+        hegemony_siege_line: {
+          knownHulls: ['wolf', 'onslaught'],
+          builds: { line: { hulls: ['wolf', 'onslaught'], groups: { ballistic: ['hellbore'] } } },
+        },
+      },
+    };
+    expect(slotHullIds(facts, plan.id, SHIP_BUILDS.filter((build) => build.id === 'line'), 130)).toEqual(['wolf']);
+    expect(messages(plan, facts)).toEqual(['1: No Hegemony hull fits', '2: Min speed "fast" is not a top speed of 0 or more']);
+  });
 });
+
+function speedHull(name: string, speed: number): HullFacts {
+  return { name, size: 'FRIGATE', bays: 0, shield: 'FRONT', phase: false, speed, slots: [], builtInWeapons: [], builtInWings: [], groupShares: {} };
+}

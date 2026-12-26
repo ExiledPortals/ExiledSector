@@ -13,6 +13,7 @@ export interface HullFacts {
   bays: number;
   shield: string;
   phase: boolean;
+  speed: number;
   slots: HullSlotCount[];
   builtInWeapons: string[];
   builtInWings: string[];
@@ -101,9 +102,13 @@ export function buildFacts(facts: BuildPlanFacts | null, planId: string, buildId
   return facts?.plans[planId]?.builds[buildId] ?? null;
 }
 
-export function slotHullIds(facts: BuildPlanFacts | null, planId: string, builds: readonly ShipBuild[]): string[] | null {
+export function slotHullIds(facts: BuildPlanFacts | null, planId: string, builds: readonly ShipBuild[], minSpeed: number): string[] | null {
   const known = builds.map((build) => buildFacts(facts, planId, build.id)).filter((found): found is BuildFacts => found !== null);
-  return known.length === 0 ? null : [...new Set(known.flatMap((found) => found.hulls))];
+  if (known.length === 0) {
+    return null;
+  }
+  const hullIds = [...new Set(known.flatMap((found) => found.hulls))];
+  return hullIds.filter((hullId) => (facts?.hulls[hullId]?.speed ?? 0) >= minSpeed);
 }
 
 export async function fetchBuildPlanFacts(plans: readonly PlanFactsRequest[]): Promise<BuildPlanFactsResult> {

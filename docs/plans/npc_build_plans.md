@@ -76,7 +76,8 @@ The old `safety_overrides` column is gone: nothing read it once slots took Safet
 | builds | the Ship Builds the slot draws from |
 | tree_focus | theme tags and NPC tags with weights, added to the Ship Build's |
 | officer_skills | skills with weights, added to the Ship Build's |
-| buildaround | a buildaround id, blank for none |
+| buildaround | buildaround ids with weights, blank for none |
+| min_speed | the lowest base top speed a hull needs to join the slot, blank for any |
 | note | free text |
 
 `data/config/exiledSector/npc_ship_builds.csv`, one row per Ship Build:
@@ -190,7 +191,7 @@ One line per plan: its slots, main group first. Full rows go into the CSV and ge
 
 - hegemony_siege_line: ballistic artillery anchors (long), HE breaker cruisers (mid, ballistic with missile spike), armoured line destroyers, carrier support.
 - hegemony_breacher_gunline: kinetic and HE brawlers on Safety Overrides (close, ballistic), burst skirmisher frigates (close, ballistic with missile spike), armoured anchors.
-- tritachyon_phase_ambush: phase strikers (energy burst, Antimatter Blasters, close), phase support (beam and missile), shield line holders.
+- tritachyon_phase_ambush: phase strikers (energy burst, Antimatter Blasters, close), objective runners (frigates of top speed 130 or more), shield line holders.
 - tritachyon_pulse_skirmish: non-beam energy skirmishers on Safety Overrides (close), beam escorts (mid), energy anchors (mid).
 - luddic_knight_lance: ballistic lancers (close, mobility, burst), armoured anchors, missile support.
 - path_martyr_host: Safety Overrides ballistic brawlers (close, HE), missile fireships, d-mod tanks.
@@ -209,7 +210,7 @@ Each buildaround and the slots that follow it. Required nodes in order; a volume
 
 | Buildaround | Nodes | Other rules | Slots |
 |---|---|---|---|
-| lions_gaze_battery | Lion's Gaze, Additional Beam Splits | beam at least 50% | tritachyon_phase_ambush.phase_support, tritachyon_pulse_skirmish.beam_escort, diktat_gaze_battery.beam_anchor and graviton_escort |
+| lions_gaze_battery | Lion's Gaze, Additional Beam Splits | beam at least 50% | tritachyon_pulse_skirmish.beam_escort, diktat_gaze_battery.beam_anchor and graviton_escort |
 | scatter_overrides | Safety Overrides, High Scatter Amplifier | beam at least 50% | diktat_gaze_battery.hil_brawler |
 | safety_overrides_brawler | Safety Overrides | close at least 50% | hegemony_breacher_gunline.so_brawler and burst_skirmisher, tritachyon_pulse_skirmish.pulse_skirmisher, pirate_raider_pack.ballistic_brawler |
 | flux_overdrive | Flux Generator, Flux Overdrive | missile at most 20% | remnant_line_ordo.shield_anchor |
@@ -223,6 +224,10 @@ Each buildaround and the slots that follow it. Required nodes in order; a volume
 | ion_stormer | Ion Cascade | burst at least 20%; leans to disable weapons | tritachyon_pulse_skirmish.ion_skirmisher, remnant_hunter_fragment.emp_skirmisher |
 | living_storm | Ion Cascade, Ion Spill | burst at least 20%; leans to disable weapons | remnant_hunter_fragment.storm_skirmisher |
 | shield_ripper | Split Chamber | non-beam kinetic or energy damage at least 60%, missile HE at least 15% | pirate_straggler_hunt.fast_skirmisher (ballistic or energy skirmisher builds) |
+| shield_tank | Hardened Shields, Extended Shields and Shield Arc to a 300 degree arc, Flux Distributor, Stabilized Shields | Field Modulation; high tech affinity | tritachyon_phase_ambush.shield_line |
+| steady_runner | Hardened Subsystems | steady; Helmsmanship | tritachyon_phase_ambush.objective_runner |
+| overrides_runner | Safety Overrides, Hardened Subsystems | aggressive; Helmsmanship; close at least 50% | tritachyon_phase_ambush.objective_runner |
+| tripad_runner | TriPad Backdoor, Hardened Subsystems | steady; Helmsmanship | tritachyon_phase_ambush.objective_runner |
 | rift_beamer | Advanced Optics, Rift Harmonics integrated, Split Optics | beam at least 60% | remnant_hunter_fragment.beam_support, omega_rift_incursion.rift_beamer |
 | navy_heartbeat | Navy Heartbeat, Augmented Drive Field, Fuel Additive, Militarized Subsystems if eligible, Adaptive Drive Field if eligible | ballistic at least 70%; tree focus ballistic and damage | hegemony_siege_line.artillery_anchor, luddic_knight_lance.ballistic_lancer |
 

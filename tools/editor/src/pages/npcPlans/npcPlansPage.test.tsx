@@ -18,8 +18,7 @@ const PROJECT_FILES = [
   'data/config/exiledSector/npc_elite_plans.csv',
   'data/skilltrees/skill_types.json',
 ];
-const UNFIT_SLOT = 'phase_support';
-const UNFIT_BUILD = 'phase_support';
+const UNFIT_SLOT = 'objective_runner';
 const GAZE_BATTERY = 'diktat_gaze_battery';
 const GAZE_BATTERY_HULLS = ['onslaught', 'champion', 'conquest', 'odyssey', 'paragon'];
 const SIEGE_LINE = 'hegemony_siege_line';
@@ -34,6 +33,7 @@ function hull(name: string, size: string, groupShares: Record<string, number>): 
     bays: 0,
     shield: 'FRONT',
     phase: false,
+    speed: 50,
     slots: [{ type: 'BALLISTIC', size: 'LARGE', count: 3 }],
     builtInWeapons: [],
     builtInWings: [],
@@ -76,7 +76,7 @@ function stubFacts(plans: PlanFactsRequest[]): BuildPlanFacts {
             plan.builds.map((build) => [
               build.id,
               {
-                hulls: build.id === UNFIT_BUILD ? [] : plan.id === GAZE_BATTERY ? GAZE_BATTERY_HULLS : ['onslaught'],
+                hulls: plan.id === GAZE_BATTERY ? GAZE_BATTERY_HULLS : ['onslaught'],
                 groups: Object.fromEntries(
                   [build.main, ...build.complement.split(';').map((group) => group.trim())].filter((group) => group !== '').map((group) => [group, groupIds(group)]),
                 ),

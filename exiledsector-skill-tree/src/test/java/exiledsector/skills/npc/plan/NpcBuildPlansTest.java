@@ -1,7 +1,10 @@
 package exiledsector.skills.npc.plan;
 
+import com.fs.starfarer.api.combat.ShipAPI.HullSize;
+import com.fs.starfarer.api.combat.WeaponAPI.WeaponType;
 import exiledsector.TestCsv;
 import exiledsector.skills.npc.role.NpcRoles;
+import exiledsector.skills.npc.ship.NpcHullFrame;
 import exiledsector.skills.npc.weapon.NpcJobs;
 import exiledsector.skills.tags.RealThemeTags;
 import exiledsector.testkit.TestGame;
@@ -13,7 +16,9 @@ import java.util.List;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class NpcBuildPlansTest {
 
@@ -94,5 +99,29 @@ class NpcBuildPlansTest {
                 "typos.rest_two skipped: the plan already has a slot with the rest share"), problems);
         assertEquals(List.of("first", "rest_one"), NpcBuildPlans.byId("typos").slots().stream().map(NpcPlanSlot::id).toList());
         assertEquals(List.of(NpcShipBuilds.byId("ballistic_line")), NpcBuildPlans.byId("typos").slot("first").shipBuilds());
+    }
+
+    @Test
+    void aSlotsMinSpeedKeepsSlowerHullsOut() throws Exception {
+        List<String> problems = NpcBuildPlans.register(new JSONArray("["
+                + "{\"plan\": \"runners\", \"slot\": \"runner\", \"share\": \"0.2\", \"builds\": \"ballistic_line\", \"min_speed\": \"130\"},"
+                + "{\"plan\": \"runners\", \"slot\": \"odd\", \"share\": \"rest\", \"builds\": \"ballistic_line\", \"min_speed\": \"fast\"}]"));
+        NpcPlanSlot runner = NpcBuildPlans.byId("runners").slot("runner");
+        NpcPlanHull wolf = ballisticFrigate(150f);
+        NpcPlanHull lasher = ballisticFrigate(120f);
+
+        assertEquals(List.of("runners.odd min_speed = 'fast (needs a top speed of 0 or more)'"), problems);
+        assertEquals(130f, runner.minSpeed());
+        assertEquals(0f, NpcBuildPlans.byId("runners").slot("odd").minSpeed());
+        assertTrue(runner.admits(wolf));
+        assertTrue(runner.allowsHull(wolf));
+        assertFalse(runner.admits(lasher));
+        assertFalse(runner.allowsHull(lasher));
+        assertEquals(0f, runner.score(lasher));
+        assertTrue(runner.score(wolf) > 0f);
+    }
+
+    private static NpcPlanHull ballisticFrigate(float maxSpeed) {
+        return new NpcPlanHull(HullSize.FRIGATE, true, false, new NpcHullFrame(false, false, 0, false, Map.of(WeaponType.BALLISTIC, 2f)), maxSpeed);
     }
 }

@@ -19,10 +19,10 @@ const SHIP_BUILDS_PATH = 'data/config/exiledSector/npc_ship_builds.csv';
 const BUILDAROUNDS_PATH = 'data/config/exiledSector/npc_buildarounds.csv';
 const ELITE_PLANS_PATH = 'data/config/exiledSector/npc_elite_plans.csv';
 const SMALL_PLANS_CSV =
-  'plan,slot,share,builds,tree_focus,officer_skills,buildaround,note\n' +
-  'hegemony_siege_line,line,0.3-0.5,ballistic_artillery; he_breaker,long_range:2,ballistic_mastery:2,,"format, note"\n' +
-  'hegemony_siege_line,escort,rest,armoured_escort,,,safety_overrides_brawler,\n' +
-  'pirate_raider_pack,raider,rest,ballistic_raider,,,,\n';
+  'plan,slot,share,builds,tree_focus,officer_skills,buildaround,min_speed,note\n' +
+  'hegemony_siege_line,line,0.3-0.5,ballistic_artillery; he_breaker,long_range:2,ballistic_mastery:2,,,"format, note"\n' +
+  'hegemony_siege_line,escort,rest,armoured_escort,,,safety_overrides_brawler,,\n' +
+  'pirate_raider_pack,raider,rest,ballistic_raider,,,,130,\n';
 const SMALL_SHIP_BUILDS_CSV =
   'build,hulls,main,complement,range,role,job,pressure,spike,finisher,tree_focus,officer_skills,note\r\n' +
   'beam_artillery,cruiser; capital,beam,missile,long,artillery,anchor,beam,missile,missile,beam:2,gunnery_implants:2,"a note, quoted"\r\n' +
@@ -48,6 +48,7 @@ describe('npc_build_plans.csv', () => {
     expect(model.plans[0].slots[0]).toMatchObject({ share: '0.3-0.5', treeFocus: 'long_range:2', officerSkills: 'ballistic_mastery:2', buildaround: '', note: 'format, note' });
     expect(slotBuildIds(model.plans[0].slots[0])).toEqual(['ballistic_artillery', 'he_breaker']);
     expect(model.plans[0].slots[1].buildaround).toBe('safety_overrides_brawler');
+    expect(model.plans[1].slots[0].minSpeed).toBe('130');
     expect(serializeBuildPlansCsv(model)).toBe(SMALL_PLANS_CSV);
     model.plans[0].id = 'hegemony_breacher_gunline';
     expect(serializeBuildPlansCsv(model).split('\n').slice(1, 3).map((line) => line.split(',')[0])).toEqual(['hegemony_breacher_gunline', 'hegemony_breacher_gunline']);

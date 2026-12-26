@@ -19,6 +19,7 @@ import {
   parseWeights,
   slotBuildarounds,
   slotBuildIds,
+  slotMinSpeed,
   WEAPON_BIAS_TAGS,
   type Buildaround,
   type BuildPlan,
@@ -282,8 +283,8 @@ export function buildaroundIssues(buildaround: Buildaround, context: PlanCheckCo
   return problems.map((found) => buildaroundProblem(buildaround, found));
 }
 
-function factProblems(plan: BuildPlan, builds: readonly ShipBuild[], facts: BuildPlanFacts | null, factionIds: readonly string[]): Problem[] {
-  const hullIds = slotHullIds(facts, plan.id, builds);
+function factProblems(plan: BuildPlan, builds: readonly ShipBuild[], minSpeed: number, facts: BuildPlanFacts | null, factionIds: readonly string[]): Problem[] {
+  const hullIds = slotHullIds(facts, plan.id, builds, minSpeed);
   if (!facts || !hullIds || factionIds.length === 0) {
     return [];
   }
@@ -343,15 +344,17 @@ export function slotIssues(plan: BuildPlan, slotIndex: number, context: PlanChec
   const { npcPlans } = context;
   const builds = slotBuilds(slot, context.shipBuilds);
   const mounted = builds.flatMap(mountedGroups);
+  const minSpeed = slotMinSpeed(slot);
   return [
     ...idProblems(plan, slotIndex),
     ...(parseShare(slot.share, npcPlans.restShare) ? [] : [problem('bad share', `Share "${slot.share}" is not min-max, one number or ${npcPlans.restShare}`)]),
     ...slotBuildProblems(slotBuildIds(slot), context),
     ...slotBuildaroundProblems(slot, context),
+    ...(minSpeed === null ? [problem('bad min speed', `Min speed "${slot.minSpeed}" is not a top speed of 0 or more`)] : []),
     ...focusAndSkillProblems(slot.treeFocus, slot.officerSkills, context),
     ...(builds.length > 0 ? unmountedFocusProblems(slot.treeFocus, mounted, npcPlans.groups, "the slot's Ship Builds don't mount") : []),
     ...builds.flatMap((build) => shipBuildIssues(build, context).map((found) => shipBuildProblem(build, found))),
-    ...factProblems(plan, builds, facts, planFactionsOf(plan, context)),
+    ...factProblems(plan, builds, minSpeed ?? 0, facts, planFactionsOf(plan, context)),
   ];
 }
 

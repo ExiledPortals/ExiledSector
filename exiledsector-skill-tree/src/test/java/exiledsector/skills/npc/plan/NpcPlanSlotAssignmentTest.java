@@ -136,7 +136,7 @@ class NpcPlanSlotAssignmentTest {
         NpcShipBuild beamBuild = NpcTestPlans.shipBuild("beam_artillery", new NpcPlanHulls(Set.of(), Set.of(), Set.of()), NpcWeaponFamily.BEAM,
                 Set.of(), NpcPlanRange.LONG);
         NpcBuildPlan line = new NpcBuildPlan("line", List.of(new NpcPlanSlot("shield_line", NpcPlanShare.REST_SHARE, List.of(beamBuild), Map.of(), Map.of(),
-                List.of(new NpcWeightedBuildaround(lionsGaze, 1f), new NpcWeightedBuildaround(shieldTank, 1f)))));
+                List.of(new NpcWeightedBuildaround(lionsGaze, 1f), new NpcWeightedBuildaround(shieldTank, 1f)), 0f)));
         NpcPlanSlotAssignment.Ship tankOnly = new NpcPlanSlotAssignment.Ship("tank_only", BEAM_CRUISER, 20f, buildaround -> buildaround == shieldTank);
         NpcPlanSlotAssignment.Ship neither = new NpcPlanSlotAssignment.Ship("neither", BEAM_CRUISER, 20f, buildaround -> false);
         List<NpcPlanSlotAssignment.Ship> either = IntStream.range(0, 20)
@@ -170,7 +170,7 @@ class NpcPlanSlotAssignmentTest {
     }
 
     private static NpcPlanHull hull(HullSize hullSize, int fighterBays, Map<WeaponType, Float> slotWeights) {
-        return new NpcPlanHull(hullSize, true, false, new NpcHullFrame(false, false, fighterBays, false, slotWeights));
+        return new NpcPlanHull(hullSize, true, false, new NpcHullFrame(false, false, fighterBays, false, slotWeights), 0f);
     }
 
     private static NpcPlanSlot slot(String slotId, Set<HullSize> hullSizes, NpcPlanShare share, NpcWeaponFamily mainGroup,

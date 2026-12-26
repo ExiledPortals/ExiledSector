@@ -107,6 +107,6 @@ class NpcShipBuildsTest {
     }
 
     private static NpcPlanHull hull(HullSize hullSize, int fighterBays, boolean shielded, Map<WeaponType, Float> slotWeightByType) {
-        return new NpcPlanHull(hullSize, shielded, false, new NpcHullFrame(false, false, fighterBays, false, slotWeightByType));
+        return new NpcPlanHull(hullSize, shielded, false, new NpcHullFrame(false, false, fighterBays, false, slotWeightByType), 0f);
     }
 }

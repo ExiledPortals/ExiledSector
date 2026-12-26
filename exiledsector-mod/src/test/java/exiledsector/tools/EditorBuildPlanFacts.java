@@ -195,6 +195,7 @@ final class EditorBuildPlanFacts {
                 .put("bays", hullRow.fighterBays())
                 .put("shield", hullRow.shieldType())
                 .put("phase", hull.planHull().phase())
+                .put("speed", hullRow.maxSpeed())
                 .put("slots", slots)
                 .put("builtInWeapons", new JSONArray(new LinkedHashSet<>(hullRow.builtInWeapons().values())))
                 .put("builtInWings", new JSONArray(new LinkedHashSet<>(hullRow.builtInWings())))
@@ -236,7 +237,7 @@ final class EditorBuildPlanFacts {
             if (hullSize != null && SHIP_SIZES.contains(hullSize) && Collections.disjoint(hull.hints(), NOT_FLEET_SHIP_HINTS)) {
                 NpcHullFrame hullFrame = new NpcHullFrame(false, false, hullRow.fighterBays(), false, NpcHullFrame.slotWeightsOf(hull.spec()));
                 hullsById.put(hullId, new HullFacts(names.hullName(hullId), hullRow, hull.spec(),
-                        new NpcPlanHull(hullSize, hullRow.shielded(), hullRow.phase(), hullFrame)));
+                        new NpcPlanHull(hullSize, hullRow.shielded(), hullRow.phase(), hullFrame, hullRow.maxSpeed())));
             }
         });
         return new GameFacts(combatData, names, hullsById, shipData.knownHullIdsByFaction(), combatData.knownWeaponIdsByFaction(),

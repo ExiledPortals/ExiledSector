@@ -16,3 +16,6 @@ shield_ripper,split_chamber,,,non_beam+(kinetic|energy_damage)>=0.6; missile+hig
 rift_beamer,advanced_optics; rift_harmonics (integrated); split_optics,,,beam>=0.6,,,,,
 navy_heartbeat,navy_heartbeat; augmented_drive_field; fuel_additive; militarized_subsystems (if eligible); adaptive_drive_field (if eligible),,,ballistic>=0.7,,ballistic:2; damage:1,,,
 shield_tank,hardened_shields; extended_shields (arc 300); shield_arc (arc 300); flux_distributor; stabilized_shields,,,,,,field_modulation,high_tech,
+steady_runner,hardened_subsystems,,steady,,,,helmsmanship,,
+overrides_runner,safety_overrides; hardened_subsystems,,aggressive,close>=0.5,,,helmsmanship,,
+tripad_runner,tripad_backdoor; hardened_subsystems,,steady,,,,helmsmanship,,

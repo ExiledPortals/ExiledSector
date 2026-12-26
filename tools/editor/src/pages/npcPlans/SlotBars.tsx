@@ -6,7 +6,7 @@ import { slotBuilds, slotHullIds, type BuildPlanFacts } from './model/facts.ts';
 import { slotBounds, type SlotBounds } from './model/makeup.ts';
 import { issuesOf, type PlanIssue } from './model/planChecks.ts';
 import { groupName, joinWords, slotName } from './model/planNames.ts';
-import { slotBuildarounds, type BuildPlan, type PlanSlot, type ShipBuild } from './model/plans.ts';
+import { slotBuildarounds, slotMinSpeed, type BuildPlan, type PlanSlot, type ShipBuild } from './model/plans.ts';
 import { fitsText, fittingHulls, shareText, slotMainGroup, slotOverview } from './model/slotText.ts';
 import { groupColour } from './slotDisplay.ts';
 import { InlineWarnings } from './Warnings.tsx';
@@ -85,7 +85,7 @@ export function SlotBars({ plan, issues, npcPlans, shipBuilds, facts, onSelectSl
       {plan.slots.map((slot, slotIndex) => {
         const builds = slotBuilds(slot, shipBuilds);
         const mainGroup = slotMainGroup(builds);
-        const fits = fitsText(fittingHulls(slotHullIds(facts, plan.id, builds), facts));
+        const fits = fitsText(fittingHulls(slotHullIds(facts, plan.id, builds, slotMinSpeed(slot) ?? 0), facts));
         const shares = barShares(bounds[slotIndex]);
         const bar = (
           <ShareBar colour={groupColour(mainGroup)} solid={shares.solid} light={shares.light} label={`${plan.id} ${slot.slot}`}>
