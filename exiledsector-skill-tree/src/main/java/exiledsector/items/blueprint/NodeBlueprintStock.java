@@ -84,17 +84,9 @@ public final class NodeBlueprintStock implements SubmarketUpdateListener, Colony
     public static void unlistHeld(SectorAPI sector) {
         unlistPlayerCargo();
         try {
-            SectorMarkets.forEach(sector, NodeBlueprintStock::unlistStorage);
+            SectorMarkets.forEachPlayerStorage(sector, NodeBlueprintStock::unlistBought);
         } catch (RuntimeException e) {
             LOG.error(ExiledSector.LOG_PREFIX + "Converting stored node blueprint listings failed", e);
-        }
-    }
-
-    private static void unlistStorage(MarketAPI market) {
-        for (SubmarketAPI submarket : market.getSubmarketsCopy()) {
-            if (SectorMarkets.isPlayerStorage(submarket)) {
-                unlistBought(submarket.getCargoNullOk());
-            }
         }
     }
 
@@ -119,7 +111,7 @@ public final class NodeBlueprintStock implements SubmarketUpdateListener, Colony
             return;
         }
         try {
-            unlistStorage(market);
+            SectorMarkets.forEachPlayerStorage(market, NodeBlueprintStock::unlistBought);
         } catch (RuntimeException e) {
             LOG.error(ExiledSector.LOG_PREFIX + "Converting stored node blueprint listings failed", e);
         }

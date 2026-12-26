@@ -197,6 +197,7 @@ public class ExiledSectorModPlugin extends BaseModPlugin {
         sector.getListenerManager().addListener(new TechMiningItemListener(), true);
         sector.getListenerManager().addListener(new LootAlertListener(), true);
         sector.getListenerManager().addListener(new MarketItemStock(), true);
+        MarketItemStock.unlistHeld(sector);
         sector.getListenerManager().addListener(new NpcGrantInflationListener(), true);
         MarketBench.install(sector);
         PickerFilters.register(sector);

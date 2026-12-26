@@ -6,6 +6,7 @@ import com.fs.starfarer.api.campaign.SpecialItemData;
 import com.fs.starfarer.api.campaign.econ.EconomyAPI;
 import com.fs.starfarer.api.campaign.econ.MarketAPI;
 import com.fs.starfarer.api.campaign.econ.SubmarketAPI;
+import com.fs.starfarer.api.impl.campaign.ids.Submarkets;
 import exiledsector.items.ItemData;
 import exiledsector.items.ItemDefinitions;
 import exiledsector.items.TestItemRows;
@@ -98,6 +99,19 @@ class MarketHullItemRemovalTest {
         verify(openMarket, never()).removeStack(listedDoctrine);
         verify(blackMarket).removeStack(listedBlackMarketBridge);
         assertEquals(Boolean.TRUE, game.persistentData().get(MarketHullItemRemoval.DONE_KEY));
+    }
+
+    @Test
+    void aBoughtListingThePlayerMovedIntoStorageStaysForTheStorageConversion() {
+        CargoStackAPI storedBridge = stack(listing(BRIDGE, 1L));
+        CargoAPI storageCargo = cargoWith(storedBridge);
+        SubmarketAPI storage = submarket(storageCargo);
+        when(storage.getSpecId()).thenReturn(Submarkets.SUBMARKET_STORAGE);
+        marketsWith(storage);
+
+        MarketHullItemRemoval.removeOnce(game.sector());
+
+        verify(storageCargo, never()).removeStack(any());
     }
 
     @Test

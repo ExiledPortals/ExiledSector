@@ -38,7 +38,9 @@ public final class MarketHullItemRemoval {
         List<CargoAPI> cargoes = new ArrayList<>();
         SectorMarkets.forEach(sector, market -> {
             for (SubmarketAPI submarket : market.getSubmarketsCopy()) {
-                cargoes.add(submarket.getCargoNullOk());
+                if (!SectorMarkets.isPlayerStorage(submarket)) {
+                    cargoes.add(submarket.getCargoNullOk());
+                }
             }
         });
         return cargoes;
