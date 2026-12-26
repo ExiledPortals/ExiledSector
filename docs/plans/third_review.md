@@ -119,6 +119,6 @@ CLAUDE.md changes the moves need: drop the `render` rule; describe `skilleffect.
 
 ## 7. Notes
 
-Built 2026-12-26 on `review3-combined` and adversarially reviewed in four rounds. Pods left in a closed run are lost (in the review register). Waiting on the user: what happens to a chart whose boss can never be placed (kept today).
+Built 2026-12-26 on `review3-combined` and adversarially reviewed in four rounds. Pods left in a closed run are lost (in the review register). Open: what happens to a chart whose boss can never be placed (kept today). Re-evaluate once the variant uplift work is finalised, when it's clear whether a boss fleet can still come back blank.
 
 Waiting on the NPC plan session: the `skills.npc.fleet` move and anything in `skills/npc/plan`. Not bugs: the Sleeper Habitat officer cap (vanilla overfills the same way), the phasing trait condition stubs (needed for saved markets).
