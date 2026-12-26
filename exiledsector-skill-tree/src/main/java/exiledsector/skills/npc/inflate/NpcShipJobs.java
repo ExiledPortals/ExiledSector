@@ -4,6 +4,7 @@ import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
+import exiledsector.skills.ShipHullSizes;
 import exiledsector.skills.npc.identity.NpcBuildIdentity;
 import exiledsector.skills.npc.record.NpcMemberMemory;
 import exiledsector.skills.npc.role.NpcFleetDoctrine;
@@ -56,7 +57,7 @@ public final class NpcShipJobs {
             return PURE_CARRIER;
         }
         HullSize largestSize = largestCombatHullSize(fleetMembers);
-        HullSize memberSize = hullSizeOf(member);
+        HullSize memberSize = ShipHullSizes.of(member);
         boolean escortedFleet = atLeast(largestSize, ESCORTED_SIZE);
         if (member.isFlagship() || escortedFleet && memberSize == largestSize) {
             return ANCHOR;
@@ -96,16 +97,12 @@ public final class NpcShipJobs {
     private static HullSize largestCombatHullSize(List<FleetMemberAPI> fleetMembers) {
         HullSize largest = null;
         for (FleetMemberAPI fleetMember : fleetMembers) {
-            HullSize size = fleetMember.isCivilian() || fleetMember.isFighterWing() ? null : hullSizeOf(fleetMember);
+            HullSize size = fleetMember.isCivilian() || fleetMember.isFighterWing() ? null : ShipHullSizes.of(fleetMember);
             if (size != null && (largest == null || size.ordinal() > largest.ordinal())) {
                 largest = size;
             }
         }
         return largest;
-    }
-
-    private static HullSize hullSizeOf(FleetMemberAPI member) {
-        return member.getHullSpec() == null ? null : member.getHullSpec().getHullSize();
     }
 
     private static boolean atLeast(HullSize size, HullSize threshold) {

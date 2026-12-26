@@ -2,6 +2,7 @@ package exiledsector.charts.anomaly.stormfront;
 
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import exiledsector.charts.generation.ChartGenContext;
+import exiledsector.skills.ShipHullSizes;
 
 public final class StormRules {
 
@@ -43,16 +44,7 @@ public final class StormRules {
     }
 
     static float hullWeight(HullSize hullSize) {
-        if (hullSize == null) {
-            return 0f;
-        }
-        return switch (hullSize) {
-            case FRIGATE -> 1f;
-            case DESTROYER -> 2f;
-            case CRUISER -> 3f;
-            case CAPITAL_SHIP -> 4f;
-            default -> 0f;
-        };
+        return ShipHullSizes.rank(hullSize) + 1f;
     }
 
     public static int redactedFrigatesFewest(int most) {
