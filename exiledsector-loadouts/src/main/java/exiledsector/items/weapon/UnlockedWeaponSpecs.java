@@ -77,8 +77,8 @@ public final class UnlockedWeaponSpecs {
     private static void applyRecord(UnlockedWeapon weapon, WeaponSpecAPI spec) {
         applyModifiers(weapon, spec);
         if (weapon.rarity() == ItemRarity.UNIQUE) {
-            spec.setWeaponName(weapon.displayName().title());
-            StyledText uniqueDescription = weapon.definition().descriptionText();
+            spec.setWeaponName(I18n.forGameText(() -> weapon.displayName().title()));
+            StyledText uniqueDescription = I18n.forGameText(() -> weapon.definition().descriptionText());
             if (uniqueDescription != null) {
                 OwnDescriptions.write(spec.getWeaponId(), Description.Type.WEAPON, uniqueDescription.plain());
             }

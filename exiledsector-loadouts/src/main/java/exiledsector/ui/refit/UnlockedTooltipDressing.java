@@ -155,7 +155,7 @@ final class UnlockedTooltipDressing implements TooltipDresser.Dressing {
 
     private void styleUniqueTitle() throws Throwable {
         if (item.rarity() != ItemRarity.UNIQUE || !(UiReflection.call(tooltip, "getContents") instanceof UIComponentAPI contents)) return;
-        String title = item.name();
+        String title = I18n.forGameText(item::name);
         for (Object child : UiReflection.children(contents)) {
             if (child instanceof LabelAPI titleLabel && titleLabel.getText() != null && titleLabel.getText().startsWith(title)) {
                 titleLabel.setText(title);

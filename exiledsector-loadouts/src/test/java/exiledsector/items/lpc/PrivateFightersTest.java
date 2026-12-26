@@ -11,6 +11,7 @@ import exiledsector.items.ItemData;
 import exiledsector.items.ItemStore;
 import exiledsector.items.ItemTraits;
 import exiledsector.items.modifier.ItemRarity;
+import exiledsector.items.unlocked.UnlockedFixtures;
 import exiledsector.items.unlocked.UnlockedItemIndex;
 import exiledsector.testkit.RecordedKitMocks;
 import exiledsector.testkit.TestGame;
@@ -76,6 +77,23 @@ class PrivateFightersTest {
         assertEquals("Hornet's Nest", lpc.displayName().title());
         assertEquals("Hornet's Nest", spec.getVariant().getHullSpec().getHullName());
         assertEquals("Hornet's Nest Wing", spec.getWingName());
+    }
+
+    @Test
+    void aUniqueIsNamedAndDescribedInTheGameTextLanguageWhateverTheUiLanguage() throws Exception {
+        SettingsAPI settings = game.settings();
+        UnlockedLpcFixtures.install(wing("talon", "Talon", WingRole.INTERCEPTOR));
+        UnlockedLpcs.DEFINITIONS.register(new JSONArray().put(uniqueRow("Hornet's Nest").put("description", "Rides the burn.")));
+        UnlockedFixtures.uniqueTranslatedForUiOnly(UNIQUE_ID, "黄蜂巢", "乘焰而行。");
+        UnlockedLpc lpc = (UnlockedLpc) new ItemStore().add(new ItemData(UNIQUE_ID, 1L));
+        lpc.bind("talon_wing", "uuu");
+        ArgumentCaptor<Description> writtenDescription = ArgumentCaptor.forClass(Description.class);
+
+        UnlockedLpcSpecs.SPECS.track(lpc);
+
+        assertEquals("Hornet's Nest", UnlockedLpcSpecs.spec("uuu").getVariant().getHullSpec().getHullName());
+        verify(settings).putSpec(eq(Description.class), eq(PrivateFighters.ID_PREFIX + "uuu_SHIP"), writtenDescription.capture());
+        assertEquals("Rides the burn.", writtenDescription.getValue().getText1());
     }
 
     @Test
