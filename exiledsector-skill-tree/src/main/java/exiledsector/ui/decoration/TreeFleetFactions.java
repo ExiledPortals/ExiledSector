@@ -18,7 +18,7 @@ import java.util.stream.Stream;
 public final class TreeFleetFactions {
 
     static final String DATA_PATH = ExiledSector.configPath("tree_fleet_factions.csv");
-    static final String STATION_HOME = SkillTags.AI_SUBSYSTEM_INTEGRATION;
+    static final String AI_SUBSYSTEM_HOME = SkillTags.AI_SUBSYSTEM_INTEGRATION;
     private static final String FACTION_COLUMN = "faction";
     private static final String VOLUME_COLUMN = "volume";
     private static final Logger LOG = Logger.getLogger(TreeFleetFactions.class);
@@ -46,11 +46,11 @@ public final class TreeFleetFactions {
     }
 
     private static boolean isHome(String volume) {
-        return STATION_HOME.equals(volume) || SkillTags.isVolume(volume) && !SkillTags.CORE_VOLUME.equals(volume);
+        return AI_SUBSYSTEM_HOME.equals(volume) || SkillTags.isVolume(volume) && !SkillTags.CORE_VOLUME.equals(volume);
     }
 
-    static boolean stationHasFleets() {
-        return VOLUME_BY_FACTION.get().containsValue(STATION_HOME);
+    static boolean aiSubsystemHomeHasFleets() {
+        return VOLUME_BY_FACTION.get().containsValue(AI_SUBSYSTEM_HOME);
     }
 
     static List<String> volumes() {

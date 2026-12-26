@@ -48,7 +48,7 @@ public final class StartingRoots {
 
     public static boolean canUnchoose(ShipSkillData data) {
         return data.startingRootId != null && data.allocatedNodeIds.contains(data.startingRootId)
-                && ResearchStationNodes.holdsOnlyFreeStationNodesBeside(data, data.startingRootId);
+                && AiSubsystemNodes.holdsOnlyFreeAiSubsystemNodesBeside(data, data.startingRootId);
     }
 
     public static boolean unchoose(ShipSkillData data) {
@@ -56,7 +56,7 @@ public final class StartingRoots {
         if (!canUnchoose(data)) {
             return false;
         }
-        ResearchStationNodes.releaseStation(data);
+        AiSubsystemNodes.releaseAll(data);
         ItemCostLedger.ensure(data);
         data.allocatedNodeIds.remove(data.startingRootId);
         data.release(data.startingRootId);

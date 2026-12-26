@@ -57,7 +57,7 @@ class NpcBuildaroundFitTest {
         TestTrees.node("mid_sizes_1", TestTrees.registered(TestTrees.type(MID_SIZES, SkillTier.NOTABLE)
                 .requiredHullSizes(List.of(HullSize.DESTROYER, HullSize.CRUISER)).build()), "root_1");
         TestTrees.node("drive_subsystem_1", TestTrees.registered(TestTrees.type(DRIVE_SUBSYSTEM, SkillTier.NOTABLE)
-                .tags(List.of(SkillTags.STATION_SUBSYSTEM)).build()), "root_1");
+                .tags(List.of(SkillTags.AI_SUBSYSTEM)).build()), "root_1");
         TestTrees.node("integrable_1", TestTrees.registered(TestTrees.type(INTEGRABLE, SkillTier.NOTABLE)
                 .integratedEffects(new IntegratedEffects(List.of(new SkillTypeEffect(DefenseSkillEffect.HULL_PERCENT, 10f)), List.of(), List.of()))
                 .build()), "root_1");
@@ -176,7 +176,7 @@ class NpcBuildaroundFitTest {
                 NpcBuildaroundFit.usableShortfall(buildaround(PLAIN, "missing_type"), Set.of()));
         assertEquals(NpcBuildaroundShortfall.of(NpcBuildaroundShortfall.Reason.NOT_INTEGRABLE, PLAIN),
                 NpcBuildaroundFit.usableShortfall(buildaround("plain (integrated)"), Set.of()));
-        assertEquals(NpcBuildaroundShortfall.of(NpcBuildaroundShortfall.Reason.NODE_NOT_ALLOWED, DRIVE_SUBSYSTEM, NpcBuildaroundShortfall.STATION_SUBSYSTEM),
+        assertEquals(NpcBuildaroundShortfall.of(NpcBuildaroundShortfall.Reason.NODE_NOT_ALLOWED, DRIVE_SUBSYSTEM, NpcBuildaroundShortfall.AI_SUBSYSTEM),
                 NpcBuildaroundFit.nodesShortfall(buildaround(PLAIN, DRIVE_SUBSYSTEM), frigate));
         assertEquals(NpcBuildaroundShortfall.of(NpcBuildaroundShortfall.Reason.NODE_NOT_ALLOWED, NpcSafetyOverrides.TYPE_ID, NpcBuildaroundShortfall.CAPITAL),
                 NpcBuildaroundFit.nodesShortfall(buildaround(NpcSafetyOverrides.TYPE_ID), capital));

@@ -253,7 +253,7 @@ public final class NpcSampleFleets implements AutoCloseable {
             case NpcBuildaroundShortfall.CAPITAL -> nodeName + " not allowed on capitals";
             case NpcBuildaroundShortfall.CARRIER -> nodeName + " not allowed on carriers";
             case NpcBuildaroundShortfall.NO_HANGAR_CONVERSION -> nodeName + " not possible on this hull";
-            case NpcBuildaroundShortfall.STATION_SUBSYSTEM -> nodeName + " is a station subsystem";
+            case NpcBuildaroundShortfall.AI_SUBSYSTEM -> nodeName + " is an AI subsystem";
             default -> nodeName + " not allowed: " + detail;
         };
     }

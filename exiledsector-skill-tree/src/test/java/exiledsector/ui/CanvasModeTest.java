@@ -59,7 +59,7 @@ class CanvasModeTest {
                         EnumSet.of(CHROME_TOOLTIPS, CLOSES_STORAGE, HIDES_CHROME_THROUGH_TRANSITION)),
                 Arguments.of(CanvasMode.EXOSHIP_VIEW, VIEW_CHROME, VIEW_CHROME,
                         EnumSet.of(HOVERS_TREE, CHROME_TOOLTIPS, SWITCHES_SHIPS, FOLLOWS_A_VIEW, SHOWS_VOLUME_COMPASS)),
-                Arguments.of(CanvasMode.RESEARCH_STATION_VIEW, VIEW_CHROME, VIEW_CHROME,
+                Arguments.of(CanvasMode.AI_SUBSYSTEM_VIEW, VIEW_CHROME, VIEW_CHROME,
                         EnumSet.of(HOVERS_TREE, CHROME_TOOLTIPS, SWITCHES_SHIPS, FOLLOWS_A_VIEW)),
                 Arguments.of(CanvasMode.TREE, ALL_CHROME, ALL_CHROME,
                         EnumSet.of(HOVERS_TREE, CHROME_TOOLTIPS, SWITCHES_SHIPS, SCROLLS_OUT_INTO_HYPERSPACE, SHOWS_VOLUME_COMPASS)));
@@ -72,7 +72,7 @@ class CanvasModeTest {
         assertEquals(CanvasMode.CRAFTING_BENCH, CanvasMode.resolve(false, false, true, true, true, true));
         assertEquals(CanvasMode.HYPERSPACE, CanvasMode.resolve(false, false, false, true, true, true));
         assertEquals(CanvasMode.EXOSHIP_VIEW, CanvasMode.resolve(false, false, false, false, true, true));
-        assertEquals(CanvasMode.RESEARCH_STATION_VIEW, CanvasMode.resolve(false, false, false, false, false, true));
+        assertEquals(CanvasMode.AI_SUBSYSTEM_VIEW, CanvasMode.resolve(false, false, false, false, false, true));
         assertEquals(CanvasMode.TREE, CanvasMode.resolve(false, false, false, false, false, false));
     }
 

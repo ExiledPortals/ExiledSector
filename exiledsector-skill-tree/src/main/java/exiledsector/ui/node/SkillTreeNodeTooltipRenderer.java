@@ -11,7 +11,7 @@ import exiledsector.i18n.Translation;
 import exiledsector.items.HullItem;
 import exiledsector.skills.DescriptionLine;
 import exiledsector.skills.integration.IntegrationLines;
-import exiledsector.skills.ResearchStationAccess;
+import exiledsector.skills.AiSubsystemAccess;
 import exiledsector.skills.ShipFacts;
 import exiledsector.effectsource.module.ModuleShareSetting;
 import exiledsector.effectsource.module.ModuleTrees;
@@ -156,13 +156,13 @@ final class SkillTreeNodeTooltipRenderer {
         LogisticsStatus logistics = hidden || socketed != null ? null : LogisticsStatus.of(effectiveType, skillData.isAllocated(node.getId()),
                 allocation.gate());
         IntegrationLines.State integration = integrationState(skillData, node);
-        ResearchStationLines station = hidden ? ResearchStationLines.NONE : ResearchStationLines.of(node, skillData, stationAccess(skillData));
+        AiSubsystemLines aiSubsystemLines = hidden ? AiSubsystemLines.NONE : AiSubsystemLines.of(node, skillData, aiSubsystemAccess(skillData));
         boolean previewsIntegration = !hidden && !showChoiceHint && socketed == null;
         List<Object> signature = List.of(effectiveType.getId(), hidden, showChoiceHint, expanded, allocatedSocket,
                 socketed == null ? "" : socketed.id(), refusalReason == null ? "" : refusalReason, shipState, shipStateRevision,
                 rewrite == null ? "" : rewrite, radiusLine == null ? "" : radiusLine, tooltipWarning == null ? "" : tooltipWarning,
                 socketGrantStatuses, grantingItem == null ? "" : grantingItem.id(), costLine == null ? "" : costLine, logistics == null ? "" : logistics,
-                integration, station, unmetHullItemRequirement == null ? "" : unmetHullItemRequirement, skippingShips);
+                integration, aiSubsystemLines, unmetHullItemRequirement == null ? "" : unmetHullItemRequirement, skippingShips);
 
         TextLabel title = tooltipTitles.computeIfAbsent(node.getId(), id -> titleLabel()).refresh(signature, label -> {
             if (socketed != null) {
@@ -180,8 +180,8 @@ final class SkillTreeNodeTooltipRenderer {
                         .withLeadingEffect(inactiveHullItemLine(unmetHullItemRequirement))
                         .withLeadingEffect(heldBackLine(skippingShips))
                         .withLeadingEffects(logistics == null ? List.of() : logistics.lines())
-                        .withLeadingEffects(station.leadingLines())
-                        .withEffects(station.trailingLines()),
+                        .withLeadingEffects(aiSubsystemLines.leadingLines())
+                        .withEffects(aiSubsystemLines.trailingLines()),
                 () -> previewsIntegration ? IntegrationLines.preview(effectiveType, fleetMember.getHullSpec().getHullSize(), integration) : List.of(),
                 expanded, tooltipWarning != null ? tooltipWarning : refusalReason);
         TextLabel affinitySection = showsAffinity(effectiveType, hidden, showChoiceHint, socketed)
@@ -374,8 +374,8 @@ final class SkillTreeNodeTooltipRenderer {
         return block != null && block.kind() == NodeEligibility.Kind.ITEM_COST ? null : refusalReason;
     }
 
-    private ResearchStationAccess stationAccess(ShipSkillData skillData) {
-        return ResearchStationAccess.of(fleetMember.getVariant(), skillData);
+    private AiSubsystemAccess aiSubsystemAccess(ShipSkillData skillData) {
+        return AiSubsystemAccess.of(fleetMember.getVariant(), skillData);
     }
 
     private static StyledText costText(ItemCostLine costLine) {
@@ -388,7 +388,7 @@ final class SkillTreeNodeTooltipRenderer {
     }
 
     private IntegrationLines.State integrationState(ShipSkillData skillData, SkillNode node) {
-        boolean offersIntegration = !planning.getAsBoolean() && ResearchStationLines.of(node, skillData, stationAccess(skillData)).offersIntegration();
+        boolean offersIntegration = !planning.getAsBoolean() && AiSubsystemLines.of(node, skillData, aiSubsystemAccess(skillData)).offersIntegration();
         return IntegrationLines.State.of(skillData, node, offersIntegration, templateMark.apply(node));
     }
 

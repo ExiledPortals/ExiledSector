@@ -55,7 +55,7 @@ class NpcDataTest {
     private static final String LONG_RANGE = "long_range";
     private static final String DEFENSIVE_TARGETING_ARRAY = "defensive_targeting_array";
     private static final String CARRIER_ROLE = "carrier";
-    private static final String STATION_SUBSYSTEM = "station_subsystem";
+    private static final String AI_SUBSYSTEM = "ai_subsystem";
     private static final String AFFINITY_TYPE = "affinity";
     private static final Set<SkillEffect> AFFINITIES = Set.of(SpecialSkillEffect.LOW_TECH_AFFINITY_FLAT, SpecialSkillEffect.MIDLINE_AFFINITY_FLAT,
             SpecialSkillEffect.HIGH_TECH_AFFINITY_FLAT);
@@ -94,7 +94,7 @@ class NpcDataTest {
     }
 
     @Test
-    void everyTreeFleetFactionRowNamesAVolumeOrTheResearchStation() throws Exception {
+    void everyTreeFleetFactionRowNamesAVolumeOrTheAiSubsystems() throws Exception {
         JSONArray rows = csvRows(TREE_FLEET_FACTIONS_PATH);
         List<String> violations = new ArrayList<>();
         if (rows.length() == 0) {
@@ -210,7 +210,7 @@ class NpcDataTest {
     @Test
     void everyNodeThatCutsWeaponRangeWorksAgainstLongRange() {
         List<String> violations = new TreeMap<>(SkillTree.getAllTypes()).values().stream()
-                .filter(type -> cutsWeaponRange(type) && !type.getTags().contains(STATION_SUBSYSTEM)
+                .filter(type -> cutsWeaponRange(type) && !type.getTags().contains(AI_SUBSYSTEM)
                         && NpcNodeTags.of(type).getOrDefault(LONG_RANGE, 0f) >= 0f)
                 .map(type -> type.getId() + " cuts weapon range without a negative " + LONG_RANGE + " NPC tag")
                 .toList();

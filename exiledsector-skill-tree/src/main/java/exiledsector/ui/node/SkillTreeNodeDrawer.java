@@ -149,7 +149,7 @@ public final class SkillTreeNodeDrawer {
 
         for (SkillNode node : SkillTree.topology().nonRoots()) {
             float nodeAlpha = shownLayers.alphaFor(node);
-            if (nodeAlpha > 0f && !ExoshipNodes.isExoship(node) && !shownLayers.station().isStation(node)) {
+            if (nodeAlpha > 0f && !ExoshipNodes.isExoship(node) && !shownLayers.aiSubsystems().isIntegrationNode(node)) {
                 renderNode(node, shownLayers.viewportFor(node), nodeAlpha, allocation);
             }
         }
@@ -393,17 +393,17 @@ public final class SkillTreeNodeDrawer {
             return null;
         }
         boolean choosing = rootChoice.phase() == StartingRootChoice.Phase.CHOOSING;
-        SkillNode stationUnder = null;
+        SkillNode integrationNodeUnder = null;
         for (SkillNode node : SkillTree.getAllNodes().values()) {
             if ((!choosing || node.getType().getTier() == SkillTier.ROOT) && !session.isConcealed(node)
                     && isUnder(layers, rootChoice, node, screenX, screenY)) {
-                if (!layers.station().isStation(node)) {
+                if (!layers.aiSubsystems().isIntegrationNode(node)) {
                     return node;
                 }
-                stationUnder = node;
+                integrationNodeUnder = node;
             }
         }
-        return stationUnder;
+        return integrationNodeUnder;
     }
 
     private String hoveredGrantSocketId(TreeLayers layers, StartingRootChoice rootChoice, float screenX, float screenY) {
@@ -436,8 +436,8 @@ public final class SkillTreeNodeDrawer {
         float halfSize;
         if (ExoshipNodes.isExoship(node)) {
             halfSize = layers.exoshipRadius() * viewport.zoom() * EXOSHIP_HIT_SHARE;
-        } else if (layers.station().isStation(node)) {
-            halfSize = layers.station().stationHitHalfSize(viewport.zoom());
+        } else if (layers.aiSubsystems().isIntegrationNode(node)) {
+            halfSize = layers.aiSubsystems().integrationHitHalfSize(viewport.zoom());
         } else {
             halfSize = NodeMetrics.footprintSize(node.getType().getTier(), viewport.zoom()) / 2f;
         }

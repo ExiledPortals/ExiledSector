@@ -5,7 +5,7 @@ import exiledsector.items.drop.NpcItems;
 import exiledsector.skills.allocation.NodeEligibility;
 import exiledsector.skills.NodeEntry;
 import exiledsector.skills.shiptree.NodeReplacements;
-import exiledsector.skills.shiptree.ResearchStationNodes;
+import exiledsector.skills.shiptree.AiSubsystemNodes;
 import exiledsector.skills.shiptree.ShipSkillData;
 import exiledsector.skills.shiptree.ShipTreeLinks;
 import exiledsector.skills.shiptree.ShipTrees;
@@ -32,7 +32,8 @@ public final class NpcTreeTag {
     static final String SOCKETS_MARKER = "sockets:";
     static final String GRANTED_MARKER = "granted:";
     static final String INTEGRATED_MARKER = "integrated:";
-    static final String STATION_MARKER = "station:";
+    static final String AI_SUBSYSTEM_MARKER = "subsystem:";
+    static final String OLD_AI_SUBSYSTEM_MARKER = "station:";
     static final String ROLE_MARKER = "role:";
     private static final int MIN_FIELDS = 3;
     private static final int MAX_FIELDS = 8;
@@ -44,7 +45,7 @@ public final class NpcTreeTag {
     public static String encode(ShipSkillData shipData, String roleId) {
         List<String> nodeEntries = new ArrayList<>();
         for (String nodeId : shipData.getAllocatedNodeIds()) {
-            if (shipData.isFleetGranted(nodeId) || ResearchStationNodes.isStationNodeId(nodeId)) {
+            if (shipData.isFleetGranted(nodeId) || AiSubsystemNodes.isAiSubsystemNodeId(nodeId)) {
                 continue;
             }
             nodeEntries.add(new NodeEntry(nodeId, shipData.getChoiceSelection(nodeId)).format());
@@ -63,12 +64,12 @@ public final class NpcTreeTag {
         if (!grantedNodeIds.isEmpty()) {
             tag += FIELD_SEPARATOR + GRANTED_MARKER + String.join(NODE_SEPARATOR, grantedNodeIds);
         }
-        SkillNode stationSubsystem = ResearchStationNodes.selectedSubsystem(shipData);
-        if (stationSubsystem != null) {
-            tag += FIELD_SEPARATOR + STATION_MARKER + stationSubsystem.getId();
+        SkillNode aiSubsystem = AiSubsystemNodes.selectedSubsystem(shipData);
+        if (aiSubsystem != null) {
+            tag += FIELD_SEPARATOR + AI_SUBSYSTEM_MARKER + aiSubsystem.getId();
         }
         List<String> integratedNodeIds = new ArrayList<>(shipData.getIntegratedNodeIds());
-        integratedNodeIds.removeIf(ResearchStationNodes::isStationNodeId);
+        integratedNodeIds.removeIf(AiSubsystemNodes::isAiSubsystemNodeId);
         if (!integratedNodeIds.isEmpty()) {
             tag += FIELD_SEPARATOR + INTEGRATED_MARKER + String.join(NODE_SEPARATOR, integratedNodeIds);
         }
@@ -136,7 +137,7 @@ public final class NpcTreeTag {
         }
         Map<String, String> anchorsBySocketId = new LinkedHashMap<>();
         List<String> integratedNodeIds = new ArrayList<>();
-        String stationSubsystemId = null;
+        String aiSubsystemId = null;
         for (int fieldIndex = MIN_FIELDS; fieldIndex < tagFields.length; fieldIndex++) {
             if (tagFields[fieldIndex].startsWith(INTEGRATED_MARKER)) {
                 for (String integratedEntry : tagFields[fieldIndex].substring(INTEGRATED_MARKER.length()).split(NODE_SEPARATOR)) {
@@ -144,8 +145,10 @@ public final class NpcTreeTag {
                 }
             } else if (tagFields[fieldIndex].startsWith(GRANTED_MARKER)) {
                 restoreGrants(shipData, tagFields[fieldIndex].substring(GRANTED_MARKER.length()));
-            } else if (tagFields[fieldIndex].startsWith(STATION_MARKER)) {
-                stationSubsystemId = NodeReplacements.current(tagFields[fieldIndex].substring(STATION_MARKER.length()));
+            } else if (tagFields[fieldIndex].startsWith(AI_SUBSYSTEM_MARKER)) {
+                aiSubsystemId = NodeReplacements.current(tagFields[fieldIndex].substring(AI_SUBSYSTEM_MARKER.length()));
+            } else if (tagFields[fieldIndex].startsWith(OLD_AI_SUBSYSTEM_MARKER)) {
+                aiSubsystemId = NodeReplacements.current(tagFields[fieldIndex].substring(OLD_AI_SUBSYSTEM_MARKER.length()));
             } else if (tagFields[fieldIndex].startsWith(SOCKETS_MARKER)) {
                 readAnchors(anchorsBySocketId, tagFields[fieldIndex].substring(SOCKETS_MARKER.length()));
             }
@@ -159,8 +162,8 @@ public final class NpcTreeTag {
         }
         ShipTrees.releaseUnreachable(shipData, SkillTree.topology(), rootNode.getId());
         NpcIntegratedNodes.restore(shipData, integratedNodeIds);
-        if (stationSubsystemId != null) {
-            NpcStationSubsystem.restore(shipData, stationSubsystemId);
+        if (aiSubsystemId != null) {
+            NpcAiSubsystem.restore(shipData, aiSubsystemId);
         }
         return shipData;
     }

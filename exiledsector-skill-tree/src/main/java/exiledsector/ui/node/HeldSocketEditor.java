@@ -75,6 +75,6 @@ public final class HeldSocketEditor {
     private void settle() {
         allocator.openAnchorWormholes();
         allocator.grantSocketedNodes();
-        allocator.syncResearchStation();
+        allocator.syncAiSubsystems();
     }
 }

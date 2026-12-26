@@ -17,10 +17,10 @@ public final class ShipTreeDecorations {
     }
 
     public static TreeDecorations forActiveTree(Predicate<SkillNode> nodeHidden, Predicate<SkillNode> nodeConcealed,
-                                                ResearchStationOrbit stationOrbit) {
+                                                AiSubsystemOrbit aiSubsystemOrbit) {
         SlipstreamShade abyssShade = AbyssalDepth.shadeOf(SkillTree.getAllNodes().values());
         Set<String> concealedVolumes = HyperspaceAnchor.lockedVolumes(SkillTree.getAllNodes().values(), SkillNode::getVolume, nodeConcealed);
-        return TreeDecorations.of(SkillTree.getDecorations().outsideVolumes(concealedVolumes), List.of(FactionFleetRenderer.forActiveTree(nodeHidden, stationOrbit),
+        return TreeDecorations.of(SkillTree.getDecorations().outsideVolumes(concealedVolumes), List.of(FactionFleetRenderer.forActiveTree(nodeHidden, aiSubsystemOrbit),
                 MelodicGhostDance.forActiveTree(nodeHidden),
                 new SlipstreamDecoration(new SlipstreamSky(TreeSlipstreamRoutes.forActiveTree(abyssShade), abyssShade, SlipstreamSky.Pace.RARE, new Random()))));
     }

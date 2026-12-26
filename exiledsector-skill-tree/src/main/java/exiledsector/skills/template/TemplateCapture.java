@@ -1,6 +1,6 @@
 package exiledsector.skills.template;
 
-import exiledsector.skills.shiptree.ResearchStationNodes;
+import exiledsector.skills.shiptree.AiSubsystemNodes;
 import exiledsector.skills.shiptree.ShipSkillData;
 import exiledsector.skills.shiptree.ShipTreeLinks;
 import exiledsector.skills.shiptree.TreeReach;
@@ -30,7 +30,7 @@ public final class TemplateCapture {
         Set<String> grantOnlyNodeIds = TreeReach.grantOnlyNodeIds(shipData, SkillTree.topology(), startingRootId);
         List<String> pathNodeIds = new ArrayList<>(orderedNodeIds);
         pathNodeIds.removeAll(grantOnlyNodeIds);
-        pathNodeIds.removeIf(ResearchStationNodes::isStationNodeId);
+        pathNodeIds.removeIf(AiSubsystemNodes::isAiSubsystemNodeId);
         return pathNodeIds;
     }
 

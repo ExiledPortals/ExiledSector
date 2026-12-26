@@ -240,8 +240,8 @@ public final class NpcBuildaroundFit {
 
     private static NpcBuildaroundShortfall refusal(NpcRequiredNode node, ShipHullSpecAPI hullSpec) {
         SkillType type = SkillTree.getType(node.typeId());
-        if (type != null && type.getTags().contains(SkillTags.STATION_SUBSYSTEM)) {
-            return NpcBuildaroundShortfall.of(NpcBuildaroundShortfall.Reason.NODE_NOT_ALLOWED, node.typeId(), NpcBuildaroundShortfall.STATION_SUBSYSTEM);
+        if (type != null && type.getTags().contains(SkillTags.AI_SUBSYSTEM)) {
+            return NpcBuildaroundShortfall.of(NpcBuildaroundShortfall.Reason.NODE_NOT_ALLOWED, node.typeId(), NpcBuildaroundShortfall.AI_SUBSYSTEM);
         }
         NpcBuildaroundShortfall typeShortfall = nodeShortfall(node);
         if (typeShortfall != null) {

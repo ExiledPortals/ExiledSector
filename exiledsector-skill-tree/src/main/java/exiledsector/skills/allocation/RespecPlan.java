@@ -1,6 +1,6 @@
 package exiledsector.skills.allocation;
 
-import exiledsector.skills.shiptree.ResearchStationNodes;
+import exiledsector.skills.shiptree.AiSubsystemNodes;
 import exiledsector.skills.shiptree.ShipSkillData;
 import exiledsector.skills.shiptree.ShipTreeLinks;
 import exiledsector.skills.SkillNode;
@@ -23,7 +23,7 @@ public final class RespecPlan {
     }
 
     public static List<SkillNode> of(ShipSkillData data, SkillTreeTopology topology, String startingRootId, SkillNode selected) {
-        if (selected == null || !data.isAllocated(selected.getId()) || ResearchStationNodes.isStationNode(selected)) {
+        if (selected == null || !data.isAllocated(selected.getId()) || AiSubsystemNodes.isAiSubsystemNode(selected)) {
             return List.of();
         }
         Set<String> removed = new LinkedHashSet<>();

@@ -4,31 +4,31 @@ import exiledsector.skills.SkillNode;
 
 import java.util.Map;
 
-public final class ResearchStationLayer {
+public final class AiSubsystemLayer {
 
     static final float MIN_HIT_PIXELS = 12f;
-    static final ResearchStationLayer NONE = new ResearchStationLayer(null, Map.of(), new float[0], new float[0], new float[0], new boolean[0],
+    static final AiSubsystemLayer NONE = new AiSubsystemLayer(null, Map.of(), new float[0], new float[0], new float[0], new boolean[0],
             0f, 1f, true);
 
-    private final SkillNode stationNode;
+    private final SkillNode integrationNode;
     private final Map<SkillNode, Integer> slotByNode;
     private final float[] shiftX;
     private final float[] shiftY;
     private final float[] alpha;
     private final boolean[] interactive;
-    private final float stationHitRadius;
+    private final float integrationHitRadius;
     private float surroundingAlpha;
     private boolean surroundingInteractive;
 
-    ResearchStationLayer(SkillNode stationNode, Map<SkillNode, Integer> slotByNode, float[] shiftX, float[] shiftY, float[] alpha,
-                         boolean[] interactive, float stationHitRadius, float surroundingAlpha, boolean surroundingInteractive) {
-        this.stationNode = stationNode;
+    AiSubsystemLayer(SkillNode integrationNode, Map<SkillNode, Integer> slotByNode, float[] shiftX, float[] shiftY, float[] alpha,
+                         boolean[] interactive, float integrationHitRadius, float surroundingAlpha, boolean surroundingInteractive) {
+        this.integrationNode = integrationNode;
         this.slotByNode = slotByNode;
         this.shiftX = shiftX;
         this.shiftY = shiftY;
         this.alpha = alpha;
         this.interactive = interactive;
-        this.stationHitRadius = stationHitRadius;
+        this.integrationHitRadius = integrationHitRadius;
         this.surroundingAlpha = surroundingAlpha;
         this.surroundingInteractive = surroundingInteractive;
     }
@@ -42,12 +42,12 @@ public final class ResearchStationLayer {
         return slotByNode.containsKey(node);
     }
 
-    public boolean isStation(SkillNode node) {
-        return node != null && node == stationNode;
+    public boolean isIntegrationNode(SkillNode node) {
+        return node != null && node == integrationNode;
     }
 
-    public float stationHitHalfSize(float zoom) {
-        return Math.max(stationHitRadius * zoom, MIN_HIT_PIXELS);
+    public float integrationHitHalfSize(float zoom) {
+        return Math.max(integrationHitRadius * zoom, MIN_HIT_PIXELS);
     }
 
     TreeViewport viewportFor(SkillNode node, TreeViewport treeViewport) {

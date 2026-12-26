@@ -27,8 +27,8 @@ import exiledsector.skills.LogisticsNodes;
 import exiledsector.skills.allocation.NodeEligibility;
 import exiledsector.skills.integration.NodeIntegration;
 import exiledsector.skills.allocation.ReleasedNodes;
-import exiledsector.skills.ResearchStationAccess;
-import exiledsector.skills.shiptree.ResearchStationNodes;
+import exiledsector.skills.AiSubsystemAccess;
+import exiledsector.skills.shiptree.AiSubsystemNodes;
 import exiledsector.skills.allocation.RespecPlan;
 import exiledsector.skills.ShipFacts;
 import exiledsector.skills.shiptree.ShipSkillData;
@@ -351,52 +351,52 @@ final class NodeAllocator {
     }
 
     boolean integrate(SkillNode node) {
-        if (ResearchStationNodes.isStation(node)) {
-            return changed(integrateStation(node));
+        if (AiSubsystemNodes.isIntegrationNode(node)) {
+            return changed(integrateAiSubsystem(node));
         }
         return changed(NodeIntegration.integrate(data(), node, fleetMember.getShipName()));
     }
 
-    ResearchStationAccess stationAccess() {
-        return ResearchStationAccess.of(shipVariant, data());
+    AiSubsystemAccess aiSubsystemAccess() {
+        return AiSubsystemAccess.of(shipVariant, data());
     }
 
-    private boolean integrateStation(SkillNode station) {
+    private boolean integrateAiSubsystem(SkillNode integrationNode) {
         ShipSkillData skillData = data();
-        if (!stationAccess().allowsIntegration() || skillData.isIntegrated(station.getId())) {
+        if (!aiSubsystemAccess().allowsIntegration() || skillData.isIntegrated(integrationNode.getId())) {
             return false;
         }
-        boolean grantedHere = !skillData.isAllocated(station.getId());
+        boolean grantedHere = !skillData.isAllocated(integrationNode.getId());
         if (grantedHere) {
-            ShipTrees.allocateGranted(skillData, station);
+            ShipTrees.allocateGranted(skillData, integrationNode);
         }
-        if (NodeIntegration.integrate(skillData, station, fleetMember.getShipName())) {
+        if (NodeIntegration.integrate(skillData, integrationNode, fleetMember.getShipName())) {
             return true;
         }
         if (grantedHere) {
-            ShipTrees.deallocate(skillData, station);
+            ShipTrees.deallocate(skillData, integrationNode);
         }
         return false;
     }
 
     boolean selectSubsystem(SkillNode subsystem, Snapshot snapshot) {
         ShipSkillData skillData = snapshot.skillData();
-        if (!ResearchStationNodes.isSubsystem(subsystem) || skillData.isAllocated(subsystem.getId())
-                || !ResearchStationNodes.isActive(skillData, stationAccess().isFree()) || !snapshot.gate().grant(subsystem).allowed()) {
+        if (!AiSubsystemNodes.isSubsystem(subsystem) || skillData.isAllocated(subsystem.getId())
+                || !AiSubsystemNodes.isActive(skillData, aiSubsystemAccess().isFree()) || !snapshot.gate().grant(subsystem).allowed()) {
             return false;
         }
-        ResearchStationNodes.select(skillData, subsystem);
+        AiSubsystemNodes.select(skillData, subsystem);
         return changed(true);
     }
 
     boolean releaseSubsystem() {
-        return changed(ResearchStationNodes.release(data()));
+        return changed(AiSubsystemNodes.release(data()));
     }
 
-    boolean syncResearchStation() {
+    boolean syncAiSubsystems() {
         ShipSkillData skillData = data();
         HullForms.bindHull(skillData, shipVariant);
-        return changed(ResearchStationNodes.sync(skillData, stationAccess().isFree()));
+        return changed(AiSubsystemNodes.sync(skillData, aiSubsystemAccess().isFree()));
     }
 
     void applyIntegrationReset() {
