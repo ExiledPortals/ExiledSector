@@ -22,7 +22,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class NpcBuildaroundsTest {
 
-    private static final String RULE_JOINING = ", joined with + when a weapon must match all of them and grouped as (a|b) when any one will do";
+    private static final String RULE_JOINING = " or over_ followed by a base range, such as over_700, joined with + when a weapon must match all of them"
+            + " and grouped as (a|b) when any one will do";
 
     @BeforeEach
     void loadTags() throws Exception {

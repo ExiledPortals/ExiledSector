@@ -127,6 +127,7 @@ describe('buildaround weapon rules', () => {
     expect(weaponRuleText('beam>=0.5')).toBe('beam at least 50%');
     expect(weaponRuleText('missile+high_explosive<=0.15')).toBe('missile + high explosive at most 15%');
     expect(weaponRuleText('non_beam+(kinetic|energy_damage)>=0.6')).toBe('non-beam + (kinetic or energy damage) at least 60%');
+    expect(weaponRuleText('beam+over_700>=0.5')).toBe('beam + range over 700 at least 50%');
     expect(weaponRuleText('close>=0.5')).toBe('close range at least 50%');
     expect(weaponRuleText('beam>0.5')).toBe('beam>0.5');
     expect(weaponRuleText('beam>=lots')).toBe('beam>=lots');

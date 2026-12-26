@@ -10,6 +10,7 @@ import {
   parseBuildaroundNode,
   parseWeaponRule,
   PERSONALITY_IDS,
+  isWeaponRuleProperty,
   weaponPropertyParts,
   weaponRuleProperties,
   weaponRuleShare,
@@ -222,9 +223,9 @@ function weaponRuleProblems(ruleText: string, properties: readonly string[]): Pr
     ];
   }
   const problems = [...new Set(parts.flat())]
-    .filter((propertyId) => !properties.includes(propertyId))
+    .filter((propertyId) => !isWeaponRuleProperty(propertyId, properties))
     .map((propertyId) =>
-      problem('unknown weapon rule property', `Weapon rule "${ruleText}" names "${propertyId}", which is not a weapon group, range band, damage type or weapon axis`),
+      problem('unknown weapon rule property', `Weapon rule "${ruleText}" names "${propertyId}", which is not a weapon group, range band, range threshold such as over_700, damage type or weapon axis`),
     );
   if (weaponRuleShare(rule) === null) {
     problems.push(problem('bad weapon rule share', `Weapon rule "${ruleText}" has share ${rule.shareText}, which is not from 0 to 1`));

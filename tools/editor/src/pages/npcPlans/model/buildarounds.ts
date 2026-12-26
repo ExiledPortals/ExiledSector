@@ -13,6 +13,7 @@ const WEAPON_PROPERTY_NAMES: Record<string, string> = {
   long: 'long range',
 };
 const WEAPON_RULE = /^([^<>=]*)(>=|<=)(.*)$/;
+const RANGE_OVER = /^over_([1-9][0-9]*)$/;
 const NUMBER = /^[0-9]*\.?[0-9]+$/;
 const ALL_OF = '+';
 const ONE_OF = '|';
@@ -66,6 +67,10 @@ export function weaponRuleProperties(ranges: readonly string[]): string[] {
   return [...WEAPON_RULE_GROUPS, ...ranges, ...WEAPON_RULE_DAMAGE_TYPES, ...WEAPON_RULE_AXES];
 }
 
+export function isWeaponRuleProperty(propertyId: string, properties: readonly string[]): boolean {
+  return properties.includes(propertyId) || RANGE_OVER.test(propertyId);
+}
+
 export function weaponPropertyParts(property: string): string[][] | null {
   const compact = property.replace(/ /g, '');
   if (compact === '') {
@@ -78,6 +83,10 @@ export function weaponPropertyParts(property: string): string[][] | null {
 }
 
 function weaponPropertyName(propertyId: string): string {
+  const rangeOver = RANGE_OVER.exec(propertyId);
+  if (rangeOver) {
+    return `range over ${rangeOver[1]}`;
+  }
   return WEAPON_PROPERTY_NAMES[propertyId] ?? humanise(propertyId).toLowerCase();
 }
 

@@ -112,7 +112,8 @@ public final class NpcBuildarounds {
             NpcWeaponRule rule = NpcWeaponRule.parse(ruleText);
             if (rule == null) {
                 csv.problem(buildaroundId, WEAPONS_COLUMN, ruleText + " (needs property>=share or property<=share with a share from 0 to 1,"
-                        + " property one of " + String.join(", ", NpcWeaponProperty.ids()) + ", joined with + when a weapon must match all of them"
+                        + " property one of " + String.join(", ", NpcWeaponProperty.ids()) + " or " + NpcWeaponProperty.RANGE_OVER_PREFIX
+                        + " followed by a base range, such as " + NpcWeaponProperty.RANGE_OVER_PREFIX + "700, joined with + when a weapon must match all of them"
                         + " and grouped as (a|b) when any one will do)");
             } else {
                 weaponRules.add(rule);

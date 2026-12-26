@@ -115,7 +115,7 @@ The old `safety_overrides` column is gone: nothing read it once slots took Safet
 | wing_role | a wing role (assault, bomber, fighter, interceptor, support): every bay not built in carries wings of that role, the first one fitted or the faction's highest tier one |
 | note | free text; the first row documents the syntax |
 
-Weapon rule properties are the weapon groups (ballistic, energy, non_beam_energy, beam, missile and non_beam), the range bands (close, mid, long), the damage types (kinetic, high_explosive, fragmentation, energy_damage; energy alone is the weapon group) and the weapon axes (burst, sustain, shield_pressure, armour_cracking, disable, point_defense, range, strike).
+Weapon rule properties are the weapon groups (ballistic, energy, non_beam_energy, beam, missile and non_beam), the range bands (close, mid, long), range thresholds (over_ followed by a base range, as in over_700, for weapons whose base range is above it), the damage types (kinetic, high_explosive, fragmentation, energy_damage; energy alone is the weapon group) and the weapon axes (burst, sustain, shield_pressure, armour_cracking, disable, point_defense, range, strike).
 
 Weapon weights may add weapons a faction doesn't know, but never Superweapons Arsenal content: an added weapon passes the same stops as a splash (`NpcSplashStops`), stays within the fleet's splash tier cap, and a fleet whose splashes are forbidden adds nothing. The shipped weights name vanilla weapons only. The editor round-trips all four files, and `ModEditorDataTest` pins their loaders.
 
@@ -214,7 +214,7 @@ Each buildaround and the slots that follow it. Required nodes in order; a volume
 
 | Buildaround | Nodes | Other rules | Slots |
 |---|---|---|---|
-| lions_gaze_battery | Lion's Gaze, Additional Beam Splits | beam at least 50% | tritachyon_pulse_skirmish.beam_escort, diktat_gaze_battery.beam_anchor and graviton_escort |
+| lions_gaze_battery | Lion's Gaze, Additional Beam Splits, Advanced Optics, Integrated Targeting Unit | beam at least 50%, beam over 700 range at least 50% | tritachyon_pulse_skirmish.beam_escort, diktat_gaze_battery.beam_anchor and graviton_escort |
 | scatter_overrides | Safety Overrides, High Scatter Amplifier | beam at least 50% | diktat_gaze_battery.hil_brawler |
 | safety_overrides_brawler | Safety Overrides | close at least 50% | hegemony_breacher_gunline.so_brawler and burst_skirmisher, tritachyon_pulse_skirmish.pulse_skirmisher, pirate_raider_pack.ballistic_brawler |
 | flux_overdrive | Flux Generator, Flux Overdrive | missile at most 20% | remnant_line_ordo.shield_anchor |

@@ -18,6 +18,7 @@ public record NpcWeaponProperty(String id, Function<WeaponSpecAPI, Float> matchO
     public static final float LONG_RANGE = 900f;
     public static final String ALL_OF = "+";
     public static final String ONE_OF = "|";
+    public static final String RANGE_OVER_PREFIX = "over_";
     private static final String ALTERNATIVES_OPEN = "(";
     private static final String ALTERNATIVES_CLOSE = ")";
     private static final Map<String, NpcWeaponProperty> PROPERTIES_BY_ID = index();
@@ -27,7 +28,25 @@ public record NpcWeaponProperty(String id, Function<WeaponSpecAPI, Float> matchO
     }
 
     public static NpcWeaponProperty byId(String propertyId) {
-        return propertyId == null ? null : PROPERTIES_BY_ID.get(propertyId.trim());
+        if (propertyId == null) {
+            return null;
+        }
+        String trimmed = propertyId.trim();
+        NpcWeaponProperty property = PROPERTIES_BY_ID.get(trimmed);
+        return property != null ? property : rangeOver(trimmed);
+    }
+
+    private static NpcWeaponProperty rangeOver(String propertyId) {
+        if (!propertyId.startsWith(RANGE_OVER_PREFIX)) {
+            return null;
+        }
+        float minimumRange;
+        try {
+            minimumRange = Integer.parseInt(propertyId.substring(RANGE_OVER_PREFIX.length()));
+        } catch (NumberFormatException notANumber) {
+            return null;
+        }
+        return minimumRange <= 0f ? null : new NpcWeaponProperty(propertyId, weapon -> weapon.getMaxRange() > minimumRange ? 1f : 0f);
     }
 
     public static NpcWeaponProperty parse(String expression) {

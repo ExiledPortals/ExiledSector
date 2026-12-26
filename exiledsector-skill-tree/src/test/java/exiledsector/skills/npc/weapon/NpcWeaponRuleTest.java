@@ -67,6 +67,17 @@ class NpcWeaponRuleTest {
     }
 
     @Test
+    void anOverRangePropertyMatchesWeaponsWhoseBaseRangeIsAboveIt() {
+        NpcWeaponRule longBeams = NpcWeaponRule.parse("beam+over_700>=0.5");
+
+        assertEquals(1f, longBeams.property().match(kineticBeam));
+        assertEquals(0f, longBeams.property().match(kineticGun));
+        assertEquals(0f, NpcWeaponProperty.parse("over_700").match(kineticGun));
+        assertEquals(1f, NpcWeaponProperty.parse("over_699").match(kineticGun));
+        assertEquals(0.25f, longBeams.shareIn(List.of(kineticGun, pulseLaser, kineticBeam, torpedo, fragMissile)), 0.001f);
+    }
+
+    @Test
     void unknownPropertiesBrokenBracketsAndSharesOutsideZeroToOneAreRejected() {
         assertNull(NpcWeaponRule.parse("lasers>=0.5"));
         assertNull(NpcWeaponRule.parse("missile+>=0.5"));
@@ -74,5 +85,8 @@ class NpcWeaponRuleTest {
         assertNull(NpcWeaponRule.parse("non_beam+(kinetic>=0.5"));
         assertNull(NpcWeaponRule.parse("beam>=1.5"));
         assertNull(NpcWeaponRule.parse("beam"));
+        assertNull(NpcWeaponRule.parse("over_far>=0.5"));
+        assertNull(NpcWeaponRule.parse("over_0>=0.5"));
+        assertNull(NpcWeaponRule.parse("over_>=0.5"));
     }
 }
