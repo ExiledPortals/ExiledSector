@@ -1,6 +1,5 @@
 package exiledsector.skills.skilleffect.shield;
 
-import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.combat.ShieldAPI.ShieldType;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import com.fs.starfarer.api.combat.ShipHullSpecAPI;
@@ -8,6 +7,7 @@ import com.fs.starfarer.api.combat.ShipHullSpecAPI.ShieldSpecAPI;
 import com.fs.starfarer.api.combat.ShipHullSpecAPI.ShipTypeHints;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.loading.VariantSource;
+import exiledsector.GameSpecs;
 import exiledsector.compat.SecretsOfTheFrontierCompat;
 import exiledsector.skills.HullSizeTable;
 import exiledsector.skills.skilleffect.HullSpecCopies;
@@ -74,7 +74,7 @@ public final class ConcordShieldSwap {
     }
 
     private static boolean restore(ShipHullSpecAPI copy) {
-        ShipHullSpecAPI original = Global.getSettings() == null ? null : Global.getSettings().getHullSpec(copy.getHullId());
+        ShipHullSpecAPI original = GameSpecs.hullOrNull(copy.getHullId());
         ShieldSpecAPI originalShield = original == null ? null : original.getShieldSpec();
         ShieldSpecAPI shield = copy.getShieldSpec();
         if (originalShield == null || shield == null || !ShieldSpecWriter.write(shield, Shield.of(originalShield))) {

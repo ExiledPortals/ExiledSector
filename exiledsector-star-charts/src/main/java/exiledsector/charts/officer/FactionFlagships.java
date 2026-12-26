@@ -7,6 +7,7 @@ import com.fs.starfarer.api.combat.ShipHullSpecAPI;
 import com.fs.starfarer.api.combat.ShipHullSpecAPI.ShipTypeHints;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import exiledsector.ExiledSector;
+import exiledsector.GameSpecs;
 import exiledsector.data.WeightedPick;
 import exiledsector.ui.ships.FleetHulls;
 import org.apache.log4j.Logger;
@@ -113,7 +114,7 @@ public final class FactionFlagships implements FlagshipCatalogue {
         List<Candidate> candidates = new ArrayList<>();
         for (String hullId : faction.getKnownShips().stream().sorted().toList()) {
             try {
-                ShipHullSpecAPI hullSpec = Global.getSettings().getHullSpec(hullId);
+                ShipHullSpecAPI hullSpec = GameSpecs.hullOrNull(hullId);
                 List<String> variantIds = FleetHulls.roams(hullSpec) && !isLogistics(hullSpec) ? fittedVariants(hullId) : List.of();
                 if (!variantIds.isEmpty()) {
                     candidates.add(new Candidate(hullId, hullSpec.getHullSize(), hullSpec.getSuppliesToRecover(), variantIds));

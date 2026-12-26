@@ -1,6 +1,7 @@
 package exiledsector.ui.ships;
 
 import exiledsector.ExiledSector;
+import exiledsector.GameSpecs;
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.FactionAPI;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
@@ -84,13 +85,11 @@ public final class FleetHulls {
         }
         List<ShipHullSpecAPI> hulls = new ArrayList<>();
         for (String hullId : faction.getKnownShips()) {
-            try {
-                ShipHullSpecAPI hullSpec = Global.getSettings().getHullSpec(hullId);
-                if (roams(hullSpec)) {
-                    hulls.add(hullSpec);
-                }
-            } catch (RuntimeException e) {
-                LOG.debug(ExiledSector.LOG_PREFIX + "Faction " + factionId + " knows hull " + hullId + " but it has no spec: " + e.getMessage());
+            ShipHullSpecAPI hullSpec = GameSpecs.hullOrNull(hullId);
+            if (hullSpec == null) {
+                LOG.debug(ExiledSector.LOG_PREFIX + "Faction " + factionId + " knows hull " + hullId + " but it has no spec");
+            } else if (roams(hullSpec)) {
+                hulls.add(hullSpec);
             }
         }
         hulls.sort(Comparator.comparing(ShipHullSpecAPI::getHullId));

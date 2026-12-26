@@ -1,8 +1,8 @@
 package exiledsector.ui.exoship;
 
-import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import exiledsector.Easing;
+import exiledsector.GameSpecs;
 import exiledsector.skills.HullSizeTable;
 import exiledsector.ui.util.SpriteCache;
 import exiledsector.compat.RandomAssortmentCompat;
@@ -202,10 +202,6 @@ final class ExoshipEscorts {
     }
 
     private static HullEngines enginesFor(String hullId) {
-        try {
-            return HullEngines.of(Global.getSettings().getHullSpec(hullId));
-        } catch (RuntimeException e) {
-            return HullEngines.NONE;
-        }
+        return HullEngines.of(GameSpecs.hullOrNull(hullId));
     }
 }

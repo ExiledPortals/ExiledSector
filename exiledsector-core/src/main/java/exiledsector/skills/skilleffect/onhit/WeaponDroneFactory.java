@@ -24,6 +24,7 @@ import com.fs.starfarer.api.loading.WeaponGroupSpec;
 import com.fs.starfarer.api.loading.WeaponGroupType;
 import com.fs.starfarer.api.loading.WeaponSlotAPI;
 import exiledsector.ExiledSector;
+import exiledsector.GameSpecs;
 import exiledsector.skills.skilleffect.CsvIdList;
 import exiledsector.skills.skilleffect.DealtDamage;
 import exiledsector.skills.skilleffect.weapon.InstantBeams;
@@ -87,7 +88,7 @@ final class WeaponDroneFactory {
     }
 
     private static boolean canMountOnDrone(WeaponAPI weapon) {
-        return SLOT_IDS.containsKey(weapon.getSize()) && Global.getSettings().getHullSpec(hullId()) != null;
+        return SLOT_IDS.containsKey(weapon.getSize()) && GameSpecs.hullOrNull(hullId()) != null;
     }
 
     static WeaponSlotAPI mountOf(WeaponAPI weapon) {

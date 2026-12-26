@@ -12,6 +12,7 @@ import com.fs.starfarer.api.impl.campaign.ids.Tags;
 import com.fs.starfarer.api.loading.WeaponSpecAPI;
 import com.fs.starfarer.api.plugins.AutofitPlugin.AvailableWeapon;
 import exiledsector.FleetMembers;
+import exiledsector.GameSpecs;
 import exiledsector.skills.npc.grant.NpcGrants;
 import exiledsector.skills.npc.flux.NpcFluxFit;
 import exiledsector.skills.npc.splash.NpcSplashStops;
@@ -80,7 +81,7 @@ public class NpcFleetInflater extends DefaultFleetInflater {
         Long timestamp = p == null ? null : p.timestamp;
         List<WeaponSpecAPI> known = new ArrayList<>();
         for (String weaponId : new TreeSet<>(knownWeaponIds)) {
-            WeaponSpecAPI weapon = faction.isWeaponKnownAt(weaponId, timestamp) ? Global.getSettings().getWeaponSpec(weaponId) : null;
+            WeaponSpecAPI weapon = faction.isWeaponKnownAt(weaponId, timestamp) ? GameSpecs.weaponOrNull(weaponId) : null;
             if (weapon != null && (maxTier == null || weapon.getTier() <= maxTier) && !NpcSplashStops.stops(weapon)) {
                 known.add(weapon);
             }

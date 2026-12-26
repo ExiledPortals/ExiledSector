@@ -3,6 +3,7 @@ package exiledsector.skills.npc.inflate;
 import com.fs.starfarer.api.combat.ShipHullSpecAPI;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.loading.FighterWingSpecAPI;
+import exiledsector.GameSpecs;
 
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -37,7 +38,7 @@ final class NpcRequiredWings {
         freeBayIndexes.addAll(replaceableBayIndexes);
         int nextFreeBay = 0;
         for (String wingId : requiredWingIds) {
-            FighterWingSpecAPI wing = carriedWingIds.contains(wingId) ? null : NpcSlotSwap.wingSpec(wingId);
+            FighterWingSpecAPI wing = carriedWingIds.contains(wingId) ? null : GameSpecs.wingOrNull(wingId);
             if (wing != null && nextFreeBay < freeBayIndexes.size()) {
                 NpcSlotSwap.swapWing(ordnance, variant, freeBayIndexes.get(nextFreeBay++), wing);
                 carriedWingIds.add(wingId);

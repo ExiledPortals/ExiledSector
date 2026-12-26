@@ -1,11 +1,11 @@
 package exiledsector.skills.npc.inflate;
 
-import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.combat.ShipHullSpecAPI;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.loading.FighterWingSpecAPI;
 import com.fs.starfarer.api.loading.WeaponSlotAPI;
 import com.fs.starfarer.api.loading.WeaponSpecAPI;
+import exiledsector.GameSpecs;
 
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -27,7 +27,7 @@ public final class NpcSlotSwap {
     }
 
     public static boolean wingAffordable(NpcOrdnance ordnance, ShipVariantAPI variant, int bayIndex, FighterWingSpecAPI wing) {
-        FighterWingSpecAPI fitted = wingSpec(variant.getWingId(bayIndex));
+        FighterWingSpecAPI fitted = GameSpecs.wingOrNull(variant.getWingId(bayIndex));
         float extraCost = ordnance.wingCost(wing, variant) - (fitted == null ? 0f : ordnance.wingCost(fitted, variant));
         return affordsExtraCost(ordnance, variant, extraCost, 0);
     }
@@ -72,7 +72,7 @@ public final class NpcSlotSwap {
         }
         for (Map.Entry<String, String> slotWeapon : new TreeMap<>(weaponIdsBySlot).entrySet()) {
             WeaponSlotAPI slot = hullSpec.getWeaponSlotAPI(slotWeapon.getKey());
-            WeaponSpecAPI weapon = weaponSpec(slotWeapon.getValue());
+            WeaponSpecAPI weapon = GameSpecs.weaponOrNull(slotWeapon.getValue());
             if (weapon == null || !NpcSlotPairs.isFittable(slot) || !slot.weaponFits(weapon)) {
                 continue;
             }
@@ -94,20 +94,5 @@ public final class NpcSlotSwap {
             extraCost += ordnance.weaponCost(weapon, variant) - (fitted == null ? 0f : ordnance.weaponCost(fitted, variant));
         }
         return extraCost;
-    }
-
-    private static WeaponSpecAPI weaponSpec(String weaponId) {
-        try {
-            return weaponId == null ? null : Global.getSettings().getWeaponSpec(weaponId);
-        } catch (RuntimeException e) {
-            return null;
-        }
-    }
-    static FighterWingSpecAPI wingSpec(String wingId) {
-        try {
-            return wingId == null || wingId.isEmpty() ? null : Global.getSettings().getFighterWingSpec(wingId);
-        } catch (RuntimeException e) {
-            return null;
-        }
     }
 }

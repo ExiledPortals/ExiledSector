@@ -6,6 +6,7 @@ import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.impl.campaign.fleets.DefaultFleetInflaterParams;
 import com.fs.starfarer.api.loading.FighterWingSpecAPI;
+import exiledsector.GameSpecs;
 import exiledsector.skills.npc.identity.NpcConvertedHangar;
 import exiledsector.skills.npc.level.NpcBuildQuality;
 import exiledsector.skills.npc.splash.NpcSplashRates;
@@ -114,7 +115,7 @@ final class NpcShipWingSplashes {
     private static void addBays(List<Bay> bays, ShipVariantAPI variant, boolean automatedShip) {
         List<String> wingIds = variant == null || variant.getHullSpec() == null ? null : variant.getWings();
         for (int bayIndex = 0; wingIds != null && bayIndex < wingIds.size(); bayIndex++) {
-            FighterWingSpecAPI fittedWing = variant.getHullSpec().isBuiltInWing(bayIndex) ? null : NpcSlotSwap.wingSpec(variant.getWingId(bayIndex));
+            FighterWingSpecAPI fittedWing = variant.getHullSpec().isBuiltInWing(bayIndex) ? null : GameSpecs.wingOrNull(variant.getWingId(bayIndex));
             if (fittedWing != null) {
                 bays.add(new Bay(variant, bayIndex, fittedWing, automatedShip));
             }

@@ -1,6 +1,5 @@
 package exiledsector.skills.npc.weapon;
 
-import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import com.fs.starfarer.api.combat.ShipHullSpecAPI;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
@@ -9,6 +8,7 @@ import com.fs.starfarer.api.loading.FighterWingSpecAPI;
 import com.fs.starfarer.api.loading.WeaponSlotAPI;
 import com.fs.starfarer.api.loading.WeaponSpecAPI;
 import com.fs.starfarer.api.loading.WingRole;
+import exiledsector.GameSpecs;
 import exiledsector.SpecTraits;
 import exiledsector.skills.npc.identity.NpcWeaponFamily;
 import exiledsector.skills.npc.ship.NpcWeaponShare;
@@ -51,11 +51,11 @@ public final class NpcArmamentRules {
         private static List<FighterWingSpecAPI> wingsOf(ShipVariantAPI variant) {
             List<String> wingIds = variant == null ? null : variant.getWings();
             List<FighterWingSpecAPI> wings = new ArrayList<>();
-            if (wingIds == null || Global.getSettings() == null) {
+            if (wingIds == null) {
                 return wings;
             }
             for (String wingId : wingIds) {
-                FighterWingSpecAPI wing = wingId == null ? null : Global.getSettings().getFighterWingSpec(wingId);
+                FighterWingSpecAPI wing = GameSpecs.wingOrNull(wingId);
                 if (wing != null) {
                     wings.add(wing);
                 }

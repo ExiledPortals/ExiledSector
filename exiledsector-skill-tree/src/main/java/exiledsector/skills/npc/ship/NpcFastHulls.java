@@ -5,6 +5,7 @@ import com.fs.starfarer.api.SettingsAPI;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import com.fs.starfarer.api.combat.ShipHullSpecAPI;
 import com.fs.starfarer.api.combat.ShipHullSpecAPI.ShipTypeHints;
+import exiledsector.GameSpecs;
 
 import java.util.ArrayList;
 import java.util.EnumMap;
@@ -26,8 +27,7 @@ public final class NpcFastHulls {
     }
 
     public static boolean fast(String hullId) {
-        SettingsAPI settings = Global.getSettings();
-        return hullId != null && settings != null && fast(settings.getHullSpec(hullId));
+        return fast(GameSpecs.hullOrNull(hullId));
     }
 
     public static boolean fast(ShipHullSpecAPI hullSpec) {

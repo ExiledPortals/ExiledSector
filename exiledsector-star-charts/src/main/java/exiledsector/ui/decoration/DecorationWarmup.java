@@ -3,6 +3,7 @@ package exiledsector.ui.decoration;
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.combat.ShipHullSpecAPI;
 import exiledsector.ExiledSector;
+import exiledsector.GameSpecs;
 import exiledsector.ui.perf.LoadCounters;
 import exiledsector.ui.ships.HullEngines;
 import org.apache.log4j.Logger;
@@ -99,14 +100,9 @@ public final class DecorationWarmup {
     }
 
     private static void loadHullArt(String hullId) {
-        ShipHullSpecAPI hullSpec;
-        try {
-            hullSpec = Global.getSettings().getHullSpec(hullId);
-        } catch (RuntimeException e) {
-            LOG.debug(ExiledSector.LOG_PREFIX + "Couldn't warm up hull " + hullId + ": " + e.getMessage());
-            return;
-        }
+        ShipHullSpecAPI hullSpec = GameSpecs.hullOrNull(hullId);
         if (hullSpec == null) {
+            LOG.debug(ExiledSector.LOG_PREFIX + "Couldn't warm up hull " + hullId);
             return;
         }
         String spritePath = hullSpec.getSpriteName();
