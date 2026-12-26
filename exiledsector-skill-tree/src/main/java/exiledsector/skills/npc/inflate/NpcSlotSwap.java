@@ -87,7 +87,7 @@ public final class NpcSlotSwap {
         return applied;
     }
 
-    private static float extraCost(NpcOrdnance ordnance, ShipVariantAPI variant, WeaponSpecAPI weapon, List<WeaponSlotAPI> slots) {
+    public static float extraCost(NpcOrdnance ordnance, ShipVariantAPI variant, WeaponSpecAPI weapon, List<WeaponSlotAPI> slots) {
         float extraCost = 0f;
         for (WeaponSlotAPI slot : slots) {
             WeaponSpecAPI fitted = variant.getWeaponSpec(slot.getId());

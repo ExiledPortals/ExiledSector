@@ -116,7 +116,7 @@ final class NpcAuditSwapPlanner {
                     continue;
                 }
                 Option option = new Option(slots, candidate, candidateShortfall, isFocus(candidate, ship),
-                        extraCost(ship.ordnance(), working, candidate, slots));
+                        NpcSlotSwap.extraCost(ship.ordnance(), working, candidate, slots));
                 if (option.beats(best)) {
                     best = option;
                 }
@@ -185,15 +185,6 @@ final class NpcAuditSwapPlanner {
         List<WeaponSpecAPI> weapons = new ArrayList<>(moduleWeapons);
         weaponsBySlot.forEach((slotId, weapon) -> weapons.add(swappedSlotIds.contains(slotId) ? candidate : weapon));
         return NpcAuditArmament.of(weapons, interceptorWings);
-    }
-
-    private static float extraCost(NpcOrdnance ordnance, ShipVariantAPI variant, WeaponSpecAPI candidate, List<WeaponSlotAPI> slots) {
-        float extraCost = 0f;
-        for (WeaponSlotAPI slot : slots) {
-            WeaponSpecAPI fitted = variant.getWeaponSpec(slot.getId());
-            extraCost += ordnance.weaponCost(candidate, variant) - (fitted == null ? 0f : ordnance.weaponCost(fitted, variant));
-        }
-        return extraCost;
     }
 
     private static boolean isFocus(WeaponSpecAPI weapon, ShipToPlan ship) {
