@@ -18,6 +18,6 @@ class ModSavedClassesTest {
     @Test
     void everyClassTheModModuleSavesStillLoadsUnderEveryNameAReleaseSavedItUnder() {
         SavedClassGuard guard = new SavedClassGuard(ExiledSectorModPlugin.class, NEVER_SAVED);
-        assertEquals(List.of(), guard.problems(List.of(), ModTestSaves.withPlugin()));
+        assertEquals(List.of(), guard.problems(SavedClassGuard.withCoreRecords(List.of()), ModTestSaves.withPlugin()));
     }
 }

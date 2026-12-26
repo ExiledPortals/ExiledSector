@@ -4,6 +4,8 @@ import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.campaign.LocationAPI;
 import com.fs.starfarer.api.campaign.SectorEntityToken;
 import com.fs.starfarer.api.campaign.StarSystemAPI;
+import com.thoughtworks.xstream.XStream;
+import exiledsector.TestSaves;
 import exiledsector.charts.anomaly.breach.BreachCorePlugin;
 import exiledsector.charts.anomaly.breach.BreachSupplyBuff;
 import exiledsector.charts.anomaly.breach.BreachTerrainPlugin;
@@ -14,6 +16,8 @@ import exiledsector.charts.run.ChartContentListener;
 import exiledsector.charts.run.ChartRun;
 import exiledsector.charts.run.ChartRunState;
 import exiledsector.charts.wormhole.ChartWormholePlugin;
+import exiledsector.items.ItemSaveAliases;
+import exiledsector.items.ItemTypes;
 import exiledsector.testkit.SavedClassGuard;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -23,7 +27,6 @@ import org.junit.jupiter.params.provider.MethodSource;
 import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
 import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -71,17 +74,26 @@ class ChartPersistenceGuardTest {
 
     @Test
     void everySavedClassOfTheModuleHasAStableAlias() {
-        List<String> missing = GUARD.savedClasses(SECTOR_DATA_RECORDS).stream()
-                .filter(savedClass -> !ChartSaveAliases.ALIASES.containsValue(savedClass)).map(Class::getName).toList();
+        XStream xstream = configuredXStream();
+        List<String> missing = GUARD.savedClasses(SavedClassGuard.withCoreRecords(SECTOR_DATA_RECORDS)).stream()
+                .filter(savedClass -> !xstream.getMapper().serializedClass(savedClass).startsWith(SavedClassGuard.STABLE_ALIAS_PREFIX))
+                .map(Class::getName).toList();
         assertEquals(List.of(), missing);
         ChartSaveAliases.ALIASES.keySet().forEach(alias -> assertTrue(alias.startsWith(SavedClassGuard.STABLE_ALIAS_PREFIX), alias));
     }
 
     @Test
-    void everyClassListedAsNeverSavedStillExists() {
-        Set<String> moduleClassNames = new HashSet<>();
-        GUARD.moduleClasses().forEach(moduleClass -> moduleClassNames.add(moduleClass.getName()));
-        NEVER_SAVED.keySet().forEach(neverSavedName -> assertTrue(moduleClassNames.contains(neverSavedName), neverSavedName));
+    void everyClassTheChartsSaveStillLoadsUnderEveryNameAReleaseSavedItUnder() {
+        assertEquals(List.of(), GUARD.problems(SavedClassGuard.withCoreRecords(SECTOR_DATA_RECORDS), configuredXStream()));
+    }
+
+    private static XStream configuredXStream() {
+        StarChartsDomain domain = new StarChartsDomain();
+        domain.itemTypes().forEach(ItemTypes::register);
+        XStream xstream = TestSaves.plain();
+        ItemSaveAliases.register(xstream);
+        domain.configureXStream(xstream);
+        return xstream;
     }
 
     @Test
