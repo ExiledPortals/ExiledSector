@@ -14,6 +14,8 @@ import com.fs.starfarer.api.campaign.listeners.FleetEventListener;
 import com.fs.starfarer.api.characters.AbilityPlugin;
 import com.thoughtworks.xstream.XStream;
 import com.thoughtworks.xstream.mapper.CannotResolveClassException;
+import exiledsector.items.ItemStore;
+import exiledsector.skills.shiptree.ShipSkillData;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -22,11 +24,14 @@ import java.lang.reflect.GenericArrayType;
 import java.lang.reflect.Modifier;
 import java.lang.reflect.ParameterizedType;
 import java.lang.reflect.Type;
+import java.lang.reflect.TypeVariable;
+import java.lang.reflect.WildcardType;
 import java.net.URISyntaxException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -37,59 +42,58 @@ import java.util.stream.Stream;
 public final class SavedClassGuard {
 
     public static final String STABLE_ALIAS_PREFIX = "exiledSector.";
+    private static final List<Class<?>> CORE_RECORDS = List.of(ShipSkillData.class, ItemStore.class);
     private static final List<Class<?>> SAVED_ROLES = List.of(EveryFrameScript.class, Script.class, CustomCampaignEntityPlugin.class,
             CampaignTerrainPlugin.class, Buff.class, IntelInfoPlugin.class, AbilityPlugin.class, Industry.class, FleetEventListener.class,
             SubmarketPlugin.class, FleetInflater.class, CampaignPlugin.class);
     private static final String MOD_PACKAGE_PREFIX = "exiledsector.";
+    private static final String JDK_PACKAGE_PREFIX = "java.";
     private static final Path SAVED_NAMES_FILE = Path.of("src", "test", "resources", "persistence", "saved_class_names.txt");
 
     private final Path classesRoot;
+    private final List<Class<?>> moduleClasses;
     private final Map<String, String> neverSavedReasons;
 
     public SavedClassGuard(Class<?> moduleClass, Map<String, String> neverSavedReasons) {
         this.classesRoot = classesRootOf(moduleClass);
+        this.moduleClasses = classesUnder(classesRoot);
         this.neverSavedReasons = Map.copyOf(neverSavedReasons);
     }
 
-    public List<Class<?>> savedClasses(Collection<Class<?>> sectorDataRecords) {
-        return List.copyOf(walk(sectorDataRecords).reachedByName.values());
+    public static List<Class<?>> withCoreRecords(Collection<Class<?>> moduleRecords) {
+        List<Class<?>> savedRecords = new ArrayList<>(CORE_RECORDS);
+        savedRecords.addAll(moduleRecords);
+        return savedRecords;
     }
 
-    public List<String> problems(Collection<Class<?>> sectorDataRecords, XStream configuredXStream) {
+    public List<Class<?>> moduleClasses() {
+        return moduleClasses;
+    }
+
+    public List<Class<?>> savedClasses(Collection<Class<?>> savedRecords) {
+        return ownClasses(walk(savedRecords).reachedByName.values()).stream().filter(SavedClassGuard::isConcrete).toList();
+    }
+
+    public List<String> problems(Collection<Class<?>> savedRecords, XStream configuredXStream) {
         List<String> problems = new ArrayList<>();
         Set<String> listedNames = listedSavedNames();
-        Set<String> savedUnderClassName = new TreeSet<>();
-        for (Class<?> savedClass : classesWrittenByName(sectorDataRecords)) {
-            if (configuredXStream.getMapper().serializedClass(savedClass).equals(savedClass.getName())) {
-                savedUnderClassName.add(savedClass.getName());
-            }
+        Set<String> savedNames = new TreeSet<>();
+        for (Class<?> savedClass : ownClasses(walk(savedRecords).writtenByName.values())) {
+            savedNames.add(configuredXStream.getMapper().serializedClass(savedClass));
         }
-        savedUnderClassName.stream().filter(savedName -> !listedNames.contains(savedName))
-                .forEach(savedName -> problems.add("saved but not in " + SAVED_NAMES_FILE + ": " + savedName));
+        savedNames.stream().filter(savedName -> !listedNames.contains(savedName))
+                .forEach(savedName -> problems.add("saved under a name missing from " + SAVED_NAMES_FILE + ": " + savedName));
         listedNames.stream().filter(listedName -> !resolves(listedName, configuredXStream))
-                .forEach(listedName -> problems.add("saved by a release but no longer loads; alias it in MovedClassAliases: " + listedName));
+                .forEach(listedName -> problems.add("saved by a release but no longer loads; alias it again: " + listedName));
         Set<String> moduleClassNames = new TreeSet<>();
-        moduleClasses().forEach(moduleClass -> moduleClassNames.add(moduleClass.getName()));
+        moduleClasses.forEach(moduleClass -> moduleClassNames.add(moduleClass.getName()));
         neverSavedReasons.keySet().stream().filter(neverSavedName -> !moduleClassNames.contains(neverSavedName))
                 .forEach(neverSavedName -> problems.add("listed as never saved but gone: " + neverSavedName));
         return problems;
     }
 
-    public List<Class<?>> moduleClasses() {
-        List<Class<?>> classes = new ArrayList<>();
-        try (Stream<Path> files = Files.walk(classesRoot)) {
-            for (Path classFile : files.filter(path -> path.toString().endsWith(".class")).toList()) {
-                String relative = classesRoot.relativize(classFile).toString().replace(classFile.getFileSystem().getSeparator(), ".");
-                classes.add(load(relative.substring(0, relative.length() - ".class".length())));
-            }
-        } catch (IOException e) {
-            throw new UncheckedIOException(e);
-        }
-        return classes;
-    }
-
-    private List<Class<?>> classesWrittenByName(Collection<Class<?>> sectorDataRecords) {
-        return List.copyOf(walk(sectorDataRecords).writtenByName.values());
+    private List<Class<?>> ownClasses(Collection<Class<?>> reachedClasses) {
+        return reachedClasses.stream().filter(moduleClasses::contains).toList();
     }
 
     private Set<String> listedSavedNames() {
@@ -113,6 +117,10 @@ public final class SavedClassGuard {
         return !type.isInterface() && !Modifier.isAbstract(type.getModifiers()) || type.isEnum();
     }
 
+    private static boolean isEnumConstantBody(Class<?> type) {
+        return type.getSuperclass() != null && type.getSuperclass().isEnum();
+    }
+
     private static boolean resolves(String savedName, XStream configuredXStream) {
         try {
             configuredXStream.getMapper().realClass(savedName);
@@ -122,10 +130,10 @@ public final class SavedClassGuard {
         }
     }
 
-    private SaveWalk walk(Collection<Class<?>> sectorDataRecords) {
+    private SaveWalk walk(Collection<Class<?>> savedRecords) {
         SaveWalk saveWalk = new SaveWalk();
-        sectorDataRecords.forEach(sectorDataRecord -> saveWalk.reach(sectorDataRecord, true));
-        for (Class<?> moduleClass : moduleClasses()) {
+        savedRecords.forEach(savedRecord -> saveWalk.reach(savedRecord, true));
+        for (Class<?> moduleClass : moduleClasses) {
             if (playsASavedRole(moduleClass)) {
                 saveWalk.reach(moduleClass, true);
             }
@@ -133,21 +141,39 @@ public final class SavedClassGuard {
         return saveWalk;
     }
 
-    private static final class SaveWalk {
+    private final class SaveWalk {
 
+        private final Set<Class<?>> reachedTypes = new HashSet<>();
         private final Map<String, Class<?>> reachedByName = new TreeMap<>();
         private final Map<String, Class<?>> writtenByName = new TreeMap<>();
 
-        private void reach(Class<?> savedClass, boolean writtenWithItsName) {
-            if (!savedClass.getName().startsWith(MOD_PACKAGE_PREFIX)) {
+        private void reach(Class<?> savedType, boolean writtenWithItsName) {
+            if (savedType.isPrimitive() || savedType.getName().startsWith(JDK_PACKAGE_PREFIX)) {
                 return;
             }
-            if (writtenWithItsName && isConcrete(savedClass)) {
-                writtenByName.putIfAbsent(savedClass.getName(), savedClass);
+            boolean modClass = savedType.getName().startsWith(MOD_PACKAGE_PREFIX);
+            if (modClass && writtenWithItsName && isConcrete(savedType)) {
+                writtenByName.putIfAbsent(savedType.getName(), savedType);
             }
-            if (reachedByName.putIfAbsent(savedClass.getName(), savedClass) != null) {
+            if (!reachedTypes.add(savedType)) {
                 return;
             }
+            if (modClass) {
+                reachedByName.put(savedType.getName(), savedType);
+                reachFieldsOf(savedType);
+            }
+            reachModuleSubclassesOf(savedType);
+        }
+
+        private void reachModuleSubclassesOf(Class<?> savedType) {
+            for (Class<?> moduleClass : moduleClasses) {
+                if (moduleClass != savedType && savedType.isAssignableFrom(moduleClass) && !isEnumConstantBody(moduleClass)) {
+                    reach(moduleClass, true);
+                }
+            }
+        }
+
+        private void reachFieldsOf(Class<?> savedClass) {
             for (Class<?> declaring = savedClass; declaring != null && declaring.getName().startsWith(MOD_PACKAGE_PREFIX);
                     declaring = declaring.getSuperclass()) {
                 for (Field field : declaring.getDeclaredFields()) {
@@ -163,7 +189,7 @@ public final class SavedClassGuard {
                 if (plain.isArray()) {
                     reachFieldType(plain.getComponentType(), true);
                 } else {
-                    reach(plain, writtenWithItsName);
+                    reach(plain, writtenWithItsName || !isConcrete(plain));
                 }
             } else if (fieldType instanceof ParameterizedType parameterized) {
                 reachFieldType(parameterized.getRawType(), writtenWithItsName);
@@ -172,6 +198,10 @@ public final class SavedClassGuard {
                 }
             } else if (fieldType instanceof GenericArrayType array) {
                 reachFieldType(array.getGenericComponentType(), true);
+            } else if (fieldType instanceof WildcardType wildcard) {
+                Stream.of(wildcard.getUpperBounds()).forEach(bound -> reachFieldType(bound, true));
+            } else if (fieldType instanceof TypeVariable<?> variable) {
+                Stream.of(variable.getBounds()).forEach(bound -> reachFieldType(bound, true));
             }
         }
     }
@@ -186,6 +216,19 @@ public final class SavedClassGuard {
         } catch (URISyntaxException e) {
             throw new IllegalStateException(moduleClass.getName(), e);
         }
+    }
+
+    private static List<Class<?>> classesUnder(Path classesRoot) {
+        List<Class<?>> classes = new ArrayList<>();
+        try (Stream<Path> files = Files.walk(classesRoot)) {
+            for (Path classFile : files.filter(path -> path.toString().endsWith(".class")).toList()) {
+                String relative = classesRoot.relativize(classFile).toString().replace(classFile.getFileSystem().getSeparator(), ".");
+                classes.add(load(relative.substring(0, relative.length() - ".class".length())));
+            }
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+        return List.copyOf(classes);
     }
 
     private static Class<?> load(String className) {

@@ -3,6 +3,8 @@ package exiledsector.persistence;
 import com.thoughtworks.xstream.XStream;
 import exiledsector.TestSaves;
 import exiledsector.items.ItemSaveAliases;
+import exiledsector.items.ItemTypeSupport;
+import exiledsector.items.ItemTypes;
 import exiledsector.skills.SkillTreeDomain;
 import exiledsector.testkit.SavedClassGuard;
 import org.junit.jupiter.api.Test;
@@ -23,11 +25,14 @@ class SkillTreeSavedClassesTest {
 
     @Test
     void everyClassTheSkillTreeSavesStillLoadsUnderEveryNameAReleaseSavedItUnder() {
+        SkillTreeDomain domain = new SkillTreeDomain();
+        domain.itemTypes().forEach(ItemTypes::register);
         XStream xstream = TestSaves.plain();
         MovedClassAliases.register(xstream);
         ItemSaveAliases.register(xstream);
-        new SkillTreeDomain().configureXStream(xstream);
+        domain.configureXStream(xstream);
+        List<Class<?>> itemClasses = domain.itemTypes().stream().<Class<?>>map(ItemTypeSupport::itemClass).toList();
         SavedClassGuard guard = new SavedClassGuard(SkillTreeDomain.class, NEVER_SAVED);
-        assertEquals(List.of(), guard.problems(List.of(), xstream));
+        assertEquals(List.of(), guard.problems(SavedClassGuard.withCoreRecords(itemClasses), xstream));
     }
 }

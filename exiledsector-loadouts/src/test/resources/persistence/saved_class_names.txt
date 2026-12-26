@@ -1,0 +1,3 @@
+exiledSector.StrippedWeaponMount
+exiledSector.UnlockedLpc
+exiledSector.UnlockedWeapon

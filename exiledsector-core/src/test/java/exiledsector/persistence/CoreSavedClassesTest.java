@@ -3,8 +3,6 @@ package exiledsector.persistence;
 import com.thoughtworks.xstream.XStream;
 import exiledsector.TestSaves;
 import exiledsector.items.ItemSaveAliases;
-import exiledsector.items.ItemStore;
-import exiledsector.skills.shiptree.ShipSkillData;
 import exiledsector.testkit.SavedClassGuard;
 import exiledsector.ui.bench.CraftingBenchSubmarket;
 import org.junit.jupiter.api.Test;
@@ -34,13 +32,13 @@ class CoreSavedClassesTest {
         MovedClassAliases.register(xstream);
         ItemSaveAliases.register(xstream);
         SavedClassGuard guard = new SavedClassGuard(MovedClassAliases.class, NEVER_SAVED);
-        assertEquals(List.of(), guard.problems(List.of(ShipSkillData.class, ItemStore.class), xstream));
+        assertEquals(List.of(), guard.problems(SavedClassGuard.withCoreRecords(List.of()), xstream));
     }
 
     @Test
     void aSavedClassThatLostItsAliasIsReported() {
         SavedClassGuard guard = new SavedClassGuard(MovedClassAliases.class, NEVER_SAVED);
-        List<String> problems = guard.problems(List.of(ShipSkillData.class, ItemStore.class), TestSaves.plain());
+        List<String> problems = guard.problems(SavedClassGuard.withCoreRecords(List.of()), TestSaves.plain());
         assertTrue(problems.stream().anyMatch(problem -> problem.endsWith(": " + CraftingBenchSubmarket.class.getName())), problems.toString());
     }
 }

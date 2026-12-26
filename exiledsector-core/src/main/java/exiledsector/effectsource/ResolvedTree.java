@@ -157,8 +157,8 @@ public final class ResolvedTree {
         return of(context, statBaseline, diminishing, ShipEffectSources.all());
     }
 
-    public static ResolvedTree of(ShipEffectContext context, StatBaseline statBaseline, DiminishingReturns.Config diminishing,
-                                  List<ShipEffectSource> sources) {
+    static ResolvedTree of(ShipEffectContext context, StatBaseline statBaseline, DiminishingReturns.Config diminishing,
+                           List<ShipEffectSource> sources) {
         if (context.shipData() == null) {
             return null;
         }

@@ -1,20 +1,11 @@
-package exiledsector.skills.npc.report;
+package exiledsector.skills.npc.plan;
 
 import com.fs.starfarer.api.combat.ShipHullSpecAPI;
 import exiledsector.ProjectFiles;
 import exiledsector.items.anchor.WormholeAnchorDefinitions;
 import exiledsector.skills.npc.elitefleet.NpcEliteFleets;
 import exiledsector.skills.npc.elitefleet.NpcElitePlan;
-import exiledsector.skills.npc.plan.NpcBuildPlan;
-import exiledsector.skills.npc.plan.NpcBuildPlans;
-import exiledsector.skills.npc.plan.NpcBuildaround;
-import exiledsector.skills.npc.plan.NpcBuildaroundFit;
-import exiledsector.skills.npc.plan.NpcBuildarounds;
-import exiledsector.skills.npc.plan.NpcPlanHull;
-import exiledsector.skills.npc.plan.NpcPlanSlot;
-import exiledsector.skills.npc.plan.NpcPlanSlotAssignment;
-import exiledsector.skills.npc.plan.NpcRequiredNode;
-import exiledsector.skills.npc.plan.NpcWeightedBuildaround;
+import exiledsector.skills.npc.report.NpcPaperFleets;
 import exiledsector.skills.progression.ShipLevelConfig;
 import exiledsector.skills.unlock.NodeGates;
 import org.json.JSONObject;

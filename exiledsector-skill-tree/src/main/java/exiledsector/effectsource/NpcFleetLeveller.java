@@ -148,7 +148,7 @@ public final class NpcFleetLeveller {
         return NpcFleetSeeds.fleetRandom(npcFleet, purpose);
     }
 
-    public static final class FleetLevelling {
+    static final class FleetLevelling {
 
         private final CampaignFleetAPI npcFleet;
         private NpcLevelLimit levelLimit;
@@ -156,7 +156,7 @@ public final class NpcFleetLeveller {
         private MemberTree growingTree;
         private boolean inflationBlocked;
 
-        public FleetLevelling(CampaignFleetAPI npcFleet) {
+        FleetLevelling(CampaignFleetAPI npcFleet) {
             this.npcFleet = npcFleet;
         }
 
@@ -182,7 +182,7 @@ public final class NpcFleetLeveller {
             return false;
         }
 
-        public boolean levelFittedMembers(BooleanSupplier mayGenerate, boolean synchronous) {
+        boolean levelFittedMembers(BooleanSupplier mayGenerate, boolean synchronous) {
             while (true) {
                 boolean complete = levelEachMember(mayGenerate);
                 if (!complete || !NpcFleetAudit.isDue(npcFleet)) {
@@ -530,7 +530,7 @@ public final class NpcFleetLeveller {
         return tree == null || member.getHullSpec() == null ? 0 : ShipTrees.getSpentOp(tree, SkillNodeOpCost.perNode(member.getHullSpec()));
     }
 
-    public static String apply(MemoryAPI fleetMemory, FleetMemberAPI member, String treeTag) {
+    static String apply(MemoryAPI fleetMemory, FleetMemberAPI member, String treeTag) {
         ShipVariantAPI currentVariant = member.getVariant();
         if (currentVariant.hasHullMod(SkillTreeHullMod.ID) && treeTag.equals(NpcTreeTag.find(currentVariant))) {
             return treeTag;

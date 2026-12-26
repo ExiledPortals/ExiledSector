@@ -26,6 +26,7 @@ import exiledsector.ProjectFiles;
 import exiledsector.Seeds;
 import exiledsector.TestCsv;
 import exiledsector.effectsource.NpcFleetLeveller;
+import exiledsector.effectsource.PaperFleetLevelling;
 import exiledsector.effectsource.SkillTreeHullMod;
 import exiledsector.testkit.paper.PaperShip;
 import exiledsector.skills.npc.grant.NpcGrants;
@@ -276,7 +277,6 @@ public final class NpcPaperFleets implements AutoCloseable {
     private static final float PLAIN_SKILL_LEVEL = 1f;
     private static final int PLAYER_LEVEL = 15;
     private static final int FIXED_MIN_PERCENT = 100;
-    private static final int MAX_LEVELLING_PASSES = 200;
     private static final String SPLASH_PURPOSE = "splash";
     private static final String LEVELS_PATH = ExiledSector.configPath("npc_levels.csv");
     private static final String ELITE_COLUMN = "elite";
@@ -575,7 +575,7 @@ public final class NpcPaperFleets implements AutoCloseable {
         return pipeline(factionId, seed, weaponsFrom, (shipName, member, options) -> {
             String treeTag = treeTagsByShip.get(shipName);
             if (treeTag != null) {
-                NpcFleetLeveller.apply(fleetMemoryOf(member), member, treeTag);
+                PaperFleetLevelling.applyTree(fleetMemoryOf(member), member, treeTag);
             }
             return options;
         }).ships();
@@ -715,7 +715,7 @@ public final class NpcPaperFleets implements AutoCloseable {
         inflater.inflate(fleet);
         when(fleet.isInflated()).thenReturn(true);
         markSettled(members, fluxBalanceOff);
-        level(fleet);
+        PaperFleetLevelling.levelToTheEnd(fleet);
         NpcFluxBalance.forgetPendingFits();
         List<PaperShip> ships = new ArrayList<>();
         boolean tree = !build.partsOff().contains(Part.TREE_AND_GRANTS);
@@ -879,16 +879,6 @@ public final class NpcPaperFleets implements AutoCloseable {
             }
         }
         return rolls;
-    }
-
-    private static void level(CampaignFleetAPI fleet) {
-        NpcFleetLeveller.FleetLevelling levelling = new NpcFleetLeveller.FleetLevelling(fleet);
-        for (int pass = 0; pass < MAX_LEVELLING_PASSES; pass++) {
-            if (levelling.levelFittedMembers(() -> true, false)) {
-                return;
-            }
-        }
-        throw new IllegalStateException("fleet " + fleet.getId() + " did not finish levelling in " + MAX_LEVELLING_PASSES + " passes");
     }
 
     private void serveNodeCount(Integer nodeCount) {

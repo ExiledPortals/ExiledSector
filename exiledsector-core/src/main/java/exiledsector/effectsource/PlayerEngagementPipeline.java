@@ -28,7 +28,7 @@ public final class PlayerEngagementPipeline extends BaseCampaignEventListener {
 
     private final Map<Stage, Step> stepsByStage;
 
-    public PlayerEngagementPipeline(Map<Stage, Step> stepsByStage) {
+    PlayerEngagementPipeline(Map<Stage, Step> stepsByStage) {
         super(false);
         this.stepsByStage = new EnumMap<>(stepsByStage);
     }
@@ -47,7 +47,7 @@ public final class PlayerEngagementPipeline extends BaseCampaignEventListener {
     public void reportPlayerEngagement(EngagementResultAPI engagementResult) {
         if (engagementResult == null) return;
 
-        PlayerEngagement engagement = PlayerEngagement.of(engagementResult, BattleDifficulty.current());
+        PlayerEngagement engagement = PlayerEngagement.of(engagementResult);
         for (Step step : stepsByStage.values()) {
             step.afterPlayerEngagement(engagement);
         }
