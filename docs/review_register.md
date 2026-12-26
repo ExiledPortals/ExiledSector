@@ -72,6 +72,7 @@ A listed item may be raised again only when the code has changed so that its rea
 ## Star Charts and the Atlas
 
 - Switching Star Charts off deletes excavation sites, debris fields and breaches from the loaded save for good; the setting's tooltip says so.
+- Switching sector breaches off leaves their attack orders on the fleets they rallied (`SectorAnomalies.remove`). Won't fix.
 - `SkillTreeLootSource.difficultyMultiplier` still scales hull item drops and chart strength with the skill tree switched off: it is a general difficulty setting.
 - The Coronal Hypershunt shows no stale dialog for a CLOSING run: CLOSING means the player has left the system.
 - Twinned Boss on a station boss twins the station guard fleet, and the twin pays boss rewards.
