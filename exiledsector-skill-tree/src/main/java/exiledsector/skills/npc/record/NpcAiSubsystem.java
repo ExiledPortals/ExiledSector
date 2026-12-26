@@ -14,7 +14,7 @@ import exiledsector.compat.EmergentThreatsCompat;
 import exiledsector.skills.allocation.AllocatedNode;
 import exiledsector.skills.HullForms;
 import exiledsector.skills.hullmod.InstalledHullMods;
-import exiledsector.skills.shiptree.ResearchStationNodes;
+import exiledsector.skills.shiptree.AiSubsystemNodes;
 import exiledsector.skills.shiptree.ShipSkillData;
 import exiledsector.skills.shiptree.ShipTrees;
 import exiledsector.skills.SkillNode;
@@ -29,7 +29,7 @@ import java.util.Random;
 import java.util.Set;
 import java.util.function.Predicate;
 
-public final class NpcStationSubsystem {
+public final class NpcAiSubsystem {
 
     static final String ADAPTIVE_PREFIX = "vice_adaptive";
     static final String ABYSSAL_ENTROPY_PROJECTOR = "vice_adaptive_entropy_projector_abyssal";
@@ -78,11 +78,11 @@ public final class NpcStationSubsystem {
     private static final int FORCING_MISSILE_COUNT = 4;
     static final String SYNTHESIS_FLEET_FLAG = "$xo_synthesis_fleet";
 
-    private NpcStationSubsystem() {
+    private NpcAiSubsystem() {
     }
 
     public static void grant(ShipSkillData shipData, FleetMemberAPI member, MemoryAPI fleetMemory, Random random, List<String> requiredTypeIds) {
-        if (shipData == null || ResearchStationNodes.station() == null) {
+        if (shipData == null || AiSubsystemNodes.integrationNode() == null) {
             return;
         }
         boolean synthesisFleet = fleetMemory != null && fleetMemory.is(SYNTHESIS_FLEET_FLAG, true);
@@ -113,7 +113,7 @@ public final class NpcStationSubsystem {
     }
 
     private static SkillNode requiredSubsystem(List<String> requiredTypeIds) {
-        for (SkillNode subsystem : ResearchStationNodes.subsystems()) {
+        for (SkillNode subsystem : AiSubsystemNodes.subsystems()) {
             if (requiredTypeIds.contains(subsystem.getType().getId())) {
                 return subsystem;
             }
@@ -122,23 +122,23 @@ public final class NpcStationSubsystem {
     }
 
     public static void restore(ShipSkillData shipData, String subsystemNodeId) {
-        SkillNode station = ResearchStationNodes.station();
+        SkillNode integrationNode = AiSubsystemNodes.integrationNode();
         SkillNode subsystem = SkillTree.get(subsystemNodeId);
-        if (station == null || !ResearchStationNodes.isSubsystem(subsystem)) {
+        if (integrationNode == null || !AiSubsystemNodes.isSubsystem(subsystem)) {
             return;
         }
-        if (!shipData.isAllocated(station.getId())) {
-            ShipTrees.allocateGranted(shipData, station);
+        if (!shipData.isAllocated(integrationNode.getId())) {
+            ShipTrees.allocateGranted(shipData, integrationNode);
         }
-        shipData.integrate(station.getId());
-        ResearchStationNodes.select(shipData, subsystem);
+        shipData.integrate(integrationNode.getId());
+        AiSubsystemNodes.select(shipData, subsystem);
     }
 
     static SkillNode subsystemFor(String hullModId) {
         if (hullModId == null) {
             return null;
         }
-        for (SkillNode subsystem : ResearchStationNodes.subsystems()) {
+        for (SkillNode subsystem : AiSubsystemNodes.subsystems()) {
             for (SkillType form : HullForms.withForms(subsystem.getType())) {
                 if (form.getPhantomHullModIds().contains(hullModId)) {
                     return subsystem;

@@ -3,7 +3,7 @@ package exiledsector.ui.node;
 import exiledsector.i18n.Translation;
 import exiledsector.skills.integration.IntegratedNodes;
 import exiledsector.skills.integration.NodeIntegration;
-import exiledsector.skills.shiptree.ResearchStationNodes;
+import exiledsector.skills.shiptree.AiSubsystemNodes;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTree;
 import exiledsector.ui.SkillTreeSounds;
@@ -15,7 +15,7 @@ public final class IntegrationHolds {
     private final PlanningMode planning;
     private final IntegrationHold integrationHold = new IntegrationHold();
     private final IntegrationHold markHold = new IntegrationHold(IntegrationHold.MARK_HOLD_SECONDS);
-    private Runnable stationIntegratedListener = () -> {
+    private Runnable aiSubsystemIntegratedListener = () -> {
     };
 
     IntegrationHolds(TreeAllocationSession session, NodeAllocator allocator, PlanningMode planning) {
@@ -24,8 +24,8 @@ public final class IntegrationHolds {
         this.planning = planning;
     }
 
-    public void onStationIntegrated(Runnable listener) {
-        stationIntegratedListener = listener;
+    public void onAiSubsystemIntegrated(Runnable listener) {
+        aiSubsystemIntegratedListener = listener;
     }
 
     public void begin(SkillNode node) {
@@ -83,7 +83,7 @@ public final class IntegrationHolds {
 
     private boolean canIntegrate(SkillNode node) {
         return !planning.isActive() && !session.isBusy() && IntegratedNodes.canIntegrate(allocator.data(), node)
-                && !(ResearchStationNodes.isStation(node) && !allocator.stationAccess().allowsIntegration());
+                && !(AiSubsystemNodes.isIntegrationNode(node) && !allocator.aiSubsystemAccess().allowsIntegration());
     }
 
     private void advanceIntegration(float amount) {
@@ -118,8 +118,8 @@ public final class IntegrationHolds {
         session.refreshAfterAllocation();
         SkillTreeSounds.integrated();
         session.feedback().integrated(node);
-        if (ResearchStationNodes.isStation(node)) {
-            stationIntegratedListener.run();
+        if (AiSubsystemNodes.isIntegrationNode(node)) {
+            aiSubsystemIntegratedListener.run();
         }
     }
 }

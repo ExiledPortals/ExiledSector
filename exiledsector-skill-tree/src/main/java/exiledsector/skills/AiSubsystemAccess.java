@@ -10,7 +10,7 @@ import exiledsector.skills.shiptree.ShipSkillData;
 
 import java.util.List;
 
-public enum ResearchStationAccess {
+public enum AiSubsystemAccess {
     QUALIFIED_HULL, AUTOMATED, INTEGRATION, MISSING_BLUEPRINT, INCOMPATIBLE_HULL;
 
     private static final List<UnlockCondition> BLUEPRINT = List.of(
@@ -24,12 +24,12 @@ public enum ResearchStationAccess {
         return this == INTEGRATION;
     }
 
-    public static ResearchStationAccess of(ShipVariantAPI variant, ShipSkillData data) {
+    public static AiSubsystemAccess of(ShipVariantAPI variant, ShipSkillData data) {
         return of(EmergentThreatsCompat.takesAdaptiveSubsystems(variant), EmergentThreatsCompat.isAbomination(variant),
                 !SkillTypeUnlockStatus.isLocked(BLUEPRINT, data), ShipProfile.automated(variant));
     }
 
-    static ResearchStationAccess of(boolean qualifiedHull, boolean incompatibleHull, boolean blueprintKnown, boolean automated) {
+    static AiSubsystemAccess of(boolean qualifiedHull, boolean incompatibleHull, boolean blueprintKnown, boolean automated) {
         if (qualifiedHull) {
             return QUALIFIED_HULL;
         }

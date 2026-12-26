@@ -4,6 +4,7 @@ import exiledsector.items.Item;
 import exiledsector.items.ItemStore;
 import exiledsector.items.UseVerdict;
 import exiledsector.skills.shiptree.ShipSkillData;
+import exiledsector.skills.shiptree.ShipTrees;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -59,15 +60,19 @@ public final class SocketPeers {
         List<Item> unsocketedItems = new ArrayList<>();
         for (ShipSkillData shipData : shipDataById.values()) {
             Map<Object, Integer> keptCountByKey = new HashMap<>();
+            List<String> extraSocketIds = new ArrayList<>();
             for (Map.Entry<String, String> socketedEntry : new TreeMap<>(shipData.getSocketedItems()).entrySet()) {
                 Item item = store.find(socketedEntry.getValue());
                 List<Limit> limits = item == null ? List.of() : limitsOf.apply(item);
                 if (limits.stream().anyMatch(limit -> keptCountByKey.getOrDefault(limit.key(), 0) >= limit.limit())) {
-                    shipData.unsocketItem(socketedEntry.getKey());
+                    extraSocketIds.add(socketedEntry.getKey());
                     unsocketedItems.add(item);
                     continue;
                 }
                 limits.forEach(limit -> keptCountByKey.merge(limit.key(), 1, Integer::sum));
+            }
+            if (!extraSocketIds.isEmpty()) {
+                ShipTrees.unsocket(shipData, extraSocketIds).refundToPlayer();
             }
         }
         return unsocketedItems;

@@ -232,10 +232,10 @@ class PhantomConflictWatchTest {
     }
 
     @Test
-    void aConflictingStationSubsystemIsReleasedSoItsRevertIsNotQueuedAgain() {
+    void aConflictingAiSubsystemIsReleasedSoItsRevertIsNotQueuedAgain() {
         SkillType rootType = TestTrees.registered(TestTrees.type("root", "Root", SkillTier.ROOT).effects(List.of()).build());
         SkillType subsystemType = TestTrees.registered(TestTrees.type("adaptive_overrides", "Adaptive Overrides", SkillTier.NOTABLE)
-                .effects(List.of()).phantomHullModIds(List.of(SAFETY_OVERRIDES)).tags(List.of(SkillTags.STATION_SUBSYSTEM)).build());
+                .effects(List.of()).phantomHullModIds(List.of(SAFETY_OVERRIDES)).tags(List.of(SkillTags.AI_SUBSYSTEM)).build());
         SkillNode root = TestTrees.node("root_1", rootType);
         SkillNode subsystem = TestTrees.node("adaptive_overrides_1", subsystemType);
         ShipSkillData data = ShipSkillDataManager.get("ship-a");

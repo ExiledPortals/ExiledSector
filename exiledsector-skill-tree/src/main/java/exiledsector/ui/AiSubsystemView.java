@@ -4,10 +4,10 @@ import com.fs.starfarer.api.graphics.SpriteAPI;
 import com.fs.starfarer.api.ui.PositionAPI;
 import com.fs.starfarer.api.util.Misc;
 import exiledsector.Easing;
-import exiledsector.skills.shiptree.ResearchStationNodes;
+import exiledsector.skills.shiptree.AiSubsystemNodes;
 import exiledsector.skills.SkillNode;
 import exiledsector.ui.util.SpriteCache;
-import exiledsector.ui.decoration.ResearchStationOrbit;
+import exiledsector.ui.decoration.AiSubsystemOrbit;
 import exiledsector.ui.util.ColorUtil;
 import exiledsector.ui.util.SpriteDraw;
 import exiledsector.ui.util.TexturedQuadBatch;
@@ -17,11 +17,11 @@ import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 
-final class ResearchStationView {
+final class AiSubsystemView {
 
     static final String SPRITE_PATH = "graphics/stations/station_side00.png";
     static final String PACKET_PATH = "graphics/fx/hit_glow.png";
-    static final float STATION_SIZE = 300f;
+    static final float INTEGRATION_NODE_SIZE = 300f;
     static final float HIT_SHARE = 0.45f;
     static final float SPIRAL_SECONDS = 0.9f;
     static final float SPIRAL_TURN_RADIANS = (float) (1.5 * Math.PI);
@@ -55,12 +55,12 @@ final class ResearchStationView {
     private static final float DISC_HALF_HEIGHT_SHARE = 0.05f;
     private static final float ANIMATION_LOOP_SECONDS = 600f;
 
-    private final SkillNode stationNode;
+    private final SkillNode integrationNode;
     private final List<SkillNode> subsystems;
     private final Map<SkillNode, Integer> slotByNode = new IdentityHashMap<>();
-    private final ResearchStationOrbit orbit;
+    private final AiSubsystemOrbit orbit;
     private final float ringReach;
-    private final SpriteCache spriteCache = new SpriteCache(ResearchStationView.class);
+    private final SpriteCache spriteCache = new SpriteCache(AiSubsystemView.class);
     private final TexturedQuadBatch glowQuads = new TexturedQuadBatch();
     private Color circuitColour;
     private Color shownTint = DORMANT_TINT;
@@ -79,49 +79,49 @@ final class ResearchStationView {
     private final float[] shiftY;
     private final float[] alpha;
     private final boolean[] interactive;
-    private final ResearchStationLayer layer;
+    private final AiSubsystemLayer layer;
 
-    ResearchStationView(ResearchStationOrbit orbit) {
-        this(orbit, ResearchStationNodes.subsystems());
+    AiSubsystemView(AiSubsystemOrbit orbit) {
+        this(orbit, AiSubsystemNodes.subsystems());
     }
 
-    private ResearchStationView(ResearchStationOrbit orbit, List<SkillNode> subsystems) {
+    private AiSubsystemView(AiSubsystemOrbit orbit, List<SkillNode> subsystems) {
         this.orbit = orbit;
-        this.stationNode = orbit.stationNode();
-        this.subsystems = stationNode == null ? List.of() : subsystems;
-        this.ringReach = ringReach(stationNode, this.subsystems);
-        int slots = stationNode == null ? 0 : this.subsystems.size() + 1;
+        this.integrationNode = orbit.integrationNode();
+        this.subsystems = integrationNode == null ? List.of() : subsystems;
+        this.ringReach = ringReach(integrationNode, this.subsystems);
+        int slots = integrationNode == null ? 0 : this.subsystems.size() + 1;
         shiftX = new float[slots];
         shiftY = new float[slots];
         alpha = new float[slots];
         interactive = new boolean[slots];
-        if (stationNode != null) {
-            slotByNode.put(stationNode, 0);
+        if (integrationNode != null) {
+            slotByNode.put(integrationNode, 0);
             for (int index = 0; index < this.subsystems.size(); index++) {
                 slotByNode.put(this.subsystems.get(index), index + 1);
             }
         }
-        layer = stationNode == null ? ResearchStationLayer.NONE
-                : new ResearchStationLayer(stationNode, slotByNode, shiftX, shiftY, alpha, interactive, STATION_SIZE * HIT_SHARE, 1f, true);
+        layer = integrationNode == null ? AiSubsystemLayer.NONE
+                : new AiSubsystemLayer(integrationNode, slotByNode, shiftX, shiftY, alpha, interactive, INTEGRATION_NODE_SIZE * HIT_SHARE, 1f, true);
     }
 
-    private static float ringReach(SkillNode stationNode, List<SkillNode> subsystems) {
-        float reach = STATION_SIZE / 2f;
-        if (stationNode == null) {
+    private static float ringReach(SkillNode integrationNode, List<SkillNode> subsystems) {
+        float reach = INTEGRATION_NODE_SIZE / 2f;
+        if (integrationNode == null) {
             return reach + LAYOUT_MARGIN;
         }
         for (SkillNode subsystem : subsystems) {
-            reach = Math.max(reach, (float) Math.hypot(subsystem.getX() - stationNode.getX(), subsystem.getY() - stationNode.getY()));
+            reach = Math.max(reach, (float) Math.hypot(subsystem.getX() - integrationNode.getX(), subsystem.getY() - integrationNode.getY()));
         }
         return reach + LAYOUT_MARGIN;
     }
 
     boolean isAvailable() {
-        return stationNode != null;
+        return integrationNode != null;
     }
 
-    SkillNode stationNode() {
-        return stationNode;
+    SkillNode integrationNode() {
+        return integrationNode;
     }
 
     boolean isActive() {
@@ -140,15 +140,15 @@ final class ResearchStationView {
         this.hovered = hovered;
     }
 
-    void setIntegration(boolean stationIntegrated, float stationHoldProgress) {
+    void setIntegration(boolean nowIntegrated, float integrationHoldProgress) {
         if (!integrationKnown) {
             integrationKnown = true;
-            wakeLevel = stationIntegrated ? 1f : 0f;
-        } else if (stationIntegrated && !integrated) {
+            wakeLevel = nowIntegrated ? 1f : 0f;
+        } else if (nowIntegrated && !integrated) {
             flashLevel = 1f;
         }
-        integrated = stationIntegrated;
-        holdProgress = stationIntegrated ? 0f : Easing.unit(stationHoldProgress);
+        integrated = nowIntegrated;
+        holdProgress = nowIntegrated ? 0f : Easing.unit(integrationHoldProgress);
     }
 
     boolean isSpiralling() {
@@ -181,17 +181,17 @@ final class ResearchStationView {
         updateLayer(pickedSubsystem);
     }
 
-    ResearchStationLayer layer() {
+    AiSubsystemLayer layer() {
         return layer;
     }
 
     private void updateLayer(SkillNode pickedSubsystem) {
-        float stationX = focusX();
-        float stationY = focusY();
+        float integrationX = focusX();
+        float integrationY = focusY();
         float shown = Easing.smooth(expansion);
         float pickedPresence = pickedSubsystem == null ? 0f : 1f - shown;
-        shiftX[0] = stationX - stationNode.getX();
-        shiftY[0] = stationY - stationNode.getY();
+        shiftX[0] = integrationX - integrationNode.getX();
+        shiftY[0] = integrationY - integrationNode.getY();
         alpha[0] = 1f - pickedPresence;
         interactive[0] = !isSpiralling();
         double turn = SPIRAL_TURN_RADIANS * (1f - shown);
@@ -199,11 +199,11 @@ final class ResearchStationView {
         float sin = (float) Math.sin(turn);
         for (int index = 0; index < subsystems.size(); index++) {
             SkillNode subsystem = subsystems.get(index);
-            float offsetX = (subsystem.getX() - stationNode.getX()) * shown;
-            float offsetY = (subsystem.getY() - stationNode.getY()) * shown;
+            float offsetX = (subsystem.getX() - integrationNode.getX()) * shown;
+            float offsetY = (subsystem.getY() - integrationNode.getY()) * shown;
             int slot = index + 1;
-            shiftX[slot] = stationX + offsetX * cos - offsetY * sin - subsystem.getX();
-            shiftY[slot] = stationY + offsetX * sin + offsetY * cos - subsystem.getY();
+            shiftX[slot] = integrationX + offsetX * cos - offsetY * sin - subsystem.getX();
+            shiftY[slot] = integrationY + offsetX * sin + offsetY * cos - subsystem.getY();
             boolean picked = subsystem == pickedSubsystem;
             alpha[slot] = picked ? 1f : shown;
             interactive[slot] = active && (picked ? expansion <= SETTLED : expansion >= 1f - SETTLED);
@@ -225,7 +225,7 @@ final class ResearchStationView {
         }
         float screenX = viewport.screenX(focusX());
         float screenY = viewport.screenY(focusY());
-        float screenSize = STATION_SIZE * viewport.zoom();
+        float screenSize = INTEGRATION_NODE_SIZE * viewport.zoom();
         if (!viewport.isVisible(screenX, screenY, screenSize)) {
             return;
         }
@@ -237,7 +237,7 @@ final class ResearchStationView {
         SpriteAPI glowTexture = spriteCache.texture(SPRITE_PATH);
         if (glowTexture != null && (holdProgress > 0f || wakeLevel > 0f || flashLevel > 0f || hovered && !active)) {
             try (TexturedQuadBatch quads = glowQuads.beginAdditive(glowTexture)) {
-                drawStationGlow(quads, screenX, screenY, screenSize, angleDeg, alphaMult);
+                drawIntegrationGlow(quads, screenX, screenY, screenSize, angleDeg, alphaMult);
             }
         }
         float packetAlpha = Math.max(wakeLevel, holdProgress) * alphaMult;
@@ -257,7 +257,7 @@ final class ResearchStationView {
         return shownTint;
     }
 
-    private void drawStationGlow(TexturedQuadBatch quads, float screenX, float screenY, float screenSize, float angleDeg, float alphaMult) {
+    private void drawIntegrationGlow(TexturedQuadBatch quads, float screenX, float screenY, float screenSize, float angleDeg, float alphaMult) {
         if (hovered && !active) {
             quads.quadAtCenter(screenX, screenY, screenSize, screenSize, angleDeg, HOVER_GLOW, alphaMult * HOVER_GLOW_ALPHA);
         }

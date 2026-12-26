@@ -5,9 +5,7 @@ import exiledsector.skills.allocation.FluxReservationPreview;
 import exiledsector.items.Item;
 import exiledsector.items.custody.HeldItem;
 import exiledsector.items.custody.SocketCustody;
-import exiledsector.persistence.ShipSkillDataManager;
 import exiledsector.skills.shiptree.ShipSkillData;
-import exiledsector.skills.shiptree.StartingRoots;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTree;
 
@@ -19,7 +17,7 @@ public final class HeldSocketEditor {
     private final SkillNode socket;
 
     private HeldSocketEditor(FleetMemberAPI holder, SkillNode socket) {
-        this.allocator = new NodeAllocator(holder, holder.getVariant(), () -> startingRoot(holder));
+        this.allocator = SocketSettling.allocatorFor(holder);
         this.socket = socket;
     }
 
@@ -29,11 +27,6 @@ public final class HeldSocketEditor {
         }
         SkillNode socket = SkillTree.get(heldItem.installation().nodeId());
         return socket == null ? null : new HeldSocketEditor(heldItem.member(), socket);
-    }
-
-    private static SkillNode startingRoot(FleetMemberAPI holder) {
-        String rootId = StartingRoots.resolveId(ShipSkillDataManager.get(holder.getId()));
-        return rootId == null ? null : SkillTree.get(rootId);
     }
 
     public String unequipWarning() {
@@ -60,7 +53,7 @@ public final class HeldSocketEditor {
         if (!item.id().equals(allocator.data().getSocketedItem(socket.getId())) || !allocator.unsocketItem(socket)) {
             return false;
         }
-        settle();
+        SocketSettling.settle(allocator);
         return true;
     }
 
@@ -68,13 +61,7 @@ public final class HeldSocketEditor {
         if (!accepts(item) || SocketCustody.isInstalled(item) || !allocator.socketItem(socket, item.id())) {
             return false;
         }
-        settle();
+        SocketSettling.settle(allocator);
         return true;
-    }
-
-    private void settle() {
-        allocator.openAnchorWormholes();
-        allocator.grantSocketedNodes();
-        allocator.syncResearchStation();
     }
 }

@@ -7,7 +7,7 @@ enum EscapeAction {
         return switch (mode) {
             case MODAL, HYPERSPACE, ROOT_CHOICE -> NONE;
             case CRAFTING_BENCH -> SOCKET_PLACEMENT;
-            case TREE, EXOSHIP_VIEW, RESEARCH_STATION_VIEW -> {
+            case TREE, EXOSHIP_VIEW, AI_SUBSYSTEM_VIEW -> {
                 if (socketEngaged) {
                     yield SOCKET_PLACEMENT;
                 }

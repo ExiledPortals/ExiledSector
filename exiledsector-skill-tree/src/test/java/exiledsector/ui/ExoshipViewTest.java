@@ -25,7 +25,7 @@ class ExoshipViewTest {
     private static final SkillType NOTABLE = new SkillType.Builder("notable", "Notable", "a.png", SkillTier.NOTABLE).build();
     private static final SkillType EXOSHIP = new SkillType.Builder(ExoshipNodes.EXOSHIP_TYPE_ID, "Exoship", "", SkillTier.WORMHOLE).build();
     private static final SkillType SUBSYSTEM = new SkillType.Builder("subsystem", "Subsystem", "a.png", SkillTier.NOTABLE)
-            .tags(List.of(SkillTags.STATION_SUBSYSTEM)).build();
+            .tags(List.of(SkillTags.AI_SUBSYSTEM)).build();
 
     private static final SkillNode EXOSHIP_NODE = node("exoship", EXOSHIP, -8000f, -15000f, SkillTags.EXOTECH_VOLUME);
     private static final SkillNode CARRIED_NODE = node("carried", SMALL, -7000f, -15000f, SkillTags.EXOTECH_VOLUME);
@@ -48,7 +48,7 @@ class ExoshipViewTest {
     }
 
     @Test
-    void theExoshipOrbitsOnlyNotablesOutsideItsOwnBranchesAbyssalHyperspaceTheBlackHoleAndTheStationSubsystems() {
+    void theExoshipOrbitsOnlyNotablesOutsideItsOwnBranchesAbyssalHyperspaceTheBlackHoleAndTheAiSubsystems() {
         List<ExoshipVoyage.Anchor> anchors = ExoshipView.orbitAnchors(NODES);
 
         assertEquals(List.of(new ExoshipVoyage.Anchor(0f, 0f, true), new ExoshipVoyage.Anchor(9000f, 0f, false)), anchors);

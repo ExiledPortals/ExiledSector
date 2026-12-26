@@ -185,6 +185,19 @@ class NodeGrantTest {
     }
 
     @Test
+    void unsocketingMeasuresReachFirstSoTheGrantedNotableAndTheNodesBuiltPastItAreReleased() {
+        ShipSkillData data = shipWithGrantedNotable();
+        ShipTrees.allocate(data, pathNode, 1);
+        ShipTrees.allocate(data, beyond, 1);
+
+        ReleasedNodes released = ShipTrees.unsocket(data, topology, "root", List.of("socket"));
+
+        assertEquals(Set.of("notable", "beyond"), Set.copyOf(released.nodeIds()));
+        assertEquals(Set.of("root", "core_a", "socket", "core_b"), data.getAllocatedNodeIds());
+        assertTrue(data.getSocketedItems().isEmpty());
+    }
+
+    @Test
     void aGrantedNodeLeftWithoutItsGrantIsReleasedByTheRefreshSweep() {
         ShipSkillData data = shipWithGrantedNotable();
         data.unsocketItem("socket");

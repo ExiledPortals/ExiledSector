@@ -16,7 +16,7 @@ import exiledsector.skills.allocation.AllocatedNode;
 import exiledsector.skills.hullmod.InstalledHullMods;
 import exiledsector.skills.hullmod.LearnedPhantomConflicts;
 import exiledsector.skills.allocation.ReleasedNodes;
-import exiledsector.skills.shiptree.ResearchStationNodes;
+import exiledsector.skills.shiptree.AiSubsystemNodes;
 import exiledsector.skills.allocation.RespecPlan;
 import exiledsector.skills.shiptree.ShipSkillData;
 import exiledsector.skills.shiptree.ShipTrees;
@@ -256,7 +256,7 @@ public final class PhantomConflictWatch {
     }
 
     private static boolean release(ShipSkillData data, SkillNode provider, CargoAPI cargo) {
-        if (ResearchStationNodes.isSubsystem(provider)) {
+        if (AiSubsystemNodes.isSubsystem(provider)) {
             ShipTrees.deallocate(data, provider);
             return true;
         }

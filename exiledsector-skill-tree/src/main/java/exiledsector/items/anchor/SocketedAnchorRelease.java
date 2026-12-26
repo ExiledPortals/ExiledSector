@@ -7,7 +7,6 @@ import exiledsector.items.ItemStore;
 import exiledsector.items.subroutine.NodeGrantStatus;
 import exiledsector.skills.shiptree.ShipSkillData;
 import exiledsector.skills.shiptree.ShipTrees;
-import exiledsector.skills.shiptree.TreeReach;
 import exiledsector.skills.shiptree.StartingRoots;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTree;
@@ -18,7 +17,6 @@ import org.apache.log4j.Logger;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.TreeMap;
 import java.util.function.Function;
 
@@ -48,14 +46,12 @@ public final class SocketedAnchorRelease {
             if (misplacedSocketIds.isEmpty()) {
                 continue;
             }
-            String rootId = StartingRoots.resolveId(shipData);
-            Set<String> reachableBefore = TreeReach.reachableAllocatedNodeIds(shipData, topology, rootId);
             for (String socketId : misplacedSocketIds) {
-                String anchorId = shipData.unsocketItem(socketId);
+                String anchorId = shipData.getSocketedItem(socketId);
                 NodeGrantStatus.forget(anchorId);
                 releasedItemIds.add(anchorId);
             }
-            ShipTrees.releaseNewlyStranded(shipData, topology, rootId, reachableBefore).refundToPlayer();
+            ShipTrees.unsocket(shipData, topology, StartingRoots.resolveId(shipData), misplacedSocketIds).refundToPlayer();
         }
         return releasedItemIds;
     }

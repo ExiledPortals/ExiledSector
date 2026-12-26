@@ -1,12 +1,12 @@
 package exiledsector.ui;
 
 enum CanvasMode {
-    ROOT_CHOICE, MODAL, CRAFTING_BENCH, HYPERSPACE, EXOSHIP_VIEW, RESEARCH_STATION_VIEW, TREE;
+    ROOT_CHOICE, MODAL, CRAFTING_BENCH, HYPERSPACE, EXOSHIP_VIEW, AI_SUBSYSTEM_VIEW, TREE;
 
     enum Chrome { STATS_TOGGLE, READOUTS, SEARCH, TEMPLATE_BAR, STORAGE_BUTTON, SCHEMATIC_BUTTONS, LINKED_TREES, TUTORIAL_BUTTON }
 
     static CanvasMode resolve(boolean rootChoiceLocked, boolean modalBlocking, boolean craftingBenchOpen, boolean hyperspaceActive,
-                              boolean viewingExoship, boolean viewingResearchStation) {
+                              boolean viewingExoship, boolean viewingAiSubsystems) {
         if (rootChoiceLocked) {
             return ROOT_CHOICE;
         }
@@ -22,8 +22,8 @@ enum CanvasMode {
         if (viewingExoship) {
             return EXOSHIP_VIEW;
         }
-        if (viewingResearchStation) {
-            return RESEARCH_STATION_VIEW;
+        if (viewingAiSubsystems) {
+            return AI_SUBSYSTEM_VIEW;
         }
         return TREE;
     }
@@ -47,7 +47,7 @@ enum CanvasMode {
             case TREE -> true;
             case ROOT_CHOICE -> chrome == Chrome.STATS_TOGGLE || chrome == Chrome.READOUTS;
             case HYPERSPACE -> chrome == Chrome.READOUTS;
-            case EXOSHIP_VIEW, RESEARCH_STATION_VIEW -> chrome != Chrome.TEMPLATE_BAR && chrome != Chrome.SEARCH && chrome != Chrome.TUTORIAL_BUTTON;
+            case EXOSHIP_VIEW, AI_SUBSYSTEM_VIEW -> chrome != Chrome.TEMPLATE_BAR && chrome != Chrome.SEARCH && chrome != Chrome.TUTORIAL_BUTTON;
             case CRAFTING_BENCH -> chrome == Chrome.STORAGE_BUTTON;
             case MODAL -> false;
         };
@@ -58,7 +58,7 @@ enum CanvasMode {
     }
 
     boolean followsAView() {
-        return this == EXOSHIP_VIEW || this == RESEARCH_STATION_VIEW;
+        return this == EXOSHIP_VIEW || this == AI_SUBSYSTEM_VIEW;
     }
 
     boolean showsVolumeCompass() {

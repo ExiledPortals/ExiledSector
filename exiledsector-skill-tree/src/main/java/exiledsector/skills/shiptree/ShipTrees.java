@@ -107,7 +107,7 @@ public final class ShipTrees {
         }
         List<String> ungranted = new ArrayList<>();
         for (String nodeId : data.subroutineGrantedNodeIds) {
-            if (data.allocatedNodeIds.contains(nodeId) && !granted.contains(nodeId) && !ResearchStationNodes.isStationNodeId(nodeId)) {
+            if (data.allocatedNodeIds.contains(nodeId) && !granted.contains(nodeId) && !AiSubsystemNodes.isAiSubsystemNodeId(nodeId)) {
                 ungranted.add(nodeId);
             }
         }
@@ -126,6 +126,17 @@ public final class ShipTrees {
         Set<String> reachableBefore = TreeReach.reachableAllocatedNodeIds(data, topology, satisfiedRootId, Set.of());
         reachableBefore.addAll(ungranted);
         reachableBefore.addAll(alsoReleasable);
+        return releaseNewlyStranded(data, topology, satisfiedRootId, reachableBefore);
+    }
+
+    public static ReleasedNodes unsocket(ShipSkillData data, Collection<String> socketIds) {
+        return unsocket(data, SkillTree.topology(), StartingRoots.resolveId(data), socketIds);
+    }
+
+    public static ReleasedNodes unsocket(ShipSkillData data, SkillTreeTopology topology, String satisfiedRootId, Collection<String> socketIds) {
+        Set<String> reachableBefore = TreeReach.reachableAllocatedNodeIds(data, topology, satisfiedRootId);
+        socketIds.forEach(data::unsocketItem);
+        reachableBefore.addAll(ungrantedFreeNodeIds(data));
         return releaseNewlyStranded(data, topology, satisfiedRootId, reachableBefore);
     }
 
@@ -332,7 +343,7 @@ public final class ShipTrees {
             SkillNode node = tree.get(nodeId);
             if (node != null && candidate.test(nodeId) && !nodeId.equals(startingRoot) && !data.pairGrantedNodeIds().contains(nodeId)
                     && ShipTreeLinks.anchorPartner(data, nodeId) == null && !ShipTreeLinks.isGrantHeld(data, nodeId)
-                    && !ShipTreeLinks.grantedNodesBySocket(data).containsKey(nodeId) && !ResearchStationNodes.isStationNodeId(nodeId)
+                    && !ShipTreeLinks.grantedNodesBySocket(data).containsKey(nodeId) && !AiSubsystemNodes.isAiSubsystemNodeId(nodeId)
                     && TreeReach.canDeallocate(data, node, topology, startingRoot)) {
                 return node;
             }

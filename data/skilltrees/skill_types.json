@@ -11141,7 +11141,7 @@
 			"tags": [
 				"mobility",
 				"fuel",
-				"station_subsystem"
+				"ai_subsystem"
 			]
 		},
 		{
@@ -11179,7 +11179,7 @@
 				"strikecraft",
 				"req_no_strikecraft_bays",
 				"req_non_phase_hull",
-				"station_subsystem"
+				"ai_subsystem"
 			]
 		},
 		{
@@ -11216,7 +11216,7 @@
 				"beam",
 				"shield",
 				"req_beam",
-				"station_subsystem"
+				"ai_subsystem"
 			]
 		},
 		{
@@ -11252,7 +11252,7 @@
 			"tags": [
 				"strikecraft",
 				"req_strikecraft_bays",
-				"station_subsystem"
+				"ai_subsystem"
 			]
 		},
 		{
@@ -11281,7 +11281,7 @@
 				"mobility",
 				"ship_system",
 				"req_phase_skimmer",
-				"station_subsystem"
+				"ai_subsystem"
 			]
 		},
 		{
@@ -11312,7 +11312,7 @@
 			"flavour": "This AI-designed adaptive subsystem reduces the latency of onboard computer systems, improving ship performance in step with the processing power of a commanding AI core.",
 			"tags": [
 				"combat_readiness",
-				"station_subsystem"
+				"ai_subsystem"
 			]
 		},
 		{
@@ -11349,7 +11349,7 @@
 				"phase",
 				"sensors",
 				"damage_taken",
-				"station_subsystem"
+				"ai_subsystem"
 			]
 		},
 		{
@@ -11378,7 +11378,7 @@
 				"non_beam_energy",
 				"range",
 				"req_non_beam_energy",
-				"station_subsystem"
+				"ai_subsystem"
 			]
 		},
 		{
@@ -11409,7 +11409,7 @@
 			"flavour": "This AI-designed adaptive subsystem increases the output of the ship's power grid.",
 			"tags": [
 				"flux",
-				"station_subsystem"
+				"ai_subsystem"
 			]
 		},
 		{
@@ -11453,7 +11453,7 @@
 			"tags": [
 				"damage",
 				"damage_taken",
-				"station_subsystem"
+				"ai_subsystem"
 			]
 		},
 		{
@@ -11486,7 +11486,7 @@
 				"shield",
 				"damage_taken",
 				"req_shields",
-				"station_subsystem"
+				"ai_subsystem"
 			]
 		},
 		{
@@ -11523,7 +11523,7 @@
 			"flavour": "This AI-designed adaptive subsystem improves engine performance, with greater benefits for larger hulls.",
 			"tags": [
 				"mobility",
-				"station_subsystem"
+				"ai_subsystem"
 			]
 		},
 		{
@@ -11555,7 +11555,7 @@
 			"tags": [
 				"ballistic",
 				"range",
-				"station_subsystem"
+				"ai_subsystem"
 			]
 		},
 		{
@@ -11591,7 +11591,7 @@
 			"tags": [
 				"hull",
 				"repair",
-				"station_subsystem"
+				"ai_subsystem"
 			]
 		},
 		{
@@ -11622,7 +11622,7 @@
 			"tags": [
 				"emp",
 				"aura",
-				"station_subsystem"
+				"ai_subsystem"
 			]
 		},
 		{
@@ -11660,7 +11660,7 @@
 			"tags": [
 				"emp",
 				"aura",
-				"station_subsystem"
+				"ai_subsystem"
 			]
 		},
 		{
@@ -11689,7 +11689,7 @@
 				"flux",
 				"shield",
 				"req_shields",
-				"station_subsystem"
+				"ai_subsystem"
 			]
 		},
 		{
@@ -11725,7 +11725,7 @@
 			"tags": [
 				"hull",
 				"missile",
-				"station_subsystem"
+				"ai_subsystem"
 			]
 		},
 		{

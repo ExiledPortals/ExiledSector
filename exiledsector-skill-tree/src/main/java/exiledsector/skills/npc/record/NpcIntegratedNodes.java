@@ -4,7 +4,7 @@ import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.impl.campaign.fleets.DefaultFleetInflater;
 import exiledsector.skills.allocation.AllocatedNode;
-import exiledsector.skills.shiptree.ResearchStationNodes;
+import exiledsector.skills.shiptree.AiSubsystemNodes;
 import exiledsector.skills.shiptree.ShipSkillData;
 
 import java.util.ArrayList;
@@ -78,7 +78,7 @@ public final class NpcIntegratedNodes {
         List<String> nodeIds = new ArrayList<>();
         for (AllocatedNode allocated : AllocatedNode.of(shipData)) {
             if (allocated.effectiveType() != null && allocated.effectiveType().isIntegrable() && !shipData.isFleetGranted(allocated.node().getId())
-                    && !ResearchStationNodes.isStationNode(allocated.node())) {
+                    && !AiSubsystemNodes.isAiSubsystemNode(allocated.node())) {
                 nodeIds.add(allocated.node().getId());
             }
         }

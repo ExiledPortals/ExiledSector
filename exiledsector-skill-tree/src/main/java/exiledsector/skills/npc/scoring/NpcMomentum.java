@@ -22,7 +22,7 @@ public final class NpcMomentum {
     static final int RARE_KEY_NODE_COUNT = 10;
     static final float OPPOSED_MULTIPLIER = 0.1f;
     private static final float UNTOUCHED = 1f;
-    private static final Set<String> UNLINKED_TAGS = Set.of("campaign_only", "player_only", "station_subsystem");
+    private static final Set<String> UNLINKED_TAGS = Set.of("campaign_only", "player_only", "ai_subsystem");
     private static final Map<String, String> THEME_BY_REQUIREMENT = Map.of(
             "req_shields", "shield", "req_phase", "phase", "req_strikecraft_bays", "strikecraft", "req_ballistic", "ballistic",
             "req_missile", "missile", "req_energy", "energy", "req_beam", "beam", "req_offensive_beam", "beam",

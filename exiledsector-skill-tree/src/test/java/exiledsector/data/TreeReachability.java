@@ -32,7 +32,7 @@ final class TreeReachability {
         Deque<String> queue = new ArrayDeque<>();
         for (SkillNode node : nodes) {
             SkillTier tier = node.getType().getTier();
-            if ((tier == SkillTier.ROOT || tier == SkillTier.WORMHOLE_EXIT || isStationNode(node)) && reached.add(node.getId())) {
+            if ((tier == SkillTier.ROOT || tier == SkillTier.WORMHOLE_EXIT || isAiSubsystemNode(node)) && reached.add(node.getId())) {
                 queue.add(node.getId());
             }
         }
@@ -47,8 +47,8 @@ final class TreeReachability {
         return reached;
     }
 
-    private static boolean isStationNode(SkillNode node) {
+    private static boolean isAiSubsystemNode(SkillNode node) {
         List<String> tags = node.getType().getTags();
-        return tags.contains(SkillTags.AI_SUBSYSTEM_INTEGRATION) || tags.contains(SkillTags.STATION_SUBSYSTEM);
+        return tags.contains(SkillTags.AI_SUBSYSTEM_INTEGRATION) || tags.contains(SkillTags.AI_SUBSYSTEM);
     }
 }

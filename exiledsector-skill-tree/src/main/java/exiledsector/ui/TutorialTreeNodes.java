@@ -2,7 +2,7 @@ package exiledsector.ui;
 
 import exiledsector.persistence.ShipSkillDataManager;
 import exiledsector.skills.ExoshipNodes;
-import exiledsector.skills.shiptree.ResearchStationNodes;
+import exiledsector.skills.shiptree.AiSubsystemNodes;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillTree;
@@ -84,7 +84,7 @@ final class TutorialTreeNodes {
 
     private boolean isReachable(SkillNode node) {
         return node.getType().getTier() != SkillTier.ROOT && !session.isHidden(node) && !session.isConcealed(node) && !session.isLocked(node)
-                && !ExoshipNodes.isExoship(node) && !ResearchStationNodes.isStationNode(node);
+                && !ExoshipNodes.isExoship(node) && !AiSubsystemNodes.isAiSubsystemNode(node);
     }
 
     private Set<String> allocatedNodeIds() {

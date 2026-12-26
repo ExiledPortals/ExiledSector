@@ -15,8 +15,8 @@ import exiledsector.persistence.ShipRecords;
 import exiledsector.persistence.ShipSkillDataManager;
 import exiledsector.skills.allocation.AllocatedNode;
 import exiledsector.skills.hullmod.InstalledHullMods;
-import exiledsector.skills.ResearchStationAccess;
-import exiledsector.skills.shiptree.ResearchStationNodes;
+import exiledsector.skills.AiSubsystemAccess;
+import exiledsector.skills.shiptree.AiSubsystemNodes;
 import exiledsector.skills.shiptree.ShipSkillData;
 import exiledsector.skills.shiptree.ShipTrees;
 import exiledsector.skills.shiptree.StartingRoots;
@@ -142,7 +142,7 @@ public final class ShipTreeSync {
         boolean changed = installTree(member);
         ShipVariantAPI variantBeingEdited = editedVariant != null ? editedVariant : member.getVariant();
         changed |= raiseToLevelFloor(member, currentLevelFloor(), variantBeingEdited);
-        changed |= syncResearchStation(member, variantBeingEdited);
+        changed |= syncAiSubsystems(member, variantBeingEdited);
         changed |= syncModuleTrees(member, member.getVariant());
         if (variantBeingEdited != member.getVariant()) {
             changed |= syncModuleTrees(member, variantBeingEdited);
@@ -201,10 +201,10 @@ public final class ShipTreeSync {
         return true;
     }
 
-    static boolean syncResearchStation(FleetMemberAPI member, ShipVariantAPI variant) {
+    static boolean syncAiSubsystems(FleetMemberAPI member, ShipVariantAPI variant) {
         if (variant == null || !SkillTreeSetting.enabled() || SkillDataResolver.isNpcTree(variant)) return false;
         ShipSkillData shipData = ShipSkillDataManager.find(member.getId());
-        return ResearchStationNodes.sync(shipData, ResearchStationAccess.of(variant, shipData).isFree());
+        return AiSubsystemNodes.sync(shipData, AiSubsystemAccess.of(variant, shipData).isFree());
     }
 
     static void raiseToLevelFloor(CampaignFleetAPI fleet) {

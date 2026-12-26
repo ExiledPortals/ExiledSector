@@ -4,7 +4,7 @@ import exiledsector.items.subroutine.RadiusUniques;
 import exiledsector.items.doctrine.DoctrineOverrides;
 import exiledsector.skills.skilleffect.aura.FluxReservation;
 import exiledsector.skills.LogisticsNodes;
-import exiledsector.skills.shiptree.ResearchStationNodes;
+import exiledsector.skills.shiptree.AiSubsystemNodes;
 import exiledsector.skills.ShipFacts;
 import exiledsector.skills.shiptree.ShipSkillData;
 import exiledsector.skills.shiptree.ShipTrees;
@@ -28,7 +28,7 @@ public final class AllocationCheck {
 
     public enum Refusal {
         ALREADY_ALLOCATED, NOT_ALLOCATED, NOT_CONNECTED, NODE_CAP, OUT_OF_OP, INELIGIBLE, STARTING_ROOT, STRANDS_NODES, SAME_OPTION,
-        HELD_BY_SUBROUTINE, LOGISTICS_UNDOCKED, STATION_SUBSYSTEM, OVER_RESERVED
+        HELD_BY_SUBROUTINE, LOGISTICS_UNDOCKED, AI_SUBSYSTEM, OVER_RESERVED
     }
 
     public record Verdict(Refusal refusal, NodeEligibility.Block block, String reservationRefusal) {
@@ -250,8 +250,8 @@ public final class AllocationCheck {
         if (data.isAllocated(node.getId())) {
             return Verdict.refused(Refusal.ALREADY_ALLOCATED);
         }
-        if (ResearchStationNodes.isStationNode(node)) {
-            return Verdict.refused(Refusal.STATION_SUBSYSTEM);
+        if (AiSubsystemNodes.isAiSubsystemNode(node)) {
+            return Verdict.refused(Refusal.AI_SUBSYSTEM);
         }
         if (!isConnected(node)) {
             return Verdict.refused(Refusal.NOT_CONNECTED);
@@ -288,8 +288,8 @@ public final class AllocationCheck {
         if (node.getId().equals(rootId)) {
             return Verdict.refused(Refusal.STARTING_ROOT);
         }
-        if (ResearchStationNodes.isStationNode(node)) {
-            return Verdict.refused(Refusal.STATION_SUBSYSTEM);
+        if (AiSubsystemNodes.isAiSubsystemNode(node)) {
+            return Verdict.refused(Refusal.AI_SUBSYSTEM);
         }
         if (grantOnlyNodeIds().contains(node.getId())) {
             return Verdict.refused(Refusal.HELD_BY_SUBROUTINE);

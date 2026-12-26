@@ -18,7 +18,7 @@ class EscapeActionTest {
             "EXOSHIP_VIEW, false, true, false, CLOSE_CHOICE_PICKER",
             "EXOSHIP_VIEW, false, false, false, STOP_FOLLOWING",
             "EXOSHIP_VIEW, false, false, true, STOP_FOLLOWING",
-            "RESEARCH_STATION_VIEW, false, false, false, STOP_FOLLOWING",
+            "AI_SUBSYSTEM_VIEW, false, false, false, STOP_FOLLOWING",
             "TREE, false, false, false, NONE",
             "TREE, false, false, true, EXIT_TEMPLATE_MODE",
             "TREE, false, true, true, CLOSE_CHOICE_PICKER"

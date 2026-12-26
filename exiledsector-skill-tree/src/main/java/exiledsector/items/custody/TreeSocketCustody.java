@@ -1,25 +1,25 @@
 package exiledsector.items.custody;
 
+import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import exiledsector.items.Item;
 import exiledsector.items.ItemStore;
 import exiledsector.items.NodeSocketable;
 import exiledsector.items.anchor.SocketedAnchorRelease;
 import exiledsector.items.subroutine.NodeGrantStatus;
+import exiledsector.persistence.ShipSkillDataManager;
 import exiledsector.persistence.SkillTreeTemplateStore;
 import exiledsector.skills.shiptree.ShipSkillData;
-import exiledsector.skills.shiptree.ShipTreeLinks;
 import exiledsector.skills.shiptree.ShipTrees;
-import exiledsector.skills.shiptree.TreeReach;
-import exiledsector.skills.shiptree.StartingRoots;
 import exiledsector.skills.allocation.SkillItemCost;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTree;
+import exiledsector.skills.SkillTreeSetting;
 import exiledsector.skills.template.SkillTreeTemplate;
+import exiledsector.ui.node.SocketSettling;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 
 public final class TreeSocketCustody implements ShipCustody {
 
@@ -35,26 +35,19 @@ public final class TreeSocketCustody implements ShipCustody {
 
     @Override
     public List<SkillItemCost> release(ShipSkillData shipData, boolean destroyed, ItemStore store) {
-        Set<String> grantOnlyBefore = destroyed ? Set.of() : grantOnlyNodeIds(shipData);
-        for (String nodeId : Set.copyOf(shipData.getSocketedItems().keySet())) {
-            String itemId = shipData.unsocketItem(nodeId);
-            NodeGrantStatus.forget(itemId);
+        Map<String, String> itemIdsBySocket = Map.copyOf(shipData.getSocketedItems());
+        itemIdsBySocket.values().forEach(NodeGrantStatus::forget);
+        if (!destroyed) {
+            return ShipTrees.unsocket(shipData, itemIdsBySocket.keySet()).charges();
+        }
+        itemIdsBySocket.forEach((nodeId, itemId) -> {
+            shipData.unsocketItem(nodeId);
             Item item = store.find(itemId);
-            if (destroyed && item != null) {
+            if (item != null) {
                 store.remove(item);
             }
-        }
-        if (destroyed) {
-            return List.of();
-        }
-        return ShipTrees.releaseUngrantedFreeNodes(shipData, SkillTree.topology(), StartingRoots.resolveId(shipData), grantOnlyBefore).charges();
-    }
-
-    private static Set<String> grantOnlyNodeIds(ShipSkillData shipData) {
-        if (ShipTreeLinks.grantedNodesBySocket(shipData).isEmpty()) {
-            return Set.of();
-        }
-        return TreeReach.grantOnlyNodeIds(shipData, SkillTree.topology(), StartingRoots.resolveId(shipData));
+        });
+        return List.of();
     }
 
     @Override
@@ -63,7 +56,7 @@ public final class TreeSocketCustody implements ShipCustody {
             String nodeId = socketEntry.getKey();
             if (socketEntry.getValue().equals(item.id())
                     && (!fitsTreeSocket(item, nodeId) || SocketLimits.limitReached(item, nodeId, shipData.getSocketedItems()))) {
-                shipData.unsocketItem(nodeId);
+                ShipTrees.unsocket(shipData, List.of(nodeId)).refundToPlayer();
                 return true;
             }
         }
@@ -77,11 +70,27 @@ public final class TreeSocketCustody implements ShipCustody {
             Item socketedItem = store.find(socketEntry.getValue());
             String nodeId = socketEntry.getKey();
             if (socketedItem != null && SocketedAnchorRelease.returnsAsMisfit(socketedItem) && !fitsTreeSocket(socketedItem, nodeId)) {
-                shipData.unsocketItem(nodeId);
+                ShipTrees.unsocket(shipData, List.of(nodeId)).refundToPlayer();
                 returnedItems.add(socketedItem);
             }
         }
         return returnedItems;
+    }
+
+    @Override
+    public void itemChanged(Item item) {
+        if (!SkillTreeSetting.enabled()) {
+            return;
+        }
+        for (Map.Entry<String, ShipSkillData> shipEntry : ShipSkillDataManager.all().entrySet()) {
+            if (shipEntry.getValue().getSocketedItems().containsValue(item.id())) {
+                FleetMemberAPI hostMember = SocketCustody.ownedShips().get(shipEntry.getKey());
+                if (hostMember != null && hostMember.getId().equals(shipEntry.getKey())) {
+                    SocketSettling.settle(hostMember);
+                }
+                return;
+            }
+        }
     }
 
     @Override

@@ -2,7 +2,7 @@ package exiledsector.skills.integration;
 
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import exiledsector.items.doctrine.DoctrineArchives;
-import exiledsector.skills.shiptree.ResearchStationNodes;
+import exiledsector.skills.shiptree.AiSubsystemNodes;
 import exiledsector.skills.shiptree.ShipSkillData;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillType;
@@ -19,7 +19,7 @@ public final class IntegratedNodes {
     }
 
     public static boolean canIntegrate(ShipSkillData data, SkillNode node) {
-        return data != null && node != null && (data.isAllocated(node.getId()) || ResearchStationNodes.isStation(node))
+        return data != null && node != null && (data.isAllocated(node.getId()) || AiSubsystemNodes.isIntegrationNode(node))
                 && !data.isIntegrated(node.getId()) && node.resolveEffectiveType(data).isIntegrable();
     }
 

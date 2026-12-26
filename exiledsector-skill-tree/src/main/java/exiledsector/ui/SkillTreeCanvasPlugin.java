@@ -17,14 +17,14 @@ import exiledsector.items.custody.SocketCustody;
 import exiledsector.items.subroutine.SubroutineRadius;
 import exiledsector.items.doctrine.DoctrineLayer;
 import exiledsector.skills.ExoshipNodes;
-import exiledsector.skills.shiptree.ResearchStationNodes;
+import exiledsector.skills.shiptree.AiSubsystemNodes;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTree;
 import exiledsector.skills.SkillType;
 import exiledsector.skills.link.TreeLinks;
 import exiledsector.ui.decoration.AbyssDarknessRenderer;
 import exiledsector.ui.decoration.DecorationScene;
-import exiledsector.ui.decoration.ResearchStationOrbit;
+import exiledsector.ui.decoration.AiSubsystemOrbit;
 import exiledsector.ui.decoration.ShipTreeDecorations;
 import exiledsector.ui.decoration.SkillTreeFleetRenderer;
 import exiledsector.ui.decoration.StarfieldRenderer;
@@ -71,8 +71,8 @@ public class SkillTreeCanvasPlugin extends BaseCustomUIPanelPlugin implements Zo
     private final AbyssDarknessRenderer abyssDarkness = AbyssDarknessRenderer.forActiveTree();
     private final TreeDecorations decorations;
     private final ExoshipView exoshipView = new ExoshipView();
-    private final ResearchStationOrbit stationOrbit = ResearchStationOrbit.atRandomPoint(new Random());
-    private final ResearchStationView stationView = new ResearchStationView(stationOrbit);
+    private final AiSubsystemOrbit aiSubsystemOrbit = AiSubsystemOrbit.atRandomPoint(new Random());
+    private final AiSubsystemView aiSubsystemView = new AiSubsystemView(aiSubsystemOrbit);
     private final SkillTreeFleetRenderer fleetRenderer;
     private final NodeRadiusRingRenderer radiusRingRenderer = new NodeRadiusRingRenderer();
     private final InfestationEffects infestationEffects = new InfestationEffects();
@@ -144,10 +144,10 @@ public class SkillTreeCanvasPlugin extends BaseCustomUIPanelPlugin implements Zo
         TreeAllocationSession session = ScreenPerformance.phase("tree session",
                 () -> new TreeAllocationSession(member, variant, refitButton, shipNodeSearch));
         this.treeSession = session;
-        session.integration().onStationIntegrated(this::boardResearchStationIfOutside);
+        session.integration().onAiSubsystemIntegrated(this::enterAiSubsystemViewIfOutside);
         this.volumeCompass = new VolumeCompass(session);
         this.decorations = ScreenPerformance.phase("decorations",
-                () -> ShipTreeDecorations.forActiveTree(session::isLocked, session::isConcealed, stationOrbit));
+                () -> ShipTreeDecorations.forActiveTree(session::isLocked, session::isConcealed, aiSubsystemOrbit));
         this.nodeDrawer = ScreenPerformance.phase("node drawer", () -> SkillTreeNodeDrawer.attachedTo(session, member, panelStyle, shipNodeSearch));
         this.templateUi = ScreenPerformance.phase("templates", () -> new SkillTreeTemplateController(member, session, panelStyle));
         SkillTreeStatPanel shipStatPanel = ScreenPerformance.phase("stat panel", () -> new SkillTreeStatPanel(member, variant, panelStyle));
@@ -288,7 +288,7 @@ public class SkillTreeCanvasPlugin extends BaseCustomUIPanelPlugin implements Zo
     private CanvasMode mode() {
         return CanvasMode.resolve(treeSession.isStartingRootInputLocked(), templateUi.isModalOpen() || schematicButtons.isDialogBlocking(),
                 socketPlacement.isCraftingBenchOpen(),
-                hyperspaceMode.isActive(), exoshipView.isActive(), stationView.isActive());
+                hyperspaceMode.isActive(), exoshipView.isActive(), aiSubsystemView.isActive());
     }
 
     @Override
@@ -310,13 +310,13 @@ public class SkillTreeCanvasPlugin extends BaseCustomUIPanelPlugin implements Zo
         if (exoshipView.isActive()) {
             camera.follow(exoshipView.focusX(), exoshipView.focusY(), amount);
         }
-        if (stationView.isAvailable()) {
-            SkillNode stationNode = stationView.stationNode();
-            stationView.setIntegration(treeSession.isAllocated(stationNode), treeSession.integration().progressFor(stationNode));
+        if (aiSubsystemView.isAvailable()) {
+            SkillNode integrationNode = aiSubsystemView.integrationNode();
+            aiSubsystemView.setIntegration(treeSession.isAllocated(integrationNode), treeSession.integration().progressFor(integrationNode));
         }
-        stationView.advance(amount, treeSession.selectedStationSubsystem());
-        if (stationView.isActive()) {
-            camera.follow(stationView.focusX(), stationView.focusY(), amount);
+        aiSubsystemView.advance(amount, treeSession.selectedAiSubsystem());
+        if (aiSubsystemView.isActive()) {
+            camera.follow(aiSubsystemView.focusX(), aiSubsystemView.focusY(), amount);
         }
         boolean followingStartingRoot = treeSession.isStartingRootMoving();
         camera.beginStartingRootFollow(treeSession);
@@ -482,7 +482,7 @@ public class SkillTreeCanvasPlugin extends BaseCustomUIPanelPlugin implements Zo
             return false;
         }
         return switch (mode) {
-            case TREE, EXOSHIP_VIEW, RESEARCH_STATION_VIEW -> true;
+            case TREE, EXOSHIP_VIEW, AI_SUBSYSTEM_VIEW -> true;
             case HYPERSPACE -> hyperspaceMode.isOnMap();
             case ROOT_CHOICE, MODAL, CRAFTING_BENCH -> false;
         };
@@ -537,7 +537,7 @@ public class SkillTreeCanvasPlugin extends BaseCustomUIPanelPlugin implements Zo
                 case CRAFTING_BENCH -> handleCraftingBenchEvent(event, mode);
                 case HYPERSPACE -> hyperspaceMode.handleEvent(event, canvasPosition,
                         event.isLMBDownEvent() && chrome.contains(canvasPosition, mode, event.getX(), event.getY()));
-                case EXOSHIP_VIEW, RESEARCH_STATION_VIEW, TREE -> handleTreeEvent(event, mode);
+                case EXOSHIP_VIEW, AI_SUBSYSTEM_VIEW, TREE -> handleTreeEvent(event, mode);
             }
         }
     }
@@ -552,7 +552,7 @@ public class SkillTreeCanvasPlugin extends BaseCustomUIPanelPlugin implements Zo
             return false;
         }
         return switch (mode) {
-            case TREE, EXOSHIP_VIEW, RESEARCH_STATION_VIEW, HYPERSPACE, ROOT_CHOICE -> true;
+            case TREE, EXOSHIP_VIEW, AI_SUBSYSTEM_VIEW, HYPERSPACE, ROOT_CHOICE -> true;
             case MODAL, CRAFTING_BENCH -> false;
         };
     }
@@ -716,24 +716,24 @@ public class SkillTreeCanvasPlugin extends BaseCustomUIPanelPlugin implements Zo
         }
         camera.stopFollowing();
         exoshipView.leave();
-        stationView.leave();
+        aiSubsystemView.leave();
     }
 
-    private void boardResearchStation() {
-        if (!stationView.isAvailable()) {
+    private void enterAiSubsystemView() {
+        if (!aiSubsystemView.isAvailable()) {
             return;
         }
         stopFollowing();
         drag.release();
         treeSession.closeChoicePicker();
-        stationView.enter();
-        camera.startFollowing(stationView.fitZoom(canvasPosition));
+        aiSubsystemView.enter();
+        camera.startFollowing(aiSubsystemView.fitZoom(canvasPosition));
         searchBar.unfocus();
     }
 
-    private void boardResearchStationIfOutside() {
-        if (!stationView.isActive()) {
-            boardResearchStation();
+    private void enterAiSubsystemViewIfOutside() {
+        if (!aiSubsystemView.isActive()) {
+            enterAiSubsystemView();
         }
     }
 
@@ -823,7 +823,7 @@ public class SkillTreeCanvasPlugin extends BaseCustomUIPanelPlugin implements Zo
     }
 
     private Object treeTargetAt(float x, float y) {
-        if (!stationView.isActive() && exoshipView.shipContains(viewport(), x, y)) {
+        if (!aiSubsystemView.isActive() && exoshipView.shipContains(viewport(), x, y)) {
             return exoshipView;
         }
         return nodeDrawer.findNodeAt(layers(), x, y);
@@ -876,12 +876,12 @@ public class SkillTreeCanvasPlugin extends BaseCustomUIPanelPlugin implements Zo
     }
 
     private void commitNodeClick(SkillNode node, boolean ctrlDown, boolean shiftDown) {
-        if (ResearchStationNodes.isStation(node)) {
-            boardResearchStation();
+        if (AiSubsystemNodes.isIntegrationNode(node)) {
+            enterAiSubsystemView();
             return;
         }
-        if (ResearchStationNodes.isSubsystem(node)) {
-            treeSession.clickStationSubsystem(node);
+        if (AiSubsystemNodes.isSubsystem(node)) {
+            treeSession.clickAiSubsystem(node);
             return;
         }
         if (socketPlacement.placeInto(node)) {
@@ -920,8 +920,8 @@ public class SkillTreeCanvasPlugin extends BaseCustomUIPanelPlugin implements Zo
 
     private void jumpToNextSearchMatch() {
         SkillNode match = treeSession.nextSearchMatch();
-        if (ResearchStationNodes.isStationNode(match)) {
-            boardResearchStation();
+        if (AiSubsystemNodes.isAiSubsystemNode(match)) {
+            enterAiSubsystemView();
         } else if (match != null) {
             stopFollowing();
             camera.panTo(match.getOffsetX(), match.getOffsetY());
@@ -974,12 +974,12 @@ public class SkillTreeCanvasPlugin extends BaseCustomUIPanelPlugin implements Zo
         VolumeCompass.Destination hoveredVolume = pointerOverTree ? volumeCompass.destinationAt(mouseX, mouseY) : null;
         boolean treeHovered = pointerOverTree && mode.hoversTree() && !shipHovered && hoveredVolume == null;
         exoshipView.setHovered(shipHovered);
-        TreeLayers layers = exoshipView.layers(viewport, alphaMult * treeAlpha).withStation(stationView.layer()).withFocus(socketPlacement.fanFocus());
+        TreeLayers layers = exoshipView.layers(viewport, alphaMult * treeAlpha).withAiSubsystems(aiSubsystemView.layer()).withFocus(socketPlacement.fanFocus());
         AnchorFan.Slot hoveredFanSlot = treeHovered ? socketPlacement.fanSlotAt(layers, mouseX, mouseY) : null;
         boolean nodesHovered = treeHovered && !socketPlacement.isFanOpen();
-        stationView.setHovered(nodesHovered && layers.station().isStation(nodeDrawer.hoveredNode()));
+        aiSubsystemView.setHovered(nodesHovered && layers.aiSubsystems().isIntegrationNode(nodeDrawer.hoveredNode()));
         if (treeAlpha > 0f) {
-            stationView.render(viewport, alphaMult * treeAlpha * exoshipFade);
+            aiSubsystemView.render(viewport, alphaMult * treeAlpha * exoshipFade);
             refreshRadiusRing(layers, nodesHovered);
             radiusRingRenderer.renderSocketed(layers);
             radiusRingRenderer.render(layers);
@@ -1100,7 +1100,7 @@ public class SkillTreeCanvasPlugin extends BaseCustomUIPanelPlugin implements Zo
     }
 
     private TreeLayers layers() {
-        return exoshipView.layers(viewport(), 1f).withStation(stationView.layer());
+        return exoshipView.layers(viewport(), 1f).withAiSubsystems(aiSubsystemView.layer());
     }
 
     private final class TutorialScreen implements SkillTreeTutorialScreen {
