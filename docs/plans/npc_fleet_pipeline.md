@@ -259,12 +259,11 @@ A node can name the defence layers it relies on in the `layers` column of `npc_n
 
 ### Targeting core first
 
-Like vanilla, where ITU or DTC is on almost every warship, every build that isn't a Safety Overrides build or a pure carrier takes a targeting core first: Integrated Targeting Unit, Dedicated Targeting Core or Unified Targeting Core, whichever is reachable and allowed for the hull size, by score among them. It comes before the payoff, so small budgets still get it. Only the template's hull mods and a slot buildaround's required nodes come earlier (`build/NpcBuildaroundNodes`): every required node, however many, is taken before the targeting core and the ordinary goals, through its volume's anchor when it sits outside the core volume, even when it is a logistics or campaign-only node the tree would otherwise skip.
+Like vanilla, where ITU or DTC is on almost every warship, every gunship build that isn't a Safety Overrides build takes a targeting core first: Integrated Targeting Unit, Dedicated Targeting Core or Unified Targeting Core, whichever is reachable and allowed for the hull size, by score among them. It comes before the payoff, so small budgets still get it. Only the template's hull mods and a slot buildaround's required nodes come earlier (`build/NpcBuildaroundNodes`): every required node, however many, is taken before the targeting core and the ordinary goals, through its volume's anchor when it sits outside the core volume, even when it is a logistics or campaign-only node the tree would otherwise skip.
 
 - A converted ITU or DTC already counts.
 - Ships whose built-in hull mods conflict with all three skip it, as legality already does.
-- Battlecarriers take one first whatever their wings, since their guns are half the ship; Unified Targeting Core suits them best, raising gun and fighter weapon range together, where the hull size allows it.
-- Pure carriers skip range hull mods as in vanilla, except Unified Targeting Core first when their wings aren't mostly bombers, for its fighter weapon range.
+- Carriers, pure carriers and battlecarriers alike, take Unified Targeting Core first whatever their wings, for raising gun and fighter weapon range together, and never Integrated Targeting Unit or Dedicated Targeting Core, even when Unified Targeting Core is out of reach or not allowed for the hull size.
 - Phase ships take one only when it's within a short reach (placeholder 3 nodes).
 - If the nearest one costs more than a share of the budget (placeholder half), the build skips it and the payoff comes first.
 

@@ -161,19 +161,31 @@ class NpcTargetingCoreTest {
     }
 
     @Test
-    void aPureCarrierFlyingBombersTakesNoTargetingCore() {
+    void aPureCarrierFlyingBombersTakesTheUnifiedCore() {
         dedicatedCoreAfter(0);
-        unifiedCoreAfter(0);
+        unifiedCoreAfter(1);
 
         for (long seed = 1; seed <= SEEDS; seed++) {
             NpcTreeBuild build = generate(CARRIER_CRUISER, CARRIER_FRAME, GUNS_AND_BOMBERS, 10, seed);
 
-            assertEquals(List.of(), nodesWithOutcome(build, NpcBuildStep.TARGETING_CORE), "seed " + seed);
+            assertEquals(List.of(UNIFIED_CORE), nodesWithOutcome(build, NpcBuildStep.TARGETING_CORE), "seed " + seed);
         }
     }
 
     @Test
-    void aBattlecarrierPrefersTheUnifiedCoreOverACloserDedicatedOne() {
+    void aBattlecarrierNeverTakesTheOtherCoresEvenWhenTheUnifiedOneIsOutOfReach() {
+        dedicatedCoreAfter(0);
+        unifiedCoreAfter(8);
+
+        for (long seed = 1; seed <= SEEDS; seed++) {
+            NpcTreeBuild build = generate(CARRIER_CRUISER, BATTLECARRIER_FRAME, GUNS_AND_FIGHTERS, 10, seed);
+
+            assertFalse(build.shipData().isAllocated(DEDICATED_CORE), "seed " + seed);
+        }
+    }
+
+    @Test
+    void aBattlecarrierTakesTheUnifiedCoreOverACloserDedicatedOne() {
         dedicatedCoreAfter(0);
         unifiedCoreAfter(2);
 

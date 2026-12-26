@@ -47,6 +47,10 @@ final class NpcTargetingCore {
         return type != null && TARGETING_CORE_TYPE_IDS.contains(type.getId());
     }
 
+    static boolean isUnifiedTargetingCore(SkillType type) {
+        return type != null && UNIFIED_TARGETING_CORE.equals(type.getId());
+    }
+
     boolean shipRunsSafetyOverrides() {
         return safetyOverridesTaken() || context.safetyOverridesPossible()
                 && NpcSafetyOverrides.wanted(variantCarriesSafetyOverrides, stockVariantsCarrySafetyOverrides, taken(), null, null);
@@ -65,10 +69,8 @@ final class NpcTargetingCore {
         if (identity.safetyOverrides() || taken()) {
             return;
         }
-        if (identity.frame() == NpcBuildIdentity.Frame.PURE_CARRIER) {
-            if (NpcRoleFact.NON_BOMBER_WINGS.valueFor(context.profile(), context.weaponShare()) > 0f) {
-                takeFirst(type -> UNIFIED_TARGETING_CORE.equals(type.getId()), NpcBuildStep.TARGETING_CORE, true);
-            }
+        if (context.carrier()) {
+            takeFirst(NpcTargetingCore::isUnifiedTargetingCore, NpcBuildStep.TARGETING_CORE, true);
             return;
         }
         takeFirst(NpcTargetingCore::isTargetingCore, NpcBuildStep.TARGETING_CORE, true);
@@ -93,10 +95,6 @@ final class NpcTargetingCore {
                     && wanted.test(AllocatedNode.planned(node, reach.option(nodeId)).effectiveType())) {
                 candidates.add(nodeId);
             }
-        }
-        if (context.identity().frame() == NpcBuildIdentity.Frame.BATTLECARRIER
-                && candidates.stream().anyMatch(nodeId -> UNIFIED_TARGETING_CORE.equals(context.node(nodeId).getType().getId()))) {
-            candidates.removeIf(nodeId -> !UNIFIED_TARGETING_CORE.equals(context.node(nodeId).getType().getId()));
         }
         String pickedNodeId = WeightedPick.pickOrUniform(candidates, nodeId -> scoring.sharpened(scoring.value(reach, nodeId)),
                 context.random());

@@ -58,6 +58,7 @@ final class NpcBuildContext {
     private final NpcAffinityValue affinityValue;
     private final boolean safetyOverridesPossible;
     private final boolean fastHull;
+    private final boolean carrier;
     private final NpcEliteModifiers eliteModifiers;
     private Boolean safetyOverridesDecision;
     private int raisedLogisticsSlots;
@@ -74,6 +75,7 @@ final class NpcBuildContext {
         this.momentum = NpcMomentum.over(topology);
         this.affinityValue = new NpcAffinityValue(profile.hullSize());
         this.identity = NpcBuildIdentity.focusOf(weaponShare, request.hullFrame());
+        this.carrier = identity.frame() != NpcBuildIdentity.Frame.GUNSHIP;
         this.eliteModifiers = request.eliteModifiers();
         this.fastHull = NpcFastHulls.fast(request.hullId());
         this.safetyOverridesPossible = NpcSafetyOverrides.possibleOn(profile, request.hullFrame(), eliteModifiers);
@@ -81,6 +83,10 @@ final class NpcBuildContext {
 
     boolean fastHull() {
         return fastHull;
+    }
+
+    boolean carrier() {
+        return carrier;
     }
 
     NpcEliteModifiers eliteModifiers() {
@@ -265,6 +271,7 @@ final class NpcBuildContext {
         boolean bannedSafetyOverrides = NpcSafetyOverrides.isSafetyOverrides(type)
                 && (!safetyOverridesPossible || Boolean.FALSE.equals(safetyOverridesDecision));
         if (bannedSafetyOverrides || Boolean.TRUE.equals(safetyOverridesDecision) && NpcTargetingCore.isTargetingCore(type)
+                || carrier && NpcTargetingCore.isTargetingCore(type) && !NpcTargetingCore.isUnifiedTargetingCore(type)
                 || reservationCannotCarry(type) || identity.lacksLayerFor(type)) {
             return true;
         }
