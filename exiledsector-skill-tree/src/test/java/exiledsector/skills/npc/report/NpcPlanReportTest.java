@@ -1,4 +1,4 @@
-package exiledsector.effectsource;
+package exiledsector.skills.npc.report;
 
 import exiledsector.skills.npc.identity.NpcWeaponFamily;
 import org.junit.jupiter.api.Test;

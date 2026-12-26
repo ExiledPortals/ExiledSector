@@ -1,4 +1,4 @@
-package exiledsector.effectsource;
+package exiledsector.skills.npc.report;
 
 import com.fs.starfarer.api.combat.ShipHullSpecAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;

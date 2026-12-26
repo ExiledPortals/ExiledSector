@@ -1,4 +1,4 @@
-package exiledsector.effectsource;
+package exiledsector.skills.npc.report;
 
 import exiledsector.GameStaticsExtension;
 import exiledsector.domain.DomainsExtension;

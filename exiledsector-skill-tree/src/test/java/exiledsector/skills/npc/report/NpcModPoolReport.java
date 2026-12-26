@@ -1,4 +1,4 @@
-package exiledsector.effectsource;
+package exiledsector.skills.npc.report;
 
 import exiledsector.skills.npc.modpool.GeneratedContent;
 import exiledsector.skills.npc.modpool.ModArchetype;

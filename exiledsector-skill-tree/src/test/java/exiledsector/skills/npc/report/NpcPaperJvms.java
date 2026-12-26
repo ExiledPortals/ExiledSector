@@ -1,4 +1,4 @@
-package exiledsector.effectsource;
+package exiledsector.skills.npc.report;
 
 import java.nio.file.Path;
 import java.util.ArrayList;

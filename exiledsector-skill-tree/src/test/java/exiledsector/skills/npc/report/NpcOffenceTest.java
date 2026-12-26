@@ -1,4 +1,4 @@
-package exiledsector.effectsource;
+package exiledsector.skills.npc.report;
 
 import exiledsector.testkit.paper.PaperAim;
 import exiledsector.testkit.paper.PaperDamageType;

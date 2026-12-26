@@ -1,4 +1,4 @@
-package exiledsector.effectsource;
+package exiledsector.skills.npc.report;
 
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.campaign.FactionDoctrineAPI;
@@ -25,6 +25,8 @@ import exiledsector.ExiledSector;
 import exiledsector.ProjectFiles;
 import exiledsector.Seeds;
 import exiledsector.TestCsv;
+import exiledsector.effectsource.NpcFleetLeveller;
+import exiledsector.effectsource.SkillTreeHullMod;
 import exiledsector.testkit.paper.PaperShip;
 import exiledsector.skills.npc.grant.NpcGrants;
 import exiledsector.skills.shiptree.ShipSkillData;

@@ -1,4 +1,4 @@
-package exiledsector.effectsource;
+package exiledsector.skills.npc.report;
 
 import com.fs.starfarer.api.impl.campaign.ids.Skills;
 import exiledsector.skills.npc.identity.NpcWeaponFamily;

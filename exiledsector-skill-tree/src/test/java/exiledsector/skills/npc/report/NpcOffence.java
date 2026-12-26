@@ -1,4 +1,4 @@
-package exiledsector.effectsource;
+package exiledsector.skills.npc.report;
 
 import exiledsector.testkit.paper.PaperWeapon;
 import exiledsector.testkit.paper.PaperWeaponType;

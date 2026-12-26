@@ -1,4 +1,4 @@
-package exiledsector.effectsource;
+package exiledsector.skills.npc.report;
 
 import exiledsector.testkit.paper.VanillaCombatData;
 import exiledsector.skills.npc.inflate.VanillaShipData;

@@ -1,4 +1,4 @@
-package exiledsector.effectsource;
+package exiledsector.skills.npc.report;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
