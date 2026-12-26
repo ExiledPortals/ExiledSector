@@ -5,11 +5,13 @@ import exiledsector.items.ItemStore;
 import exiledsector.items.UseVerdict;
 import exiledsector.skills.shiptree.ShipSkillData;
 import exiledsector.skills.shiptree.ShipTrees;
+import exiledsector.skills.shiptree.UnsocketedItems;
 
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.TreeMap;
 import java.util.function.Function;
 import java.util.function.Predicate;
@@ -66,13 +68,14 @@ public final class SocketPeers {
                 List<Limit> limits = item == null ? List.of() : limitsOf.apply(item);
                 if (limits.stream().anyMatch(limit -> keptCountByKey.getOrDefault(limit.key(), 0) >= limit.limit())) {
                     extraSocketIds.add(socketedEntry.getKey());
-                    unsocketedItems.add(item);
                     continue;
                 }
                 limits.forEach(limit -> keptCountByKey.merge(limit.key(), 1, Integer::sum));
             }
             if (!extraSocketIds.isEmpty()) {
-                ShipTrees.unsocket(shipData, extraSocketIds).refundToPlayer();
+                UnsocketedItems unsocketed = ShipTrees.unsocket(shipData, extraSocketIds);
+                unsocketed.refundToPlayer();
+                unsocketed.itemIds().stream().map(store::find).filter(Objects::nonNull).forEach(unsocketedItems::add);
             }
         }
         return unsocketedItems;

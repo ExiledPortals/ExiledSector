@@ -4,10 +4,10 @@ import com.fs.starfarer.api.campaign.SectorAPI;
 import exiledsector.ExiledSector;
 import exiledsector.items.Item;
 import exiledsector.items.ItemStore;
-import exiledsector.items.subroutine.NodeGrantStatus;
 import exiledsector.skills.shiptree.ShipSkillData;
 import exiledsector.skills.shiptree.ShipTrees;
 import exiledsector.skills.shiptree.StartingRoots;
+import exiledsector.skills.shiptree.UnsocketedItems;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTree;
 import exiledsector.skills.SkillTreeTopology;
@@ -46,12 +46,9 @@ public final class SocketedAnchorRelease {
             if (misplacedSocketIds.isEmpty()) {
                 continue;
             }
-            for (String socketId : misplacedSocketIds) {
-                String anchorId = shipData.getSocketedItem(socketId);
-                NodeGrantStatus.forget(anchorId);
-                releasedItemIds.add(anchorId);
-            }
-            ShipTrees.unsocket(shipData, topology, StartingRoots.resolveId(shipData), misplacedSocketIds).refundToPlayer();
+            UnsocketedItems unsocketed = ShipTrees.unsocket(shipData, topology, StartingRoots.resolveId(shipData), misplacedSocketIds);
+            unsocketed.refundToPlayer();
+            releasedItemIds.addAll(unsocketed.itemIds());
         }
         return releasedItemIds;
     }

@@ -1,6 +1,7 @@
 package exiledsector.skills.shiptree;
 
 import exiledsector.items.doctrine.DoctrineOverrides;
+import exiledsector.items.subroutine.NodeGrantStatus;
 import exiledsector.skills.allocation.ReleasedNodes;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
@@ -15,6 +16,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeMap;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 
@@ -129,15 +131,24 @@ public final class ShipTrees {
         return releaseNewlyStranded(data, topology, satisfiedRootId, reachableBefore);
     }
 
-    public static ReleasedNodes unsocket(ShipSkillData data, Collection<String> socketIds) {
+    public static UnsocketedItems unsocket(ShipSkillData data, Collection<String> socketIds) {
         return unsocket(data, SkillTree.topology(), StartingRoots.resolveId(data), socketIds);
     }
 
-    public static ReleasedNodes unsocket(ShipSkillData data, SkillTreeTopology topology, String satisfiedRootId, Collection<String> socketIds) {
+    public static UnsocketedItems unsocket(ShipSkillData data, SkillTreeTopology topology, String satisfiedRootId, Collection<String> socketIds) {
+        Map<String, String> itemIdsBySocketBefore = new TreeMap<>(data.getSocketedItems());
         Set<String> reachableBefore = TreeReach.reachableAllocatedNodeIds(data, topology, satisfiedRootId);
         socketIds.forEach(data::unsocketItem);
         reachableBefore.addAll(ungrantedFreeNodeIds(data));
-        return releaseNewlyStranded(data, topology, satisfiedRootId, reachableBefore);
+        ReleasedNodes releasedNodes = releaseNewlyStranded(data, topology, satisfiedRootId, reachableBefore);
+        List<String> unsocketedItemIds = new ArrayList<>();
+        itemIdsBySocketBefore.forEach((socketId, itemId) -> {
+            if (!itemId.equals(data.getSocketedItem(socketId))) {
+                NodeGrantStatus.forget(itemId);
+                unsocketedItemIds.add(itemId);
+            }
+        });
+        return new UnsocketedItems(unsocketedItemIds, releasedNodes);
     }
 
     public static List<String> openAnchorWormholes(ShipSkillData data, int maxAllocatedNodes) {

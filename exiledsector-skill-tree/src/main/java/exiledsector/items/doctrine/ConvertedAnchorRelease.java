@@ -4,8 +4,9 @@ import com.fs.starfarer.api.campaign.SectorAPI;
 import exiledsector.ExiledSector;
 import exiledsector.items.Item;
 import exiledsector.items.ItemStore;
-import exiledsector.items.subroutine.NodeGrantStatus;
 import exiledsector.skills.shiptree.ShipSkillData;
+import exiledsector.skills.shiptree.ShipTrees;
+import exiledsector.skills.shiptree.UnsocketedItems;
 import exiledsector.persistence.OneTimeLoadPass;
 import org.apache.log4j.Logger;
 
@@ -40,13 +41,17 @@ public final class ConvertedAnchorRelease {
     static List<String> release(Map<String, ShipSkillData> shipDataById, Function<String, Item> itemLookup) {
         List<String> releasedItemIds = new ArrayList<>();
         for (ShipSkillData shipData : shipDataById.values()) {
-            for (Map.Entry<String, String> socketed : new TreeMap<>(shipData.getSocketedItems()).entrySet()) {
-                Item item = itemLookup.apply(socketed.getValue());
+            List<String> infestedSocketIds = new ArrayList<>();
+            new TreeMap<>(shipData.getSocketedItems()).forEach((socketId, itemId) -> {
+                Item item = itemLookup.apply(itemId);
                 if (item != null && DoctrineArchives.infested(item.definitionId())) {
-                    shipData.unsocketItem(socketed.getKey());
-                    NodeGrantStatus.forget(item.id());
-                    releasedItemIds.add(item.id());
+                    infestedSocketIds.add(socketId);
                 }
+            });
+            if (!infestedSocketIds.isEmpty()) {
+                UnsocketedItems unsocketed = ShipTrees.unsocket(shipData, infestedSocketIds);
+                unsocketed.refundToPlayer();
+                releasedItemIds.addAll(unsocketed.itemIds());
             }
         }
         return releasedItemIds;
