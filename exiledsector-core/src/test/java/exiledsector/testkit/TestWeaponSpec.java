@@ -1,7 +1,11 @@
 package exiledsector.testkit;
 
+import com.fs.starfarer.api.characters.MutableCharacterStatsAPI;
 import com.fs.starfarer.api.combat.DamageAPI;
 import com.fs.starfarer.api.combat.DamageType;
+import com.fs.starfarer.api.combat.MutableShipStatsAPI;
+import com.fs.starfarer.api.combat.MutableStat;
+import com.fs.starfarer.api.combat.StatBonus;
 import com.fs.starfarer.api.combat.WeaponAPI.AIHints;
 import com.fs.starfarer.api.combat.WeaponAPI.DerivedWeaponStatsAPI;
 import com.fs.starfarer.api.combat.WeaponAPI.WeaponSize;
@@ -9,6 +13,7 @@ import com.fs.starfarer.api.combat.WeaponAPI.WeaponType;
 import com.fs.starfarer.api.loading.MissileSpecAPI;
 import com.fs.starfarer.api.loading.ProjectileSpecAPI;
 import com.fs.starfarer.api.loading.WeaponSpecAPI;
+import com.fs.starfarer.api.util.DynamicStatsAPI;
 import org.json.JSONException;
 import org.json.JSONObject;
 
@@ -19,6 +24,7 @@ import java.util.Comparator;
 import java.util.EnumSet;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 
 import static org.mockito.ArgumentMatchers.any;
@@ -266,9 +272,45 @@ public final class TestWeaponSpec {
         when(spec.getManufacturer()).thenReturn(manufacturer);
         when(spec.getAutofitCategory()).thenReturn(autofitCategory());
         when(spec.getAutofitCategoriesInPriorityOrder()).thenReturn(autofitCategoriesInPriorityOrder());
-        when(spec.getOrdnancePointCost(any(), any())).thenReturn(ordnancePoints);
-        when(spec.getOrdnancePointCost(any())).thenReturn(ordnancePoints);
+        OrdnanceCost ordnanceCost = new OrdnanceCost(ordnancePoints, size, type, beam, hints.contains(AIHints.PD));
+        when(spec.getOrdnancePointCost(any(), any())).thenAnswer(call -> ordnanceCost.on(call.getArgument(0), call.getArgument(1)));
+        when(spec.getOrdnancePointCost(any())).thenAnswer(call -> ordnanceCost.on(call.getArgument(0), null));
         return spec;
+    }
+
+    private record OrdnanceCost(float basePoints, WeaponSize size, WeaponType type, boolean beam, boolean pointDefense) {
+
+        float on(MutableCharacterStatsAPI characterStats, MutableShipStatsAPI shipStats) {
+            float cost = basePoints;
+            if (characterStats != null) {
+                cost = withCharacterStats(cost, characterStats);
+            }
+            DynamicStatsAPI dynamicStats = shipStats == null ? null : shipStats.getDynamic();
+            if (dynamicStats != null && size != null) {
+                String sizeKey = size.name().toLowerCase(Locale.ROOT);
+                if (type == WeaponType.BALLISTIC || type == WeaponType.ENERGY || type == WeaponType.MISSILE) {
+                    cost = dynamicStats.getValue(sizeKey + "_" + type.name().toLowerCase(Locale.ROOT) + "_mod", cost);
+                }
+                if (beam) {
+                    cost = dynamicStats.getValue(sizeKey + "_beam_mod", cost);
+                }
+                if (pointDefense) {
+                    cost = dynamicStats.getValue(sizeKey + "_pd_mod", cost);
+                }
+            }
+            return Math.max(0f, Math.round(cost));
+        }
+
+        private float withCharacterStats(float cost, MutableCharacterStatsAPI characterStats) {
+            StatBonus sizeCost = size == null ? null : switch (size) {
+                case SMALL -> characterStats.getSmallWeaponOPCost();
+                case MEDIUM -> characterStats.getMediumWeaponOPCost();
+                case LARGE -> characterStats.getLargeWeaponOPCost();
+            };
+            float sizedCost = sizeCost == null ? cost : sizeCost.computeEffective(cost);
+            MutableStat costMult = characterStats.getWeaponOPCostMult();
+            return Math.round(costMult == null ? sizedCost : sizedCost * costMult.getModifiedValue());
+        }
     }
 
     private String autofitCategory() {

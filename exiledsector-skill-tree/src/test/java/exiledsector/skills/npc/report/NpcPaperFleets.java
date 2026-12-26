@@ -28,9 +28,13 @@ import exiledsector.TestCsv;
 import exiledsector.effectsource.NpcFleetLeveller;
 import exiledsector.effectsource.PaperFleetLevelling;
 import exiledsector.effectsource.SkillTreeHullMod;
+import exiledsector.items.anchor.WormholeAnchorLinks;
 import exiledsector.testkit.paper.PaperShip;
 import exiledsector.skills.npc.grant.NpcGrants;
 import exiledsector.skills.shiptree.ShipSkillData;
+import exiledsector.skills.shiptree.ShipTrees;
+import exiledsector.skills.SkillNode;
+import exiledsector.skills.SkillTree;
 import exiledsector.skills.npc.audit.NpcAuditFacts;
 import exiledsector.skills.npc.audit.NpcAuditRepair;
 import exiledsector.skills.npc.audit.NpcFleetAuditReport;
@@ -59,7 +63,7 @@ import exiledsector.skills.npc.plan.NpcBuildPlans;
 import exiledsector.skills.npc.plan.NpcBuildarounds;
 import exiledsector.skills.npc.plan.NpcFleetPlan;
 import exiledsector.skills.npc.plan.NpcPlanHull;
-import exiledsector.skills.npc.plan.NpcPlanMinimums;
+import exiledsector.skills.npc.plan.NpcPlanSwaps;
 import exiledsector.skills.npc.plan.NpcShipBuilds;
 import exiledsector.skills.npc.plan.NpcShipSlot;
 import exiledsector.skills.npc.record.NpcTreeTag;
@@ -356,6 +360,7 @@ public final class NpcPaperFleets implements AutoCloseable {
         TestCsv.serve(game.settings(), NpcEliteAuraTable.SOURCE_COLUMN, NpcEliteAuraTable.DATA_PATH, NpcCohesionData.rows(NpcEliteAuraTable.DATA_PATH));
         NpcEliteAuraTable.load();
         TestEliteAuras.register();
+        WormholeAnchorLinks.install();
         TestCsv.serve(game.settings(), NpcConvertedHangar.HULL_SIZE_COLUMN, NpcConvertedHangar.DATA_PATH,
                 NpcCohesionData.rows(NpcConvertedHangar.DATA_PATH));
         NpcConvertedHangar.load();
@@ -581,6 +586,21 @@ public final class NpcPaperFleets implements AutoCloseable {
         }).ships();
     }
 
+    private static ShipSkillData withFleetGrants(ShipSkillData treeData, MemoryAPI fleetMemory, String memberId) {
+        List<String> grantedNodeIds = NpcGrants.nodeIdsFor(fleetMemory, memberId);
+        if (treeData == null || grantedNodeIds.isEmpty()) {
+            return treeData;
+        }
+        ShipSkillData grantedTree = treeData.fullCopy();
+        for (String nodeId : grantedNodeIds) {
+            SkillNode node = SkillTree.get(nodeId);
+            if (node != null && !grantedTree.isAllocated(nodeId) && ShipTrees.isFleetGrantable(node)) {
+                ShipTrees.allocateFleetGrant(grantedTree, node);
+            }
+        }
+        return grantedTree;
+    }
+
     private static MemoryAPI fleetMemoryOf(FleetMemberAPI member) {
         CampaignFleetAPI fleet = NpcGrants.sourceFleetOf(member);
         return fleet == null ? null : fleet.getMemoryWithoutUpdate();
@@ -738,12 +758,13 @@ public final class NpcPaperFleets implements AutoCloseable {
             fitsByShip.put(entry.name(), fitOf(variant));
             String treeTag = NpcTreeTag.find(variant);
             ShipSkillData treeData = treeTag == null ? null : NpcTreeTag.decode(treeTag);
+            ShipSkillData grantedTreeData = withFleetGrants(treeData, fleet.getMemoryWithoutUpdate(), entry.member().getId());
             ordnanceByShip.put(entry.name(), new ShipOrdnance(new TreeSet<>(variant.getHullMods()), variant.computeOPCost(null),
                     variant.getHullSpec().getOrdnancePoints(null), treeTag == null ? 0 : NpcFleetLeveller.treeOpOf(entry.member(), treeTag),
                     treeData == null ? Set.of() : new TreeSet<>(treeData.getAllocatedNodeIds()), variant.getNumFluxVents() + variant.getNumFluxCapacitors(),
                     NpcHardRuleCheck.of(entry.member(), fleet.getMemoryWithoutUpdate(), treeData),
                     NpcCohesionFacts.of(entry.member(), fleet.getMemoryWithoutUpdate(), treeData),
-                    NpcPlanFacts.of(entry.member(), fleet.getMemoryWithoutUpdate(), treeData, sheet, shipsByName.get(entry.name()),
+                    NpcPlanFacts.of(entry.member(), fleet.getMemoryWithoutUpdate(), grantedTreeData, sheet, shipsByName.get(entry.name()),
                             optionsByShip.get(entry.name())),
                     weaponIdsBySlot(variant)));
             if (hasSplash(factionId, entry.member())) {
@@ -956,6 +977,22 @@ public final class NpcPaperFleets implements AutoCloseable {
         return row != null && row.scripted();
     }
 
+    public List<String> unrunBuiltInHullModNames(String hullId) {
+        VanillaCombatData.HullRow hull = data.hull(hullId);
+        if (hull == null) {
+            return List.of();
+        }
+        List<String> hullModNames = new ArrayList<>();
+        for (String hullModId : hull.builtInMods()) {
+            VanillaCombatData.HullModRow row = data.hullMods().get(hullModId);
+            HullModSpecAPI hullModSpec = game.settings().getHullModSpec(hullModId);
+            if (row != null && !row.script().isEmpty() && (hullModSpec == null || hullModSpec.getEffect() == null)) {
+                hullModNames.add(row.name().isEmpty() ? hullModId : row.name());
+            }
+        }
+        return hullModNames;
+    }
+
     public boolean nativeTo(String factionId, String weaponId) {
         return paletteByFaction.getOrDefault(factionId, Set.of()).contains(weaponId);
     }
@@ -1014,22 +1051,22 @@ public final class NpcPaperFleets implements AutoCloseable {
         Map<String, List<Candidate>> candidatesByHull = new LinkedHashMap<>();
         candidatesByFaction.getOrDefault(factionId, List.of())
                 .forEach(candidate -> candidatesByHull.computeIfAbsent(candidate.hull().hullId(), hullId -> new ArrayList<>()).add(candidate));
-        List<NpcPlanMinimums.Offer> offers = new ArrayList<>();
+        List<NpcPlanSwaps.Offer> offers = new ArrayList<>();
         candidatesByHull.forEach((hullId, candidates) -> {
             ShipHullSpecAPI hullSpec = candidates.get(0).hull().spec();
-            offers.add(new NpcPlanMinimums.Offer(hullId, NpcPlanHull.of(hullSpec), hullSpec.getSuppliesToRecover(),
+            offers.add(new NpcPlanSwaps.Offer(hullId, NpcPlanHull.of(hullSpec), hullSpec.getSuppliesToRecover(),
                     buildaround -> hullCheck.meets(buildaround, hullSpec)));
         });
         List<FleetMemberAPI> members = composed.stream().map(ComposedMember::member).toList();
         Random random = Seeds.random(seed + "|plan minimums");
-        List<NpcPlanMinimums.Swap> swaps = NpcPlanMinimums.swaps(buildPlan, NpcFleetPlan.shipsOf(members, hullCheck), offers,
+        List<NpcPlanSwaps.Swap> swaps = NpcPlanSwaps.swaps(buildPlan, NpcFleetPlan.rosterOf(members, hullCheck), offers,
                 Set.of(members.get(0).getId()), random.nextLong());
         Map<String, Integer> indexByMemberId = new HashMap<>();
         for (int index = 0; index < members.size(); index++) {
             indexByMemberId.put(members.get(index).getId(), index);
         }
         List<ComposedMember> swapped = new ArrayList<>(composed);
-        for (NpcPlanMinimums.Swap swap : swaps) {
+        for (NpcPlanSwaps.Swap swap : swaps) {
             int index = indexByMemberId.get(swap.shipId());
             List<Candidate> candidates = candidatesByHull.get(swap.hullId());
             swapped.set(index, swappedIn(composed.get(index).member(), index, candidates.get(random.nextInt(candidates.size()))));

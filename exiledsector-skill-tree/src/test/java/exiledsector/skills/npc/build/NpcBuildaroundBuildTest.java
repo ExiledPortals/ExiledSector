@@ -13,6 +13,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Random;
 import java.util.Set;
 
@@ -58,6 +59,23 @@ class NpcBuildaroundBuildTest {
         assertTrue(shipData.isAllocated("burn_c_1"));
         assertFalse(shipData.isAllocated("burn_d_1"));
         assertEquals(3, LogisticsNodes.allocated(shipData));
+    }
+
+    @Test
+    void aRequiredNodeCountsAsTakenWhenTheShipAlreadyHoldsOneOfItsAlternatives() {
+        notable("targeting_unit", List.of());
+        notable("targeting_core", List.of());
+        NpcBuildaroundNeeds eitherTargeting = new NpcBuildaroundNeeds(List.of("targeting_core"), List.of(), null,
+                Map.of("targeting_core", List.of("targeting_unit")));
+
+        NpcTreeBuild granted = NpcSkillTreeBuilder.generate(NpcBuildRequestFixture.of(BALLISTIC_CRUISER, 12).grantedNodeIds(List.of("targeting_unit_1"))
+                .build().withBuildaroundNeeds(eitherTargeting), new Random(1L));
+        NpcTreeBuild plain = NpcSkillTreeBuilder.generate(NpcBuildRequestFixture.of(BALLISTIC_CRUISER, 12).build().withBuildaroundNeeds(eitherTargeting),
+                new Random(1L));
+
+        assertTrue(granted.shipData().isAllocated("targeting_unit_1"));
+        assertFalse(granted.steps().contains(new NpcBuildStep("targeting_core_1", NpcBuildStep.BUILDAROUND)));
+        assertTrue(plain.steps().contains(new NpcBuildStep("targeting_core_1", NpcBuildStep.BUILDAROUND)));
     }
 
     @Test

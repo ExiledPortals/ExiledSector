@@ -6,6 +6,9 @@ import com.fs.starfarer.api.combat.MutableShipStatsAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
+import com.fs.starfarer.api.combat.WeaponAPI.AIHints;
+import com.fs.starfarer.api.combat.WeaponAPI.WeaponSize;
+import com.fs.starfarer.api.combat.WeaponAPI.WeaponType;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.loading.WeaponSpecAPI;
 import exiledsector.ExiledSector;
@@ -41,6 +44,23 @@ class TestkitTest {
         assertEquals(120f, stats.getMaxSpeed().getModifiedValue(), 1e-6f);
         assertEquals(110f, stats.getArmorBonus().computeEffective(100f), 1e-4f);
         assertEquals(5f, stats.getDynamic().getValue("key", 0f), 1e-6f);
+    }
+
+    @Test
+    void weaponsCostWhatTheShipsOrdnanceModsLeaveOfTheirPointsLikeTheGame() {
+        WeaponSpecAPI mediumBallistic = TestWeaponSpec.weapon("medium_ballistic").size(WeaponSize.MEDIUM).ordnancePoints(10f).build();
+        WeaponSpecAPI smallPointDefenseBeam = TestWeaponSpec.weapon("small_pd_beam").type(WeaponType.ENERGY).beam().hints(AIHints.PD)
+                .ordnancePoints(5f).build();
+        MutableShipStatsAPI shipStats = TestStats.create();
+
+        shipStats.getDynamic().getMod("medium_ballistic_mod").modifyFlat("integration", -4f);
+        shipStats.getDynamic().getMod("small_energy_mod").modifyFlat("integration", -1f);
+        shipStats.getDynamic().getMod("small_beam_mod").modifyFlat("integration", -1f);
+        shipStats.getDynamic().getMod("small_pd_mod").modifyFlat("integration", -5f);
+
+        assertEquals(10f, mediumBallistic.getOrdnancePointCost(null), 1e-6f);
+        assertEquals(6f, mediumBallistic.getOrdnancePointCost(null, shipStats), 1e-6f);
+        assertEquals(0f, smallPointDefenseBeam.getOrdnancePointCost(null, shipStats), 1e-6f);
     }
 
     @Test

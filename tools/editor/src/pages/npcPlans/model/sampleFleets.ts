@@ -6,7 +6,9 @@ import type { ShipPicture } from './shipPicture.ts';
 export const SAMPLE_CONTENTS = ['vanilla', 'modded'] as const;
 export type SampleContent = (typeof SAMPLE_CONTENTS)[number];
 export type GateSetting = 'met' | 'unmet';
-export const DEFAULT_FLEET_POINTS = 150;
+export const DEFAULT_CONTENT: SampleContent = 'modded';
+export const DEFAULT_FLEET_POINTS = 200;
+export const DEFAULT_LEVEL = 50;
 export const DEFAULT_SEED = 1;
 const MAX_SEED = 99999;
 
@@ -50,6 +52,7 @@ export interface SampleChecklistNode {
   needed: number;
   takenCount: number;
   arcTarget: number | null;
+  chance: number | null;
 }
 
 export interface SampleChecklistWing {
@@ -78,6 +81,8 @@ export interface SampleBuildaround {
   weaponRules: SampleWeaponRule[];
   officerSkills: SampleChecklistSkill[];
   affinity: string | null;
+  root: string | null;
+  wingRole: string | null;
 }
 
 export interface UnslottedReason {
@@ -119,6 +124,7 @@ export interface SampleShip {
   picture?: ShipPicture | null;
   mod?: string;
   scriptedWeapons?: boolean;
+  unrunHullMods?: string[];
 }
 
 export interface SampleFleet {
@@ -213,6 +219,10 @@ export function fleetTypeName(fleetType: string): string {
 
 export function nextSeed(seed: number): number {
   return (seed % MAX_SEED) + 1;
+}
+
+export function randomSeed(): number {
+  return Math.floor(Math.random() * MAX_SEED) + 1;
 }
 
 function requestOf(planId: string, settings: SampleSettings) {

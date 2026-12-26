@@ -24,6 +24,7 @@ const KEYSTONE = 'KEYSTONE';
 const NOTE_WIDTH = 280;
 const MARK_SIZE = 12;
 const SCRIPTED_WEAPONS_NOTE = "Carries weapons that run their own scripts. These numbers count only the weapons' data, not what the scripts do.";
+const UNRUN_HULL_MODS_NOTE = "Its built-in hull mods run their own scripts. These numbers leave out what they do, so in the game its weapons and tree may differ.";
 
 function Line({ label, children }: { label: string; children: string }) {
   if (children === '') {
@@ -112,12 +113,29 @@ function BuildaroundChecklist({ buildaround, hasOfficer }: { buildaround: Sample
             {`${humanise(buildaround.affinity).toLowerCase()} affinity`}
           </Badge>
         )}
+        {buildaround.root === null ? null : (
+          <Badge size="xs" variant="light" color="gray" tt="none">
+            {`${humanise(buildaround.root).toLowerCase()} root`}
+          </Badge>
+        )}
+        {buildaround.wingRole === null ? null : (
+          <Badge size="xs" variant="light" color="gray" tt="none">
+            {`${buildaround.wingRole} wings`}
+          </Badge>
+        )}
       </Group>
       {buildaround.nodes.map((node) => {
         if (!node.applies) {
           return (
             <CheckRow key={node.id} state="not applying">
               {`${node.name}, does not apply`}
+            </CheckRow>
+          );
+        }
+        if (node.chance !== null && !node.taken) {
+          return (
+            <CheckRow key={node.id} state="not applying">
+              {`${node.name}, not rolled`}
             </CheckRow>
           );
         }
@@ -265,6 +283,13 @@ export function ShipCard({ ship, seed, content, wantedMain, slotNames }: ShipCar
             <Tooltip label={SCRIPTED_WEAPONS_NOTE} multiline maw={NOTE_WIDTH} withArrow>
               <Badge size="sm" variant="outline" color="gray" tt="none">
                 scripted weapons
+              </Badge>
+            </Tooltip>
+          ) : null}
+          {ship.unrunHullMods ? (
+            <Tooltip label={`${ship.unrunHullMods.join(', ')}. ${UNRUN_HULL_MODS_NOTE}`} multiline maw={NOTE_WIDTH} withArrow>
+              <Badge size="sm" variant="outline" color="gray" tt="none">
+                scripted hull mods
               </Badge>
             </Tooltip>
           ) : null}

@@ -1,6 +1,6 @@
-import { Button, Group, NumberInput, SegmentedControl, Select, Tooltip } from '@mantine/core';
-import { IconPlus } from '@tabler/icons-react';
-import { DEFAULT_FLEET_POINTS, fleetTypeName, type GateSetting, type ModdedContent, type SampleContent, type SampleSettings } from './model/sampleFleets.ts';
+import { ActionIcon, Button, Group, NumberInput, SegmentedControl, Select, Tooltip } from '@mantine/core';
+import { IconDice5, IconPlus } from '@tabler/icons-react';
+import { DEFAULT_FLEET_POINTS, fleetTypeName, randomSeed, type GateSetting, type ModdedContent, type SampleContent, type SampleSettings } from './model/sampleFleets.ts';
 import { SampleContentSwitch } from './SampleContentSwitch.tsx';
 
 const INPUT_WIDTH = 110;
@@ -82,6 +82,11 @@ export function PlanToolbar(props: PlanToolbarProps) {
         onChange={(value) => onSettings({ ...settings, level: value === '' ? null : whole(value, 1) })}
       />
       <NumberInput size="xs" w={INPUT_WIDTH} label="Seed" min={1} value={settings.seed} onChange={(value) => onSettings({ ...settings, seed: whole(value, settings.seed) })} />
+      <Tooltip label="Random seed">
+        <ActionIcon size="input-xs" variant="default" aria-label="Random seed" onClick={() => onSettings({ ...settings, seed: randomSeed() })}>
+          <IconDice5 size={16} />
+        </ActionIcon>
+      </Tooltip>
       <Button size="xs" onClick={onGenerate} loading={generating} disabled={noFaction}>
         Generate
       </Button>

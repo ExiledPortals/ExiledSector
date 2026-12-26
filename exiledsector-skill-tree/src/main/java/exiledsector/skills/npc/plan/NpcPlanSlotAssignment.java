@@ -26,8 +26,12 @@ public final class NpcPlanSlotAssignment {
             this(id, hull, deploymentPoints, buildaround -> true);
         }
 
+        public static Ship civilian(String id, float deploymentPoints) {
+            return new Ship(id, null, deploymentPoints, buildaround -> false);
+        }
+
         boolean mayJoin(NpcPlanSlot slot) {
-            return slot.allowsHull(hull) && slot.takes(meetsBuildaround);
+            return hull != null && slot.allowsHull(hull) && slot.takes(meetsBuildaround);
         }
 
         private static Predicate<NpcBuildaround> remembered(Predicate<NpcBuildaround> meetsBuildaround) {

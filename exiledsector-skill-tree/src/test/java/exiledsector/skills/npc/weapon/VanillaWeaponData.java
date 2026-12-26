@@ -421,7 +421,7 @@ public final class VanillaWeaponData {
     }
 
     public static List<Map<String, String>> csvRows(Path csvFile) throws IOException {
-        List<List<String>> records = csvRecords(Files.readString(csvFile, StandardCharsets.UTF_8));
+        List<List<String>> records = csvRecords(lenientText(csvFile));
         List<Map<String, String>> rows = new ArrayList<>();
         List<String> header = records.isEmpty() ? List.of() : records.get(0);
         for (List<String> fields : records.subList(Math.min(1, records.size()), records.size())) {
@@ -471,9 +471,13 @@ public final class VanillaWeaponData {
         return records;
     }
 
+    private static String lenientText(Path file) throws IOException {
+        return new String(Files.readAllBytes(file), StandardCharsets.UTF_8);
+    }
+
     public static JSONObject readLenientJson(Path file) throws IOException, JSONException {
         StringBuilder withoutComments = new StringBuilder();
-        for (String line : Files.readAllLines(file, StandardCharsets.UTF_8)) {
+        for (String line : lenientText(file).lines().toList()) {
             withoutComments.append(withoutComment(line)).append('\n');
         }
         return new JSONObject(withoutComments.toString());

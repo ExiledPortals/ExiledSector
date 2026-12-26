@@ -158,8 +158,9 @@ final class NpcWeaponStep {
         palettesByMember.put(member, palette);
     }
 
-    void finishFits(Collection<FleetMemberAPI> fittedMembers) {
+    void finishFits(Collection<FleetMemberAPI> fittedMembers, FactionAPI paletteFaction) {
         NpcOrdnance ordnance = new NpcCommanderOrdnance(fleet.getCommander());
+        List<FighterWingSpecAPI> knownWings = knownWings(paletteFaction);
         MemoryAPI fleetMemory = fleet.getMemoryWithoutUpdate();
         for (ShipFit shipFit : fitsByMember.values()) {
             if (!fittedMembers.contains(shipFit.member())) {
@@ -171,6 +172,7 @@ final class NpcWeaponStep {
             NpcSymmetry.mirrorShip(fitted, shipFit.template(), shipFit.asymmetric(), ordnance);
             Set<String> swappedSlotIds = NpcSlotSwap.applyAll(ordnance, fitted, NpcFleetAudits.swapsOf(fleetMemory, shipFit.member()));
             NpcRequiredWings.install(ordnance, fitted, shipFit.slot() == null ? List.of() : shipFit.slot().requiredWingIds());
+            NpcRequiredWings.installRole(ordnance, fitted, shipFit.slot() == null ? null : shipFit.slot().wingRole(), knownWings);
             NpcFluxFit fluxFit = NpcFluxFit.of(fitted, palettesByMember.remove(shipFit.member()), shipFit.asymmetric(), ordnance, buildQuality, swappedSlotIds);
             NpcFluxBalance.enforceArmamentRules(shipFit.member(), fluxFit, jobOf(shipFit.member()), focusFamiliesOf(shipFit));
             NpcFluxBalance.afterFit(shipFit.member(), fluxFit);

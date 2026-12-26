@@ -45,6 +45,7 @@ import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
@@ -204,7 +205,7 @@ public final class NpcSampleFleets implements AutoCloseable {
             NpcBuildaroundShortfall nodeShortfall = NpcBuildaroundFit.nodeShortfall(node);
             boolean gated = nodeShortfall != null && nodeShortfall.reason() == NpcBuildaroundShortfall.Reason.GATED_NODE;
             String volume = anchorVolumeOf(node.typeId());
-            nodes.put(new JSONObject().put("id", node.typeId()).put("name", typeName(node.typeId())).put("volume", orNull(volume))
+            nodes.put(new JSONObject().put("id", node.typeId()).put("name", typeNames(node)).put("volume", orNull(volume))
                     .put("anchor", volume == null ? JSONObject.NULL : orNull(WormholeAnchorDefinitions.definitionIdFor(volume)))
                     .put("gate", gated ? nodeShortfall.detail() : JSONObject.NULL)
                     .put("problem", nodeShortfall == null || gated ? JSONObject.NULL : shortfallText(nodeShortfall)));
@@ -212,6 +213,10 @@ public final class NpcSampleFleets implements AutoCloseable {
         NpcBuildaroundShortfall unusable = NpcBuildaroundFit.usableShortfall(buildaround, factionFit.knownWingIds());
         return new JSONObject().put("id", buildaround.id()).put("usable", unusable == null)
                 .put("unusableReason", unusable == null ? JSONObject.NULL : shortfallText(unusable)).put("nodes", nodes);
+    }
+
+    private static String typeNames(NpcRequiredNode node) {
+        return String.join(" or ", node.typeIds().stream().map(NpcSampleFleets::typeName).toList());
     }
 
     private static String anchorVolumeOf(String typeId) {
@@ -240,9 +245,11 @@ public final class NpcSampleFleets implements AutoCloseable {
             case NOT_INTEGRABLE -> typeName(subjectId) + " can't be integrated";
             case UNKNOWN_WING -> "no wing " + subjectId;
             case SPLASH_EXCLUDED_WING -> "the faction doesn't know " + names.wingName(subjectId);
+            case HULL_SIZE_NOT_ALLOWED -> "only for " + shortfall.detail() + " hulls";
             case NODE_NOT_ALLOWED -> refusalText(typeName(subjectId), shortfall.detail());
             case UNREACHABLE_NODE -> subjectId == null ? "can't reach the required nodes together" : "can't reach " + typeName(subjectId);
             case TOO_MANY_NODES -> "needs " + Math.round(shortfall.value()) + " nodes, " + Math.round(shortfall.needed()) + " allowed";
+            case NO_ROLE_WING -> "the faction knows no " + subjectId.toLowerCase(Locale.ROOT) + " wing";
             case NO_FREE_BAY -> "needs " + Math.round(shortfall.needed()) + " free bays, has " + Math.round(shortfall.value());
             case WEAPON_SHARE -> "mounts can't hold " + subjectId + " \u2265 " + percent(shortfall.needed()) + " (best " + percent(shortfall.value()) + ")";
         };
@@ -369,6 +376,10 @@ public final class NpcSampleFleets implements AutoCloseable {
         if (facts.weapons().stream().anyMatch(weapon -> scriptedModWeapon(weapon.id()))) {
             shipJson.put("scriptedWeapons", true);
         }
+        List<String> unrunHullModNames = fleets.unrunBuiltInHullModNames(ship.hullId());
+        if (!unrunHullModNames.isEmpty()) {
+            shipJson.put("unrunHullMods", new JSONArray(unrunHullModNames));
+        }
         return shipJson;
     }
 
@@ -437,17 +448,23 @@ public final class NpcSampleFleets implements AutoCloseable {
             }
         }
         List<NpcRequiredNode> applyingNodes = NpcBuildaroundFit.requiredNodes(buildaround, hullSpec);
+        List<NpcRequiredNode> sometimesNodes = NpcBuildaroundFit.sometimesNodes(buildaround, hullSpec);
         boolean met = true;
         JSONArray nodes = new JSONArray();
         for (NpcRequiredNode node : buildaround.nodes()) {
-            int needed = (int) applyingNodes.stream().filter(node::equals).count();
-            int takenCount = takenCountByTypeId.getOrDefault(node.typeId(), 0);
+            List<NpcRequiredNode> applying = (node.sometimes() ? sometimesNodes : applyingNodes).stream()
+                    .filter(applyingNode -> node.typeIds().contains(applyingNode.typeId())).toList();
+            int needed = applying.size();
+            String typeId = applying.isEmpty() ? node.typeId() : applying.get(0).typeId();
+            int takenCount = node.typeIds().stream().mapToInt(listedTypeId -> takenCountByTypeId.getOrDefault(listedTypeId, 0)).sum();
             boolean taken = takenCount >= Math.max(1, needed);
-            met &= needed == 0 || taken;
-            nodes.put(new JSONObject().put("id", node.typeId()).put("name", typeName(node.typeId())).put("applies", needed > 0).put("taken", taken)
+            met &= node.sometimes() || needed == 0 || taken;
+            nodes.put(new JSONObject().put("id", typeId).put("name", needed > 0 ? typeName(typeId) : typeNames(node)).put("applies", needed > 0)
+                    .put("taken", taken)
                     .put("needed", needed).put("takenCount", takenCount).put("arcTarget", node.hasArcTarget() ? node.arcTarget() : JSONObject.NULL)
+                    .put("chance", node.sometimes() ? node.chance() : JSONObject.NULL)
                     .put("ifEligible", node.ifEligible()).put("integrated", node.integrated())
-                    .put("integratedOnShip", integratedTypeIds.contains(node.typeId())));
+                    .put("integratedOnShip", node.typeIds().stream().anyMatch(integratedTypeIds::contains)));
         }
         JSONArray wings = new JSONArray();
         for (String wingId : buildaround.wingIds()) {
@@ -470,7 +487,8 @@ public final class NpcSampleFleets implements AutoCloseable {
             officerSkills.put(new JSONObject().put("id", skillId).put("name", names.officerSkillName(skillId)).put("present", present));
         }
         return new JSONObject().put("id", buildaround.id()).put("met", met).put("nodes", nodes).put("wings", wings).put("weaponRules", weaponRules)
-                .put("officerSkills", officerSkills).put("affinity", orNull(buildaround.affinityTag()));
+                .put("officerSkills", officerSkills).put("affinity", orNull(buildaround.affinityTag())).put("root", orNull(buildaround.rootTag()))
+                .put("wingRole", buildaround.wingRole() == null ? JSONObject.NULL : buildaround.wingRole().name().toLowerCase(Locale.ROOT));
     }
 
     private static JSONArray nodesJson(List<NpcPlanFacts.NodeLine> nodes) throws JSONException {

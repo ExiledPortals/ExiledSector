@@ -3,8 +3,8 @@ package exiledsector.skills.npc.plan;
 public record NpcBuildaroundShortfall(Reason reason, String subjectId, String detail, float value, float needed) {
 
     public enum Reason {
-        MISSING_NODE, LOCKED_NODE, GATED_NODE, NOT_IN_TREE, NOT_INTEGRABLE, UNKNOWN_WING, SPLASH_EXCLUDED_WING, NODE_NOT_ALLOWED, UNREACHABLE_NODE,
-        TOO_MANY_NODES, NO_FREE_BAY, WEAPON_SHARE
+        MISSING_NODE, LOCKED_NODE, GATED_NODE, NOT_IN_TREE, NOT_INTEGRABLE, UNKNOWN_WING, SPLASH_EXCLUDED_WING, HULL_SIZE_NOT_ALLOWED, NODE_NOT_ALLOWED,
+        UNREACHABLE_NODE, TOO_MANY_NODES, NO_FREE_BAY, NO_ROLE_WING, WEAPON_SHARE
     }
 
     public static final String CAPITAL = "capital";

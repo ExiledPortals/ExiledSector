@@ -225,15 +225,17 @@ class NpcDataTest {
     }
 
     @Test
-    void defensiveTargetingArrayFollowsWhetherTheWingsStayWithTheShip() {
+    void defensiveTargetingArrayIsOnlyForCarriersWhoseWingsAreMostlyBombers() {
         SkillType defensiveTargetingArray = SkillTree.getType(DEFENSIVE_TARGETING_ARRAY);
         ShipProfile carrier = ShipProfileFixture.of(HullSize.CAPITAL_SHIP, ShieldType.FRONT).fighterBays(6).build();
-        NpcWeaponShare roamingWings = new NpcWeaponShare(Map.of(), 0f, Map.of(), 0.5f, 0f);
+        NpcWeaponShare bomberWings = new NpcWeaponShare(Map.of(), 0f, Map.of(), 1f, 0f);
+        NpcWeaponShare mixedWings = new NpcWeaponShare(Map.of(), 0f, Map.of(), 0.5f, 0f);
         NpcWeaponShare escortWings = new NpcWeaponShare(Map.of(), 0f, Map.of(), 0f, 1f);
 
-        assertEquals(List.of(true, false, false, true, false), List.of(
-                NpcNodeTags.neverTakenBy(defensiveTargetingArray, carrier, roamingWings),
-                NpcNodeTags.takenFirstBy(defensiveTargetingArray, carrier, roamingWings),
+        assertEquals(List.of(false, false, true, true, false, false), List.of(
+                NpcNodeTags.neverTakenBy(defensiveTargetingArray, carrier, bomberWings),
+                NpcNodeTags.takenFirstBy(defensiveTargetingArray, carrier, bomberWings),
+                NpcNodeTags.neverTakenBy(defensiveTargetingArray, carrier, mixedWings),
                 NpcNodeTags.neverTakenBy(defensiveTargetingArray, carrier, escortWings),
                 NpcNodeTags.takenFirstBy(defensiveTargetingArray, carrier, escortWings),
                 NpcRoles.byId(CARRIER_ROLE).isPayoff(DEFENSIVE_TARGETING_ARRAY)));

@@ -3,9 +3,12 @@ package exiledsector.skills.npc.inflate;
 import com.fs.starfarer.api.combat.ShipHullSpecAPI;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.loading.FighterWingSpecAPI;
+import com.fs.starfarer.api.loading.WingRole;
 import exiledsector.GameSpecs;
 
 import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -43,6 +46,37 @@ final class NpcRequiredWings {
                 NpcSlotSwap.swapWing(ordnance, variant, freeBayIndexes.get(nextFreeBay++), wing);
                 carriedWingIds.add(wingId);
             }
+        }
+    }
+
+    static void installRole(NpcOrdnance ordnance, ShipVariantAPI variant, WingRole wingRole, Collection<FighterWingSpecAPI> knownWings) {
+        ShipHullSpecAPI hullSpec = variant == null ? null : variant.getHullSpec();
+        if (wingRole == null || hullSpec == null) {
+            return;
+        }
+        List<String> fittedWingIds = variant.getWings() == null ? List.of() : variant.getWings();
+        FighterWingSpecAPI roleWing = null;
+        List<Integer> otherBayIndexes = new ArrayList<>();
+        for (int bayIndex = 0; bayIndex < hullSpec.getFighterBays(); bayIndex++) {
+            if (hullSpec.isBuiltInWing(bayIndex)) {
+                continue;
+            }
+            FighterWingSpecAPI fitted = bayIndex < fittedWingIds.size() ? GameSpecs.wingOrNull(fittedWingIds.get(bayIndex)) : null;
+            if (fitted != null && fitted.getRole() == wingRole) {
+                roleWing = roleWing == null ? fitted : roleWing;
+            } else {
+                otherBayIndexes.add(bayIndex);
+            }
+        }
+        if (roleWing == null) {
+            roleWing = knownWings.stream().filter(wing -> wing.getRole() == wingRole)
+                    .max(Comparator.comparingInt(FighterWingSpecAPI::getTier).thenComparing(FighterWingSpecAPI::getId, Comparator.reverseOrder())).orElse(null);
+        }
+        if (roleWing == null) {
+            return;
+        }
+        for (int bayIndex : otherBayIndexes) {
+            NpcSlotSwap.swapWing(ordnance, variant, bayIndex, roleWing);
         }
     }
 }

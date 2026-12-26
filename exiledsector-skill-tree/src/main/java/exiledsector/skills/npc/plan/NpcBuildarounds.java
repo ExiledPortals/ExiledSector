@@ -1,10 +1,13 @@
 package exiledsector.skills.npc.plan;
 
+import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import com.fs.starfarer.api.impl.campaign.ids.Personalities;
+import com.fs.starfarer.api.loading.WingRole;
 import exiledsector.ExiledSector;
 import exiledsector.ModCsv;
 import exiledsector.data.CsvRows;
 import exiledsector.data.CsvTable;
+import exiledsector.skills.npc.build.NpcTreeRoots;
 import exiledsector.skills.npc.elitefleet.NpcElitePlan;
 import exiledsector.skills.npc.officer.NpcOfficerSkills;
 import exiledsector.skills.npc.weapon.NpcWeaponProperty;
@@ -16,8 +19,10 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.util.ArrayList;
+import java.util.EnumSet;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
@@ -33,6 +38,9 @@ public final class NpcBuildarounds {
     static final String TREE_FOCUS_COLUMN = "tree_focus";
     static final String OFFICER_SKILLS_COLUMN = "officer_skills";
     static final String AFFINITY_COLUMN = "affinity";
+    static final String HULLS_COLUMN = "hulls";
+    static final String ROOT_COLUMN = "root";
+    static final String WING_ROLE_COLUMN = "wing_role";
     public static final List<String> AFFINITY_TAGS = List.of("high_tech", "midline", "low_tech");
     static final Set<String> PERSONALITY_IDS = Set.of(Personalities.TIMID, Personalities.CAUTIOUS, Personalities.STEADY, Personalities.AGGRESSIVE,
             Personalities.RECKLESS);
@@ -82,9 +90,10 @@ public final class NpcBuildarounds {
             if (node == null) {
                 csv.problem(buildaroundId, NODES_COLUMN, nodeText + " (needs a node type, optionally followed in brackets by the hull sizes"
                         + " that take it, if eligible when only hulls able to take it need it, integrated when it must be integrated, and arc and a"
-                        + " number of degrees when it is taken as often as it takes to bring the shield arc up to that, such as rift_harmonics"
-                        + " (integrated), escort_package (if eligible) or shield_arc (arc 300))");
-            } else if (nodes.stream().noneMatch(listed -> listed.typeId().equals(node.typeId()))) {
+                        + " number of degrees when it is taken as often as it takes to bring the shield arc up to that, and chance and a share from 0 to 1"
+                        + " when only that share of ships take it, such as rift_harmonics (integrated), escort_package (if eligible), shield_arc (arc 300)"
+                        + " or nav_relay (chance 0.5), with node types joined by | when any one of them will do)");
+            } else if (nodes.stream().noneMatch(listed -> listed.typeIds().equals(node.typeIds()))) {
                 nodes.add(node);
             }
         }
@@ -113,7 +122,51 @@ public final class NpcBuildarounds {
         return new NpcBuildaround(buildaroundId, nodes, wingIds, personalityId.isEmpty() ? null : personalityId, new NpcWeaponRules(weaponRules),
                 csv.weights(row, LEAN_COLUMN, buildaroundId, Set.copyOf(NpcElitePlan.WEAPON_BIAS_TAGS)),
                 NpcShipBuilds.treeFocus(csv, row, buildaroundId, TREE_FOCUS_COLUMN), officerSkillIds(csv, row, buildaroundId),
-                affinityTag(csv, row, buildaroundId));
+                affinityTag(csv, row, buildaroundId), hullSizes(csv, row, buildaroundId), rootTag(csv, row, buildaroundId),
+                wingRole(csv, row, buildaroundId));
+    }
+
+    private static Set<HullSize> hullSizes(CsvRows csv, JSONObject row, String buildaroundId) {
+        Set<HullSize> hullSizes = EnumSet.noneOf(HullSize.class);
+        for (String hullSizeId : CsvRows.entries(ModCsv.text(row, HULLS_COLUMN))) {
+            HullSize hullSize = NpcPlanHulls.HULL_SIZES_BY_ID.get(hullSizeId);
+            if (hullSize == null) {
+                csv.problem(buildaroundId, HULLS_COLUMN, hullSizeId + " (needs one of " + String.join(", ", NpcPlanHulls.HULL_SIZES_BY_ID.keySet()) + ")");
+            } else {
+                hullSizes.add(hullSize);
+            }
+        }
+        return hullSizes;
+    }
+
+    private static WingRole wingRole(CsvRows csv, JSONObject row, String buildaroundId) {
+        String wingRoleId = ModCsv.text(row, WING_ROLE_COLUMN).trim();
+        if (wingRoleId.isEmpty()) {
+            return null;
+        }
+        for (WingRole wingRole : WingRole.values()) {
+            if (wingRole.name().toLowerCase(Locale.ROOT).equals(wingRoleId)) {
+                return wingRole;
+            }
+        }
+        csv.problem(buildaroundId, WING_ROLE_COLUMN, wingRoleId + " (needs one of " + String.join(", ", wingRoleIds()) + ")");
+        return null;
+    }
+
+    public static List<String> wingRoleIds() {
+        return List.of(WingRole.values()).stream().map(wingRole -> wingRole.name().toLowerCase(Locale.ROOT)).sorted().toList();
+    }
+
+    private static String rootTag(CsvRows csv, JSONObject row, String buildaroundId) {
+        String rootTag = ModCsv.text(row, ROOT_COLUMN).trim();
+        if (rootTag.isEmpty()) {
+            return null;
+        }
+        if (!NpcTreeRoots.ROOT_TAGS.contains(rootTag)) {
+            csv.problem(buildaroundId, ROOT_COLUMN, rootTag + " (needs one of " + String.join(", ", AFFINITY_TAGS) + ")");
+            return null;
+        }
+        return rootTag;
     }
 
     private static List<String> officerSkillIds(CsvRows csv, JSONObject row, String buildaroundId) {

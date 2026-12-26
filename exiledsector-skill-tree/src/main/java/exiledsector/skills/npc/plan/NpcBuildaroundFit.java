@@ -59,6 +59,7 @@ public final class NpcBuildaroundFit {
     public static final int UNREACHABLE = Integer.MAX_VALUE;
     private static final float FULL_COVERAGE = 360f;
     private static final Map<String, Integer> NODES_NEEDED_BY_HULL = new ConcurrentHashMap<>();
+    private static final Map<String, String> CHOSEN_TYPE_BY_HULL = new ConcurrentHashMap<>();
     private static SkillTreeTopology cachedTopology;
 
     @FunctionalInterface
@@ -98,12 +99,28 @@ public final class NpcBuildaroundFit {
                                                     Set<String> knownWingIds) {
         NpcBuildaroundShortfall shortfall = usableShortfall(buildaround, knownWingIds);
         if (shortfall == null) {
+            shortfall = hullSizeShortfall(buildaround, hullSpec);
+        }
+        if (shortfall == null) {
             shortfall = nodesShortfall(buildaround, hullSpec);
         }
         if (shortfall == null) {
             shortfall = wingsShortfall(buildaround, hullSpec);
         }
+        if (shortfall == null) {
+            shortfall = wingRoleShortfall(buildaround, hullSpec, knownWingIds);
+        }
         return shortfall == null ? weaponsShortfall(buildaround.weaponRules(), hullSpec, palette) : shortfall;
+    }
+
+    public static NpcBuildaroundShortfall hullSizeShortfall(NpcBuildaround buildaround, ShipHullSpecAPI hullSpec) {
+        if (buildaround.takesHullSize(hullSpec.getHullSize())) {
+            return null;
+        }
+        List<String> allowedHullSizeIds = NpcPlanHulls.HULL_SIZES_BY_ID.entrySet().stream().filter(entry -> buildaround.hullSizes().contains(entry.getValue()))
+                .map(Map.Entry::getKey).toList();
+        return NpcBuildaroundShortfall.of(NpcBuildaroundShortfall.Reason.HULL_SIZE_NOT_ALLOWED, hullSpec.getHullSize().name(),
+                String.join(", ", allowedHullSizeIds));
     }
 
     public static boolean usable(NpcBuildaround buildaround, Set<String> knownWingIds) {
@@ -112,7 +129,7 @@ public final class NpcBuildaroundFit {
 
     public static NpcBuildaroundShortfall usableShortfall(NpcBuildaround buildaround, Set<String> knownWingIds) {
         for (NpcRequiredNode node : buildaround.nodes()) {
-            NpcBuildaroundShortfall shortfall = node.ifEligible() ? null : nodeShortfall(node);
+            NpcBuildaroundShortfall shortfall = node.ifEligible() || node.sometimes() ? null : nodeShortfall(node);
             if (shortfall != null) {
                 return shortfall;
             }
@@ -130,20 +147,32 @@ public final class NpcBuildaroundFit {
     }
 
     public static NpcBuildaroundShortfall nodeShortfall(NpcRequiredNode node) {
-        SkillType type = SkillTree.getType(node.typeId());
+        NpcBuildaroundShortfall firstShortfall = null;
+        for (String typeId : node.typeIds()) {
+            NpcBuildaroundShortfall shortfall = typeShortfall(typeId, node.integrated());
+            if (shortfall == null) {
+                return null;
+            }
+            firstShortfall = firstShortfall == null ? shortfall : firstShortfall;
+        }
+        return firstShortfall;
+    }
+
+    public static NpcBuildaroundShortfall typeShortfall(String typeId, boolean integrated) {
+        SkillType type = SkillTree.getType(typeId);
         if (type == null) {
-            return NpcBuildaroundShortfall.of(NpcBuildaroundShortfall.Reason.MISSING_NODE, node.typeId());
+            return NpcBuildaroundShortfall.of(NpcBuildaroundShortfall.Reason.MISSING_NODE, typeId);
         }
         if (lockedWormhole(type)) {
-            return NpcBuildaroundShortfall.of(NpcBuildaroundShortfall.Reason.LOCKED_NODE, node.typeId());
+            return NpcBuildaroundShortfall.of(NpcBuildaroundShortfall.Reason.LOCKED_NODE, typeId);
         }
-        if (reachableNodesOf(node.typeId()).isEmpty()) {
-            String gateTag = lockingGateTag(node.typeId());
-            return gateTag == null ? NpcBuildaroundShortfall.of(NpcBuildaroundShortfall.Reason.NOT_IN_TREE, node.typeId())
-                    : NpcBuildaroundShortfall.of(NpcBuildaroundShortfall.Reason.GATED_NODE, node.typeId(), gateTag);
+        if (reachableNodesOf(typeId).isEmpty()) {
+            String gateTag = lockingGateTag(typeId);
+            return gateTag == null ? NpcBuildaroundShortfall.of(NpcBuildaroundShortfall.Reason.NOT_IN_TREE, typeId)
+                    : NpcBuildaroundShortfall.of(NpcBuildaroundShortfall.Reason.GATED_NODE, typeId, gateTag);
         }
-        if (node.integrated() && !type.isIntegrable()) {
-            return NpcBuildaroundShortfall.of(NpcBuildaroundShortfall.Reason.NOT_INTEGRABLE, node.typeId());
+        if (integrated && !type.isIntegrable()) {
+            return NpcBuildaroundShortfall.of(NpcBuildaroundShortfall.Reason.NOT_INTEGRABLE, typeId);
         }
         return null;
     }
@@ -163,8 +192,9 @@ public final class NpcBuildaroundFit {
     public static List<NpcRequiredNode> requiredNodes(NpcBuildaround buildaround, ShipHullSpecAPI hullSpec) {
         List<NpcRequiredNode> required = new ArrayList<>();
         float shieldArc = frontShieldArc(hullSpec);
-        for (NpcRequiredNode node : buildaround.nodes()) {
-            if (!node.appliesTo(hullSpec.getHullSize()) || node.ifEligible() && !hullTakes(node, hullSpec)) {
+        for (NpcRequiredNode listedNode : buildaround.nodes()) {
+            NpcRequiredNode node = resolved(listedNode, buildaround, hullSpec);
+            if (node.sometimes() || !node.appliesTo(hullSpec.getHullSize()) || node.ifEligible() && !hullTakes(node, hullSpec)) {
                 continue;
             }
             if (!node.hasArcTarget()) {
@@ -179,6 +209,60 @@ public final class NpcBuildaroundFit {
             }
         }
         return required;
+    }
+
+    public static List<NpcRequiredNode> sometimesNodes(NpcBuildaround buildaround, ShipHullSpecAPI hullSpec) {
+        List<NpcRequiredNode> sometimesNodes = new ArrayList<>();
+        for (NpcRequiredNode listedNode : buildaround.nodes()) {
+            NpcRequiredNode node = resolved(listedNode, buildaround, hullSpec);
+            if (node.sometimes() && node.appliesTo(hullSpec.getHullSize()) && hullTakes(node, hullSpec)) {
+                sometimesNodes.add(node);
+            }
+        }
+        return sometimesNodes;
+    }
+
+    private static NpcRequiredNode resolved(NpcRequiredNode node, NpcBuildaround buildaround, ShipHullSpecAPI hullSpec) {
+        if (node.alternativeTypeIds().isEmpty()) {
+            return node;
+        }
+        SkillTreeTopology topology = currentTopology();
+        String rootDesignType = rootDesignType(buildaround, hullSpec);
+        String key = String.join("|", node.typeIds()) + "|" + node.integrated() + "|" + hullSpec.getHullId() + "|" + rootDesignType;
+        return node.resolvedTo(CHOSEN_TYPE_BY_HULL.computeIfAbsent(key, unused -> nearestTypeId(node, topology, rootDesignType, hullSpec)));
+    }
+
+    private static String nearestTypeId(NpcRequiredNode node, SkillTreeTopology topology, String rootDesignType, ShipHullSpecAPI hullSpec) {
+        List<String> rootIds = rootIdsFor(topology, rootDesignType);
+        String nearestTypeId = null;
+        int nearestPathNodes = UNREACHABLE;
+        for (String typeId : node.typeIds()) {
+            if (!hullTakes(node.resolvedTo(typeId), hullSpec)) {
+                continue;
+            }
+            int pathNodes = pathNodes(topology, List.of(typeId), rootIds);
+            if (nearestTypeId == null || pathNodes < nearestPathNodes) {
+                nearestTypeId = typeId;
+                nearestPathNodes = pathNodes;
+            }
+        }
+        return nearestTypeId == null ? node.typeId() : nearestTypeId;
+    }
+
+    public static String rootDesignType(NpcBuildaround buildaround, ShipHullSpecAPI hullSpec) {
+        String rootDesignType = buildaround == null ? null : NpcTreeRoots.designTypeFor(buildaround.rootTag());
+        return rootDesignType != null ? rootDesignType : NpcFleetLeveller.designType(hullSpec);
+    }
+
+    public static Map<String, List<String>> alternativeTypeIdsByTypeId(NpcBuildaround buildaround, ShipHullSpecAPI hullSpec) {
+        Map<String, List<String>> alternativesByTypeId = new LinkedHashMap<>();
+        for (NpcRequiredNode listedNode : buildaround.nodes()) {
+            if (!listedNode.alternativeTypeIds().isEmpty()) {
+                String chosenTypeId = resolved(listedNode, buildaround, hullSpec).typeId();
+                alternativesByTypeId.put(chosenTypeId, listedNode.typeIds().stream().filter(typeId -> !typeId.equals(chosenTypeId)).toList());
+            }
+        }
+        return alternativesByTypeId;
     }
 
     private static float frontShieldArc(ShipHullSpecAPI hullSpec) {
@@ -225,7 +309,7 @@ public final class NpcBuildaroundFit {
 
     private static String firstUnreachableTypeId(NpcBuildaround buildaround, ShipHullSpecAPI hullSpec) {
         SkillTreeTopology topology = SkillTree.topology();
-        List<String> rootIds = rootIdsFor(topology, NpcFleetLeveller.designType(hullSpec));
+        List<String> rootIds = rootIdsFor(topology, rootDesignType(buildaround, hullSpec));
         for (String typeId : requiredTypeIds(buildaround, hullSpec)) {
             if (pathNodes(topology, List.of(typeId), rootIds) == UNREACHABLE) {
                 return typeId;
@@ -274,16 +358,34 @@ public final class NpcBuildaroundFit {
         return freeBays >= wingsNeeded ? null : new NpcBuildaroundShortfall(NpcBuildaroundShortfall.Reason.NO_FREE_BAY, null, null, freeBays, wingsNeeded);
     }
 
-    public static int nodesNeeded(NpcBuildaround buildaround, ShipHullSpecAPI hullSpec) {
-        SkillTreeTopology topology = SkillTree.topology();
-        if (topology != cachedTopology) {
-            NODES_NEEDED_BY_HULL.clear();
-            cachedTopology = topology;
+    public static NpcBuildaroundShortfall wingRoleShortfall(NpcBuildaround buildaround, ShipHullSpecAPI hullSpec, Set<String> knownWingIds) {
+        if (buildaround.wingRole() == null) {
+            return null;
         }
-        String designType = NpcFleetLeveller.designType(hullSpec);
+        if (knownWingIds.stream().map(GameSpecs::wingOrNull).noneMatch(wing -> wing != null && wing.getRole() == buildaround.wingRole())) {
+            return NpcBuildaroundShortfall.of(NpcBuildaroundShortfall.Reason.NO_ROLE_WING, buildaround.wingRole().name());
+        }
+        int builtInWings = hullSpec.getBuiltInWings() == null ? 0 : hullSpec.getBuiltInWings().size();
+        int freeBays = hullSpec.getFighterBays() - builtInWings;
+        return freeBays > 0 ? null : new NpcBuildaroundShortfall(NpcBuildaroundShortfall.Reason.NO_FREE_BAY, null, null, freeBays, 1f);
+    }
+
+    public static int nodesNeeded(NpcBuildaround buildaround, ShipHullSpecAPI hullSpec) {
+        SkillTreeTopology topology = currentTopology();
+        String designType = rootDesignType(buildaround, hullSpec);
         List<String> typeIds = requiredTypeIds(buildaround, hullSpec);
         String key = String.join(",", typeIds) + "|" + (NpcTreeRoots.hasRootFor(designType) ? designType.trim() : "") + "|" + openNodeCounts(typeIds);
         return NODES_NEEDED_BY_HULL.computeIfAbsent(key, unused -> pathNodes(topology, typeIds, rootIdsFor(topology, designType)));
+    }
+
+    private static SkillTreeTopology currentTopology() {
+        SkillTreeTopology topology = SkillTree.topology();
+        if (topology != cachedTopology) {
+            NODES_NEEDED_BY_HULL.clear();
+            CHOSEN_TYPE_BY_HULL.clear();
+            cachedTopology = topology;
+        }
+        return topology;
     }
 
     private static String openNodeCounts(List<String> typeIds) {

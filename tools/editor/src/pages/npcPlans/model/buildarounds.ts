@@ -22,11 +22,13 @@ const CONDITION_SEPARATOR = ',';
 const IF_ELIGIBLE = 'if eligible';
 const INTEGRATED = 'integrated';
 const ARC_PREFIX = 'arc ';
+const CHANCE_PREFIX = 'chance ';
 const ARC_DEGREES = /^[0-9]+$/;
 const FULL_CIRCLE = 360;
 const PERCENT = 100;
 export const PERSONALITY_IDS = ['aggressive', 'cautious', 'reckless', 'steady', 'timid'];
 export const AFFINITY_TAGS = ['high_tech', 'midline', 'low_tech'];
+export const WING_ROLES = ['assault', 'bomber', 'fighter', 'interceptor', 'support'];
 
 export interface WeaponRule {
   property: string;
@@ -36,10 +38,12 @@ export interface WeaponRule {
 
 export interface BuildaroundNode {
   typeId: string;
+  alternativeTypeIds: string[];
   hullSizes: string[];
   ifEligible: boolean;
   integrated: boolean;
   arcTarget: number | null;
+  chance: number | null;
 }
 
 export function parseWeaponRule(text: string): WeaponRule | null {
@@ -110,22 +114,42 @@ export function weaponRuleCheckText(ruleText: string, shipShare: number): string
   return rule ? `${rule.expression} ${percent(shipShare)} ${rule.comparison === '>=' ? '≥' : '≤'} ${percent(rule.share)}` : `${ruleText} (${percent(shipShare)})`;
 }
 
+function nodeWithTypeIds(typeIdText: string): BuildaroundNode | null {
+  const typeIds = [...new Set(typeIdText.split(ONE_OF).map((typeId) => typeId.trim()))];
+  if (typeIds.includes('')) {
+    return null;
+  }
+  return { typeId: typeIds[0], alternativeTypeIds: typeIds.slice(1), hullSizes: [], ifEligible: false, integrated: false, arcTarget: null, chance: null };
+}
+
+export function buildaroundNodeTypeIds(node: BuildaroundNode): string[] {
+  return [node.typeId, ...node.alternativeTypeIds];
+}
+
 export function parseBuildaroundNode(entry: string, hullSizes: readonly string[]): BuildaroundNode | null {
   const trimmed = entry.trim();
   const openIndex = trimmed.indexOf(GROUP_OPEN);
   if (openIndex < 0) {
-    return trimmed === '' ? null : { typeId: trimmed, hullSizes: [], ifEligible: false, integrated: false, arcTarget: null };
+    return nodeWithTypeIds(trimmed);
   }
   if (!trimmed.endsWith(GROUP_CLOSE)) {
     return null;
   }
-  const node: BuildaroundNode = { typeId: trimmed.slice(0, openIndex).trim(), hullSizes: [], ifEligible: false, integrated: false, arcTarget: null };
+  const node = nodeWithTypeIds(trimmed.slice(0, openIndex));
+  if (!node) {
+    return null;
+  }
   for (const condition of trimmed.slice(openIndex + 1, trimmed.lastIndexOf(GROUP_CLOSE)).split(CONDITION_SEPARATOR)) {
     const conditionId = condition.trim().replace(/\s+/g, ' ').toLowerCase();
     if (conditionId === IF_ELIGIBLE) {
       node.ifEligible = true;
     } else if (conditionId === INTEGRATED) {
       node.integrated = true;
+    } else if (conditionId.startsWith(CHANCE_PREFIX)) {
+      node.chance = chanceOf(conditionId.slice(CHANCE_PREFIX.length));
+      if (node.chance === null) {
+        return null;
+      }
     } else if (conditionId.startsWith(ARC_PREFIX)) {
       node.arcTarget = arcTargetOf(conditionId.slice(ARC_PREFIX.length));
       if (node.arcTarget === null) {
@@ -137,7 +161,13 @@ export function parseBuildaroundNode(entry: string, hullSizes: readonly string[]
       return null;
     }
   }
-  return node.typeId === '' ? null : node;
+  return node;
+}
+
+function chanceOf(chanceText: string): number | null {
+  const trimmed = chanceText.trim();
+  const chance = NUMBER.test(trimmed) ? Number(trimmed) : 0;
+  return chance > 0 && chance <= 1 ? chance : null;
 }
 
 function arcTargetOf(degreesText: string): number | null {
@@ -166,12 +196,19 @@ export function nodeTypeName(skillTypeNames: ReadonlyMap<string, string>, typeId
   return skillTypeNames.get(typeId) ?? typeId;
 }
 
+export function buildaroundNodeName(skillTypeNames: ReadonlyMap<string, string>, node: BuildaroundNode): string {
+  return buildaroundNodeTypeIds(node)
+    .map((typeId) => nodeTypeName(skillTypeNames, typeId))
+    .join(' or ');
+}
+
 export function buildaroundNodeConditions(node: BuildaroundNode): string[] {
   return [
     ...node.hullSizes,
     ...(node.ifEligible ? [IF_ELIGIBLE] : []),
     ...(node.integrated ? [INTEGRATED] : []),
     ...(node.arcTarget === null ? [] : [`shield arc to ${node.arcTarget}°`]),
+    ...(node.chance === null ? [] : [`${percent(node.chance)} of ships`]),
   ];
 }
 

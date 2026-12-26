@@ -40,6 +40,9 @@ const BLANK_BUILDAROUND: Buildaround = {
   treeFocus: '',
   officerSkills: '',
   affinity: '',
+  hulls: '',
+  root: '',
+  wingRole: '',
   note: '',
 };
 

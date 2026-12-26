@@ -44,7 +44,7 @@ final class NpcTreeGeneration {
         this.goals = new NpcGoalPursuit(context, budget, scoring, pathfinder, allocator);
         this.targetingCore = new NpcTargetingCore(context, budget, scoring, pathfinder, allocator, request);
         this.shieldLayerFirst = new NpcShieldLayerFirst(context, budget, scoring, pathfinder, allocator);
-        this.buildaroundNodes = new NpcBuildaroundNodes(context, budget, pathfinder, allocator, request.buildaroundNeeds().requiredTypeIds());
+        this.buildaroundNodes = new NpcBuildaroundNodes(context, budget, pathfinder, allocator, request.buildaroundNeeds());
         this.reservationFirst = new NpcReservationFirst(context, budget, pathfinder, allocator, request.buildQuality());
         this.balancedLayer = NpcLayerBalance.balanced(request.hullId());
         this.supplementSource = new NpcFittedSupplements(request.fittedWeaponIds(), request.buildQuality(), request.jobId());

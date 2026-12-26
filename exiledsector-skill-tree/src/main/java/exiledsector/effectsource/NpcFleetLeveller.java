@@ -454,13 +454,13 @@ public final class NpcFleetLeveller {
                                                 Random random) {
         ShipProfile shipProfile = ShipProfile.of(member);
         NpcHullMods hullMods = NpcHullMods.of(member.getVariant());
-        String designType = designType(member.getHullSpec());
+        NpcSlotBuild slotBuild = NpcShipSlot.of(member);
+        String designType = slotBuild == null ? designType(member.getHullSpec()) : slotBuild.rootDesignType(member.getHullSpec());
         List<Map<String, Float>> focusSources = new ArrayList<>(NpcFocus.of(fleetContext.fleetFactionId(),
                 member.getHullSpec().getShipSystemId(), member.getHullSpec().getShipDefenseId()));
         if (!fleetContext.chartFocus().isEmpty()) {
             focusSources.add(fleetContext.chartFocus());
         }
-        NpcSlotBuild slotBuild = NpcShipSlot.of(member);
         Map<String, Float> fleetFocus = slotBuild != null ? slotBuild.treeFocus() : NpcElitePlanRecord.treeFocusOf(fleetContext.fleetMemory());
         if (!fleetFocus.isEmpty()) {
             focusSources.add(fleetFocus);
@@ -477,8 +477,8 @@ public final class NpcFleetLeveller {
             return request;
         }
         NpcBuildRequest slotRequest = request.withSlotDecidingSafetyOverrides()
-                .withBuildaroundNeeds(new NpcBuildaroundNeeds(slotBuild.requiredTypeIds(member.getHullSpec()), slotBuild.integratedTypeIds(member.getHullSpec()),
-                        slotBuild.affinityTag()));
+                .withBuildaroundNeeds(new NpcBuildaroundNeeds(slotBuild.rolledTypeIds(member.getHullSpec(), random),
+                        slotBuild.integratedTypeIds(member.getHullSpec()), slotBuild.affinityTag(), slotBuild.alternativeTypeIdsByTypeId(member.getHullSpec())));
         return slotBuild.personalityId() == null ? slotRequest : slotRequest.withPersonality(slotBuild.personalityId());
     }
 

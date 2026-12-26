@@ -235,6 +235,24 @@ class NpcFleetLevellerTest {
     }
 
     @Test
+    void opLeftOverAfterWeaponsAndHullModsNeverBuysTreeNodes() {
+        String previous = "armor_1";
+        for (String id : List.of("b_1", "c_1", "d_1", "e_1", "f_1", "g_1")) {
+            SkillTree.register(new SkillNode(id, type(id, SkillTier.SMALL).build(), List.of(previous), 0f, 0f, SkillNodeDecoration.NONE, List.of()));
+            previous = id;
+        }
+        when(playerStats.getLevel()).thenReturn(2);
+        ShipVariantAPI variant = statefulVariant(new LinkedHashSet<>(), new ArrayList<>());
+        when(variant.getHullSpec().getOrdnancePoints(any())).thenReturn(100);
+        FleetMemberAPI officered = member("m1", variant, true);
+
+        NpcFleetLeveller.ensure(fleetOf(officered));
+
+        String tag = NpcTreeTag.find(officered.getVariant());
+        assertEquals(0, ShipTrees.getSpentOp(NpcTreeTag.decode(tag), SkillNodeOpCost.perNode(HullSize.DESTROYER)));
+    }
+
+    @Test
     void theDecisionIsStoredInFleetMemoryAndNeverRerolled() {
         FleetMemberAPI officered = member("m1", statefulVariant(new LinkedHashSet<>(), new ArrayList<>()), true);
         CampaignFleetAPI fleet = fleetOf(officered);

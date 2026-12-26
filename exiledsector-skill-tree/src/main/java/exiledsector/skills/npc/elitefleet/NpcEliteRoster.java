@@ -16,7 +16,7 @@ import exiledsector.skills.npc.plan.NpcBuildPlans;
 import exiledsector.skills.npc.plan.NpcBuildaroundFit;
 import exiledsector.skills.npc.plan.NpcFleetPlan;
 import exiledsector.skills.npc.plan.NpcPlanHull;
-import exiledsector.skills.npc.plan.NpcPlanMinimums;
+import exiledsector.skills.npc.plan.NpcPlanSwaps;
 import exiledsector.skills.npc.fleet.NpcFleetSeeds;
 
 import java.util.ArrayList;
@@ -33,7 +33,7 @@ public final class NpcEliteRoster {
     private NpcEliteRoster() {
     }
 
-    public static void meetSlotMinimums(CampaignFleetAPI fleet) {
+    public static void fillSlots(CampaignFleetAPI fleet) {
         FleetDataAPI fleetData = fleet.getFleetData();
         String planId = fleetData == null ? null : NpcElitePlanRecord.planIdOf(fleet.getMemoryWithoutUpdate());
         NpcBuildPlan buildPlan = planId == null || fleet.isInflated() ? null : NpcBuildPlans.byId(planId);
@@ -43,19 +43,19 @@ public final class NpcEliteRoster {
         }
         NpcBuildaroundFit.HullCheck hullCheck = NpcBuildaroundFit.forFaction(faction);
         Map<String, List<String>> variantIdsByHull = new HashMap<>();
-        List<NpcPlanMinimums.Offer> offers = new ArrayList<>();
+        List<NpcPlanSwaps.Offer> offers = new ArrayList<>();
         for (ShipHullSpecAPI hullSpec : NpcEliteFleets.knownCombatHulls(faction)) {
             List<String> variantIds = stockVariantIds(hullSpec);
             if (!variantIds.isEmpty()) {
                 variantIdsByHull.put(hullSpec.getHullId(), variantIds);
-                offers.add(new NpcPlanMinimums.Offer(hullSpec.getHullId(), NpcPlanHull.of(hullSpec), hullSpec.getSuppliesToRecover(),
+                offers.add(new NpcPlanSwaps.Offer(hullSpec.getHullId(), NpcPlanHull.of(hullSpec), hullSpec.getSuppliesToRecover(),
                         buildaround -> hullCheck.meets(buildaround, hullSpec)));
             }
         }
         FleetMemberAPI flagship = fleet.getFlagship();
         Set<String> keptMemberIds = flagship == null ? Set.of() : Set.of(flagship.getId());
         List<FleetMemberAPI> members = fleetData.getMembersListCopy();
-        List<NpcPlanMinimums.Swap> swaps = NpcPlanMinimums.swaps(buildPlan, NpcFleetPlan.shipsOf(members, hullCheck), offers, keptMemberIds,
+        List<NpcPlanSwaps.Swap> swaps = NpcPlanSwaps.swaps(buildPlan, NpcFleetPlan.rosterOf(members, hullCheck), offers, keptMemberIds,
                 NpcFleetPlan.slotSeed(fleet));
         if (swaps.isEmpty()) {
             return;
@@ -63,7 +63,7 @@ public final class NpcEliteRoster {
         Map<String, FleetMemberAPI> membersById = new HashMap<>();
         members.forEach(member -> membersById.put(member.getId(), member));
         Random random = NpcFleetSeeds.fleetRandom(fleet, SEED_PURPOSE);
-        for (NpcPlanMinimums.Swap swap : swaps) {
+        for (NpcPlanSwaps.Swap swap : swaps) {
             List<String> variantIds = variantIdsByHull.get(swap.hullId());
             replace(fleetData, membersById.get(swap.shipId()), variantIds.get(random.nextInt(variantIds.size())));
         }

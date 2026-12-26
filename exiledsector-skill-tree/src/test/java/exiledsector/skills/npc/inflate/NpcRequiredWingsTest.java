@@ -26,6 +26,8 @@ class NpcRequiredWingsTest {
 
     private final FighterWingSpecAPI talon = TestWingSpec.wing("talon_wing").role(WingRole.INTERCEPTOR).opCost(2f).tier(1).build();
     private final FighterWingSpecAPI xyphos = TestWingSpec.wing("xyphos_wing").role(WingRole.SUPPORT).opCost(10f).tier(1).build();
+    private final FighterWingSpecAPI piranha = TestWingSpec.wing("piranha_wing").role(WingRole.BOMBER).opCost(8f).tier(1).build();
+    private final FighterWingSpecAPI longbow = TestWingSpec.wing("longbow_wing").role(WingRole.BOMBER).opCost(14f).tier(2).build();
     private final NpcOrdnance ordnance = new NpcOrdnance() {
         @Override
         public float weaponCost(WeaponSpecAPI weapon, ShipVariantAPI variant) {
@@ -44,7 +46,7 @@ class NpcRequiredWingsTest {
 
     @BeforeEach
     void setUp() {
-        game.fighterWings(talon, xyphos);
+        game.fighterWings(talon, xyphos, piranha, longbow);
     }
 
     private static ShipVariantAPI carrier(String... wingIds) {
@@ -69,5 +71,23 @@ class NpcRequiredWingsTest {
         NpcRequiredWings.install(ordnance, variant, List.of(xyphos.getId()));
 
         assertEquals(List.of(xyphos.getId(), talon.getId()), variant.getWings());
+    }
+
+    @Test
+    void aWingRoleFillsEveryOtherBayWithTheFirstFittedWingOfThatRole() {
+        ShipVariantAPI variant = carrier(talon.getId(), piranha.getId());
+
+        NpcRequiredWings.installRole(ordnance, variant, WingRole.BOMBER, List.of(longbow));
+
+        assertEquals(List.of(piranha.getId(), piranha.getId()), variant.getWings());
+    }
+
+    @Test
+    void aWingRoleWithNoneFittedTakesTheFactionsHighestTierWingOfThatRole() {
+        ShipVariantAPI variant = carrier(talon.getId());
+
+        NpcRequiredWings.installRole(ordnance, variant, WingRole.BOMBER, List.of(talon, piranha, longbow));
+
+        assertEquals(List.of(longbow.getId(), longbow.getId()), variant.getWings());
     }
 }

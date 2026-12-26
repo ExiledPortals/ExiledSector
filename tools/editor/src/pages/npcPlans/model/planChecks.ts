@@ -2,7 +2,9 @@ import type { NpcPlanVocabulary } from '../../../api/vocabulary.ts';
 import { splitList } from '../../../shared/csv.ts';
 import {
   AFFINITY_TAGS,
+  WING_ROLES,
   buildaroundNodeEntries,
+  buildaroundNodeTypeIds,
   buildaroundOfficerSkillIds,
   buildaroundWeaponRules,
   parseBuildaroundNode,
@@ -241,13 +243,13 @@ function buildaroundNodeProblems(buildaround: Buildaround, context: PlanCheckCon
       return [
         problem(
           'bad buildaround node',
-          `Node "${entry}" is not a node type, optionally followed in brackets by hull sizes, if eligible, integrated or arc followed by up to 360 degrees`,
+          `Node "${entry}" is not a node type, or node types joined by |, optionally followed in brackets by hull sizes, if eligible, integrated, arc followed by up to 360 degrees or chance followed by a share from 0 to 1`,
         ),
       ];
     }
-    return context.skillTypeNames.has(node.typeId)
-      ? []
-      : [problem('unknown buildaround node', `Node "${node.typeId}" is not a skill tree node type in skill_types.json`)];
+    return buildaroundNodeTypeIds(node)
+      .filter((typeId) => !context.skillTypeNames.has(typeId))
+      .map((typeId) => problem('unknown buildaround node', `Node "${typeId}" is not a skill tree node type in skill_types.json`));
   });
 }
 
@@ -261,6 +263,22 @@ function affinityProblems(affinity: string): Problem[] {
   return affinity === '' || AFFINITY_TAGS.includes(affinity)
     ? []
     : [problem('unknown affinity', `Affinity "${affinity}" is not ${joinWords(AFFINITY_TAGS, 'or')}`)];
+}
+
+function wingRoleProblems(wingRole: string): Problem[] {
+  return wingRole === '' || WING_ROLES.includes(wingRole)
+    ? []
+    : [problem('unknown wing role', `Wing role "${wingRole}" is not ${joinWords(WING_ROLES, 'or')}`)];
+}
+
+function rootProblems(root: string): Problem[] {
+  return root === '' || AFFINITY_TAGS.includes(root) ? [] : [problem('unknown root', `Root "${root}" is not ${joinWords(AFFINITY_TAGS, 'or')}`)];
+}
+
+function hullSizeProblems(hulls: string, context: PlanCheckContext): Problem[] {
+  return splitList(hulls)
+    .filter((hullSize) => !context.npcPlans.hullSizes.includes(hullSize))
+    .map((hullSize) => problem('unknown hull size', `Hull size "${hullSize}" is not ${joinWords(context.npcPlans.hullSizes, 'or')}`));
 }
 
 function personalityProblems(personality: string): Problem[] {
@@ -279,6 +297,9 @@ export function buildaroundIssues(buildaround: Buildaround, context: PlanCheckCo
     ...treeFocusProblems(buildaround.treeFocus, context),
     ...buildaroundOfficerSkillProblems(buildaround, context),
     ...affinityProblems(buildaround.affinity),
+    ...hullSizeProblems(buildaround.hulls, context),
+    ...rootProblems(buildaround.root),
+    ...wingRoleProblems(buildaround.wingRole),
   ];
   return problems.map((found) => buildaroundProblem(buildaround, found));
 }

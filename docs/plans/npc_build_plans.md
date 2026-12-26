@@ -103,12 +103,16 @@ The old `safety_overrides` column is gone: nothing read it once slots took Safet
 | Column | Holds |
 |---|---|
 | buildaround | buildaround id |
-| nodes | node types every ship takes first, any number of them. Brackets set conditions: hull sizes (`escort_package (destroyer, cruiser)`), `if eligible` (required only on hulls that can take the node, never turning the others away) and `integrated` (the ship also integrates it) |
+| nodes | node types every ship takes first, any number of them. Brackets set conditions: hull sizes (`escort_package (destroyer, cruiser)`), `if eligible` (required only on hulls that can take the node, never turning the others away) and `integrated` (the ship also integrates it). Node types joined with `\|` need only one: the ship takes the one nearest its root that its hull can take, and holding any counts. `chance 0.5` makes only that share of ships take the node, rolled per ship, never turning a hull away |
 | wings | fighter wings every ship carries, each in at least one bay |
 | personality | the captain personality of every ship, officers included |
 | weapons | ordnance shares as `property>=share` or `property<=share`; properties joined with `+` must all match and `(a\|b)` needs any one |
 | lean | weapon_bias tags with weights the palette leans to, without a share |
 | tree_focus | theme tags and NPC tags with weights, added to the Ship Build's and the slot's |
+| affinity | high_tech, midline or low_tech: every choice node takes that tech level's option |
+| hulls | hull sizes the buildaround takes, blank for any; other hulls in the slot roll another buildaround |
+| root | high_tech, midline or low_tech: every ship starts its tree from that root, whatever its design type |
+| wing_role | a wing role (assault, bomber, fighter, interceptor, support): every bay not built in carries wings of that role, the first one fitted or the faction's highest tier one |
 | note | free text; the first row documents the syntax |
 
 Weapon rule properties are the weapon groups (ballistic, energy, non_beam_energy, beam, missile and non_beam), the range bands (close, mid, long), the damage types (kinetic, high_explosive, fragmentation, energy_damage; energy alone is the weapon group) and the weapon axes (burst, sustain, shield_pressure, armour_cracking, disable, point_defense, range, strike).
@@ -134,7 +138,7 @@ A fleet that isn't elite has no plan and no slots. Its hulls, weapons and wings 
 
 1. At spawn, after the doctrine, pick the elite plan as above and store it with the fleet's seed.
 2. When the fleet inflates, score every hull in the fleet against every slot's Ship Builds from fixed hull facts the pipeline already reads (`NpcHullFrame`, `NpcWeaponFamily.slotWeightIn`, `ShipProfile`, bays, shield and phase facts). A hull that can't mount enough of a build's main group scores zero there, and a hull that can't meet the slot's buildaround (`NpcBuildaroundFit`) never joins the slot, not even as overflow.
-3. Fill each slot up to its minimum share, best-scoring hulls first by DP. Then hand out the rest by score, within each slot's maximum share. A hull that fits no slot takes the plan's line holder slot.
+3. Fill each slot up to its minimum share, best-scoring hulls first by DP. Then hand out the rest by score, within each slot's maximum share. Before that, ships are swapped for stock variants of faction hulls: first to meet each minimum, then every ship no slot takes (civilian hulls too, never the flagship) for the fitting hull closest in DP for the slot with the most room, so no ship stays unslotted and fleet DP stays close.
 4. Store the slot and Ship Build on the member as a variant tag (`exiledSector_npcPlanSlot:<plan>:<slot>:<build>`), as the Converted Hangar decision is stored, so the inflater, tree, officers and audit read the same plan.
 
 The assignment uses the fleet's seed and is deterministic.
@@ -189,7 +193,7 @@ The Diktat's hull pool carries few energy slots, so the editor's hull check will
 
 One line per plan: its slots, main group first. Full rows go into the CSV and get reviewed in the editor.
 
-- hegemony_siege_line: ballistic artillery anchors (long), HE breaker cruisers (mid, ballistic with missile spike), armoured line destroyers, carrier support.
+- hegemony_siege_line: ballistic artillery anchors (long), HE breaker cruisers (mid, ballistic with missile spike), carrier support, objective runners.
 - hegemony_breacher_gunline: kinetic and HE brawlers on Safety Overrides (close, ballistic), burst skirmisher frigates (close, ballistic with missile spike), armoured anchors.
 - tritachyon_phase_ambush: phase strikers (energy burst, Antimatter Blasters, close), objective runners (frigates of top speed 130 or more), shield line holders.
 - tritachyon_pulse_skirmish: non-beam energy skirmishers on Safety Overrides (close), beam escorts (mid), energy anchors (mid).
@@ -217,7 +221,7 @@ Each buildaround and the slots that follow it. Required nodes in order; a volume
 | converted_hangar | Converted Hangar | | pirate_raider_pack.hangar_raider |
 | league_picket_line | League Picket Targeting, High Resolution Sensors | ballistic or energy at least 60%, missile at most 15% | league_picket_line.sensor_gunline (long-range ballistic and energy gunlines, destroyer to capital) |
 | shunted_armour_brick | Shield Shunt, Heavy Armor, Armored Weapon Mounts | close at least 50% | hegemony_breacher_gunline.armoured_anchor, luddic_knight_lance.armoured_anchor |
-| pd_escort_carrier | Defensive Targeting Array, Integrated Point Defense AI, Escort Package if eligible | Xyphos wing; point defense at least 30% | hegemony_siege_line.carrier_support, luddic_faithful_bulwark.carrier |
+| pd_escort_carrier | Integrated Point Defense AI, Unified Targeting Core if eligible, Escort Package if eligible | Xyphos wing; point defense at least 30% | hegemony_siege_line.carrier_support, luddic_faithful_bulwark.carrier |
 | missile_barrage | Torpedo Spec, Expanded Missile Racks, ECCM Package | missile at least 40% | luddic_knight_lance.missile_support, luddic_faithful_bulwark.missile_support, pirate_raider_pack.missile_raider |
 | martyr_fireship | Ludd's Light, Safety Overrides if eligible, Auxiliary Fuel Tanks | reckless; ballistic at least 60%, close at least 50% | path_martyr_host.martyr_fireship (ballistic raiders and heavy brawlers, so cruisers and capitals fill it too) |
 | bolt_coherer_gunline | Modular Bolt Coherer, Particle Accelerator, Refracting Projectiles | non-beam energy at least 60% | tritachyon_phase_ambush.shield_line, tritachyon_pulse_skirmish.energy_anchor |
@@ -225,11 +229,13 @@ Each buildaround and the slots that follow it. Required nodes in order; a volume
 | living_storm | Ion Cascade, Ion Spill | burst at least 20%; leans to disable weapons | remnant_hunter_fragment.storm_skirmisher |
 | shield_ripper | Split Chamber | non-beam kinetic or energy damage at least 60%, missile HE at least 15% | pirate_straggler_hunt.fast_skirmisher (ballistic or energy skirmisher builds) |
 | shield_tank | Hardened Shields, Extended Shields and Shield Arc to a 300 degree arc, Flux Distributor, Stabilized Shields | Field Modulation; high tech affinity | tritachyon_phase_ambush.shield_line |
-| steady_runner | Hardened Subsystems | steady; Helmsmanship | tritachyon_phase_ambush.objective_runner |
-| overrides_runner | Safety Overrides, Hardened Subsystems | aggressive; Helmsmanship; close at least 50% | tritachyon_phase_ambush.objective_runner |
-| tripad_runner | TriPad Backdoor, Hardened Subsystems | steady; Helmsmanship | tritachyon_phase_ambush.objective_runner |
+| steady_runner | Hardened Subsystems | steady; Helmsmanship | tritachyon_phase_ambush.objective_runner, hegemony_siege_line.objective_runner |
+| overrides_runner | Safety Overrides, Hardened Subsystems | aggressive; Helmsmanship; close at least 50% | tritachyon_phase_ambush.objective_runner, hegemony_siege_line.objective_runner |
+| tripad_runner | TriPad Backdoor, Hardened Subsystems | steady; Helmsmanship | tritachyon_phase_ambush.objective_runner, hegemony_siege_line.objective_runner |
 | rift_beamer | Advanced Optics, Rift Harmonics integrated, Split Optics | beam at least 60% | remnant_hunter_fragment.beam_support, omega_rift_incursion.rift_beamer |
 | navy_heartbeat | Navy Heartbeat, Augmented Drive Field, Fuel Additive, Militarized Subsystems if eligible, Adaptive Drive Field if eligible | ballistic at least 70%; tree focus ballistic and damage | hegemony_siege_line.artillery_anchor, luddic_knight_lance.ballistic_lancer |
+| bulwark_capital | Auxiliary Screen, Hold the Line, Domain-Pattern Laminate, Heavy Armor, Integrated Targeting Unit or Dedicated Targeting Core | capitals only; midline root; tree focus midline | hegemony_siege_line.artillery_anchor |
+| bomber_carrier | Modular Fleet Override, Expanded Deck Crew, Joint Strike Package; Recovery Shuttles, Nav Relay and Hardened or Stabilized Shields each on half the ships | bomber wings in every bay | hegemony_siege_line.carrier_support |
 
 Rules shared by all of them:
 

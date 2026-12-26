@@ -259,7 +259,7 @@ public class NpcFleetInflater extends DefaultFleetInflater {
             weaponStep.recordSlots(fitting);
             weaponStep.varyBetweenShips(fitting);
             weaponStep.splash(fitting, faction, getQuality(), p);
-            weaponStep.finishFits(fitting);
+            weaponStep.finishFits(fitting, faction);
             fleet.getFleetData().setSyncNeeded();
             fleet.getFleetData().syncIfNeeded();
         }

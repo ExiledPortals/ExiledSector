@@ -74,7 +74,7 @@ public final class VanillaCombatData {
         static final VariantExtras NONE = new VariantExtras(List.of(), List.of(), List.of());
     }
 
-    public record HullModRow(String id, String script, int[] costsBySize, Set<String> tags) {
+    public record HullModRow(String id, String name, String script, int[] costsBySize, Set<String> tags) {
     }
 
     public record SkillEffectRow(int requiredLevel, String type, String script) {
@@ -354,7 +354,7 @@ public final class VanillaCombatData {
         for (Map<String, String> row : GameContent.current().csvRows(HULL_MODS_PATH)) {
             String hullModId = text(row, "id");
             if (!hullModId.isEmpty()) {
-                hullModsById.putIfAbsent(hullModId, new HullModRow(hullModId, text(row, "script"), new int[]{
+                hullModsById.putIfAbsent(hullModId, new HullModRow(hullModId, text(row, "name"), text(row, "script"), new int[]{
                         Math.round(number(row, "cost_frigate")), Math.round(number(row, "cost_dest")), Math.round(number(row, "cost_cruiser")),
                         Math.round(number(row, "cost_capital"))}, Set.copyOf(VanillaWeaponData.listEntries(text(row, "tags")))));
             }

@@ -75,6 +75,9 @@ export interface Buildaround extends CsvRecord {
   treeFocus: string;
   officerSkills: string;
   affinity: string;
+  hulls: string;
+  root: string;
+  wingRole: string;
   note: string;
 }
 
@@ -134,6 +137,9 @@ export const BUILDAROUND_COLUMNS: readonly CsvColumn<Buildaround>[] = [
   { column: 'tree_focus', field: 'treeFocus' },
   { column: 'officer_skills', field: 'officerSkills' },
   { column: 'affinity', field: 'affinity' },
+  { column: 'hulls', field: 'hulls' },
+  { column: 'root', field: 'root' },
+  { column: 'wing_role', field: 'wingRole' },
   { column: 'note', field: 'note' },
 ];
 

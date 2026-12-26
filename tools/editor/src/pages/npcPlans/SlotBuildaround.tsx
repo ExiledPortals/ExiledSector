@@ -1,15 +1,17 @@
 import { Badge, Group, Image, Stack, Text, Tooltip } from '@mantine/core';
 import { IconAnchor, IconLock } from '@tabler/icons-react';
 import type { ReactNode } from 'react';
+import { splitList } from '../../shared/csv.ts';
 import { fileUrl } from '../../shared/imagePaths.ts';
 import {
   buildaroundName,
   buildaroundNodeConditions,
   buildaroundNodeEntries,
+  buildaroundNodeName,
+  buildaroundNodeTypeIds,
   buildaroundOfficerSkillIds,
   buildaroundWeaponRules,
   buildaroundWingIds,
-  nodeTypeName,
   parseBuildaroundNode,
   weaponRuleText,
 } from './model/buildarounds.ts';
@@ -91,8 +93,8 @@ function NodeRow({ entry, hullSizes, skillTypeNames, skillTypeIcons, helperNode 
     <Stack gap={0} aria-label={`Required node ${node.typeId}`}>
       <Group gap={4} wrap="nowrap">
         {icon ? <Image src={fileUrl(icon)} w={ICON_SIZE} h={ICON_SIZE} radius="xl" alt="" /> : null}
-        <Text size="xs" fw={600} title={node.typeId}>
-          {nodeTypeName(skillTypeNames, node.typeId)}
+        <Text size="xs" fw={600} title={buildaroundNodeTypeIds(node).join(' | ')}>
+          {buildaroundNodeName(skillTypeNames, node)}
         </Text>
         {buildaroundNodeConditions(node).map((condition) => (
           <Badge key={condition} size="xs" variant="light" color={condition === 'integrated' ? 'grape' : 'gray'} tt="none">
@@ -179,6 +181,9 @@ export function SlotBuildaround({ slotId, buildaroundId, weightShare, buildaroun
           <ChipLine label="Tree focus" chips={byWeight(buildaround.treeFocus).map(tagNoun)} />
           <ChipLine label="Officer skills" chips={buildaroundOfficerSkillIds(buildaround).map(humanise)} />
           <ChipLine label="Affinity" chips={buildaround.affinity === '' ? [] : [humanise(buildaround.affinity)]} />
+          <ChipLine label="Hulls" chips={splitList(buildaround.hulls).map(capitalise)} />
+          <ChipLine label="Root" chips={buildaround.root === '' ? [] : [humanise(buildaround.root)]} />
+          <ChipLine label="Wing role" chips={buildaround.wingRole === '' ? [] : [capitalise(buildaround.wingRole)]} />
         </>
       ) : null}
     </Stack>

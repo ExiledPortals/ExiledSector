@@ -26,12 +26,14 @@ import static org.junit.jupiter.api.Assumptions.assumeTrue;
 class EditorSampleFleetsTest {
 
     private static final Set<String> GAZE_SLOTS = Set.of("beam_anchor", "hil_brawler", "graviton_escort", "line_holder");
-    private static final Set<String> SIEGE_LINE_SLOTS = Set.of("artillery_anchor", "he_breaker", "armoured_line", "carrier_support");
+    private static final Set<String> SIEGE_LINE_SLOTS = Set.of("artillery_anchor", "he_breaker", "carrier_support", "objective_runner");
     private static final String GAZE_REQUEST = "{\"plan\": \"diktat_gaze_battery\", \"faction\": \"sindrian_diktat\", \"fleetType\": \"patrolLarge\","
             + " \"fleetPoints\": 150, \"seed\": 1}";
     private static final String TEST_MOD_NAME = "Test Mod";
     private static final String MODDED_HULL_ID = "eagle";
     private static final String SCRIPTED_WEAPON_ID = "vulcan";
+    private static final int FLEETS_FOR_SCRIPTED_WEAPONS = 4;
+    private static final String SCRIPTED_HULL_MOD_NAME = "Test Integration";
 
     @TempDir
     Path modFolder;
@@ -112,6 +114,29 @@ class EditorSampleFleetsTest {
     }
 
     @Test
+    void aBuildaroundNodeOutsideTheCoreCountsWhenTheFactionGrantsItOrAnAnchorOpensItsVolume() throws Exception {
+        assumeTrue(NpcSampleFleets.available());
+
+        try (EditorSampleFleets sampleFleets = new EditorSampleFleets()) {
+            JSONObject siegeLine = sampleFleets.fleet(new JSONObject("{\"plan\": \"hegemony_siege_line\", \"faction\": \"hegemony\","
+                    + " \"fleetType\": \"patrolMedium\", \"fleetPoints\": 200, \"level\": 50, \"seed\": 1}"));
+
+            JSONArray ships = siegeLine.getJSONObject("fleet").getJSONArray("ships");
+            List<String> anchorShips = new ArrayList<>();
+            for (int index = 0; index < ships.length(); index++) {
+                JSONObject ship = ships.getJSONObject(index);
+                if ("artillery_anchor".equals(ship.optString("slot")) && "navy_heartbeat".equals(ship.getJSONObject("buildaround").getString("id"))) {
+                    JSONObject navyHeartbeat = ship.getJSONObject("buildaround").getJSONArray("nodes").getJSONObject(0);
+                    assertEquals("navy_heartbeat", navyHeartbeat.getString("id"));
+                    assertTrue(navyHeartbeat.getBoolean("taken"), ship.toString());
+                    anchorShips.add(ship.getString("hullId"));
+                }
+            }
+            assertEquals(List.of("dominator", "grendel"), anchorShips);
+        }
+    }
+
+    @Test
     void aHelperBuildsOnlyTheContentItServesAndTheModdedHelperAnswersNothingElse() throws Exception {
         try (EditorSampleFleets vanilla = new EditorSampleFleets(); EditorSampleFleets modded = EditorSampleFleets.modded(modFolder)) {
             assertEquals("This helper builds vanilla samples, not modded", vanilla.fleet(new JSONObject(GAZE_REQUEST).put("content", "modded")).getString("error"));
@@ -130,8 +155,16 @@ class EditorSampleFleetsTest {
 
         try (EditorSampleFleets sampleFleets = EditorSampleFleets.modded(modFolder)) {
             JSONObject content = sampleFleets.content(new JSONObject().put("content", "modded"));
-            JSONObject fleet = sampleFleets.fleet(new JSONObject("{\"plan\": \"hegemony_siege_line\", \"faction\": \"test_faction\", \"fleetType\": \"patrolMedium\","
-                    + " \"fleetPoints\": 120, \"seed\": 1, \"content\": \"modded\"}"));
+            JSONArray ships = new JSONArray();
+            for (int seed = 1; seed <= FLEETS_FOR_SCRIPTED_WEAPONS; seed++) {
+                JSONObject fleet = sampleFleets.fleet(new JSONObject("{\"plan\": \"hegemony_siege_line\", \"faction\": \"test_faction\","
+                        + " \"fleetType\": \"patrolMedium\", \"fleetPoints\": 120, \"content\": \"modded\"}").put("seed", seed));
+                assertFalse(fleet.has("error"), fleet.optString("error"));
+                JSONArray fleetShips = fleet.getJSONObject("fleet").getJSONArray("ships");
+                for (int index = 0; index < fleetShips.length(); index++) {
+                    ships.put(fleetShips.getJSONObject(index));
+                }
+            }
 
             assertFalse(content.has("error"), content.optString("error"));
             assertEquals("[{\"name\":\"Test Mod\",\"id\":\"test_mod\"}]", withoutFolders(content.getJSONArray("mods")).toString());
@@ -139,8 +172,6 @@ class EditorSampleFleetsTest {
             assertEquals("superweapons", content.getJSONArray("skipped").getJSONObject(0).getString("id"));
             assertEquals("test_faction", content.getJSONArray("factions").getJSONObject(0).getString("id"));
             assertEquals("Test Faction", content.getJSONArray("factions").getJSONObject(0).getString("name"));
-            assertFalse(fleet.has("error"), fleet.optString("error"));
-            JSONArray ships = fleet.getJSONObject("fleet").getJSONArray("ships");
             boolean carriesScriptedWeapon = false;
             for (int index = 0; index < ships.length(); index++) {
                 JSONObject ship = ships.getJSONObject(index);
@@ -155,6 +186,8 @@ class EditorSampleFleetsTest {
                     shipCarriesScriptedWeapon |= scripted;
                 }
                 assertEquals(shipCarriesScriptedWeapon, ship.optBoolean("scriptedWeapons"), ship.toString());
+                assertEquals(MODDED_HULL_ID.equals(ship.getString("hullId")) ? "[\"" + SCRIPTED_HULL_MOD_NAME + "\"]" : null,
+                        ship.has("unrunHullMods") ? ship.getJSONArray("unrunHullMods").toString() : null, ship.toString());
                 carriesScriptedWeapon |= shipCarriesScriptedWeapon;
             }
             assertTrue(carriesScriptedWeapon, ships.toString());
@@ -173,6 +206,11 @@ class EditorSampleFleetsTest {
         write(modFolder.resolve("Superweapons Arsenal/data/weapons/weapon_data.csv"), "name,id\n");
         write(data.resolve("hulls/ship_data.csv"), vanillaCsvRow("hulls/ship_data.csv", MODDED_HULL_ID));
         write(data.resolve("weapons/weapon_data.csv"), vanillaCsvRow("weapons/weapon_data.csv", SCRIPTED_WEAPON_ID));
+        JSONObject moddedHull = VanillaWeaponData.readLenientJson(VanillaWeaponData.GAME_DATA_FOLDER.resolve("hulls/" + MODDED_HULL_ID + ".ship"));
+        write(data.resolve("hulls/" + MODDED_HULL_ID + ".ship"), moddedHull.put("builtInMods", new JSONArray().put("test_integration")).toString());
+        Files.createDirectories(data.resolve("hullmods"));
+        Files.write(data.resolve("hullmods/hull_mods.csv"), ("id,name,cost_frigate,cost_dest,cost_cruiser,cost_capital,script,desc\ntest_integration,"
+                + SCRIPTED_HULL_MOD_NAME + ",0,0,0,0,testmod.TestIntegration,The crew\u0092s own wiring\n").getBytes(StandardCharsets.ISO_8859_1));
         JSONObject scriptedWeapon = VanillaWeaponData.readLenientJson(VanillaWeaponData.GAME_DATA_FOLDER.resolve("weapons/" + SCRIPTED_WEAPON_ID + ".wpn"));
         write(data.resolve("weapons/" + SCRIPTED_WEAPON_ID + ".wpn"), scriptedWeapon.put("everyFrameEffect", "testmod.TestEffect").toString());
         write(data.resolve("world/factions/test_faction.faction"), "{\"id\": \"test_faction\", \"displayName\": \"Test Faction\","
@@ -206,7 +244,7 @@ class EditorSampleFleetsTest {
     private static void assertNoModKeys(JSONArray ships) throws Exception {
         for (int index = 0; index < ships.length(); index++) {
             JSONObject ship = ships.getJSONObject(index);
-            assertFalse(ship.has("mod") || ship.has("scriptedWeapons"), ship.toString());
+            assertFalse(ship.has("mod") || ship.has("scriptedWeapons") || ship.has("unrunHullMods"), ship.toString());
             JSONArray weapons = ship.getJSONArray("weapons");
             for (int weaponIndex = 0; weaponIndex < weapons.length(); weaponIndex++) {
                 assertFalse(weapons.getJSONObject(weaponIndex).has("mod") || weapons.getJSONObject(weaponIndex).has("scripted"));

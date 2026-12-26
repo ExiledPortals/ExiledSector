@@ -93,20 +93,22 @@ const BUILDAROUND_MET: SampleBuildaround = {
   id: 'lions_gaze_battery',
   met: true,
   nodes: [
-    { id: 'lions_gaze', name: "Lion's Gaze", applies: true, taken: true, ifEligible: false, integrated: false, integratedOnShip: true, needed: 1, takenCount: 1, arcTarget: null },
-    { id: 'additional_beam_splits', name: 'Additional Beam Splits', applies: true, taken: true, ifEligible: false, integrated: false, integratedOnShip: false, needed: 1, takenCount: 1, arcTarget: null },
+    { id: 'lions_gaze', name: "Lion's Gaze", applies: true, taken: true, ifEligible: false, integrated: false, integratedOnShip: true, needed: 1, takenCount: 1, arcTarget: null, chance: null },
+    { id: 'additional_beam_splits', name: 'Additional Beam Splits', applies: true, taken: true, ifEligible: false, integrated: false, integratedOnShip: false, needed: 1, takenCount: 1, arcTarget: null, chance: null },
   ],
   wings: [],
   weaponRules: [{ rule: 'beam>=0.5', share: 0.62, met: true }],
   officerSkills: [],
   affinity: null,
+  root: null,
+  wingRole: null,
 };
 const BUILDAROUND_NOT_MET: SampleBuildaround = {
   id: 'lions_gaze_battery',
   met: false,
   nodes: [
-    { id: 'lions_gaze', name: "Lion's Gaze", applies: true, taken: false, ifEligible: false, integrated: false, integratedOnShip: false, needed: 1, takenCount: 0, arcTarget: null },
-    { id: 'escort_package', name: 'Escort Package', applies: false, taken: false, ifEligible: true, integrated: false, integratedOnShip: false, needed: 0, takenCount: 0, arcTarget: null },
+    { id: 'lions_gaze', name: "Lion's Gaze", applies: true, taken: false, ifEligible: false, integrated: false, integratedOnShip: false, needed: 1, takenCount: 0, arcTarget: null, chance: null },
+    { id: 'escort_package', name: 'Escort Package', applies: false, taken: false, ifEligible: true, integrated: false, integratedOnShip: false, needed: 0, takenCount: 0, arcTarget: null, chance: null },
   ],
   wings: [{ id: 'xyphos_wing', name: 'Xyphos', present: false }],
   weaponRules: [
@@ -115,6 +117,8 @@ const BUILDAROUND_NOT_MET: SampleBuildaround = {
   ],
   officerSkills: [{ id: 'field_modulation', name: 'Field Modulation', present: false }],
   affinity: 'high_tech',
+  root: null,
+  wingRole: null,
 };
 
 function sampleShip(name: string, hullName: string, slot: string | null, mainGroup: string, matchesSlot: boolean, buildaround: SampleBuildaround | null = BUILDAROUND_MET): SampleShip {
@@ -224,6 +228,7 @@ const MODDED_SHIP: SampleShip = {
   ...sampleShip('nelson#0', 'Nelson', 'beam_anchor', 'beam', true),
   mod: 'Tahlan Shipworks',
   scriptedWeapons: true,
+  unrunHullMods: ['Tahlan Integration'],
   weapons: [{ id: 'tahlan_lance', name: 'Lance', range: 900, group: 'beam', pointDefense: false, mod: 'Tahlan Shipworks', scripted: true }],
 };
 
@@ -252,8 +257,10 @@ interface SampleRequest {
 
 const sampleRequests: SampleRequest[] = [];
 const slotHullsRequests: Record<string, unknown>[] = [];
+const moddedContentRequests: Record<string, unknown>[] = [];
 let factsRequest: PlanFactsRequest[] = [];
 let releaseSamples: () => void = () => undefined;
+let releaseModdedContent: () => void = () => undefined;
 
 function jsonResponse(body: unknown): Response {
   return new Response(JSON.stringify(body), { status: 200, headers: { 'content-type': 'application/json' } });
@@ -263,6 +270,7 @@ beforeEach(() => {
   server = startTestServer(PROJECT_FILES);
   sampleRequests.length = 0;
   slotHullsRequests.length = 0;
+  moddedContentRequests.length = 0;
   factsRequest = [];
   const serverFetch = globalThis.fetch;
   vi.stubGlobal('fetch', async (input: RequestInfo | URL, init?: RequestInit) => {
@@ -278,13 +286,17 @@ beforeEach(() => {
       slotHullsRequests.push(request.slotHulls);
       return jsonResponse(slotHullsResult(request.slotHulls.gates));
     }
+    if (request.sampleContent) {
+      moddedContentRequests.push(request.sampleContent);
+      await new Promise<void>((resolve) => {
+        releaseModdedContent = resolve;
+      });
+      return jsonResponse(MODDED_CONTENT);
+    }
     sampleRequests.push(request);
     await new Promise<void>((resolve) => {
       releaseSamples = resolve;
     });
-    if (request.sampleContent) {
-      return jsonResponse(MODDED_CONTENT);
-    }
     return jsonResponse(request.sampleFleet?.content === 'modded' ? MODDED_FLEET_RESULT : FLEET_RESULT);
   });
 });
@@ -306,6 +318,16 @@ async function openPlan(planId: string): Promise<HTMLElement> {
   await openPage();
   fireEvent.click(getLabelled(`Open ${planId}`));
   return findLabelled(`Plan detail ${planId}`);
+}
+
+async function openVanillaPlan(planId: string): Promise<HTMLElement> {
+  const detail = await openPlan(planId);
+  fireEvent.click(within(getLabelled('Sample content', detail)).getByText('Vanilla'));
+  return detail;
+}
+
+function checkedContent(detail: HTMLElement): string | undefined {
+  return [...getLabelled('Sample content', detail).querySelectorAll('input')].find((input) => input.checked)?.value;
 }
 
 async function openPlanFromCards(planId: string): Promise<HTMLElement> {
@@ -388,7 +410,7 @@ describe('NPC plans page', () => {
   it('opens a read-only plan detail with one column per slot in plan order, an unslotted column and no note for the file', async () => {
     const detail = await openPlan(SIEGE_LINE);
 
-    expect(columnLabels(detail)).toEqual(['Slot artillery_anchor', 'Slot he_breaker', 'Slot armoured_line', 'Slot carrier_support', 'Slot unslotted']);
+    expect(columnLabels(detail)).toEqual(['Slot artillery_anchor', 'Slot he_breaker', 'Slot carrier_support', 'Slot objective_runner', 'Slot unslotted']);
     expect(getLabelled('artillery_anchor planned share', detail).textContent).toBe('30-50%');
     expect(queryLabelled('artillery_anchor actual share', detail)).toBeNull();
     expect(queryLabelled('Slot note', detail)).toBeNull();
@@ -440,17 +462,21 @@ describe('NPC plans page', () => {
     expect(getLabelled('hil_brawler buildaround', detail).textContent).toContain('Safety Overrides');
     expect(queryLabelled('line_holder buildaround', detail)).toBeNull();
 
-    const carrier = getLabelled('carrier_support buildaround', await openPlanFromCards(SIEGE_LINE));
+    const siegeLine = await openPlanFromCards(SIEGE_LINE);
+    const carrier = getLabelled('carrier_support pd_escort_carrier weight', siegeLine).closest<HTMLElement>('[aria-label="carrier_support buildaround"]');
+    if (!carrier) {
+      throw new Error('No PD escort carrier buildaround panel');
+    }
     expect(getLabelled('Required node escort_package', carrier).textContent).toContain('if eligible');
     expect(getLabelled('Wings', carrier).textContent).toBe('Wings:Xyphos wing');
   }, 90000);
 
   it('counts the qualifying hulls of each slot for the faction, with the reason each other hull is turned away on hover', async () => {
-    const detail = await openPlan(GAZE_BATTERY);
+    const detail = await openVanillaPlan(GAZE_BATTERY);
 
     await waitFor(() => expect(getLabelled('beam_anchor hulls', detail).textContent).toBe('2 of 3 hulls qualify'));
     const hulls = getLabelled('beam_anchor hulls', detail);
-    expect(slotHullsRequests).toEqual([{ content: 'vanilla', plan: GAZE_BATTERY, faction: 'sindrian_diktat', gates: 'met' }]);
+    expect(slotHullsRequests.at(-1)).toEqual({ content: 'vanilla', plan: GAZE_BATTERY, faction: 'sindrian_diktat', gates: 'met' });
     expect(getLabelled('line_holder hulls', detail).textContent).toBe('2 of 2 hulls qualify');
     fireEvent.mouseEnter(hulls);
     expect(await screen.findByText("Falcon: mounts can't hold beam ≥ 50% (best 32%)")).toBeTruthy();
@@ -472,13 +498,33 @@ describe('NPC plans page', () => {
     releaseSamples();
   }, 90000);
 
-  it('generates the fleet into the slot columns with a card per ship and the share each slot got', async () => {
+  it('starts on Modded at 200 fleet points and level 50, and the dice button picks a random seed', async () => {
     const detail = await openPlan(GAZE_BATTERY);
     const toolbar = getLabelled('Generate fleet', detail);
 
-    expect((within(toolbar).getByLabelText('Fleet type') as HTMLInputElement).value).toBe('patrol small');
-    expect((within(toolbar).getByLabelText('Fleet points') as HTMLInputElement).value).toBe('150');
+    expect(checkedContent(detail)).toBe('modded');
+    expect((within(toolbar).getByLabelText('Fleet points') as HTMLInputElement).value).toBe('200');
+    expect((within(toolbar).getByLabelText('Level') as HTMLInputElement).value).toBe('50');
     expect((within(toolbar).getByLabelText('Seed') as HTMLInputElement).value).toBe('1');
+    await waitFor(() => expect(moddedContentRequests).toEqual([{ content: 'modded' }]));
+    releaseModdedContent();
+    await waitFor(() => expect(queryLabelled('Loading the modded content', detail)).toBeNull());
+
+    const random = vi.spyOn(Math, 'random').mockReturnValue(0.5);
+    fireEvent.click(getLabelled('Random seed', toolbar));
+    random.mockRestore();
+    expect((within(toolbar).getByLabelText('Seed') as HTMLInputElement).value).toBe('50000');
+    fireEvent.click(within(toolbar).getByText('Generate'));
+    await waitFor(() => expect(sampleRequests).toHaveLength(1));
+    expect(sampleRequests[0].sampleFleet).toMatchObject({ content: 'modded', fleetPoints: 200, level: 50, seed: 50000 });
+    releaseSamples();
+  }, 90000);
+
+  it('generates the fleet into the slot columns with a card per ship and the share each slot got', async () => {
+    const detail = await openVanillaPlan(GAZE_BATTERY);
+    const toolbar = getLabelled('Generate fleet', detail);
+
+    expect((within(toolbar).getByLabelText('Fleet type') as HTMLInputElement).value).toBe('patrol small');
     fireEvent.click(within(toolbar).getByText('Generate'));
     expect(await within(detail).findByText('Building the fleet...')).toBeTruthy();
     expect(sampleRequests).toEqual([
@@ -489,9 +535,9 @@ describe('NPC plans page', () => {
           faction: 'sindrian_diktat',
           gates: 'met',
           fleetType: 'patrolSmall',
-          level: null,
+          level: 50,
           seed: 1,
-          fleetPoints: 150,
+          fleetPoints: 200,
         },
       },
     ]);
@@ -511,7 +557,7 @@ describe('NPC plans page', () => {
   }, 90000);
 
   it("shows each ship card's officer, buildaround checklist with its weapon shares, gear and tree, and why an unslotted ship fits no slot", async () => {
-    const detail = await openPlan(GAZE_BATTERY);
+    const detail = await openVanillaPlan(GAZE_BATTERY);
     await generateFleet(detail);
 
     const eagle = getLabelled('Ship eagle#0', detail);
@@ -548,7 +594,7 @@ describe('NPC plans page', () => {
   }, 90000);
 
   it('appends another fleet with the next seed to the same columns and counts every shown ship in the shares', async () => {
-    const detail = await openPlan(GAZE_BATTERY);
+    const detail = await openVanillaPlan(GAZE_BATTERY);
     const toolbar = getLabelled('Generate fleet', detail);
     await generateFleet(detail);
 
@@ -570,15 +616,14 @@ describe('NPC plans page', () => {
     await waitFor(() => expect(shipNames(getLabelled('Slot beam_anchor', detail))).toEqual(['eagle#0', 'executor#1']));
   }, 90000);
 
-  it('switches the fleet and the slot hulls to Modded, offering its factions and naming the mods behind modded gear', async () => {
+  it('builds the fleet and the slot hulls from Modded, offering its factions and naming the mods behind modded gear', async () => {
     const detail = await openPlan(GAZE_BATTERY);
     const toolbar = getLabelled('Generate fleet', detail);
 
     expect(getLabelled('Sample content', detail).textContent).toBe('VanillaModded');
-    fireEvent.click(within(getLabelled('Sample content', detail)).getByText('Modded'));
     expect(await findLabelled('Loading the modded content', detail)).toBeTruthy();
-    await waitFor(() => expect(sampleRequests).toEqual([{ sampleContent: { content: 'modded' } }]));
-    releaseSamples();
+    await waitFor(() => expect(moddedContentRequests).toEqual([{ content: 'modded' }]));
+    releaseModdedContent();
     await waitFor(() => expect(queryLabelled('Loading the modded content', detail)).toBeNull());
 
     fireEvent.mouseEnter(getLabelled('Sample content', detail));
@@ -596,8 +641,8 @@ describe('NPC plans page', () => {
     fireEvent.click(screen.getByRole('option', { name: 'Legio Infernalis' }));
     await waitFor(() => expect(slotHullsRequests.at(-1)).toMatchObject({ content: 'modded', faction: 'tahlan_legioinfernalis' }));
     fireEvent.click(within(toolbar).getByText('Generate'));
-    await waitFor(() => expect(sampleRequests).toHaveLength(2));
-    expect(sampleRequests[1].sampleFleet).toMatchObject({ content: 'modded', faction: 'tahlan_legioinfernalis', plan: GAZE_BATTERY });
+    await waitFor(() => expect(sampleRequests).toHaveLength(1));
+    expect(sampleRequests[0].sampleFleet).toMatchObject({ content: 'modded', faction: 'tahlan_legioinfernalis', plan: GAZE_BATTERY });
     releaseSamples();
 
     const nelson = await findLabelled('Ship nelson#0', detail);
@@ -606,11 +651,13 @@ describe('NPC plans page', () => {
     expect(getLabelled('Weapons line', nelson).textContent).toBe('Weapons: Lance 900');
     fireEvent.mouseEnter(within(nelson).getByText('scripted weapons').closest('.mantine-Badge-root') as HTMLElement);
     expect(await screen.findByText(/count only the weapons' data/)).toBeTruthy();
+    fireEvent.mouseEnter(within(nelson).getByText('scripted hull mods').closest('.mantine-Badge-root') as HTMLElement);
+    expect(await screen.findByText(/^Tahlan Integration\. Its built-in hull mods run their own scripts/)).toBeTruthy();
 
     fireEvent.click(within(getLabelled('Sample content', detail)).getByText('Vanilla'));
     fireEvent.click(within(toolbar).getByText('Generate'));
-    await waitFor(() => expect(sampleRequests).toHaveLength(3));
-    expect(sampleRequests[2].sampleFleet).toMatchObject({ content: 'vanilla', faction: 'sindrian_diktat' });
+    await waitFor(() => expect(sampleRequests).toHaveLength(2));
+    expect(sampleRequests[1].sampleFleet).toMatchObject({ content: 'vanilla', faction: 'sindrian_diktat' });
     releaseSamples();
   }, 90000);
 
@@ -618,16 +665,15 @@ describe('NPC plans page', () => {
     const detail = await openPlan(SIEGE_LINE);
     const toolbar = getLabelled('Generate fleet', detail);
 
-    fireEvent.click(within(getLabelled('Sample content', detail)).getByText('Modded'));
-    await waitFor(() => expect(sampleRequests).toEqual([{ sampleContent: { content: 'modded' } }]));
-    releaseSamples();
+    await waitFor(() => expect(moddedContentRequests).toEqual([{ content: 'modded' }]));
+    releaseModdedContent();
     await waitFor(() => expect(queryLabelled('Loading the modded content', detail)).toBeNull());
     fireEvent.click(getLabelled('Faction', toolbar));
     fireEvent.click(await screen.findByRole('option', { name: 'Legio Infernalis' }, LOAD_TIMEOUT));
     fireEvent.click(within(toolbar).getByText('Generate'));
 
-    await waitFor(() => expect(sampleRequests).toHaveLength(2));
-    expect(sampleRequests[1].sampleFleet).toMatchObject({ content: 'modded', faction: 'tahlan_legioinfernalis', plan: SIEGE_LINE });
+    await waitFor(() => expect(sampleRequests).toHaveLength(1));
+    expect(sampleRequests[0].sampleFleet).toMatchObject({ content: 'modded', faction: 'tahlan_legioinfernalis', plan: SIEGE_LINE });
     releaseSamples();
   }, 90000);
 });

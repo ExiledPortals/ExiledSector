@@ -21,17 +21,19 @@ final class NpcBuildaroundNodes {
     private final NpcNodeBudget budget;
     private final NpcPathfinder pathfinder;
     private final NpcPathAllocator allocator;
+    private final NpcBuildaroundNeeds needs;
     private final List<String> requiredTypeIds;
     private int nextIndex;
     private int taken;
 
     NpcBuildaroundNodes(NpcBuildContext context, NpcNodeBudget budget, NpcPathfinder pathfinder, NpcPathAllocator allocator,
-                        List<String> requiredTypeIds) {
+                        NpcBuildaroundNeeds needs) {
         this.context = context;
         this.budget = budget;
         this.pathfinder = pathfinder;
         this.allocator = allocator;
-        this.requiredTypeIds = List.copyOf(requiredTypeIds);
+        this.needs = needs;
+        this.requiredTypeIds = needs.requiredTypeIds();
     }
 
     boolean takeNext() {
@@ -40,7 +42,7 @@ final class NpcBuildaroundNodes {
         }
         String typeId = requiredTypeIds.get(nextIndex);
         int copiesNeeded = (int) requiredTypeIds.subList(0, ++nextIndex).stream().filter(typeId::equals).count();
-        if (allocatedCount(typeId) >= copiesNeeded || take(typeId)) {
+        if (heldCount(typeId) >= copiesNeeded || take(typeId)) {
             taken++;
         } else {
             context.log(context.rootId(), NpcBuildStep.BUILDAROUND_MISSED + typeId);
@@ -139,6 +141,14 @@ final class NpcBuildaroundNodes {
             }
         }
         return nearestId;
+    }
+
+    private int heldCount(String typeId) {
+        int count = allocatedCount(typeId);
+        for (String alternativeTypeId : needs.alternativesTo(typeId)) {
+            count += allocatedCount(alternativeTypeId);
+        }
+        return count;
     }
 
     private int allocatedCount(String typeId) {

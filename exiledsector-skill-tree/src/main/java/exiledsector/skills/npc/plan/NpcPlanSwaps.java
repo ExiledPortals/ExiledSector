@@ -12,7 +12,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.function.Predicate;
 
-public final class NpcPlanMinimums {
+public final class NpcPlanSwaps {
 
     private static final float DP_TOLERANCE = 0.0001f;
 
@@ -69,6 +69,10 @@ public final class NpcPlanMinimums {
             return fillsBySlot.get(slot.id());
         }
 
+        boolean unslotted(NpcPlanSlotAssignment.Ship ship) {
+            return placementsByShip.get(ship.id()).slotId() == null;
+        }
+
         String fittingSlotIdOf(NpcPlanSlotAssignment.Ship ship) {
             NpcPlanSlotAssignment.Placement placement = placementsByShip.get(ship.id());
             return placement.fits() ? placement.slotId() : null;
@@ -79,7 +83,7 @@ public final class NpcPlanMinimums {
         }
     }
 
-    private NpcPlanMinimums() {
+    private NpcPlanSwaps() {
     }
 
     public static List<Swap> swaps(NpcBuildPlan plan, List<NpcPlanSlotAssignment.Ship> ships, List<Offer> offers, Set<String> keptShipIds, long seed) {
@@ -104,7 +108,32 @@ public final class NpcPlanMinimums {
             settledShipIds.add(replaced.id());
             swaps.add(new Swap(replaced.id(), offer.hullId()));
         }
-        return swaps;
+        while (true) {
+            FleetFill fleetFill = FleetFill.of(plan, fleet, seed);
+            NpcPlanSlotAssignment.Ship unslotted = fleet.stream().filter(ship -> !settledShipIds.contains(ship.id()) && fleetFill.unslotted(ship))
+                    .findFirst().orElse(null);
+            NpcPlanSlot roomiestSlot = unslotted == null ? null : roomiestSlot(plan, fleetFill, fittingOffersBySlot);
+            if (roomiestSlot == null) {
+                return swaps;
+            }
+            Offer offer = closestOffer(fleetFill.fillOf(roomiestSlot), unslotted, fittingOffersBySlot.get(roomiestSlot.id()));
+            fleet.set(fleet.indexOf(unslotted), offer.asShip(unslotted.id()));
+            settledShipIds.add(unslotted.id());
+            swaps.add(new Swap(unslotted.id(), offer.hullId()));
+        }
+    }
+
+    private static NpcPlanSlot roomiestSlot(NpcBuildPlan plan, FleetFill fleetFill, Map<String, List<Offer>> fittingOffersBySlot) {
+        NpcPlanSlot roomiestSlot = null;
+        float mostRoomDp = Float.NEGATIVE_INFINITY;
+        for (NpcPlanSlot slot : plan.slots()) {
+            float roomDp = fleetFill.fillOf(slot).roomDp();
+            if (roomDp > mostRoomDp && !fittingOffersBySlot.get(slot.id()).isEmpty()) {
+                roomiestSlot = slot;
+                mostRoomDp = roomDp;
+            }
+        }
+        return roomiestSlot;
     }
 
     private static NpcPlanSlot shortestSlot(NpcBuildPlan plan, FleetFill fleetFill, Map<String, List<Offer>> fittingOffersBySlot) {

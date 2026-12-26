@@ -1,14 +1,17 @@
 package exiledsector.skills.npc.plan;
 
 import com.fs.starfarer.api.combat.ShipHullSpecAPI;
+import com.fs.starfarer.api.loading.WingRole;
 import exiledsector.skills.npc.identity.NpcBuildIdentity;
 import exiledsector.skills.npc.identity.NpcWeaponFamily;
 import exiledsector.skills.npc.weapon.NpcSlotArmament;
 import exiledsector.skills.npc.weapon.NpcWeaponRules;
 
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Random;
 import java.util.Set;
 
 public record NpcSlotBuild(NpcPlanSlot slot, NpcShipBuild shipBuild, NpcBuildaround buildaround) {
@@ -29,8 +32,32 @@ public record NpcSlotBuild(NpcPlanSlot slot, NpcShipBuild shipBuild, NpcBuildaro
         return buildaround == null ? List.of() : NpcBuildaroundFit.requiredTypeIds(buildaround, hullSpec);
     }
 
+    public List<String> rolledTypeIds(ShipHullSpecAPI hullSpec, Random random) {
+        List<String> typeIds = new ArrayList<>(requiredTypeIds(hullSpec));
+        if (buildaround != null) {
+            for (NpcRequiredNode node : NpcBuildaroundFit.sometimesNodes(buildaround, hullSpec)) {
+                if (random.nextFloat() < node.chance()) {
+                    typeIds.add(node.typeId());
+                }
+            }
+        }
+        return typeIds;
+    }
+
+    public WingRole wingRole() {
+        return buildaround == null ? null : buildaround.wingRole();
+    }
+
     public boolean requires(String typeId, ShipHullSpecAPI hullSpec) {
         return buildaround != null && buildaround.nodeTypeIds().contains(typeId) && requiredTypeIds(hullSpec).contains(typeId);
+    }
+
+    public Map<String, List<String>> alternativeTypeIdsByTypeId(ShipHullSpecAPI hullSpec) {
+        return buildaround == null ? Map.of() : NpcBuildaroundFit.alternativeTypeIdsByTypeId(buildaround, hullSpec);
+    }
+
+    public String rootDesignType(ShipHullSpecAPI hullSpec) {
+        return NpcBuildaroundFit.rootDesignType(buildaround, hullSpec);
     }
 
     public List<String> integratedTypeIds(ShipHullSpecAPI hullSpec) {

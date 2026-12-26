@@ -14,13 +14,13 @@ import java.util.Set;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-class NpcPlanMinimumsTest {
+class NpcPlanSwapsTest {
 
     private static final NpcPlanHull BEAM_CRUISER = hull(HullSize.CRUISER, Map.of(WeaponType.ENERGY, 6f));
     private static final NpcPlanHull BEAM_DESTROYER = hull(HullSize.DESTROYER, Map.of(WeaponType.ENERGY, 4f));
     private static final NpcPlanHull BALLISTIC_CRUISER = hull(HullSize.CRUISER, Map.of(WeaponType.BALLISTIC, 6f, WeaponType.MISSILE, 2f));
     private static final NpcPlanHull BALLISTIC_DESTROYER = hull(HullSize.DESTROYER, Map.of(WeaponType.BALLISTIC, 4f));
-    private static final List<NpcPlanMinimums.Offer> OFFERS = List.of(offer("beam_cruiser", BEAM_CRUISER, 20f),
+    private static final List<NpcPlanSwaps.Offer> OFFERS = List.of(offer("beam_cruiser", BEAM_CRUISER, 20f),
             offer("beam_destroyer", BEAM_DESTROYER, 10f), offer("gun_cruiser", BALLISTIC_CRUISER, 20f));
 
     @Test
@@ -29,7 +29,7 @@ class NpcPlanMinimumsTest {
         List<NpcPlanSlotAssignment.Ship> ships = List.of(ship("flagship", BALLISTIC_CRUISER, 20f), ship("gun_1", BALLISTIC_CRUISER, 20f),
                 ship("gun_2", BALLISTIC_CRUISER, 20f), ship("gun_3", BALLISTIC_CRUISER, 20f));
 
-        List<NpcPlanMinimums.Swap> swaps = NpcPlanMinimums.swaps(plan, ships, OFFERS, Set.of("flagship"), 1L);
+        List<NpcPlanSwaps.Swap> swaps = NpcPlanSwaps.swaps(plan, ships, OFFERS, Set.of("flagship"), 1L);
 
         assertEquals(2, swaps.size());
         assertTrue(swaps.stream().noneMatch(swap -> swap.shipId().equals("flagship")));
@@ -43,23 +43,48 @@ class NpcPlanMinimumsTest {
         List<NpcPlanSlotAssignment.Ship> ships = List.of(ship("flagship", BALLISTIC_CRUISER, 20f), ship("gun_1", BALLISTIC_CRUISER, 20f),
                 ship("escort", BALLISTIC_DESTROYER, 10f));
 
-        List<NpcPlanMinimums.Swap> swaps = NpcPlanMinimums.swaps(plan, ships, OFFERS, Set.of("flagship"), 1L);
+        List<NpcPlanSwaps.Swap> swaps = NpcPlanSwaps.swaps(plan, ships, OFFERS, Set.of("flagship"), 1L);
 
-        assertEquals(new NpcPlanMinimums.Swap("escort", "beam_destroyer"), swaps.get(0));
+        assertEquals(new NpcPlanSwaps.Swap("escort", "beam_destroyer"), swaps.get(0));
+    }
+
+    @Test
+    void aShipNoSlotTakesIsSwappedIntoTheRoomiestSlotEvenWhenEveryMinimumIsMet() {
+        NpcBuildPlan plan = new NpcBuildPlan("strike", List.of(
+                slot("striker", Set.of(HullSize.CRUISER), new NpcPlanShare(0.35f, 0.6f, false), NpcWeaponFamily.BEAM),
+                slot("line", Set.of(HullSize.CRUISER), NpcPlanShare.REST_SHARE, NpcWeaponFamily.BALLISTIC)));
+        List<NpcPlanSlotAssignment.Ship> ships = List.of(ship("flagship", BEAM_CRUISER, 20f), ship("gun_1", BALLISTIC_CRUISER, 20f),
+                ship("escort", BALLISTIC_DESTROYER, 10f));
+
+        List<NpcPlanSwaps.Swap> swaps = NpcPlanSwaps.swaps(plan, ships, OFFERS, Set.of("flagship"), 1L);
+
+        assertEquals(List.of("escort"), swaps.stream().map(NpcPlanSwaps.Swap::shipId).toList());
+        assertTrue(Set.of("beam_cruiser", "gun_cruiser").contains(swaps.get(0).hullId()));
+    }
+
+    @Test
+    void aCivilianShipIsSwappedForAHullThatTakesASlot() {
+        List<NpcPlanSlotAssignment.Ship> ships = List.of(ship("flagship", BEAM_CRUISER, 20f), ship("gun_1", BALLISTIC_CRUISER, 20f),
+                NpcPlanSlotAssignment.Ship.civilian("tanker", 10f));
+
+        List<NpcPlanSwaps.Swap> swaps = NpcPlanSwaps.swaps(plan(Set.of()), ships, OFFERS, Set.of("flagship"), 1L);
+
+        assertEquals(List.of("tanker"), swaps.stream().map(NpcPlanSwaps.Swap::shipId).toList());
+        assertTrue(NpcPlanSlotAssignment.assign(plan(Set.of()), applied(ships, swaps), 1L).stream().allMatch(placement -> placement.slotId() != null));
     }
 
     @Test
     void aFleetThatAlreadyMeetsEveryMinimumKeepsItsShips() {
         List<NpcPlanSlotAssignment.Ship> ships = List.of(ship("flagship", BEAM_CRUISER, 20f), ship("gun_1", BALLISTIC_CRUISER, 20f));
 
-        assertEquals(List.of(), NpcPlanMinimums.swaps(plan(Set.of()), ships, OFFERS, Set.of("flagship"), 1L));
+        assertEquals(List.of(), NpcPlanSwaps.swaps(plan(Set.of()), ships, OFFERS, Set.of("flagship"), 1L));
     }
 
     @Test
     void noShipIsSwappedWhenNoOfferedHullFitsTheShortSlot() {
         List<NpcPlanSlotAssignment.Ship> ships = List.of(ship("flagship", BALLISTIC_CRUISER, 20f), ship("gun_1", BALLISTIC_CRUISER, 20f));
 
-        assertEquals(List.of(), NpcPlanMinimums.swaps(plan(Set.of()), ships, List.of(offer("gun_cruiser", BALLISTIC_CRUISER, 20f)),
+        assertEquals(List.of(), NpcPlanSwaps.swaps(plan(Set.of()), ships, List.of(offer("gun_cruiser", BALLISTIC_CRUISER, 20f)),
                 Set.of("flagship"), 1L));
     }
 
@@ -82,10 +107,10 @@ class NpcPlanMinimumsTest {
         return strikerDp / fleetDp;
     }
 
-    private static List<NpcPlanSlotAssignment.Ship> applied(List<NpcPlanSlotAssignment.Ship> ships, List<NpcPlanMinimums.Swap> swaps) {
+    private static List<NpcPlanSlotAssignment.Ship> applied(List<NpcPlanSlotAssignment.Ship> ships, List<NpcPlanSwaps.Swap> swaps) {
         List<NpcPlanSlotAssignment.Ship> swapped = new ArrayList<>(ships);
-        for (NpcPlanMinimums.Swap swap : swaps) {
-            NpcPlanMinimums.Offer offer = OFFERS.stream().filter(candidate -> candidate.hullId().equals(swap.hullId())).findFirst().orElseThrow();
+        for (NpcPlanSwaps.Swap swap : swaps) {
+            NpcPlanSwaps.Offer offer = OFFERS.stream().filter(candidate -> candidate.hullId().equals(swap.hullId())).findFirst().orElseThrow();
             for (int index = 0; index < swapped.size(); index++) {
                 if (swapped.get(index).id().equals(swap.shipId())) {
                     swapped.set(index, offer.asShip(swap.shipId()));
@@ -108,7 +133,7 @@ class NpcPlanMinimumsTest {
         return new NpcPlanSlotAssignment.Ship(shipId, hull, deploymentPoints);
     }
 
-    private static NpcPlanMinimums.Offer offer(String hullId, NpcPlanHull hull, float deploymentPoints) {
-        return new NpcPlanMinimums.Offer(hullId, hull, deploymentPoints, buildaround -> true);
+    private static NpcPlanSwaps.Offer offer(String hullId, NpcPlanHull hull, float deploymentPoints) {
+        return new NpcPlanSwaps.Offer(hullId, hull, deploymentPoints, buildaround -> true);
     }
 }

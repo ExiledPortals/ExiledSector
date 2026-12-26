@@ -46,7 +46,7 @@ public class NpcEliteFleetListener extends BaseCampaignEventListener implements 
         for (CampaignFleetAPI fleet : settled) {
             if (fleet.isAlive() && fleet.getContainingLocation() != null) {
                 NpcEliteFleets.decide(fleet);
-                NpcEliteRoster.meetSlotMinimums(fleet);
+                NpcEliteRoster.fillSlots(fleet);
                 NpcEliteShips.pickAtSpawn(fleet);
             }
         }

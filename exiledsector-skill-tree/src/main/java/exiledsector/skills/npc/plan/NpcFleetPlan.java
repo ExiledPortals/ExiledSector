@@ -64,6 +64,16 @@ public final class NpcFleetPlan {
         return ships;
     }
 
+    public static List<NpcPlanSlotAssignment.Ship> rosterOf(List<FleetMemberAPI> members, NpcBuildaroundFit.HullCheck hullCheck) {
+        List<NpcPlanSlotAssignment.Ship> roster = new ArrayList<>(shipsOf(members, hullCheck));
+        for (FleetMemberAPI member : members) {
+            if (member.getHullSpec() != null && member.isCivilian() && !member.isStation()) {
+                roster.add(NpcPlanSlotAssignment.Ship.civilian(member.getId(), member.getHullSpec().getSuppliesToRecover()));
+            }
+        }
+        return roster;
+    }
+
     public NpcBuildPlan plan() {
         return plan;
     }

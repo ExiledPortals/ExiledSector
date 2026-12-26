@@ -2,6 +2,7 @@ package exiledsector.skills.npc.plan;
 
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import com.fs.starfarer.api.impl.campaign.ids.Personalities;
+import com.fs.starfarer.api.loading.WingRole;
 import exiledsector.skills.npc.officer.NpcOfficerSkills;
 import exiledsector.skills.tags.RealThemeTags;
 import exiledsector.skills.npc.weapon.NpcWeaponProperty;
@@ -15,7 +16,9 @@ import java.util.Map;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class NpcBuildaroundsTest {
 
@@ -56,8 +59,10 @@ class NpcBuildaroundsTest {
         assertEquals(List.of(
                 "typos nodes = 'escort_package (corvette) (needs a node type, optionally followed in brackets by the hull sizes"
                         + " that take it, if eligible when only hulls able to take it need it, integrated when it must be integrated, and arc and a"
-                        + " number of degrees when it is taken as often as it takes to bring the shield arc up to that, such as rift_harmonics"
-                        + " (integrated), escort_package (if eligible) or shield_arc (arc 300))'",
+                        + " number of degrees when it is taken as often as it takes to bring the shield arc up to that, and chance and a share from 0 to 1"
+                        + " when only that share of ships take it, such as rift_harmonics"
+                        + " (integrated), escort_package (if eligible), shield_arc (arc 300)"
+                        + " or nav_relay (chance 0.5), with node types joined by | when any one of them will do)'",
                 "typos personality = 'brave (needs one of aggressive, cautious, reckless, steady, timid)'",
                 "typos weapons = 'lasers>=0.5 (needs property>=share or property<=share with a share from 0 to 1, property one of "
                         + String.join(", ", NpcWeaponProperty.ids()) + RULE_JOINING + ")'",
@@ -67,6 +72,51 @@ class NpcBuildaroundsTest {
         assertEquals(List.of("safety_overrides"), NpcBuildarounds.byId("typos").nodeTypeIds());
         assertNull(NpcBuildarounds.byId("typos").personalityId());
         assertNull(NpcBuildarounds.byId("empty"));
+    }
+
+    @Test
+    void nodeTypesJoinedByABarAreAlternativesSharingTheirConditions() {
+        NpcRequiredNode targeting = NpcRequiredNode.parse("integrated_targeting_unit | dedicated_targeting_core|integrated_targeting_unit (capital)");
+
+        assertEquals(new NpcRequiredNode("integrated_targeting_unit", Set.of(HullSize.CAPITAL_SHIP), false, false, NpcRequiredNode.NO_ARC_TARGET,
+                List.of("dedicated_targeting_core")), targeting);
+        assertEquals(List.of("integrated_targeting_unit", "dedicated_targeting_core"), targeting.typeIds());
+        assertEquals(new NpcRequiredNode("dedicated_targeting_core", Set.of(HullSize.CAPITAL_SHIP), false, false),
+                targeting.resolvedTo("dedicated_targeting_core"));
+        assertNull(NpcRequiredNode.parse("heavy_armor|"));
+        assertNull(NpcRequiredNode.parse("|heavy_armor (capital)"));
+    }
+
+    @Test
+    void hullsLimitABuildaroundToThoseHullSizesAndRootSetsTheTreeItStartsFrom() throws Exception {
+        List<String> problems = NpcBuildarounds.register(new JSONArray("["
+                + "{\"buildaround\": \"bulwark\", \"nodes\": \"heavy_armor\", \"hulls\": \"capital; cruiser\", \"root\": \"midline\"},"
+                + "{\"buildaround\": \"odd\", \"nodes\": \"heavy_armor\", \"hulls\": \"titan\", \"root\": \"hi_tech\"}]"));
+
+        assertEquals(List.of("odd hulls = 'titan (needs one of frigate, destroyer, cruiser, capital)'",
+                "odd root = 'hi_tech (needs one of high_tech, midline, low_tech)'"), problems);
+        assertEquals(Set.of(HullSize.CRUISER, HullSize.CAPITAL_SHIP), NpcBuildarounds.byId("bulwark").hullSizes());
+        assertEquals("midline", NpcBuildarounds.byId("bulwark").rootTag());
+        assertEquals(List.of(true, false), List.of(NpcBuildarounds.byId("bulwark").takesHullSize(HullSize.CAPITAL_SHIP),
+                NpcBuildarounds.byId("bulwark").takesHullSize(HullSize.DESTROYER)));
+        assertEquals(Set.of(), NpcBuildarounds.byId("odd").hullSizes());
+        assertNull(NpcBuildarounds.byId("odd").rootTag());
+    }
+
+    @Test
+    void aChanceConditionIsTheShareOfShipsTakingTheNodeAndAWingRoleNamesAWingRole() throws Exception {
+        assertEquals(0.5f, NpcRequiredNode.parse("nav_relay (chance 0.5)").chance());
+        assertTrue(NpcRequiredNode.parse("nav_relay (chance 0.5)").sometimes());
+        assertFalse(NpcRequiredNode.parse("nav_relay").sometimes());
+        assertNull(NpcRequiredNode.parse("nav_relay (chance 0)"));
+        assertNull(NpcRequiredNode.parse("nav_relay (chance 1.5)"));
+        List<String> problems = NpcBuildarounds.register(new JSONArray("["
+                + "{\"buildaround\": \"bombers\", \"nodes\": \"nav_relay\", \"wing_role\": \"bomber\"},"
+                + "{\"buildaround\": \"gunboats\", \"nodes\": \"nav_relay\", \"wing_role\": \"gunboat\"}]"));
+
+        assertEquals(List.of("gunboats wing_role = 'gunboat (needs one of assault, bomber, fighter, interceptor, support)'"), problems);
+        assertEquals(WingRole.BOMBER, NpcBuildarounds.byId("bombers").wingRole());
+        assertNull(NpcBuildarounds.byId("gunboats").wingRole());
     }
 
     @Test

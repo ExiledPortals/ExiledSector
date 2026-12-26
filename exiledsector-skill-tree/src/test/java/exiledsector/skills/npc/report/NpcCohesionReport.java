@@ -575,7 +575,7 @@ public final class NpcCohesionReport {
         appendIf(sections.contains(Section.THEMES), text, () -> themeText(themesByFaction));
         appendIf(sections.contains(Section.STEPS), text, () -> stepText(steps, stepsByFaction));
         appendIf(sections.contains(Section.OP_SHARE), text, () -> sweepText("Tree OP share sweep at FACTION " + STEP_NODE_COUNT + " nodes: power against vanilla autofit (no tree) by the share of the"
-                + " spare OP the tree may charge for nodes (" + percent(NpcFreedOp.PAID_NODE_OP_SHARE) + " is the current setting).", opSharesByFaction,
+                + " OP freed by converted hull mods the tree may charge for nodes (" + percent(NpcFreedOp.PAID_NODE_OP_SHARE) + " is the current setting).", opSharesByFaction,
                 share -> percent(share)));
         appendIf(sections.contains(Section.NODE_COUNT), text, () -> sweepText("Node count sweep at FACTION: power against vanilla autofit (no tree).",
                 nodeCountsByFaction, nodes -> nodes + " nodes"));

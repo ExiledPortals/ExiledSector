@@ -31,6 +31,7 @@ import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -76,7 +77,7 @@ class NpcEliteRosterTest {
         FleetMemberAPI officered = TestMember.member("gun_1").hullSize(HullSize.CRUISER).hullSpec(gunHull).captain(captain).build();
         CampaignFleetAPI fleet = plannedFleet(flagship, officered, gunShip("gun_2"), gunShip("gun_3"));
 
-        NpcEliteRoster.meetSlotMinimums(fleet);
+        NpcEliteRoster.fillSlots(fleet);
 
         List<FleetMemberAPI> members = fleet.getFleetData().getMembersListCopy();
         assertEquals(4, members.size());
@@ -86,12 +87,26 @@ class NpcEliteRosterTest {
     }
 
     @Test
+    void aCivilianShipIsSwappedForAKnownHullThatTakesASlotEvenWhenEveryMinimumIsMet() {
+        FleetMemberAPI flagship = TestMember.member("flagship").hullSize(HullSize.CRUISER).hullSpec(beamHull).flagship().build();
+        FleetMemberAPI tanker = TestMember.member("tanker").hullSize(HullSize.CRUISER).hullSpec(gunHull).civilian().build();
+        CampaignFleetAPI fleet = plannedFleet(flagship, gunShip("gun_1"), tanker);
+
+        NpcEliteRoster.fillSlots(fleet);
+
+        List<FleetMemberAPI> members = fleet.getFleetData().getMembersListCopy();
+        assertEquals(3, members.size());
+        assertTrue(members.stream().noneMatch(member -> member == tanker));
+        assertEquals(2, members.stream().filter(member -> member.getHullSpec() == beamHull).count());
+    }
+
+    @Test
     void anInflatedFleetKeepsItsShips() {
         FleetMemberAPI flagship = TestMember.member("flagship").hullSize(HullSize.CRUISER).hullSpec(gunHull).flagship().build();
         CampaignFleetAPI fleet = plannedFleet(flagship, gunShip("gun_1"), gunShip("gun_2"));
         when(fleet.isInflated()).thenReturn(true);
 
-        NpcEliteRoster.meetSlotMinimums(fleet);
+        NpcEliteRoster.fillSlots(fleet);
 
         assertEquals(0, fleet.getFleetData().getMembersListCopy().stream().filter(member -> member.getHullSpec() == beamHull).count());
     }

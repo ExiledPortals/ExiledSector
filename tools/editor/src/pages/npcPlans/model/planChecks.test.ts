@@ -40,13 +40,16 @@ const BUILDAROUNDS: Buildaround[] = [
   }),
   blankBuildaround({
     id: 'odd_rules',
-    nodes: 'lions_gaze; made_up_node (cruiser); safety_overrides; escort_package (if eligble); heavy_armor (destroyer; safety_overrides (arc 400)',
+    nodes: 'lions_gaze; made_up_node (cruiser); safety_overrides; lions_gaze|made_up_alternative; escort_package (if eligble); heavy_armor (destroyer; safety_overrides (arc 400); safety_overrides (chance 2); safety_overrides|',
     personality: 'brave',
     weapons: 'beam>0.5; lasers>=0.5; missile<=1.5; energy>=lots; non_beam+(kinetic|lasers)>=0.6; missile++kinetic>=0.1',
     lean: 'disable:4; sparkle:1',
     treeFocus: 'ballistic:x',
     officerSkills: 'field_modulation; gunnery',
     affinity: 'hi_tech',
+    hulls: 'capital; titan',
+    root: 'hi_tech',
+    wingRole: 'gunboat',
   }),
   blankBuildaround({ id: 'no_nodes', nodes: '', weapons: '' }),
 ];
@@ -174,16 +177,19 @@ describe('build plan checks', () => {
     ]);
   });
 
-  it('flags bad buildaround nodes, personalities, weapon rules, weapon lean and tree focus, and a buildaround without nodes', () => {
+  it('flags bad buildaround nodes, personalities, weapon rules, weapon lean, tree focus, hull sizes and roots, and a buildaround without nodes', () => {
     const plan: BuildPlan = {
       id: 'hegemony_siege_line',
       slots: [slot({ slot: 'odd', share: '0.5', buildaround: 'odd_rules' }), slot({ slot: 'bare', share: 'rest', buildaround: 'no_nodes' })],
     };
     expect(messages(plan)).toEqual([
       '0: Buildaround odd_rules: Node "made_up_node" is not a skill tree node type in skill_types.json',
-      '0: Buildaround odd_rules: Node "escort_package (if eligble)" is not a node type, optionally followed in brackets by hull sizes, if eligible, integrated or arc followed by up to 360 degrees',
-      '0: Buildaround odd_rules: Node "heavy_armor (destroyer" is not a node type, optionally followed in brackets by hull sizes, if eligible, integrated or arc followed by up to 360 degrees',
-      '0: Buildaround odd_rules: Node "safety_overrides (arc 400)" is not a node type, optionally followed in brackets by hull sizes, if eligible, integrated or arc followed by up to 360 degrees',
+      '0: Buildaround odd_rules: Node "made_up_alternative" is not a skill tree node type in skill_types.json',
+      '0: Buildaround odd_rules: Node "escort_package (if eligble)" is not a node type, or node types joined by |, optionally followed in brackets by hull sizes, if eligible, integrated, arc followed by up to 360 degrees or chance followed by a share from 0 to 1',
+      '0: Buildaround odd_rules: Node "heavy_armor (destroyer" is not a node type, or node types joined by |, optionally followed in brackets by hull sizes, if eligible, integrated, arc followed by up to 360 degrees or chance followed by a share from 0 to 1',
+      '0: Buildaround odd_rules: Node "safety_overrides (arc 400)" is not a node type, or node types joined by |, optionally followed in brackets by hull sizes, if eligible, integrated, arc followed by up to 360 degrees or chance followed by a share from 0 to 1',
+      '0: Buildaround odd_rules: Node "safety_overrides (chance 2)" is not a node type, or node types joined by |, optionally followed in brackets by hull sizes, if eligible, integrated, arc followed by up to 360 degrees or chance followed by a share from 0 to 1',
+      '0: Buildaround odd_rules: Node "safety_overrides|" is not a node type, or node types joined by |, optionally followed in brackets by hull sizes, if eligible, integrated, arc followed by up to 360 degrees or chance followed by a share from 0 to 1',
       '0: Buildaround odd_rules: Personality "brave" is not aggressive, cautious, reckless, steady or timid',
       '0: Buildaround odd_rules: Weapon rule "beam>0.5" is not property>=share or property<=share, with properties joined by + or grouped as (a|b)',
       '0: Buildaround odd_rules: Weapon rule "lasers>=0.5" names "lasers", which is not a weapon group, range band, damage type or weapon axis',
@@ -195,10 +201,16 @@ describe('build plan checks', () => {
       '0: Buildaround odd_rules: Tree focus entry "ballistic:x" needs a weight of 0 or more',
       '0: Buildaround odd_rules: Officer skill "gunnery" is not one the NPC builder manages',
       '0: Buildaround odd_rules: Affinity "hi_tech" is not high_tech, midline or low_tech',
+      '0: Buildaround odd_rules: Hull size "titan" is not frigate, destroyer, cruiser or capital',
+      '0: Buildaround odd_rules: Root "hi_tech" is not high_tech, midline or low_tech',
+      '0: Buildaround odd_rules: Wing role "gunboat" is not assault, bomber, fighter, interceptor or support',
       '1: Buildaround no_nodes: Names no node type, so the game skips it',
     ]);
     expect(planIssues(plan, [plan], context, null).map((issue) => issue.short)).toEqual([
       'unknown buildaround node',
+      'unknown buildaround node',
+      'bad buildaround node',
+      'bad buildaround node',
       'bad buildaround node',
       'bad buildaround node',
       'bad buildaround node',
@@ -213,6 +225,9 @@ describe('build plan checks', () => {
       'bad tree focus',
       'unknown officer skill',
       'unknown affinity',
+      'unknown hull size',
+      'unknown root',
+      'unknown wing role',
       'no buildaround nodes',
     ]);
   });

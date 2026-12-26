@@ -7,7 +7,9 @@ import { issuesOf, type PlanCheckContext, type PlanIssue } from './model/planChe
 import { factionName, groupNoun, joinWords, planFactionsText, planName } from './model/planNames.ts';
 import { rollsForAnyFaction, type BuildPlan, type ElitePlan } from './model/plans.ts';
 import {
+  DEFAULT_CONTENT,
   DEFAULT_FLEET_POINTS,
+  DEFAULT_LEVEL,
   DEFAULT_SEED,
   fleetDp,
   measureText,
@@ -66,11 +68,11 @@ function FleetLine({ planId, generated }: { planId: string; generated: Generated
 
 export function PlanDetail({ plan, planIndex, factions, elitePlan, fleetTypes, issues, context, skillTypeIcons, facts, factsNote, onBack }: PlanDetailProps) {
   const [settings, setSettings] = useState<SampleSettings>({
-    content: 'vanilla',
+    content: DEFAULT_CONTENT,
     faction: factions[0] ?? '',
     fleetType: fleetTypes[0] ?? '',
     fleetPoints: DEFAULT_FLEET_POINTS,
-    level: null,
+    level: DEFAULT_LEVEL,
     seed: DEFAULT_SEED,
     gates: 'met',
   });

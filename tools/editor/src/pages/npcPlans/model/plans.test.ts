@@ -28,10 +28,10 @@ const SMALL_SHIP_BUILDS_CSV =
   'beam_artillery,cruiser; capital,beam,missile,long,artillery,anchor,beam,missile,missile,beam:2,gunnery_implants:2,"a note, quoted"\r\n' +
   'pd_line,,ballistic,missile,mid,support,escort,ballistic,missile,ballistic,point_defense:2,,\r\n';
 const SMALL_BUILDAROUNDS_CSV =
-  'buildaround,nodes,wings,personality,weapons,lean,tree_focus,officer_skills,affinity,note\n' +
-  'lions_gaze_battery,lions_gaze; additional_beam_splits,,,beam>=0.5; missile<=0.15,,,,,"Shared by, any slot"\n' +
-  'pd_escort_carrier,defensive_targeting_array; escort_package (if eligible),xyphos_wing; talon_wing,reckless,non_beam+(kinetic|energy_damage)>=0.6,disable:4,ballistic:2; damage:1,point_defense,low_tech,carrier\n' +
-  'converted_hangar,converted_hangar,,,,,,,,\n';
+  'buildaround,nodes,wings,personality,weapons,lean,tree_focus,officer_skills,affinity,hulls,root,wing_role,note\n' +
+  'lions_gaze_battery,lions_gaze; additional_beam_splits,,,beam>=0.5; missile<=0.15,,,,,,,,"Shared by, any slot"\n' +
+  'pd_escort_carrier,defensive_targeting_array; escort_package (if eligible),xyphos_wing; talon_wing,reckless,non_beam+(kinetic|energy_damage)>=0.6,disable:4,ballistic:2; damage:1,point_defense,low_tech,cruiser; capital,midline,bomber,carrier\n' +
+  'converted_hangar,converted_hangar,,,,,,,,,,,\n';
 
 describe('npc_build_plans.csv', () => {
   it('saves the unchanged file byte for byte', () => {
@@ -115,6 +115,9 @@ describe('npc_buildarounds.csv', () => {
         treeFocus: 'ballistic:2; damage:1',
         officerSkills: 'point_defense',
         affinity: 'low_tech',
+        hulls: 'cruiser; capital',
+        root: 'midline',
+        wingRole: 'bomber',
         note: 'carrier',
       },
       { id: 'converted_hangar', nodes: 'converted_hangar', wings: '', personality: '', weapons: '', lean: '', treeFocus: '', note: '' },
@@ -122,7 +125,7 @@ describe('npc_buildarounds.csv', () => {
     expect(serializeBuildaroundsCsv(model)).toBe(SMALL_BUILDAROUNDS_CSV);
     model.records[1].personality = 'steady';
     expect(serializeBuildaroundsCsv(model).split('\n')[2]).toBe(
-      'pd_escort_carrier,defensive_targeting_array; escort_package (if eligible),xyphos_wing; talon_wing,steady,non_beam+(kinetic|energy_damage)>=0.6,disable:4,ballistic:2; damage:1,point_defense,low_tech,carrier',
+      'pd_escort_carrier,defensive_targeting_array; escort_package (if eligible),xyphos_wing; talon_wing,steady,non_beam+(kinetic|energy_damage)>=0.6,disable:4,ballistic:2; damage:1,point_defense,low_tech,cruiser; capital,midline,bomber,carrier',
     );
   });
 });
