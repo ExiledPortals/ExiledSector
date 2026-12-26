@@ -188,6 +188,22 @@ public final class ModuleTrees {
         return standIn;
     }
 
+    public static FleetMemberAPI treeMember(String recordId, FleetMemberAPI placeMember) {
+        if (placeMember == null || placeMember.getId().equals(recordId)) {
+            return placeMember;
+        }
+        ShipVariantAPI placeVariant = placeMember.getVariant();
+        if (isModuleRecordId(recordId)) {
+            return parentIdOf(recordId).equals(placeMember.getId()) ? moduleMember(placeMember, placeVariant, slotIdOf(recordId)) : null;
+        }
+        for (Map.Entry<String, String> dockedShip : dockedShips(placeMember, placeVariant).entrySet()) {
+            if (dockedShip.getValue().equals(recordId)) {
+                return dockedMember(placeMember, placeVariant, dockedShip.getKey());
+            }
+        }
+        return null;
+    }
+
     public static FleetMemberAPI memberForRecord(String moduleRecordId) {
         FleetMemberAPI cached = STAND_INS.get(moduleRecordId);
         if (cached != null) {

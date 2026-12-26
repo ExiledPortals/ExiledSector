@@ -2,6 +2,7 @@ package exiledsector.skills.shiptree;
 
 import com.fs.starfarer.api.combat.ShieldAPI.ShieldType;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
+import exiledsector.items.subroutine.NodeGrantStatus;
 import exiledsector.skills.template.TemplateCapture;
 import exiledsector.skills.template.TemplateStep;
 import exiledsector.skills.allocation.AllocationCheck;
@@ -16,6 +17,7 @@ import exiledsector.skills.SkillType;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -32,6 +34,7 @@ class NodeGrantTest {
     private static final String CACHE = "cache";
     private static final String SECOND_CACHE = "second_cache";
     private static final String DOUBLE_CACHE = "double_cache";
+    private static final String FAR_ITEM = "far_item";
 
     private final Map<String, List<String>> grantedNodesByItemId = new HashMap<>();
     private SkillNode root;
@@ -190,11 +193,33 @@ class NodeGrantTest {
         ShipTrees.allocate(data, pathNode, 1);
         ShipTrees.allocate(data, beyond, 1);
 
-        ReleasedNodes released = ShipTrees.unsocket(data, topology, "root", List.of("socket"));
+        ReleasedNodes released = ShipTrees.unsocket(data, topology, "root", List.of("socket")).releasedNodes();
 
         assertEquals(Set.of("notable", "beyond"), Set.copyOf(released.nodeIds()));
         assertEquals(Set.of("root", "core_a", "socket", "core_b"), data.getAllocatedNodeIds());
         assertTrue(data.getSocketedItems().isEmpty());
+    }
+
+    @Test
+    void anItemWhoseSocketTheUnsocketStrandsIsNamedAndForgottenLikeTheOneUnsocketed() {
+        SkillNode farSocket = taggedNode("far_socket", SkillTier.SOCKET, "hegemony", "beyond");
+        List<SkillNode> nodesWithFarSocket = new ArrayList<>(nodesById.values());
+        nodesWithFarSocket.add(farSocket);
+        ShipSkillData data = shipWithGrantedNotable();
+        ShipTrees.allocate(data, pathNode, 1);
+        ShipTrees.allocate(data, beyond, 1);
+        ShipTrees.allocate(data, farSocket, 1);
+        data.socketItem(farSocket.getId(), FAR_ITEM);
+        NodeGrantStatus.rememberForShip("ship-1", Map.of(CACHE, List.of(NodeGrantStatus.of("notable", NodeGrantStatus.State.ACTIVE)),
+                FAR_ITEM, List.of(NodeGrantStatus.of("notable", NodeGrantStatus.State.DUPLICATE))));
+
+        UnsocketedItems unsocketed = ShipTrees.unsocket(data, SkillTreeTopology.of(nodesWithFarSocket), "root", List.of("socket"));
+
+        assertEquals(List.of(FAR_ITEM, CACHE), unsocketed.itemIds());
+        assertTrue(unsocketed.releasedNodes().nodeIds().contains(farSocket.getId()));
+        assertTrue(data.getSocketedItems().isEmpty());
+        assertTrue(NodeGrantStatus.lastKnown(CACHE).isEmpty());
+        assertTrue(NodeGrantStatus.lastKnown(FAR_ITEM).isEmpty());
     }
 
     @Test
