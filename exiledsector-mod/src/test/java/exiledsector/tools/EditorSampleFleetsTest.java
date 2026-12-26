@@ -273,7 +273,9 @@ class EditorSampleFleetsTest {
     private static void assertNoSlotTakesTheHull(JSONObject ship) throws Exception {
         JSONArray reasons = ship.getJSONArray("unslottedReasons");
         for (int index = 0; index < reasons.length(); index++) {
-            assertEquals("no Ship Build takes this hull", reasons.getJSONObject(index).getString("reason"), ship.getString("hullName") + " " + reasons);
+            String reason = reasons.getJSONObject(index).getString("reason");
+            assertTrue(Set.of(NpcSampleFleets.NO_BUILD_TAKES_THE_HULL, NpcSampleFleets.NO_MAIN_GROUP_IN_THE_VARIANT).contains(reason),
+                    ship.getString("hullName") + " " + reasons);
         }
     }
 

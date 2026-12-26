@@ -14,6 +14,7 @@ public record NpcFluxBand(float limit, float firingWindowSeconds, float cloakRes
     static final float PHASE_FIRING_WINDOW_SECONDS = 15f;
     static final float CLOAK_UPKEEP_RESERVE_SECONDS = 2f;
     static final float BATTLECARRIER_LIMIT = 1f;
+    static final NpcFluxBand UNBALANCED_REFILL = new NpcFluxBand(BATTLECARRIER_LIMIT);
     static final float GROUP_SHARE = 2f / 3f;
     static final String BRAWLER_ROLE = "brawler";
     static final Set<String> CLOSE_RANGE_JOBS = Set.of("strike", "distraction");

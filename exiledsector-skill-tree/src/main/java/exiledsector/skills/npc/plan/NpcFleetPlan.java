@@ -57,7 +57,7 @@ public final class NpcFleetPlan {
         for (FleetMemberAPI member : members) {
             if (takesASlot(member)) {
                 ShipHullSpecAPI hullSpec = member.getHullSpec();
-                ships.add(new NpcPlanSlotAssignment.Ship(member.getId(), NpcPlanHull.of(hullSpec), hullSpec.getSuppliesToRecover(),
+                ships.add(new NpcPlanSlotAssignment.Ship(member.getId(), NpcPlanHull.of(member), hullSpec.getSuppliesToRecover(),
                         buildaround -> hullCheck.meets(buildaround, hullSpec)));
             }
         }

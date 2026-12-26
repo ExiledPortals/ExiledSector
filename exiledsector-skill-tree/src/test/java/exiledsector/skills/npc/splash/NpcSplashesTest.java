@@ -48,7 +48,8 @@ class NpcSplashesTest {
     private static final String EXCLUDED = "excludedslug";
     private static final long CAMPAIGN_START = 1000L;
     private static final long LATER = 5000L;
-    private static final float OUTLIER_ORDNANCE_POINTS = 0.5f;
+    private static final float OUTLIER_ORDNANCE_POINTS = 1f;
+    private static final float OUTLIER_DPS = 300f;
 
     @RegisterExtension
     final TestGame game = TestGame.inCampaign();
@@ -93,8 +94,10 @@ class NpcSplashesTest {
             kineticGun("fighterslug", 14, 1),
             kineticGun("builtinslug", 14, 1));
     private final WeaponSpecAPI builtInButKnown = kineticGun("builtinknownslug", 14, 1);
-    private final WeaponSpecAPI outlierSlug = kineticGunBuilder("outlierslug", 13, 1).ordnancePoints(OUTLIER_ORDNANCE_POINTS).build();
-    private final WeaponSpecAPI releasedSlug = kineticGunBuilder("releasedslug", 13, 1).ordnancePoints(OUTLIER_ORDNANCE_POINTS).build();
+    private final WeaponSpecAPI outlierSlug = kineticGunBuilder("outlierslug", 13, 1).dps(OUTLIER_DPS).ordnancePoints(OUTLIER_ORDNANCE_POINTS)
+            .build();
+    private final WeaponSpecAPI releasedSlug = kineticGunBuilder("releasedslug", 13, 1).dps(OUTLIER_DPS).ordnancePoints(OUTLIER_ORDNANCE_POINTS)
+            .build();
 
     private final FactionAPI ballisticFaction = faction("ballistic_faction", heavyAutocannon, arbalest, hellbore, heavyMortar, knownMissile);
     private final FactionAPI energyFaction = faction("energy_faction", pulseLaser, heavyBlaster, pointDefenseLaser);

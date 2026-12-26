@@ -151,7 +151,7 @@ public final class NpcFluxBalance {
         }
         NpcFluxLoop.Setup setup = new NpcFluxLoop.Setup(judge, meter, band, fit.ordnance(), fit.palette(), capacitorsFirst, reservedOp,
                 fit.protectedSlotIds(), armamentRulesOf(member, baseline.focusFamilies(), baseline.jobId()));
-        int unspentOp = new NpcFluxLoop(fitted, NpcFluxUnit.of(fitted, fit.asymmetric()), NpcFluxUnit.builtInWeapons(fitted), setup).run();
+        int unspentOp = new NpcFluxLoop(fitted, NpcFluxUnit.withEmptyMounts(fitted, fit.asymmetric()), NpcFluxUnit.builtInWeapons(fitted), setup).run();
         member.setStatUpdateNeeded(true);
         return unspentOp;
     }

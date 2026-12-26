@@ -2,16 +2,21 @@ package exiledsector.skills.npc.plan;
 
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
+import com.fs.starfarer.api.combat.WeaponAPI.AIHints;
 import com.fs.starfarer.api.combat.WeaponAPI.WeaponSize;
 import com.fs.starfarer.api.combat.WeaponAPI.WeaponType;
 import com.fs.starfarer.api.combat.ShipHullSpecAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
+import com.fs.starfarer.api.loading.WeaponSpecAPI;
 import exiledsector.skills.npc.elitefleet.NpcElitePlanRecord;
+import exiledsector.skills.npc.identity.NpcWeaponFamily;
 import exiledsector.testkit.TestFleet;
 import exiledsector.testkit.TestGame;
 import exiledsector.testkit.TestHullSpec;
 import exiledsector.testkit.TestMember;
+import exiledsector.testkit.TestVariant;
 import exiledsector.testkit.TestWeaponSlot;
+import exiledsector.testkit.TestWeaponSpec;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
@@ -22,6 +27,7 @@ import java.util.Map;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class NpcFleetPlanTest {
 
@@ -82,6 +88,27 @@ class NpcFleetPlanTest {
         assertSame(NpcFleetPlan.NONE, fleetPlan);
         assertNull(fleetPlan.slotFor(beamCruiser));
         assertEquals(Map.of(), NpcFleetPlan.assign(new NpcBuildPlan("empty", List.of()), List.of(beamCruiser), 1L, (buildaround, hullSpec) -> true));
+    }
+
+    @Test
+    void aShipCountsOnlyTheWeaponGroupsItsTemplateVariantCarriesAndAnEmptyTemplateCountsItsHull() {
+        WeaponSpecAPI pilum = TestWeaponSpec.weapon("pilum").type(WeaponType.MISSILE).size(WeaponSize.MEDIUM).build();
+        WeaponSpecAPI vulcan = TestWeaponSpec.weapon("vulcan").type(WeaponType.BALLISTIC).hints(AIHints.PD).build();
+        game.weapons(pilum, vulcan);
+        ShipHullSpecAPI carrierHull = TestHullSpec.hullSpec("carrier").hullSize(HullSize.CRUISER).fighterBays(3)
+                .weaponSlots(TestWeaponSlot.slot("WS1").type(WeaponType.BALLISTIC).build(), TestWeaponSlot.slot("WS2").type(WeaponType.BALLISTIC).build(),
+                        TestWeaponSlot.slot("WS3").type(WeaponType.MISSILE).size(WeaponSize.MEDIUM).build())
+                .build();
+        FleetMemberAPI pureCarrier = TestMember.member("pure_carrier")
+                .variant(TestVariant.variant().hullSpec(carrierHull).wings("talon_wing").weapon("WS1", vulcan).weapon("WS3", pilum).build()).build();
+        FleetMemberAPI emptyTemplate = TestMember.member("empty_template").hullSpec(carrierHull).build();
+
+        NpcPlanHull pureCarrierHull = NpcPlanHull.of(pureCarrier);
+
+        assertEquals(0f, pureCarrierHull.mountShare(NpcWeaponFamily.BALLISTIC));
+        assertTrue(pureCarrierHull.mountShare(NpcWeaponFamily.MISSILE) > 0f);
+        assertEquals(1f, pureCarrierHull.mountShare(NpcWeaponFamily.STRIKECRAFT));
+        assertTrue(NpcPlanHull.of(emptyTemplate).mountShare(NpcWeaponFamily.BALLISTIC) > 0f);
     }
 
     private static FleetMemberAPI member(String memberId, HullSize hullSize, WeaponType mountType) {

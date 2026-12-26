@@ -31,15 +31,38 @@ record NpcFluxUnit(List<String> slotIds) {
                 fittedSlotIds.add(slotId);
             }
         }
-        NpcSlotPairs pairs = asymmetric ? NpcSlotPairs.NONE : NpcSlotPairs.of(hullSpec);
+        return paired(fittedSlotIds, pairsOf(hullSpec, asymmetric));
+    }
+
+    static List<NpcFluxUnit> withEmptyMounts(ShipVariantAPI variant, boolean asymmetric) {
+        List<NpcFluxUnit> units = new ArrayList<>(of(variant, asymmetric));
+        ShipHullSpecAPI hullSpec = variant.getHullSpec();
+        if (hullSpec == null) {
+            return units;
+        }
+        Set<String> emptySlotIds = new TreeSet<>();
+        for (WeaponSlotAPI slot : hullSpec.getAllWeaponSlotsCopy()) {
+            if (NpcSlotPairs.isFittable(slot) && variant.getWeaponSpec(slot.getId()) == null) {
+                emptySlotIds.add(slot.getId());
+            }
+        }
+        units.addAll(paired(emptySlotIds, pairsOf(hullSpec, asymmetric)));
+        return units;
+    }
+
+    private static NpcSlotPairs pairsOf(ShipHullSpecAPI hullSpec, boolean asymmetric) {
+        return asymmetric ? NpcSlotPairs.NONE : NpcSlotPairs.of(hullSpec);
+    }
+
+    private static List<NpcFluxUnit> paired(Set<String> slotIds, NpcSlotPairs pairs) {
         List<NpcFluxUnit> units = new ArrayList<>();
         Set<String> grouped = new HashSet<>();
-        for (String slotId : fittedSlotIds) {
+        for (String slotId : slotIds) {
             if (!grouped.add(slotId)) {
                 continue;
             }
             String partnerSlotId = pairs.partnerOf(slotId);
-            if (partnerSlotId != null && fittedSlotIds.contains(partnerSlotId) && grouped.add(partnerSlotId)) {
+            if (partnerSlotId != null && slotIds.contains(partnerSlotId) && grouped.add(partnerSlotId)) {
                 units.add(new NpcFluxUnit(List.of(slotId, partnerSlotId)));
             } else {
                 units.add(new NpcFluxUnit(List.of(slotId)));

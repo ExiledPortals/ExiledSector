@@ -35,6 +35,7 @@ final class NpcFluxLoop {
     private final NpcFluxJudge judge;
     private final NpcFluxMeter meter;
     private final NpcFluxBand band;
+    private final NpcFluxBand refillBand;
     private final NpcOrdnance ordnance;
     private final List<WeaponSpecAPI> palette;
     private final boolean capacitorsFirst;
@@ -80,6 +81,7 @@ final class NpcFluxLoop {
         this.judge = setup.judge();
         this.meter = setup.meter();
         this.band = setup.band();
+        this.refillBand = band.balances() ? band : NpcFluxBand.UNBALANCED_REFILL;
         this.ordnance = setup.ordnance();
         this.palette = List.copyOf(setup.palette());
         this.capacitorsFirst = setup.capacitorsFirst();
@@ -109,7 +111,7 @@ final class NpcFluxLoop {
             spendSpareOrdnance();
         }
         trimToOrdnance();
-        refillEmptiedMounts();
+        refillEmptyMounts();
         return Math.max(0, spareOp());
     }
 
@@ -119,10 +121,14 @@ final class NpcFluxLoop {
     }
 
     List<Reading> candidates() {
+        return candidates(band);
+    }
+
+    private List<Reading> candidates(NpcFluxBand checkedBand) {
         List<Reading> fitted = fittedReadings();
         float dissipation = meter.dissipationWith(variant.getNumFluxVents());
         float capacity = meter.capacityWith(variant.getNumFluxCapacitors());
-        float limit = band.allowedFlux(dissipation, capacity);
+        float limit = checkedBand.allowedFlux(dissipation, capacity);
         float weaponFlux = totalFlux(fitted);
         List<Reading> fluxing = new ArrayList<>(fitted);
         fluxing.removeIf(reading -> reading.flux() <= 0f);
@@ -132,7 +138,7 @@ final class NpcFluxLoop {
         if (fitted.size() < 2 || weaponFlux < (1f - GROUP_RULE_MARGIN) * limit) {
             return List.of();
         }
-        float groupBudget = band.groupBudget(dissipation, capacity);
+        float groupBudget = checkedBand.groupBudget(dissipation, capacity);
         fluxing.removeIf(reading -> reading.standing() == NpcFluxStanding.FOCUS || reading.flux() <= groupBudget);
         return fluxing;
     }
@@ -366,8 +372,17 @@ final class NpcFluxLoop {
         variant.setNumFluxCapacitors(variant.getNumFluxCapacitors() - removedCapacitors);
     }
 
-    private void refillEmptiedMounts() {
-        for (NpcFluxUnit unit : emptiedUnits) {
+    private void refillEmptyMounts() {
+        List<NpcFluxUnit> emptyUnits = new ArrayList<>(emptiedUnits);
+        List<NpcFluxUnit> leftEmptyByTheFit = new ArrayList<>();
+        for (NpcFluxUnit unit : units) {
+            if (!emptiedUnits.contains(unit) && unit.weapons(variant).isEmpty()) {
+                leftEmptyByTheFit.add(unit);
+            }
+        }
+        leftEmptyByTheFit.sort(Comparator.comparingDouble(this::slotWeightOf).reversed());
+        emptyUnits.addAll(leftEmptyByTheFit);
+        for (NpcFluxUnit unit : emptyUnits) {
             if (!unit.weapons(variant).isEmpty()) {
                 continue;
             }
@@ -377,6 +392,14 @@ final class NpcFluxLoop {
                 }
             }
         }
+    }
+
+    private float slotWeightOf(NpcFluxUnit unit) {
+        float slotWeight = 0f;
+        for (String slotId : unit.slotIds()) {
+            slotWeight += NpcWeaponShare.mountWeight(variant.getHullSpec().getWeaponSlotAPI(slotId).getSlotSize());
+        }
+        return slotWeight;
     }
 
     private List<WeaponSpecAPI> refillOrder(NpcFluxUnit unit) {
@@ -395,7 +418,7 @@ final class NpcFluxLoop {
     private boolean refill(NpcFluxUnit unit, WeaponSpecAPI offered) {
         int vents = variant.getNumFluxVents();
         int capacitors = variant.getNumFluxCapacitors();
-        boolean alreadyOverBand = !candidates().isEmpty();
+        boolean alreadyOverBand = !candidates(refillBand).isEmpty();
         List<WeaponSpecAPI> before = NpcArmamentRules.fittedWeapons(variant);
         for (String slotId : unit.slotIds()) {
             variant.addWeapon(slotId, offered.getWeaponId());
@@ -409,7 +432,7 @@ final class NpcFluxLoop {
             }
         }
         boolean addsNoFlux = meter.fluxPerSecond(offered) <= 0f && variant.getNumFluxVents() == vents;
-        boolean keepsBand = candidates().isEmpty() || alreadyOverBand && addsNoFlux;
+        boolean keepsBand = candidates(refillBand).isEmpty() || alreadyOverBand && addsNoFlux;
         if (spareOp() < 0 || !keepsBand || !armamentRules.keeps(before, NpcArmamentRules.fittedWeapons(variant))) {
             unit.slotIds().forEach(variant::clearSlot);
             variant.setNumFluxVents(vents);

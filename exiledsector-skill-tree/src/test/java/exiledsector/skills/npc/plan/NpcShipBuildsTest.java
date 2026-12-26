@@ -106,6 +106,23 @@ class NpcShipBuildsTest {
         assertFalse(NpcShipBuilds.byId("missile_boat").admits(unshieldedCarrier));
     }
 
+    @Test
+    void aShipBuildTakesNoShipWhoseTemplateVariantCarriesNoWeaponsOfItsMainGroup() throws Exception {
+        NpcShipBuilds.register(new JSONArray("[{\"build\": \"breaker\", \"main\": \"ballistic\"}, {\"build\": \"carrier\", \"main\": \"strikecraft\"}]"));
+        NpcHullFrame carrierFrame = new NpcHullFrame(false, false, 3, false, Map.of(WeaponType.BALLISTIC, 8f, WeaponType.MISSILE, 4f));
+        NpcPlanHull bareHull = new NpcPlanHull(HullSize.CRUISER, true, false, carrierFrame, 0f);
+        NpcPlanHull pureCarrierTemplate = new NpcPlanHull(HullSize.CRUISER, true, false, carrierFrame, 0f,
+                Set.of(NpcWeaponFamily.STRIKECRAFT, NpcWeaponFamily.MISSILE));
+        NpcPlanHull gunshipTemplate = new NpcPlanHull(HullSize.CRUISER, true, false, carrierFrame, 0f,
+                Set.of(NpcWeaponFamily.STRIKECRAFT, NpcWeaponFamily.BALLISTIC));
+
+        assertTrue(NpcShipBuilds.byId("breaker").admits(bareHull));
+        assertFalse(NpcShipBuilds.byId("breaker").admits(pureCarrierTemplate));
+        assertEquals(0f, NpcShipBuilds.byId("breaker").score(pureCarrierTemplate));
+        assertTrue(NpcShipBuilds.byId("breaker").admits(gunshipTemplate));
+        assertTrue(NpcShipBuilds.byId("carrier").admits(pureCarrierTemplate));
+    }
+
     private static NpcPlanHull hull(HullSize hullSize, int fighterBays, boolean shielded, Map<WeaponType, Float> slotWeightByType) {
         return new NpcPlanHull(hullSize, shielded, false, new NpcHullFrame(false, false, fighterBays, false, slotWeightByType), 0f);
     }

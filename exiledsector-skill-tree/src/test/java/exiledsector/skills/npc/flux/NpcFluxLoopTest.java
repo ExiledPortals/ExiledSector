@@ -142,16 +142,24 @@ class NpcFluxLoopTest {
         }
 
         NpcFluxLoop build() {
+            boolean cloaks = phaseCloak != null;
+            NpcFluxBand band = cloaks ? NpcFluxBand.of(NpcBuildIdentity.Frame.GUNSHIP, phaseCloak, false, LINE_JOB, null) : new NpcFluxBand(STEADY_BAND);
+            return build(NpcFluxUnit.of(variant, asymmetric), band);
+        }
+
+        NpcFluxLoop buildWithEmptyMounts(NpcFluxBand band) {
+            return build(NpcFluxUnit.withEmptyMounts(variant, asymmetric), band);
+        }
+
+        private NpcFluxLoop build(List<NpcFluxUnit> units, NpcFluxBand band) {
             MutableShipStatsAPI stats = TestStats.create();
             stats.getFluxDissipation().setBaseValue(hullDissipation);
             stats.getFluxCapacity().setBaseValue(hullCapacity);
             NpcFluxMeter meter = new NpcFluxMeter(stats.getFluxDissipation(), DISSIPATION_PER_VENT, 1f, NpcFluxCosts.UNCHANGED, stats.getFluxCapacity(),
                     FLUX_PER_CAPACITOR);
-            boolean cloaks = phaseCloak != null;
-            NpcFluxJudge judge = NpcFluxJudge.of(LINE_JOB, NpcWeaponProfiles.fittedWeaponIds(variant), focusFamilies, quality, cloaks);
-            NpcFluxBand band = cloaks ? NpcFluxBand.of(NpcBuildIdentity.Frame.GUNSHIP, phaseCloak, false, LINE_JOB, null) : new NpcFluxBand(STEADY_BAND);
+            NpcFluxJudge judge = NpcFluxJudge.of(LINE_JOB, NpcWeaponProfiles.fittedWeaponIds(variant), focusFamilies, quality, phaseCloak != null);
             NpcFluxLoop.Setup setup = new NpcFluxLoop.Setup(judge, meter, band, new NpcFluxWeapons.HullOrdnance(), palette, capacitorsFirst, reservedOp);
-            return new NpcFluxLoop(variant, NpcFluxUnit.of(variant, asymmetric), NpcFluxUnit.builtInWeapons(variant), setup);
+            return new NpcFluxLoop(variant, units, NpcFluxUnit.builtInWeapons(variant), setup);
         }
     }
 
@@ -249,6 +257,35 @@ class NpcFluxLoopTest {
         assertNull(variant.getWeaponId(ENERGY_LEFT));
         assertNull(variant.getWeaponId(ENERGY_RIGHT));
         assertEquals(12, variant.getNumFluxVents());
+    }
+
+    @Test
+    void aMountTheFitLeftEmptyIsRefilledWithinTheShipsBandAndOrdnance() {
+        ShipVariantAPI variant = ship(12, Map.of(ENERGY_LEFT, weapons.blaster));
+        float hullDissipation = 40f;
+
+        NpcFluxLoop fluxLoop = new Loop(variant, hullDissipation).palette(weapons.blaster, weapons.cheapBeam)
+                .buildWithEmptyMounts(new NpcFluxBand(STEADY_BAND));
+        fluxLoop.run();
+
+        assertTrue(variant.getFittedWeaponSlots().size() > 1, variant.getFittedWeaponSlots().toString());
+        assertTrue(fluxLoop.weaponFlux() <= STEADY_BAND * (hullDissipation + variant.getNumFluxVents() * DISSIPATION_PER_VENT) + 1e-3f);
+        assertTrue(new NpcFluxWeapons.HullOrdnance().spareOrdnance(variant) >= 0f);
+    }
+
+    @Test
+    void aShipWithoutAFluxBandRefillsItsEmptyMountsOnlyWithinTheBattlecarrierLimit() {
+        ShipVariantAPI variant = ship(6, Map.of(ENERGY_LEFT, weapons.cheapBeam));
+        float hullDissipation = 10f;
+
+        NpcFluxLoop fluxLoop = new Loop(variant, hullDissipation).palette(weapons.blaster, weapons.cheapBeam).buildWithEmptyMounts(NpcFluxBand.NONE);
+        fluxLoop.run();
+
+        assertTrue(variant.getFittedWeaponSlots().stream().noneMatch(slotId -> weapons.blaster.equals(variant.getWeaponSpec(slotId))),
+                variant.getFittedWeaponSlots().toString());
+        assertTrue(variant.getFittedWeaponSlots().size() > 1, variant.getFittedWeaponSlots().toString());
+        float refillLimit = NpcFluxBand.BATTLECARRIER_LIMIT * (hullDissipation + variant.getNumFluxVents() * DISSIPATION_PER_VENT);
+        assertTrue(fluxLoop.weaponFlux() <= refillLimit + 1e-3f);
     }
 
     @Test

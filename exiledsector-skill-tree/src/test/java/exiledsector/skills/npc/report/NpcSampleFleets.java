@@ -61,6 +61,8 @@ public final class NpcSampleFleets implements AutoCloseable {
         }
     }
 
+    public static final String NO_BUILD_TAKES_THE_HULL = "no Ship Build takes this hull";
+    public static final String NO_MAIN_GROUP_IN_THE_VARIANT = "its variant carries no weapons of any Ship Build's main group";
     private static final double ROUNDING = 1000d;
     private static final float ELITE_SKILL_LEVEL = 2f;
     private static final int PERCENT = 100;
@@ -367,10 +369,10 @@ public final class NpcSampleFleets implements AutoCloseable {
                 .put("slot", slot == null ? JSONObject.NULL : slot.slotId())
                 .put("build", slot == null ? JSONObject.NULL : slot.buildId())
                 .put("buildaround", buildaroundJson(slot, hullSpec, facts))
-                .put("slotScore", slot == null ? 0d : rounded(NpcPlanSlotAssignment.score(slot.slot(), NpcPlanHull.of(hullSpec))))
+                .put("slotScore", slot == null ? 0d : rounded(NpcPlanSlotAssignment.score(slot.slot(), ordnance.planHull())))
                 .put("matchesSlot", slot != null && dominant == slot.mainGroup());
         if (slot == null) {
-            shipJson.put("unslottedReasons", unslottedReasonsJson(buildPlan, hullSpec, factionFit));
+            shipJson.put("unslottedReasons", unslottedReasonsJson(buildPlan, hullSpec, ordnance.planHull(), factionFit));
         }
         putModName(shipJson, modIdsByHull.get(ship.hullId()));
         if (facts.weapons().stream().anyMatch(weapon -> scriptedModWeapon(weapon.id()))) {
@@ -383,10 +385,18 @@ public final class NpcSampleFleets implements AutoCloseable {
         return shipJson;
     }
 
-    private JSONArray unslottedReasonsJson(NpcBuildPlan buildPlan, ShipHullSpecAPI hullSpec, FactionFit factionFit) throws JSONException {
+    private JSONArray unslottedReasonsJson(NpcBuildPlan buildPlan, ShipHullSpecAPI hullSpec, NpcPlanHull planHull, FactionFit factionFit)
+            throws JSONException {
         JSONArray reasons = new JSONArray();
         for (NpcPlanSlot slot : buildPlan.slots()) {
-            String reason = slot.admits(NpcPlanHull.of(hullSpec)) ? buildaroundRefusal(slot, hullSpec, factionFit) : "no Ship Build takes this hull";
+            String reason;
+            if (!slot.admits(NpcPlanHull.of(hullSpec))) {
+                reason = NO_BUILD_TAKES_THE_HULL;
+            } else if (!slot.admits(planHull)) {
+                reason = NO_MAIN_GROUP_IN_THE_VARIANT;
+            } else {
+                reason = buildaroundRefusal(slot, hullSpec, factionFit);
+            }
             if (reason == null) {
                 reason = "no room left";
             }

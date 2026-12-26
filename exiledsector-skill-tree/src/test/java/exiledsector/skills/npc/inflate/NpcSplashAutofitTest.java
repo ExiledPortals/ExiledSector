@@ -85,7 +85,8 @@ class NpcSplashAutofitTest {
     private static final String NEVER_SPLASH = "neverSplash";
     private static final String NO_SPLASH_ROW = "noSplashRow";
     private static final String LOW_TECH = "Low Tech";
-    private static final float OUTLIER_ORDNANCE_POINTS = 0.5f;
+    private static final float OUTLIER_ORDNANCE_POINTS = 1f;
+    private static final float OUTLIER_DPS = 300f;
 
     @RegisterExtension
     final TestGame game = TestGame.inCampaign();
@@ -104,7 +105,8 @@ class NpcSplashAutofitTest {
     private final WeaponSpecAPI guidedMissile = missile("guidedmissile", 10, AIHints.DO_NOT_AIM);
     private final WeaponSpecAPI rocket = missile("unguidedrocket", 10);
     private final WeaponSpecAPI closeSlug = kineticGun("closeslug", 13, 1, "no_drop");
-    private final WeaponSpecAPI outlierSlug = kineticGunBuilder("outlierslug", 14, 1).ordnancePoints(OUTLIER_ORDNANCE_POINTS).build();
+    private final WeaponSpecAPI outlierSlug = kineticGunBuilder("outlierslug", 14, 1).dps(OUTLIER_DPS).ordnancePoints(OUTLIER_ORDNANCE_POINTS)
+            .build();
     private final List<WeaponSpecAPI> stopped = List.of(kineticGun("restrictedslug", 14, 1, "restricted"),
             kineticGun("omegaslug", 14, 1, "omega"), kineticGunBuilder("systemslug", 14, 1).hints(AIHints.SYSTEM).build());
 

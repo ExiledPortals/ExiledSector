@@ -220,7 +220,7 @@ public final class NpcPaperFleets implements AutoCloseable {
 
     public record ShipOrdnance(Set<String> hullMods, float spent, float total, int treeOp, Set<String> treeNodeIds, int ventsAndCapacitors,
                                NpcHardRuleCheck hardRules, NpcCohesionFacts cohesion, NpcPlanFacts plan,
-                               Map<String, String> weaponIdsBySlot) {
+                               Map<String, String> weaponIdsBySlot, NpcPlanHull planHull) {
 
         public float unspent() {
             return total - spent;
@@ -766,7 +766,7 @@ public final class NpcPaperFleets implements AutoCloseable {
                     NpcCohesionFacts.of(entry.member(), fleet.getMemoryWithoutUpdate(), treeData),
                     NpcPlanFacts.of(entry.member(), fleet.getMemoryWithoutUpdate(), grantedTreeData, sheet, shipsByName.get(entry.name()),
                             optionsByShip.get(entry.name())),
-                    weaponIdsBySlot(variant)));
+                    weaponIdsBySlot(variant), NpcPlanHull.of(entry.member())));
             if (hasSplash(factionId, entry.member())) {
                 splashedShips++;
             }
