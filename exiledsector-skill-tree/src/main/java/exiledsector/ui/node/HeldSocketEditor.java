@@ -1,11 +1,14 @@
 package exiledsector.ui.node;
 
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
+import exiledsector.effectsource.module.ModuleTrees;
 import exiledsector.skills.allocation.FluxReservationPreview;
 import exiledsector.items.Item;
 import exiledsector.items.custody.HeldItem;
 import exiledsector.items.custody.SocketCustody;
+import exiledsector.persistence.ShipSkillDataManager;
 import exiledsector.skills.shiptree.ShipSkillData;
+import exiledsector.skills.shiptree.StartingRoots;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTree;
 
@@ -17,16 +20,22 @@ public final class HeldSocketEditor {
     private final SkillNode socket;
 
     private HeldSocketEditor(FleetMemberAPI holder, SkillNode socket) {
-        this.allocator = SocketSettling.allocatorFor(holder);
+        this.allocator = new NodeAllocator(holder, holder.getVariant(), () -> startingRoot(holder));
         this.socket = socket;
     }
 
     public static HeldSocketEditor of(HeldItem heldItem) {
-        if (heldItem == null || heldItem.member() == null) {
+        FleetMemberAPI holder = heldItem == null ? null : ModuleTrees.treeMember(heldItem.shipId(), heldItem.member());
+        if (holder == null) {
             return null;
         }
         SkillNode socket = SkillTree.get(heldItem.installation().nodeId());
-        return socket == null ? null : new HeldSocketEditor(heldItem.member(), socket);
+        return socket == null ? null : new HeldSocketEditor(holder, socket);
+    }
+
+    private static SkillNode startingRoot(FleetMemberAPI holder) {
+        String rootId = StartingRoots.resolveId(ShipSkillDataManager.get(holder.getId()));
+        return rootId == null ? null : SkillTree.get(rootId);
     }
 
     public String unequipWarning() {
@@ -53,7 +62,7 @@ public final class HeldSocketEditor {
         if (!item.id().equals(allocator.data().getSocketedItem(socket.getId())) || !allocator.unsocketItem(socket)) {
             return false;
         }
-        SocketSettling.settle(allocator);
+        allocator.settleSockets();
         return true;
     }
 
@@ -61,7 +70,7 @@ public final class HeldSocketEditor {
         if (!accepts(item) || SocketCustody.isInstalled(item) || !allocator.socketItem(socket, item.id())) {
             return false;
         }
-        SocketSettling.settle(allocator);
+        allocator.settleSockets();
         return true;
     }
 }

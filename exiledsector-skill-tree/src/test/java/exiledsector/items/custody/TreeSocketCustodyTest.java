@@ -1,7 +1,13 @@
 package exiledsector.items.custody;
 
+import com.fs.starfarer.api.FactoryAPI;
+import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
+import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
+import com.fs.starfarer.api.fleet.FleetMemberType;
+import com.fs.starfarer.api.loading.VariantSource;
+import exiledsector.effectsource.module.ModuleTrees;
 import exiledsector.items.Item;
 import exiledsector.items.HullItemRows;
 import exiledsector.items.ItemDefinitions;
@@ -9,6 +15,7 @@ import exiledsector.items.ItemStore;
 import exiledsector.items.TestItemRows;
 import exiledsector.items.subroutine.SubroutineDefinitions;
 import exiledsector.items.subroutine.SubroutineKind;
+import exiledsector.persistence.ShipRecords;
 import exiledsector.persistence.ShipSkillDataManager;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
@@ -19,6 +26,7 @@ import exiledsector.skills.shiptree.ShipTrees;
 import exiledsector.skills.shiptree.StartingRoots;
 import exiledsector.testkit.TestGame;
 import exiledsector.testkit.TestMember;
+import exiledsector.testkit.TestVariant;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.junit.jupiter.api.BeforeEach;
@@ -33,6 +41,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 class TreeSocketCustodyTest {
@@ -40,6 +49,9 @@ class TreeSocketCustodyTest {
     private static final String CACHE = "test_cache";
     private static final String BYPASS = "test_bypass";
     private static final String PLATING = "test_plating";
+    private static final String CARRIER = "carrier-1";
+    private static final String DOCKED_SHIP = "docked-1";
+    private static final String PART_SLOT = "WS0001";
 
     @RegisterExtension
     final TestGame game = TestGame.inCampaign();
@@ -153,5 +165,49 @@ class TreeSocketCustodyTest {
 
         assertTrue(shipData.isAllocated(grantedNotable.getId()));
         assertTrue(shipData.isGrantFree(grantedNotable.getId()));
+    }
+
+    private FleetMemberAPI carrierInFleet(ShipVariantAPI partVariant, FleetMemberAPI partStandIn) {
+        game.settings();
+        FactoryAPI factory = mock(FactoryAPI.class);
+        when(factory.createFleetMember(FleetMemberType.SHIP, partVariant)).thenReturn(partStandIn);
+        game.global().when(Global::getFactory).thenReturn(factory);
+        ShipVariantAPI carrierVariant = TestVariant.variant().source(VariantSource.REFIT).module(PART_SLOT, partVariant).build();
+        FleetMemberAPI carrier = TestMember.member(CARRIER).hullSize(HullSize.CAPITAL_SHIP).variant(carrierVariant).build();
+        when(game.playerFleetData().getMembersListCopy()).thenReturn(List.of(carrier));
+        return carrier;
+    }
+
+    private void craftAddsANodeTo(ShipSkillData partData) {
+        Item cache = owned(CACHE, 1L);
+        rootedShip(partData).socketItem(firstSocket.getId(), cache.id());
+        grantedNodesByItemId.put(cache.id(), List.of(grantedNotable.getId()));
+
+        SocketCustody.itemChanged(cache);
+    }
+
+    @Test
+    void aCraftThatAddsANodeToAnItemInAModuleTreeGrantsItOnTheModule() {
+        game.luna().set(ModuleTrees.FIELD_ID, true);
+        String moduleRecordId = ModuleTrees.recordId(CARRIER, PART_SLOT);
+        ShipVariantAPI moduleVariant = TestVariant.variant().source(VariantSource.REFIT).build();
+        carrierInFleet(moduleVariant, TestMember.member(moduleRecordId).hullSize(HullSize.CRUISER).variant(moduleVariant).build());
+        ShipSkillData moduleData = ShipSkillDataManager.get(moduleRecordId);
+
+        craftAddsANodeTo(moduleData);
+
+        assertTrue(moduleData.isAllocated(grantedNotable.getId()));
+        assertFalse(ShipSkillDataManager.get(CARRIER).isAllocated(grantedNotable.getId()));
+    }
+
+    @Test
+    void aCraftThatAddsANodeToAnItemInADockedShipGrantsItOnTheDockedShip() {
+        ShipSkillData dockedData = ShipSkillDataManager.get(DOCKED_SHIP);
+        ShipVariantAPI dockedVariant = TestVariant.variant().tags(ShipRecords.SHIP_TAG_PREFIX + DOCKED_SHIP).build();
+        carrierInFleet(dockedVariant, TestMember.member(DOCKED_SHIP).hullSize(HullSize.CRUISER).variant(dockedVariant).build());
+
+        craftAddsANodeTo(dockedData);
+
+        assertTrue(dockedData.isAllocated(grantedNotable.getId()));
     }
 }

@@ -92,9 +92,7 @@ public final class TreeAllocationSession {
         this.integration = new IntegrationHolds(this, allocator, planning);
         WormholeAnchorLinks.refresh();
         NodeGrantLinks.refresh();
-        allocator.openAnchorWormholes();
-        allocator.grantSocketedNodes();
-        allocator.syncAiSubsystems();
+        allocator.settleSockets();
     }
 
     static SkillTreeSounds.NodeSize allocationSound(SkillTier tier) {
@@ -162,6 +160,13 @@ public final class TreeAllocationSession {
     }
 
     public void advance(float amount) {
+        if (allocator.changedOutsideSession()) {
+            allocator.settleOutsideChange();
+            allocationSnapshot = null;
+            if (refitButton != null) {
+                refitButton.refreshVariant();
+            }
+        }
         if (PhantomConflictWatch.hasPendingReverts()) {
             Set<String> allocatedBefore = allocatedNodeIds();
             if (allocator.applyPendingPhantomConflicts()) {
@@ -786,9 +791,7 @@ public final class TreeAllocationSession {
     }
 
     private void settleAllocation() {
-        allocator.openAnchorWormholes();
-        allocator.grantSocketedNodes();
-        allocator.syncAiSubsystems();
+        allocator.settleSockets();
         allocationSnapshot = null;
     }
 
