@@ -1,4 +1,4 @@
-package exiledsector.ui.decoration;
+package exiledsector.ui.atlas;
 
 import com.fs.starfarer.api.campaign.PlanetSpecAPI;
 import org.junit.jupiter.api.Test;

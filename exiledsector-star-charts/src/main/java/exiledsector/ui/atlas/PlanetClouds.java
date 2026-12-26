@@ -1,7 +1,9 @@
-package exiledsector.ui.decoration;
+package exiledsector.ui.atlas;
 
 import com.fs.starfarer.api.campaign.PlanetSpecAPI;
 import com.fs.starfarer.api.graphics.SpriteAPI;
+import exiledsector.ui.decoration.PlanetSphere;
+import exiledsector.ui.decoration.UnitSphere;
 
 import java.awt.Color;
 
