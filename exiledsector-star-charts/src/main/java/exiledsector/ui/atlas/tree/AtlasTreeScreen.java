@@ -126,6 +126,7 @@ public final class AtlasTreeScreen extends BaseCustomUIPanelPlugin implements Ca
     private AtlasTreeNode hoveredNode;
     private Object tooltipSubject;
     private AtlasCatalysts.Catalyst hoveredCatalyst;
+    private boolean catalystToggled;
     private float mouseX;
     private float mouseY;
     private boolean mouseKnown;
@@ -356,6 +357,7 @@ public final class AtlasTreeScreen extends BaseCustomUIPanelPlugin implements Ca
         }
         if (event.isLMBDownEvent() && catalystColumn.catalystAt(x, y) != null) {
             catalystColumn.toggle(catalystColumn.catalystAt(x, y));
+            catalystToggled = true;
             event.consume();
             return;
         }
@@ -452,14 +454,22 @@ public final class AtlasTreeScreen extends BaseCustomUIPanelPlugin implements Ca
         searchBar.advance(amount);
         placeCatalystColumn();
         pointsBar.advance(amount, availablePoints,AtlasState.MAX_ATLAS_SKILL_POINTS, mouseKnown && overPointsBar(mouseX, mouseY));
-        hoveredCatalyst = mouseKnown ? catalystColumn.catalystAt(mouseX, mouseY) : null;
-        search.focusAnomalies(catalystColumn.focusedAnomalies(hoveredCatalyst));
+        refocusCatalysts(mouseKnown ? catalystColumn.catalystAt(mouseX, mouseY) : null);
         camera.advanceZoom(amount);
         camera.advancePan(amount);
         treeView.advance(amount);
         effectsPanel.advance(amount);
         boolean hovering = mouseKnown && !camera.isDragging() && !gesture.isPanning() && !effectsPanel.contains(mouseX, mouseY) && !overChrome(mouseX, mouseY);
         hoveredNode = hovering ? nodeAt(mouseX, mouseY) : null;
+    }
+
+    private void refocusCatalysts(AtlasCatalysts.Catalyst nowHovered) {
+        if (nowHovered == hoveredCatalyst && !catalystToggled) {
+            return;
+        }
+        hoveredCatalyst = nowHovered;
+        catalystToggled = false;
+        search.focusAnomalies(catalystColumn.focusedAnomalies(hoveredCatalyst));
     }
 
     @Override
