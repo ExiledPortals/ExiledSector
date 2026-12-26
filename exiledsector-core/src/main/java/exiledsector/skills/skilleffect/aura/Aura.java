@@ -14,38 +14,50 @@ import java.util.Set;
 
 public enum Aura {
 
-    AUXILIARY_SCREEN("auxiliary_screen", Reservation.RESERVES, new Color(120, 200, 255), AuraSkillEffect.SMALLER_ALLY_DAMAGE_TAKEN_MULT),
-    DMOD("dmod", Reservation.RESERVES, new Color(200, 150, 95), AuraSkillEffect.ALLY_ARMOR_DAMAGE_TAKEN_MULT_PER_DMOD,
+    AUXILIARY_SCREEN("auxiliary_screen", Affects.ALLIES, Reservation.RESERVES, new Color(120, 200, 255),
+            AuraSkillEffect.SMALLER_ALLY_DAMAGE_TAKEN_MULT),
+    DMOD("dmod", Affects.ALLIES, Reservation.RESERVES, new Color(200, 150, 95), AuraSkillEffect.ALLY_ARMOR_DAMAGE_TAKEN_MULT_PER_DMOD,
             AuraSkillEffect.ALLY_TOP_SPEED_PERCENT_PER_DMOD),
-    REPAIR_COORDINATOR("repair_coordinator", Reservation.RESERVES, new Color(255, 200, 120), AuraSkillEffect.REPAIR_COORDINATOR_ARMOR_PERCENT),
-    HARMONIC_TUNING("harmonic_tuning", Reservation.RESERVES, new Color(205, 145, 255), AuraSkillEffect.ALLY_SHIELD_AND_PHASE_UPKEEP_PERCENT),
-    TERRIFYING_PRESENCE("terrifying_presence", Reservation.RESERVES, new Color(190, 35, 60),
+    REPAIR_COORDINATOR("repair_coordinator", Affects.ALLIES, Reservation.RESERVES, new Color(255, 200, 120),
+            AuraSkillEffect.REPAIR_COORDINATOR_ARMOR_PERCENT),
+    HARMONIC_TUNING("harmonic_tuning", Affects.ALLIES, Reservation.RESERVES, new Color(205, 145, 255),
+            AuraSkillEffect.ALLY_SHIELD_AND_PHASE_UPKEEP_PERCENT),
+    TERRIFYING_PRESENCE("terrifying_presence", Affects.ENEMIES, Reservation.RESERVES, new Color(190, 35, 60),
             AuraSkillEffect.TERRIFYING_PRESENCE_ACCURACY_PENALTY_PERCENT),
-    RATE_OF_FIRE("rate_of_fire", Reservation.RESERVES, new Color(255, 135, 50), AuraSkillEffect.RATE_OF_FIRE_AURA_MULT),
-    DISABLED_ENEMY_DAMAGE("disabled_enemy_damage", Reservation.RESERVES, new Color(255, 85, 85), AuraSkillEffect.DISABLED_ENEMY_DAMAGE_TAKEN_PERCENT),
-    MALFUNCTION("malfunction", Reservation.RESERVES, new Color(235, 220, 70), AuraSkillEffect.MALFUNCTION_AURA_PERCENT),
-    GRAVITY_DRAG("gravity_drag", Reservation.RESERVES, new Color(120, 80, 220), AuraSkillEffect.GRAVITY_DRAG_TIMEFLOW_MULT,
+    RATE_OF_FIRE("rate_of_fire", Affects.ENEMIES, Reservation.RESERVES, new Color(255, 135, 50), AuraSkillEffect.RATE_OF_FIRE_AURA_MULT),
+    DISABLED_ENEMY_DAMAGE("disabled_enemy_damage", Affects.ENEMIES, Reservation.RESERVES, new Color(255, 85, 85),
+            AuraSkillEffect.DISABLED_ENEMY_DAMAGE_TAKEN_PERCENT),
+    MALFUNCTION("malfunction", Affects.ENEMIES, Reservation.RESERVES, new Color(235, 220, 70), AuraSkillEffect.MALFUNCTION_AURA_PERCENT),
+    GRAVITY_DRAG("gravity_drag", Affects.ENEMIES, Reservation.RESERVES, new Color(120, 80, 220), AuraSkillEffect.GRAVITY_DRAG_TIMEFLOW_MULT,
             AuraSkillEffect.GRAVITY_DRAG_PHASED_TIMEFLOW_MULT),
-    BALLISTIC_WEAPONS("ballistic_weapons", Reservation.RESERVES, new Color(255, 210, 90), AuraSkillEffect.AURA_BALLISTIC_WEAPON_DAMAGE_PERCENT,
-            AuraSkillEffect.AURA_BALLISTIC_WEAPON_PROJECTILE_SPEED_PERCENT),
-    BEAM_WEAPONS("beam_weapons", Reservation.RESERVES, new Color(110, 225, 255), AuraSkillEffect.AURA_BEAM_WEAPON_DAMAGE_PERCENT,
+    BALLISTIC_WEAPONS("ballistic_weapons", Affects.ALLIES, Reservation.RESERVES, new Color(255, 210, 90),
+            AuraSkillEffect.AURA_BALLISTIC_WEAPON_DAMAGE_PERCENT, AuraSkillEffect.AURA_BALLISTIC_WEAPON_PROJECTILE_SPEED_PERCENT),
+    BEAM_WEAPONS("beam_weapons", Affects.ALLIES, Reservation.RESERVES, new Color(110, 225, 255), AuraSkillEffect.AURA_BEAM_WEAPON_DAMAGE_PERCENT,
             AuraSkillEffect.AURA_BEAM_WEAPON_HARD_FLUX_PERCENT),
-    NON_BEAM_ENERGY_WEAPONS("non_beam_energy_weapons", Reservation.RESERVES, new Color(70, 150, 255),
+    NON_BEAM_ENERGY_WEAPONS("non_beam_energy_weapons", Affects.ALLIES, Reservation.RESERVES, new Color(70, 150, 255),
             AuraSkillEffect.AURA_NON_BEAM_ENERGY_WEAPON_PROJECTILE_SPEED_PERCENT, AuraSkillEffect.AURA_NON_BEAM_ENERGY_WEAPON_RANGE_PERCENT),
-    ENERGY_DAMAGE_TAKEN("energy_damage_taken", Reservation.RESERVES, new Color(160, 180, 255), AuraSkillEffect.AURA_ENERGY_DAMAGE_TAKEN_PERCENT),
-    MISSILES("missiles", Reservation.RESERVES, new Color(170, 255, 90), AuraSkillEffect.AURA_MISSILE_WEAPON_FLIGHT_MANEUVERABILITY_PERCENT,
-            AuraSkillEffect.AURA_MISSILE_WEAPON_HEALTH_PERCENT),
-    DISCIPLINE("discipline", Reservation.RESERVES, new Color(60, 95, 255), AuraSkillEffect.AURA_FLUX_CAPACITY_PERCENT),
-    ANGER("anger", Reservation.RESERVES, new Color(255, 75, 30), AuraSkillEffect.AURA_ADDED_HIGH_EXPLOSIVE_DAMAGE_FLAT),
-    WRATH("wrath", Reservation.RESERVES, new Color(170, 215, 255), AuraSkillEffect.AURA_ADDED_KINETIC_DAMAGE_FLAT),
-    HATRED("hatred", Reservation.RESERVES, new Color(70, 235, 220), AuraSkillEffect.AURA_EXTRA_FRAGMENTATION_DAMAGE_PERCENT),
-    CLARITY("clarity", Reservation.RESERVES, new Color(200, 245, 255), AuraSkillEffect.AURA_FLUX_DISSIPATION_PERCENT),
-    DETERMINATION("determination", Reservation.RESERVES, new Color(235, 190, 85), AuraSkillEffect.AURA_ARMOR_DAMAGE_TAKEN_MULT),
-    VITALITY("vitality", Reservation.RESERVES, new Color(255, 105, 140), AuraSkillEffect.AURA_HULL_DAMAGE_TAKEN_MULT),
-    HASTE("haste", Reservation.RESERVES, new Color(130, 255, 190), AuraSkillEffect.AURA_TOP_SPEED_PERCENT, AuraSkillEffect.AURA_MANEUVERABILITY_PERCENT),
-    GRACE("grace", Reservation.RESERVES, new Color(80, 205, 115), AuraSkillEffect.AURA_PHASE_CLOAK_ACTIVATION_COST_PERCENT,
+    ENERGY_DAMAGE_TAKEN("energy_damage_taken", Affects.ALLIES, Reservation.RESERVES, new Color(160, 180, 255),
+            AuraSkillEffect.AURA_ENERGY_DAMAGE_TAKEN_PERCENT),
+    MISSILES("missiles", Affects.ALLIES, Reservation.RESERVES, new Color(170, 255, 90),
+            AuraSkillEffect.AURA_MISSILE_WEAPON_FLIGHT_MANEUVERABILITY_PERCENT, AuraSkillEffect.AURA_MISSILE_WEAPON_HEALTH_PERCENT),
+    DISCIPLINE("discipline", Affects.ALLIES, Reservation.RESERVES, new Color(60, 95, 255), AuraSkillEffect.AURA_FLUX_CAPACITY_PERCENT),
+    ANGER("anger", Affects.ALLIES, Reservation.RESERVES, new Color(255, 75, 30), AuraSkillEffect.AURA_ADDED_HIGH_EXPLOSIVE_DAMAGE_FLAT),
+    WRATH("wrath", Affects.ALLIES, Reservation.RESERVES, new Color(170, 215, 255), AuraSkillEffect.AURA_ADDED_KINETIC_DAMAGE_FLAT),
+    HATRED("hatred", Affects.ALLIES, Reservation.RESERVES, new Color(70, 235, 220), AuraSkillEffect.AURA_EXTRA_FRAGMENTATION_DAMAGE_PERCENT),
+    CLARITY("clarity", Affects.ALLIES, Reservation.RESERVES, new Color(200, 245, 255), AuraSkillEffect.AURA_FLUX_DISSIPATION_PERCENT),
+    DETERMINATION("determination", Affects.ALLIES, Reservation.RESERVES, new Color(235, 190, 85), AuraSkillEffect.AURA_ARMOR_DAMAGE_TAKEN_MULT),
+    VITALITY("vitality", Affects.ALLIES, Reservation.RESERVES, new Color(255, 105, 140), AuraSkillEffect.AURA_HULL_DAMAGE_TAKEN_MULT),
+    HASTE("haste", Affects.ALLIES, Reservation.RESERVES, new Color(130, 255, 190), AuraSkillEffect.AURA_TOP_SPEED_PERCENT,
+            AuraSkillEffect.AURA_MANEUVERABILITY_PERCENT),
+    GRACE("grace", Affects.ALLIES, Reservation.RESERVES, new Color(80, 205, 115), AuraSkillEffect.AURA_PHASE_CLOAK_ACTIVATION_COST_PERCENT,
             AuraSkillEffect.AURA_PHASE_CLOAK_UPKEEP_COST_PERCENT),
-    ENTROPY_PROJECTOR("entropy_projector", Reservation.HULL_MOD_EQUIVALENT, new Color(70, 225, 225), AuraSkillEffect.ENTROPY_PROJECTOR_ARCS_FLAT);
+    ENTROPY_PROJECTOR("entropy_projector", Affects.ENEMIES, Reservation.HULL_MOD_EQUIVALENT, new Color(70, 225, 225),
+            AuraSkillEffect.ENTROPY_PROJECTOR_ARCS_FLAT);
+
+    public enum Affects {
+        ALLIES,
+        ENEMIES
+    }
 
     public enum Reservation {
         RESERVES,
@@ -68,13 +80,15 @@ public enum Aura {
     }
 
     private final String id;
+    private final Affects affects;
     private final Reservation reservation;
     private final Color colour;
     private final List<SkillEffect> mainEffects;
     private List<String> magnitudeKeys;
 
-    Aura(String id, Reservation reservation, Color colour, SkillEffect... mainEffects) {
+    Aura(String id, Affects affects, Reservation reservation, Color colour, SkillEffect... mainEffects) {
         this.id = id;
+        this.affects = affects;
         this.reservation = reservation;
         this.colour = colour;
         this.mainEffects = List.of(mainEffects);
@@ -94,6 +108,10 @@ public enum Aura {
                     .filter(ListenerEffect.class::isInstance).map(backing -> ((ListenerEffect<?>) backing).magnitudeKey()).toList();
         }
         return magnitudeKeys;
+    }
+
+    boolean friendly() {
+        return affects == Affects.ALLIES;
     }
 
     public boolean reserves() {

@@ -5,11 +5,16 @@ import com.fs.starfarer.api.ui.Alignment;
 import com.fs.starfarer.api.ui.LabelAPI;
 import com.fs.starfarer.api.ui.PositionAPI;
 import com.fs.starfarer.api.ui.TooltipMakerAPI;
+import com.fs.starfarer.api.ui.UIComponentAPI;
 import exiledsector.items.ItemStore;
+import exiledsector.items.unlocked.UnlockedFixtures;
 import exiledsector.items.weapon.UnlockedWeapon;
 import exiledsector.items.weapon.UnlockedWeaponFixtures;
+import exiledsector.items.weapon.UnlockedWeapons;
 import exiledsector.testkit.TestGame;
 import exiledsector.testkit.TestWeaponSpec;
+import org.json.JSONArray;
+import org.json.JSONObject;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
@@ -25,8 +30,13 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.CALLS_REAL_METHODS;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.withSettings;
 
 class UnlockedTooltipDressingTest {
+
+    private static final String UNIQUE_ID = "unlocked_weapon_test_unique";
 
     @RegisterExtension
     final TestGame game = TestGame.inCampaign();
@@ -82,6 +92,9 @@ class UnlockedTooltipDressingTest {
         public List<Object> getChildrenNonCopy() {
             return children;
         }
+    }
+
+    public abstract static class ComponentContents extends TooltipContents implements UIComponentAPI {
     }
 
     public abstract static class TooltipBox implements PositionAPI {
@@ -199,6 +212,25 @@ class UnlockedTooltipDressingTest {
         assertEquals(720f - 760f, openedBottom);
         assertEquals(720f - 760f + UnlockedTooltipDressing.SCROLL_STEP, scrolledBottom);
         assertEquals(TooltipFit.EXPANDABLE_FOOTER_HEIGHT, tooltip.box.bottom);
+    }
+
+    @Test
+    void aUniqueTitleIsFoundAndStyledInTheGameTextLanguageWhateverTheUiLanguage() throws Throwable {
+        UnlockedWeapons.DEFINITIONS.register(new JSONArray().put(new JSONObject().put("id", UNIQUE_ID).put("name", "Last Word")
+                .put("base_weapon", "lightmortar").put("icon", "").put("description", "").put("lines", "").put("source", "").put("rarity", "1")));
+        UnlockedFixtures.uniqueTranslatedForUiOnly(UNIQUE_ID, "遗言", "只说一次。");
+        UnlockedWeapon unique = UnlockedWeaponFixtures.unique(ItemStore.get(), UNIQUE_ID, "lightmortar", "uuu");
+        tooltip.shownWeapon = TestWeaponSpec.weapon(unique.specId()).build();
+        ComponentContents componentContents = mock(ComponentContents.class, withSettings().useConstructor().defaultAnswer(CALLS_REAL_METHODS));
+        when(componentContents.getPosition()).thenReturn(mock(PositionAPI.class));
+        LabelAPI titleLabel = mock(LabelAPI.class);
+        when(titleLabel.getText()).thenReturn("Last Word");
+        componentContents.getChildrenNonCopy().add(titleLabel);
+        tooltip.contents = componentContents;
+
+        UnlockedTooltipDressing.attachTo(tooltip, ShownWeaponTooltip.class, border);
+
+        verify(titleLabel).setText("Last Word");
     }
 
     @Test

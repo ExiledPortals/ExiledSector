@@ -54,6 +54,19 @@ public final class UnlockedItemCustody implements ShipCustody {
     }
 
     @Override
+    public boolean takeBackFitted(String specId) {
+        if (UnlockedFamilies.fittings().stream().noneMatch(fitting -> fitting.specs().isPrivateId(specId))) {
+            return false;
+        }
+        for (UnlockedItem unlocked : UnlockedFamilies.items(ItemStore.get().owned())) {
+            if (specId.equals(unlocked.specId())) {
+                unlocked.mountOn(null);
+            }
+        }
+        return true;
+    }
+
+    @Override
     public void itemChanged(Item item) {
         if (item instanceof UnlockedItem unlocked) {
             unlocked.fitting().track(unlocked);

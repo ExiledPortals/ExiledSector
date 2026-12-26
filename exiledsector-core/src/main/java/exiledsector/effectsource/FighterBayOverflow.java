@@ -1,11 +1,12 @@
 package exiledsector.effectsource;
 
-import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.CargoAPI;
 import com.fs.starfarer.api.combat.MutableShipStatsAPI;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.loading.FighterWingSpecAPI;
+import exiledsector.GameSpecs;
+import exiledsector.items.custody.SocketCustody;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -39,8 +40,10 @@ public final class FighterBayOverflow {
                 continue;
             }
             variant.setWingId(bayIndex, null);
-            cargo.addFighters(wingId, 1);
-            returnedWingIds.add(wingId);
+            if (!SocketCustody.takeBackFitted(wingId)) {
+                cargo.addFighters(wingId, 1);
+                returnedWingIds.add(wingId);
+            }
         }
         return returnedWingIds;
     }
@@ -50,7 +53,7 @@ public final class FighterBayOverflow {
     }
 
     private static String wingName(String wingId) {
-        FighterWingSpecAPI wing = Global.getSettings().getFighterWingSpec(wingId);
+        FighterWingSpecAPI wing = GameSpecs.wingOrNull(wingId);
         return wing == null ? wingId : wing.getWingName();
     }
 }

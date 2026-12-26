@@ -39,6 +39,12 @@ final class AppliedAuraValues {
                 (target, value) -> stat.apply(target.getMutableStats(), modId, mode, value));
     }
 
+    void coverOnly(Map<ShipAPI, Float> strengthByCoveredTarget) {
+        update(strengthByCoveredTarget, target -> {
+        }, (target, value) -> {
+        });
+    }
+
     void update(Map<ShipAPI, Float> wantedByTarget, Consumer<ShipAPI> remove, Apply apply) {
         Iterator<Map.Entry<ShipAPI, Float>> applied = appliedByTarget.entrySet().iterator();
         while (applied.hasNext()) {

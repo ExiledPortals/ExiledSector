@@ -1,12 +1,13 @@
 package exiledsector.effectsource;
 
-import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.CargoAPI;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.loading.WeaponGroupSpec;
 import com.fs.starfarer.api.loading.WeaponSlotAPI;
 import com.fs.starfarer.api.loading.WeaponSpecAPI;
+import exiledsector.GameSpecs;
+import exiledsector.items.custody.SocketCustody;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -32,8 +33,10 @@ public final class UnfitWeapons {
             for (WeaponGroupSpec group : variant.getWeaponGroups()) {
                 group.removeSlot(slotId);
             }
-            cargo.addWeapons(weaponId, 1);
-            returnedWeaponIds.add(weaponId);
+            if (!SocketCustody.takeBackFitted(weaponId)) {
+                cargo.addWeapons(weaponId, 1);
+                returnedWeaponIds.add(weaponId);
+            }
         }
         return returnedWeaponIds;
     }
@@ -43,7 +46,7 @@ public final class UnfitWeapons {
     }
 
     private static String weaponName(String weaponId) {
-        WeaponSpecAPI weapon = Global.getSettings().getWeaponSpec(weaponId);
+        WeaponSpecAPI weapon = GameSpecs.weaponOrNull(weaponId);
         return weapon == null ? weaponId : weapon.getWeaponName();
     }
 }
