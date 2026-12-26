@@ -84,7 +84,7 @@ class SocketCustodyTest {
     }
 
     @Test
-    void aShipOutOfCustodyKeepsTheVolumeItsAnchorOpenedEvenThoughTheAnchorReturnsToStorage() {
+    void aShipOutOfCustodyClosesTheVolumeItsAnchorOpenedWhenTheAnchorReturnsToStorage() {
         SkillNode root = TestTrees.root("root", "Root");
         SkillNode anchorSocket = TestTrees.node("anchor_socket", socket.getType(), "root");
         TestTrees.taggedNode("exit", SkillTier.WORMHOLE_EXIT, "hegemony", "volume_node");
@@ -116,7 +116,9 @@ class SocketCustodyTest {
         SocketCustody.reconcile(ships, Set.of(), lost, store, refund -> { });
 
         assertTrue(data.getSocketedItems().isEmpty());
-        assertTrue(data.isAllocated("exit") && data.isAllocated("volume_node") && data.isAllocated("anchor_socket"));
+        assertFalse(data.isAllocated("exit"));
+        assertFalse(data.isAllocated("volume_node"));
+        assertTrue(data.isAllocated("anchor_socket"));
     }
 
     @Test

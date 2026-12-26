@@ -421,11 +421,10 @@ final class NodeAllocator {
 
     boolean unsocketItem(SkillNode node) {
         ShipSkillData skillData = data();
-        Set<String> reachableBefore = reachable(skillData);
-        if (skillData.unsocketItem(node.getId()) == null) {
+        if (skillData.getSocketedItem(node.getId()) == null) {
             return false;
         }
-        releaseStranded(skillData, reachableBefore);
+        ShipTrees.unsocket(skillData, SkillTree.topology(), satisfiedRootId(), List.of(node.getId())).refundToPlayer();
         return changed(true);
     }
 

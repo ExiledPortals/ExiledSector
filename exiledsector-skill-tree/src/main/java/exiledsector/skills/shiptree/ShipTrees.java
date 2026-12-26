@@ -129,6 +129,17 @@ public final class ShipTrees {
         return releaseNewlyStranded(data, topology, satisfiedRootId, reachableBefore);
     }
 
+    public static ReleasedNodes unsocket(ShipSkillData data, Collection<String> socketIds) {
+        return unsocket(data, SkillTree.topology(), StartingRoots.resolveId(data), socketIds);
+    }
+
+    public static ReleasedNodes unsocket(ShipSkillData data, SkillTreeTopology topology, String satisfiedRootId, Collection<String> socketIds) {
+        Set<String> reachableBefore = TreeReach.reachableAllocatedNodeIds(data, topology, satisfiedRootId);
+        socketIds.forEach(data::unsocketItem);
+        reachableBefore.addAll(ungrantedFreeNodeIds(data));
+        return releaseNewlyStranded(data, topology, satisfiedRootId, reachableBefore);
+    }
+
     public static List<String> openAnchorWormholes(ShipSkillData data, int maxAllocatedNodes) {
         List<String> openedExitIds = new ArrayList<>();
         AnchorLinks.ExitLookup lookup = AnchorLinks.lookup();
