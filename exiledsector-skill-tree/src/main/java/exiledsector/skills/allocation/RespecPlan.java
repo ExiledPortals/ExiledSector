@@ -76,6 +76,7 @@ public final class RespecPlan {
         Set<String> dependents;
         if (selected.getId().equals(startingRootId)) {
             dependents = new HashSet<>(data.getAllocatedNodeIds());
+            dependents.removeIf(AiSubsystemNodes::isAiSubsystemNodeId);
         } else {
             dependents = TreeReach.reachableAllocatedNodeIds(data, topology, startingRootId, Set.of());
             dependents.removeAll(TreeReach.reachableAllocatedNodeIds(data, topology, startingRootId, removed));

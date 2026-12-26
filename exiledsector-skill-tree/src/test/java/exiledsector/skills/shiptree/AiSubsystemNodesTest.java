@@ -6,6 +6,7 @@ import exiledsector.skills.tags.SkillTags;
 import exiledsector.testkit.TestGame;
 import exiledsector.skills.integration.IntegratedEffects;
 import exiledsector.skills.integration.IntegratedNodes;
+import exiledsector.skills.allocation.RespecPlan;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillTree;
@@ -183,6 +184,22 @@ class AiSubsystemNodesTest {
         assertFalse(data.isAllocated(integrationNode.getId()));
         assertFalse(data.isAllocated(top.getId()));
         assertFalse(AiSubsystemNodes.sync(data, true));
+    }
+
+    @Test
+    void aWholeTreeRespecLeavesTheFreeAiSubsystemsForTheRootToRelease() {
+        ShipSkillData data = rooted();
+        SkillNode hull = small("hull_1", root.getId());
+        ShipTrees.allocate(data, hull, 1);
+        AiSubsystemNodes.sync(data, true);
+        AiSubsystemNodes.select(data, top);
+
+        List<SkillNode> plan = RespecPlan.of(data, SkillTree.topology(), root.getId(), root);
+
+        assertEquals(List.of(hull, root), plan);
+        ShipTrees.deallocate(data, hull);
+        assertTrue(StartingRoots.unchoose(data));
+        assertTrue(data.getAllocatedNodeIds().isEmpty());
     }
 
     @Test
