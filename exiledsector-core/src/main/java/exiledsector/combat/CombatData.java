@@ -2,6 +2,7 @@ package exiledsector.combat;
 
 import com.fs.starfarer.api.combat.CombatEngineAPI;
 import com.fs.starfarer.api.combat.EveryFrameCombatPlugin;
+import com.fs.starfarer.api.combat.FighterWingAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 
 import java.util.Map;
@@ -31,6 +32,20 @@ public final class CombatData {
         }
         T created = creator.get();
         ship.setCustomData(key, created);
+        return created;
+    }
+
+    public static <T> T getOrCreate(FighterWingAPI wing, String key, Class<T> storedType, Supplier<T> creator) {
+        if (wing == null) {
+            return creator.get();
+        }
+        Map<String, Object> customData = wing.getCustomData();
+        Object storedValue = customData.get(key);
+        if (storedType.isInstance(storedValue)) {
+            return storedType.cast(storedValue);
+        }
+        T created = creator.get();
+        customData.put(key, created);
         return created;
     }
 
