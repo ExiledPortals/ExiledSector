@@ -25,7 +25,9 @@ import com.fs.starfarer.api.characters.OfficerDataAPI;
 import com.fs.starfarer.api.characters.PersonAPI;
 import com.fs.starfarer.api.impl.campaign.enc.StrandedGiveTJScript;
 import com.fs.starfarer.api.impl.campaign.intel.misc.SalvorsTallyIntel;
+import exiledsector.TestSaves;
 import exiledsector.testkit.FakeCampaignUiData;
+import exiledsector.charts.atlas.AtlasProgress;
 import exiledsector.charts.content.ChartContent;
 import exiledsector.charts.ChartIds;
 import exiledsector.charts.run.ChartRun;
@@ -39,6 +41,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
 import org.mockito.InOrder;
+import org.mockito.MockedStatic;
 import org.mockito.Mockito;
 
 import java.util.ArrayList;
@@ -56,6 +59,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -324,6 +328,23 @@ class ChartRunCloserTest {
         assertTrue(paused.advance(() -> clockNanos.addAndGet(10L), 30L));
         verify(sector, times(1)).removeStarSystemNextFrame(system);
         assertNull(ChartRuns.currentOrNull());
+    }
+
+    @Test
+    void aCloseSavedAfterTheAtlasSettleStepResumesAfterItOnLoadAndSettlesOnce() {
+        try (MockedStatic<AtlasProgress> atlasProgress = mockStatic(AtlasProgress.class)) {
+            AtomicLong clockNanos = new AtomicLong();
+            assertFalse(ChartRunCloser.beginClosing(sector, run).advance(() -> clockNanos.addAndGet(10L), 30L));
+            ChartRun loaded = TestSaves.roundTrip(TestSaves.plain(), run);
+            ChartRuns.store(loaded);
+
+            assertEquals(0, ChartRunCloser.close(sector, loaded));
+
+            atlasProgress.verify(() -> AtlasProgress.closed(any(), any()), times(1));
+            verify(playerFleet, times(1)).setInteractionTarget(null);
+            verify(sector, times(1)).removeStarSystemNextFrame(system);
+            assertNull(ChartRuns.currentOrNull());
+        }
     }
 
     @Test
