@@ -348,6 +348,33 @@ class ChartRunCloserTest {
     }
 
     @Test
+    void aCloseSavedBeforeANamedStepResumesAtThatStepWhereverTheListNowPutsIt() {
+        String despawnStep = "despawn the system's fleets";
+        assertTrue(ChartRunCloser.STEPS.stream().anyMatch(step -> step.name().equals(despawnStep)));
+        run.setNextCloseStep(despawnStep);
+
+        assertEquals(0, ChartRunCloser.close(sector, run));
+
+        verify(playerFleet, never()).setInteractionTarget(null);
+        verify(sector, never()).addScript(any(StrandedGiveTJScript.class));
+        verify(systemFleet).despawn(FleetDespawnReason.PLAYER_FAR_AWAY, null);
+        verify(sector).removeStarSystemNextFrame(system);
+        assertNull(ChartRuns.currentOrNull());
+    }
+
+    @Test
+    void aCloseSavedBeforeAStepThisReleaseNoLongerHasStartsAgainFromTheFirstStep() {
+        run.setNextCloseStep("a step an older release ran");
+
+        assertEquals(0, ChartRunCloser.close(sector, run));
+
+        verify(playerFleet).setInteractionTarget(null);
+        verify(systemFleet).despawn(FleetDespawnReason.PLAYER_FAR_AWAY, null);
+        verify(sector).removeStarSystemNextFrame(system);
+        assertNull(ChartRuns.currentOrNull());
+    }
+
+    @Test
     void closingTwiceIsHarmless() {
         assertEquals(0, ChartRunCloser.close(sector, run));
         assertEquals(0, ChartRunCloser.close(sector, run));
