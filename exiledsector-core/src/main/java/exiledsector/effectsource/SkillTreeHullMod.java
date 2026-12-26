@@ -69,8 +69,7 @@ public class SkillTreeHullMod extends BaseHullMod implements HullModFleetEffect 
         }
 
         ShipEffectContext context = new ShipEffectContext(shipData, member, variant, hullSize);
-        sources.forEach(source -> source.beforeStatsApplied(context));
-        ResolvedTree resolvedTree = ResolvedTree.of(context, StatBaseline.of(variant), DiminishingReturns.current(), sources);
+        ResolvedTree resolvedTree = statPassTree(context, sources);
         if (!isOpCostPass(stats)) {
             syncVariantRewrites(variant, resolvedTree);
         }
@@ -129,6 +128,15 @@ public class SkillTreeHullMod extends BaseHullMod implements HullModFleetEffect 
 
     public static ResolvedTree resolvedTree(FleetMemberAPI member, ShipVariantAPI variant) {
         return variant == null ? null : resolve(ShipRecords.resolve(member, variant), member, variant);
+    }
+
+    public static ResolvedTree statPassTree(FleetMemberAPI member, ShipVariantAPI variant, ShipSkillData shipData) {
+        return statPassTree(new ShipEffectContext(shipData, member, variant, variant.getHullSize()), ShipEffectSources.all());
+    }
+
+    private static ResolvedTree statPassTree(ShipEffectContext context, List<ShipEffectSource> sources) {
+        sources.forEach(source -> source.beforeStatsApplied(context));
+        return ResolvedTree.of(context, StatBaseline.of(context.variant()), DiminishingReturns.current(), sources);
     }
 
     private static ResolvedTree resolve(ShipSkillData shipData, FleetMemberAPI member, ShipVariantAPI variant) {

@@ -1,6 +1,5 @@
 package exiledsector.skills.progression;
 
-import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.EngagementResultForFleetAPI;
 import com.fs.starfarer.api.campaign.FactionAPI;
 import com.fs.starfarer.api.campaign.FleetDataAPI;
@@ -12,12 +11,12 @@ import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.impl.campaign.FleetEncounterContext;
 import com.fs.starfarer.api.ui.LabelAPI;
-import exiledsector.effectsource.PlayerEngagementPipeline;
-import exiledsector.effectsource.ShipTreeSync;
+import exiledsector.effectsource.PlayerEngagement;
 import exiledsector.effectsource.SkillTreeHullMod;
 import exiledsector.persistence.ShipSkillDataManager;
 import exiledsector.skills.shiptree.ShipSkillData;
 import exiledsector.skills.SkillTier;
+import exiledsector.skills.SkillTreeDomain;
 import exiledsector.skills.SkillTreeSetting;
 import exiledsector.skills.TestTrees;
 import exiledsector.testkit.RecordedKitMocks;
@@ -32,8 +31,8 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 
 import java.awt.Color;
+import java.util.EnumMap;
 import java.util.List;
-import java.util.Map;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
 
@@ -82,9 +81,8 @@ class CombatXpAwardTest {
     }
 
     private static void syncTreesThenAwardXp(EngagementResultAPI result) {
-        new PlayerEngagementPipeline(Map.of(
-                PlayerEngagementPipeline.Stage.SYNC_TREES, engagement -> ShipTreeSync.afterPlayerEngagement(Global.getSector().getPlayerFleet()),
-                PlayerEngagementPipeline.Stage.AWARD_XP, CombatXpAward::award)).reportPlayerEngagement(result);
+        PlayerEngagement engagement = PlayerEngagement.of(result);
+        new EnumMap<>(new SkillTreeDomain().engagementSteps()).values().forEach(step -> step.afterPlayerEngagement(engagement));
     }
 
     @Test

@@ -3,17 +3,12 @@ package exiledsector.skills.allocation;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import exiledsector.effectsource.ResolvedTree;
-import exiledsector.effectsource.ShipEffectContext;
-import exiledsector.effectsource.ShipEffectSource;
-import exiledsector.effectsource.ShipEffectSources;
+import exiledsector.effectsource.SkillTreeHullMod;
 import exiledsector.i18n.Translation;
-import exiledsector.skills.DiminishingReturns;
 import exiledsector.skills.shiptree.ShipSkillData;
-import exiledsector.skills.StatBaseline;
 import exiledsector.skills.skilleffect.aura.FluxReservation;
 import exiledsector.skills.skilleffect.special.SpecialSkillEffect;
 
-import java.util.List;
 import java.util.function.Consumer;
 
 public final class FluxReservationPreview {
@@ -99,10 +94,7 @@ public final class FluxReservationPreview {
     }
 
     private static Reading read(FleetMemberAPI member, ShipVariantAPI variant, ShipSkillData shipData) {
-        List<ShipEffectSource> sources = ShipEffectSources.all();
-        ShipEffectContext context = new ShipEffectContext(shipData, member, variant, variant.getHullSize());
-        sources.forEach(source -> source.beforeStatsApplied(context));
-        ResolvedTree resolvedTree = ResolvedTree.of(context, StatBaseline.of(variant), DiminishingReturns.current(), sources);
+        ResolvedTree resolvedTree = SkillTreeHullMod.statPassTree(member, variant, shipData);
         if (resolvedTree == null) {
             return new Reading(0f, false, false);
         }
