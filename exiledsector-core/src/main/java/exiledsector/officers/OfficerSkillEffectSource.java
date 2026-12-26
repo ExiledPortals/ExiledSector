@@ -77,7 +77,7 @@ public final class OfficerSkillEffectSource implements ShipEffectSource {
         for (EffectContribution contribution : contributions(levels)) {
             for (SkillTypeEffect effect : contribution.effects()) {
                 if (effect.effect().moduleShare().isShared()) {
-                    sums.merge(effect.effect(), effect.magnitude(), Float::sum);
+                    sums.merge(effect.effect(), effect.magnitude(), (total, magnitude) -> EffectTotals.combined(effect.effect(), total, magnitude));
                 }
             }
         }

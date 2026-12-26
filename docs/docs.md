@@ -56,9 +56,9 @@ disabled enemies affect only ships.
 ### Modules
 
 Ships with modules, and stations, pass their tree's flux capacity, flux dissipation, hull, armor, minimum armor, weapon
-damage, weapon range, rate of fire, weapon flux cost, projectile speed, hit strength, ammo, ammo regeneration, damage
-type and critical strike bonuses, and the same damage, armor, range and critical strike bonuses for strikecraft, on to
-every module in full, while
+damage, weapon range, rate of fire, weapon flux cost, projectile speed, hit strength, ammo, ammo regeneration, weapon
+turn rate, missile turn rate, damage type and critical strike bonuses, and the same damage, armor, range and critical
+strike bonuses for strikecraft, on to every module in full, while
 everything else stays with the parent. A node with a drawback that wouldn't pass on, such as Freebooter's
 Charge's shield damage taken, passes nothing at all, though drawbacks to the ship's speed and maneuverability don't
 count, since modules don't move on their own. Effects that add a flat amount that grows with hull size, such as Flux Coil
