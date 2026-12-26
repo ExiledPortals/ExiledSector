@@ -24,7 +24,7 @@ public final class ChartRunEffects {
     private static String contextNodeData;
     private static String contextTreeLinesData;
     private static String contextAnomaliesData;
-    private static int contextDustStacks;
+    private static String contextDustStacksText;
     private static ChartGenContext context = ChartGenContext.none();
 
     private ChartRunEffects() {
@@ -45,7 +45,7 @@ public final class ChartRunEffects {
         }
         if (run != contextRun || !Objects.equals(run.chartData(), contextChartData) || !Objects.equals(run.atlasNodeData(), contextNodeData)
                 || !Objects.equals(run.atlasTreeLinesData(), contextTreeLinesData) || !Objects.equals(run.anomaliesData(), contextAnomaliesData)
-                || SettlingDust.storedStacks(run) != contextDustStacks) {
+                || !Objects.equals(SettlingDust.storedStacksText(run), contextDustStacksText)) {
             ChartGenContext base = ChartGenContext.from(chartOf(run)).withAtlasNode(run.atlasNode()).withEffects(run.atlasTreeLines())
                     .withAnomalyEffects(run.anomalyIds());
             context = base.plusQuantityPercent(SettlingDust.quantityPercent(run, SettlingDustTuning.of(base)));
@@ -54,7 +54,7 @@ public final class ChartRunEffects {
             contextNodeData = run.atlasNodeData();
             contextTreeLinesData = run.atlasTreeLinesData();
             contextAnomaliesData = run.anomaliesData();
-            contextDustStacks = SettlingDust.storedStacks(run);
+            contextDustStacksText = SettlingDust.storedStacksText(run);
         }
         return context;
     }
