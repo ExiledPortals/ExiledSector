@@ -5,6 +5,7 @@ import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import exiledsector.skills.npc.identity.NpcBuildIdentity;
+import exiledsector.skills.npc.record.NpcMemberMemory;
 import exiledsector.skills.npc.role.NpcFleetDoctrine;
 import exiledsector.skills.npc.role.NpcRole;
 import exiledsector.skills.npc.role.NpcRoles;
@@ -13,9 +14,7 @@ import exiledsector.skills.npc.ship.NpcWeaponShare;
 import exiledsector.skills.tags.ShipProfile;
 import exiledsector.skills.npc.fleet.NpcFleetSeeds;
 
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Random;
 import java.util.Set;
 
@@ -46,7 +45,7 @@ public final class NpcShipJobs {
         List<FleetMemberAPI> fleetMembers = fleet.getFleetData() == null ? List.of(member) : fleet.getFleetData().getMembersListCopy();
         String jobId = assign(member, fleetMembers, frameOf(member), doctrine, NpcFleetSeeds.shipRandom(fleet, member, JOB_SEED));
         if (fleetMemory != null) {
-            of(fleetMemory).put(member.getId(), jobId);
+            store(fleetMemory, member, jobId);
         }
         return jobId;
     }
@@ -73,12 +72,11 @@ public final class NpcShipJobs {
     }
 
     public static void store(MemoryAPI fleetMemory, FleetMemberAPI member, String jobId) {
-        of(fleetMemory).put(member.getId(), jobId);
+        NpcMemberMemory.of(fleetMemory, MEMORY_KEY).put(member.getId(), jobId);
     }
 
     public static String stored(MemoryAPI fleetMemory, FleetMemberAPI member) {
-        Object storedJobs = fleetMemory == null ? null : fleetMemory.get(MEMORY_KEY);
-        return storedJobs instanceof Map<?, ?> jobsByMemberId && jobsByMemberId.get(member.getId()) instanceof String jobId ? jobId : null;
+        return NpcMemberMemory.peek(fleetMemory, MEMORY_KEY, member.getId());
     }
 
     public static NpcBuildIdentity.Frame frameOf(FleetMemberAPI member) {
@@ -112,17 +110,5 @@ public final class NpcShipJobs {
 
     private static boolean atLeast(HullSize size, HullSize threshold) {
         return size != null && size.ordinal() >= threshold.ordinal();
-    }
-
-    // fleet memory is a raw Object store; this key is only ever written as a HashMap<String, String>
-    @SuppressWarnings("unchecked")
-    private static Map<String, String> of(MemoryAPI fleetMemory) {
-        Object storedJobs = fleetMemory.get(MEMORY_KEY);
-        if (storedJobs instanceof Map<?, ?>) {
-            return (Map<String, String>) storedJobs;
-        }
-        Map<String, String> jobsByMemberId = new HashMap<>();
-        fleetMemory.set(MEMORY_KEY, jobsByMemberId);
-        return jobsByMemberId;
     }
 }

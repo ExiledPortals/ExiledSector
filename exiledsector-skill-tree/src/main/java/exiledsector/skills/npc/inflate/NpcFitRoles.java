@@ -6,11 +6,11 @@ import exiledsector.data.WeightedPick;
 import exiledsector.skills.npc.role.NpcFleetDoctrine;
 import exiledsector.skills.npc.role.NpcRole;
 import exiledsector.skills.npc.role.NpcRoles;
+import exiledsector.skills.npc.record.NpcMemberMemory;
 import exiledsector.skills.npc.ship.NpcFastHulls;
 import exiledsector.skills.npc.ship.NpcWeaponShare;
 import exiledsector.skills.tags.ShipProfile;
 
-import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Random;
@@ -42,29 +42,16 @@ public final class NpcFitRoles {
         String fitRoleId = choose(templateProfile, templateWeapons, NpcFastHulls.fast(member.getHullSpec()), doctrine.roleBiasFor(member.isFlagship(), random),
                 random);
         if (fitRoleId != null) {
-            of(fleetMemory).put(member.getId(), fitRoleId);
+            store(fleetMemory, member, fitRoleId);
         }
         return fitRoleId;
     }
 
     public static void store(MemoryAPI fleetMemory, FleetMemberAPI member, String fitRoleId) {
-        of(fleetMemory).put(member.getId(), fitRoleId);
+        NpcMemberMemory.of(fleetMemory, MEMORY_KEY).put(member.getId(), fitRoleId);
     }
 
     public static String stored(MemoryAPI fleetMemory, FleetMemberAPI member) {
-        Object storedRoles = fleetMemory == null ? null : fleetMemory.get(MEMORY_KEY);
-        return storedRoles instanceof Map<?, ?> rolesByMemberId && rolesByMemberId.get(member.getId()) instanceof String roleId ? roleId : null;
-    }
-
-    // fleet memory is a raw Object store; this key is only ever written as a HashMap<String, String>
-    @SuppressWarnings("unchecked")
-    private static Map<String, String> of(MemoryAPI fleetMemory) {
-        Object storedRoles = fleetMemory.get(MEMORY_KEY);
-        if (storedRoles instanceof Map<?, ?>) {
-            return (Map<String, String>) storedRoles;
-        }
-        Map<String, String> rolesByMemberId = new HashMap<>();
-        fleetMemory.set(MEMORY_KEY, rolesByMemberId);
-        return rolesByMemberId;
+        return NpcMemberMemory.peek(fleetMemory, MEMORY_KEY, member.getId());
     }
 }
