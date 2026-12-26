@@ -1,4 +1,4 @@
-package exiledsector.skills;
+package exiledsector.skills.skilleffect;
 
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.SettingsAPI;
@@ -27,7 +27,8 @@ import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.fleet.RepairTrackerAPI;
 import com.fs.starfarer.api.impl.campaign.ids.Stats;
 import com.fs.starfarer.api.loading.BeamWeaponSpecAPI;
-import exiledsector.skills.skilleffect.SkillEffect;
+import exiledsector.skills.ShipFacts;
+import exiledsector.skills.ShipFactsFixture;
 import exiledsector.skills.skilleffect.defense.DefenseSkillEffect;
 import exiledsector.skills.skilleffect.fighter.FighterSkillEffect;
 import exiledsector.skills.skilleffect.flux.FluxSkillEffect;

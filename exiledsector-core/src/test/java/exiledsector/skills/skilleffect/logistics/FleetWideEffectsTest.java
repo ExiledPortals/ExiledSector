@@ -1,4 +1,4 @@
-package exiledsector.skills.skilleffect;
+package exiledsector.skills.skilleffect.logistics;
 
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.campaign.FleetDataAPI;
@@ -10,8 +10,6 @@ import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.fleet.MutableFleetStatsAPI;
 import com.fs.starfarer.api.impl.hullmods.PhaseField;
 import exiledsector.effectsource.SkillTreeHullMod;
-import exiledsector.skills.skilleffect.logistics.FleetWideEffects;
-import exiledsector.skills.skilleffect.logistics.LogisticsSkillEffect;
 import exiledsector.testkit.TestGame;
 import exiledsector.testkit.TestMember;
 import org.junit.jupiter.api.BeforeEach;
