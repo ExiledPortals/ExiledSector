@@ -12,6 +12,7 @@ import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import exiledsector.charts.ChartIds;
 import exiledsector.charts.ChartTables;
 import exiledsector.charts.anomaly.magneticstorm.MagneticStorm;
+import exiledsector.charts.atlas.ActiveCatalysts;
 import exiledsector.charts.atlas.AtlasCatalysts;
 import exiledsector.charts.atlas.AtlasCell;
 import exiledsector.charts.atlas.AtlasGenerator;
@@ -142,7 +143,10 @@ class ChartOpenFromChartTest {
         AtlasState state = AtlasState.get(sector);
         state.setCatalystOn(stormTerminus.itemId(), true);
         AtlasGenerator generator = AtlasRuntime.generator(sector);
-        AtlasCell cell = generator.lanes(AtlasCell.ORIGIN).stream().filter(lane -> generator.specialAt(lane) == null).findFirst().orElseThrow();
+        AtlasCell cell = generator.lanes(AtlasCell.ORIGIN).stream()
+                .filter(lane -> generator.specialAt(lane) == null)
+                .filter(lane -> ActiveCatalysts.anomalyIds(ActiveCatalysts.plan(generator, state, lane, materials::count)).contains(MagneticStorm.ANOMALY_ID))
+                .findFirst().orElseThrow();
         FakeChartContentEngine.install(FakeChartContentEngine.offeringNothing().withEmptyFleets());
 
         assertEquals(ChartRunActions.OpenResult.FAILED, ChartRunActions.openFromAtlas(sector, 1, new Random(1), store, secondChart, cell));
