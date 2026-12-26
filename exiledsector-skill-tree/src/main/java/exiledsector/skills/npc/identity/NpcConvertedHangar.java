@@ -13,6 +13,7 @@ import exiledsector.ModCsv;
 import exiledsector.data.CsvRows;
 import exiledsector.data.CsvTable;
 import exiledsector.skills.ShipFacts;
+import exiledsector.skills.ShipHullSizes;
 import exiledsector.skills.SkillTree;
 import exiledsector.skills.SkillType;
 import exiledsector.skills.npc.ship.NpcHullFrame;
@@ -94,7 +95,7 @@ public final class NpcConvertedHangar {
     }
 
     public static boolean rolls(FleetMemberAPI member, ShipVariantAPI template, float strikecraftLean, Random random) {
-        return rollsAt(chance(member.getHullSpec() == null ? null : member.getHullSpec().getHullSize(), strikecraftLean), member, template, random);
+        return rollsAt(chance(ShipHullSizes.of(member), strikecraftLean), member, template, random);
     }
 
     public static boolean rollsAt(float chance, FleetMemberAPI member, ShipVariantAPI template, Random random) {

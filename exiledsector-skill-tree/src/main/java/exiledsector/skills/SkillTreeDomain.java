@@ -29,7 +29,7 @@ import exiledsector.compat.TaniaCompat;
 import exiledsector.domain.ExiledSectorDomain;
 import exiledsector.skills.npc.grant.NpcGrantOrigin;
 import exiledsector.items.anchor.AlphaSiteOmegaCache;
-import exiledsector.effectsource.CombatXpAward;
+import exiledsector.skills.progression.CombatXpAward;
 import exiledsector.items.anchor.GateRewardAnchors;
 import exiledsector.effectsource.module.ModuleTrees;
 import exiledsector.items.anchor.HyperNavBeaconGrant;

@@ -12,7 +12,6 @@ import exiledsector.charts.atlas.territory.TerritoryFactions;
 import exiledsector.charts.content.ChartFactions;
 import exiledsector.ui.decoration.DepthLens;
 import exiledsector.ui.decoration.FactionStarColours;
-import exiledsector.ui.decoration.HyperspaceClouds;
 
 import java.awt.Color;
 import java.util.HashSet;

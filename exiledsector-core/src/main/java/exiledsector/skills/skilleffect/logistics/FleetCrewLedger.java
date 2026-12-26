@@ -5,7 +5,7 @@ import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.combat.CombatEngineAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import exiledsector.PlayerFleet;
-import exiledsector.persistence.CombatData;
+import exiledsector.combat.CombatData;
 
 import java.util.HashMap;
 import java.util.Map;

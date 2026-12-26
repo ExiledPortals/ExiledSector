@@ -3,12 +3,22 @@ package exiledsector.charts.content;
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.campaign.FleetAssignment;
 import com.fs.starfarer.api.campaign.SectorEntityToken;
+import com.fs.starfarer.api.campaign.StarSystemAPI;
 import com.fs.starfarer.api.campaign.ai.CampaignFleetAIAPI;
 import com.fs.starfarer.api.campaign.ai.FleetAssignmentDataAPI;
 
 public final class ChartFleetOrders {
 
+    public static final float ASSIGNMENT_DAYS = 1_000_000f;
+
     private ChartFleetOrders() {
+    }
+
+    public static void patrolSystem(CampaignFleetAPI fleet, StarSystemAPI system) {
+        SectorEntityToken patrolCentre = ChartSites.centreOf(system);
+        if (patrolCentre != null) {
+            fleet.addAssignment(FleetAssignment.PATROL_SYSTEM, patrolCentre, ASSIGNMENT_DAYS);
+        }
     }
 
     public static boolean canTakeOrders(CampaignFleetAPI fleet) {
@@ -17,7 +27,7 @@ public final class ChartFleetOrders {
 
     public static void putFirst(CampaignFleetAPI fleet, FleetAssignment assignment, SectorEntityToken target, String actionText) {
         if (!hasOrder(fleet.getAI(), assignment, target)) {
-            fleet.addAssignmentAtStart(assignment, target, ChartContentGenerator.ASSIGNMENT_DAYS, actionText, null);
+            fleet.addAssignmentAtStart(assignment, target, ASSIGNMENT_DAYS, actionText, null);
         }
     }
 

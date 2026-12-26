@@ -18,6 +18,7 @@ final class RepairCoordinatorField extends AuraField<RepairCoordinatorListener> 
     private static final String CUSTOM_DATA_KEY = "exiledSector_repairCoordinatorField";
 
     private final Map<ShipAPI, Float> repairedArmorByAlly = new IdentityHashMap<>();
+    private final AppliedAuraValues coveredAllies = new AppliedAuraValues(Aura.REPAIR_COORDINATOR, AppliedAuraValues.Change.EXACT);
 
     RepairCoordinatorField() {
         super(false);
@@ -30,7 +31,13 @@ final class RepairCoordinatorField extends AuraField<RepairCoordinatorListener> 
 
     @Override
     void update(float elapsedSeconds) {
+        coveredAllies.coverOnly(alliesInRange(sources, ENGINE_SHIPS_NEAR));
         repair(sources, ENGINE_SHIPS_NEAR, repairedArmorByAlly, elapsedSeconds);
+    }
+
+    static Map<ShipAPI, Float> alliesInRange(List<RepairCoordinatorListener> sources, ShipsNear shipsNear) {
+        return strongestPerShip(sources, shipsNear, RepairCoordinatorListener::range, RepairCoordinatorListener::armorRepairPercentPerSecond,
+                CombatQueries::isAlliedShip);
     }
 
     static void repair(List<RepairCoordinatorListener> sources, ShipsNear shipsNear, Map<ShipAPI, Float> repairedArmorByAlly,

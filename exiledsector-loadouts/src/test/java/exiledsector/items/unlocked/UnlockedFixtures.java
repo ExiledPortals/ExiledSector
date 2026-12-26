@@ -1,5 +1,9 @@
 package exiledsector.items.unlocked;
 
+import exiledsector.i18n.Catalogue;
+import exiledsector.i18n.I18n;
+import exiledsector.i18n.LocaleChain;
+import exiledsector.i18n.RealCatalogue;
 import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemType;
 import exiledsector.items.TestItemDefinition;
@@ -9,6 +13,7 @@ import exiledsector.items.modifier.ModifierSlot;
 import exiledsector.items.unlocked.spec.SpecRegistry;
 
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 public final class UnlockedFixtures {
@@ -33,6 +38,12 @@ public final class UnlockedFixtures {
     }
 
     private UnlockedFixtures() {
+    }
+
+    public static void uniqueTranslatedForUiOnly(String uniqueId, String uiName, String uiDescription) {
+        Map<String, String> uiTranslations = Map.of("socketable." + uniqueId + ".name", uiName, "socketable." + uniqueId + ".description", uiDescription);
+        I18n.install(Catalogue.layered(LocaleChain.SIMPLIFIED_CHINESE, List.of(RealCatalogue.entries(LocaleChain.ENGLISH), uiTranslations)),
+                RealCatalogue.english());
     }
 
     public static ItemDefinition pooled(ItemType itemType, String definitionId) {

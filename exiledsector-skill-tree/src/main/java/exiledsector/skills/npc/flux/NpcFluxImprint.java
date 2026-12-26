@@ -2,9 +2,7 @@ package exiledsector.skills.npc.flux;
 
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import com.fs.starfarer.api.combat.MutableShipStatsAPI;
-
-import java.util.HashMap;
-import java.util.Map;
+import exiledsector.skills.npc.record.NpcMemberMemory;
 
 record NpcFluxImprint(float dissipationMult, NpcFluxCosts costMults) {
 
@@ -20,20 +18,17 @@ record NpcFluxImprint(float dissipationMult, NpcFluxCosts costMults) {
     }
 
     static NpcFluxImprint stored(MemoryAPI fleetMemory, String memberId) {
-        Object stored = fleetMemory == null ? null : fleetMemory.get(MEMORY_KEY);
-        return stored instanceof Map<?, ?> imprintsByMemberId && imprintsByMemberId.get(memberId) instanceof String encoded ? decode(encoded) : null;
+        String encoded = NpcMemberMemory.peek(fleetMemory, MEMORY_KEY, memberId);
+        return encoded == null ? null : decode(encoded);
     }
 
     void store(MemoryAPI fleetMemory, String memberId) {
-        imprintsByMemberId(fleetMemory).put(memberId, encode());
+        NpcMemberMemory.of(fleetMemory, MEMORY_KEY).put(memberId, encode());
         fleetMemory.unset(SHIP_KEYED_MEMORY_KEY);
     }
 
     static void forget(MemoryAPI fleetMemory, String memberId) {
-        Object stored = fleetMemory == null ? null : fleetMemory.get(MEMORY_KEY);
-        if (stored instanceof Map<?, ?> imprintsByMemberId) {
-            imprintsByMemberId.remove(memberId);
-        }
+        NpcMemberMemory.forget(fleetMemory, MEMORY_KEY, memberId);
     }
 
     String encode() {
@@ -52,17 +47,5 @@ record NpcFluxImprint(float dissipationMult, NpcFluxCosts costMults) {
         } catch (NumberFormatException e) {
             return null;
         }
-    }
-
-    // fleet memory is a raw Object store; this key is only ever written as a HashMap<String, String>
-    @SuppressWarnings("unchecked")
-    private static Map<String, String> imprintsByMemberId(MemoryAPI fleetMemory) {
-        Object stored = fleetMemory.get(MEMORY_KEY);
-        if (stored instanceof Map<?, ?>) {
-            return (Map<String, String>) stored;
-        }
-        Map<String, String> imprintsByMemberId = new HashMap<>();
-        fleetMemory.set(MEMORY_KEY, imprintsByMemberId);
-        return imprintsByMemberId;
     }
 }

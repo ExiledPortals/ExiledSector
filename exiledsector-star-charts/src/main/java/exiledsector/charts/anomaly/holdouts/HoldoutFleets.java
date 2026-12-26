@@ -6,7 +6,7 @@ import com.fs.starfarer.api.impl.campaign.ids.FleetTypes;
 import exiledsector.ExiledSector;
 import exiledsector.charts.anomaly.AnomalyContentSite;
 import exiledsector.charts.content.ChartAnomalyFleets;
-import exiledsector.charts.content.ChartContentGenerator;
+import exiledsector.charts.content.ChartFleetOrders;
 import exiledsector.charts.content.ChartContentPlan.FleetRole;
 import exiledsector.charts.content.ChartSpot;
 import exiledsector.charts.generation.ChartTier;
@@ -120,7 +120,7 @@ final class HoldoutFleets {
         }
         ChartAnomalyFleets.prepare(fleet, site.runId(), site.tier(), fleetSeed, true, site.context());
         site.addFleet(fleet, at);
-        ChartContentGenerator.patrolSystem(fleet, site.system());
+        ChartFleetOrders.patrolSystem(fleet, site.system());
         return fleet;
     }
 

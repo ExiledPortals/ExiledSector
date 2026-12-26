@@ -27,7 +27,7 @@ public final class SkillTags {
             EXOTECH_VOLUME, ABYSS_VOLUME, "nightcross", "stargazer", "tania", DOMAIN_DRONES_VOLUME, "ix_battlegroup", MELODIC_VOLUME, DUSTKEEPER_VOLUME);
 
     public static final String AI_SUBSYSTEM_INTEGRATION = "ai_subsystem_integration";
-    public static final String STATION_SUBSYSTEM = "station_subsystem";
+    public static final String AI_SUBSYSTEM = "ai_subsystem";
 
     private SkillTags() {
     }

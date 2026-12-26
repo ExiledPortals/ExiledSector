@@ -53,6 +53,12 @@ public final class UnlockedWeaponFixtures {
                 .build();
     }
 
+    public static UnlockedWeapon unique(ItemStore store, String uniqueId, String baseWeaponId, String weaponUid) {
+        UnlockedWeapon weapon = (UnlockedWeapon) store.add(new ItemData(uniqueId, 1L));
+        weapon.bind(baseWeaponId, weaponUid);
+        return weapon;
+    }
+
     public static UnlockedWeapon weapon(ItemStore store, String baseWeaponId, String weaponUid) {
         UnlockedWeapon weapon = (UnlockedWeapon) store.add(new ItemData(UnlockedWeapons.COMMON_ID, 1L));
         weapon.bind(baseWeaponId, weaponUid);

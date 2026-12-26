@@ -4,6 +4,7 @@ import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.impl.campaign.ids.HullMods;
 import com.fs.starfarer.api.loading.FighterWingSpecAPI;
+import exiledsector.GameSpecs;
 import exiledsector.skills.npc.identity.NpcConvertedHangar;
 
 import java.util.Comparator;
@@ -52,7 +53,7 @@ final class NpcConvertedHangarFit {
             return;
         }
         int bayIndex = NpcConvertedHangar.convertedBayIndex(variant);
-        FighterWingSpecAPI wing = NpcSlotSwap.wingSpec(variant.getWingId(bayIndex));
+        FighterWingSpecAPI wing = GameSpecs.wingOrNull(variant.getWingId(bayIndex));
         if (variant.hasHullMod(HullMods.CONVERTED_HANGAR) && NpcConvertedHangar.withinWingCap(wing, variant.getHullSpec().getHullSize())) {
             return;
         }

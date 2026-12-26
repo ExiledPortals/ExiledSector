@@ -150,14 +150,45 @@ class AuraFieldTest {
         }, ignoreApply);
         discipline.update(Map.of(covered, 10f), target -> {
         }, ignoreApply);
-        assertEquals(2, AuraCoverage.auraCount(covered));
+        assertEquals(2, AuraCoverage.friendlyAuraCount(covered));
 
         dModArmor.update(Map.of(), target -> {
         }, ignoreApply);
-        assertEquals(2, AuraCoverage.auraCount(covered));
+        assertEquals(2, AuraCoverage.friendlyAuraCount(covered));
         dModSpeed.update(Map.of(), target -> {
         }, ignoreApply);
-        assertEquals(1, AuraCoverage.auraCount(covered));
+        assertEquals(1, AuraCoverage.friendlyAuraCount(covered));
+    }
+
+    @Test
+    void enemyDebuffAurasNeverCountAsFriendlyAurasCoveringAShip() {
+        ShipAPI covered = TestShip.ship("covered").build();
+
+        for (Aura enemyDebuff : List.of(Aura.TERRIFYING_PRESENCE, Aura.RATE_OF_FIRE, Aura.DISABLED_ENEMY_DAMAGE, Aura.MALFUNCTION, Aura.GRAVITY_DRAG)) {
+            new AppliedAuraValues(enemyDebuff, AppliedAuraValues.Change.EXACT).coverOnly(Map.of(covered, 5f));
+        }
+        new AppliedAuraValues(Aura.DISCIPLINE, AppliedAuraValues.Change.EXACT).coverOnly(Map.of(covered, 10f));
+
+        assertEquals(1, AuraCoverage.friendlyAuraCount(covered));
+    }
+
+    @Test
+    void anActiveRepairCoordinatorCoversEveryAllyInItsRange() {
+        ShipAPI coordinatorShip = TestShip.ship("coordinator").flux(0f, 1000f)
+                .dynamic(RepairCoordinatorListener.ARMOR_REPAIR_PERCENT_KEY, 2f).build();
+        ShipAPI ally = TestShip.ship("ally").at(RepairCoordinatorField.RANGE / 2f, 0f).build();
+        ShipAPI enemy = TestShip.ship("enemy").enemy().at(RepairCoordinatorField.RANGE / 2f, 0f).build();
+        ShipAPI distantAlly = TestShip.ship("distantAlly").at(RepairCoordinatorField.RANGE * 2f, 0f).build();
+        game.combat().add(coordinatorShip, ally, enemy, distantAlly).shipGrid();
+        RepairCoordinatorField field = new RepairCoordinatorField();
+        field.sources.add(new RepairCoordinatorListener(coordinatorShip));
+
+        field.update(AuraField.UPDATE_INTERVAL_SECONDS);
+
+        assertEquals(1, AuraCoverage.friendlyAuraCount(ally));
+        assertEquals(0, AuraCoverage.friendlyAuraCount(enemy));
+        assertEquals(0, AuraCoverage.friendlyAuraCount(distantAlly));
+        assertEquals(0, AuraCoverage.friendlyAuraCount(coordinatorShip));
     }
 
     @Test

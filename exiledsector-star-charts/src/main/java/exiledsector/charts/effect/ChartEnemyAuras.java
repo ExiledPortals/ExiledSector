@@ -1,7 +1,7 @@
 package exiledsector.charts.effect;
 
-import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
+import exiledsector.skills.ShipHullSizes;
 
 import java.util.Comparator;
 import java.util.LinkedHashMap;
@@ -31,7 +31,6 @@ public final class ChartEnemyAuras {
     }
 
     private static int hullSizeRank(FleetMemberAPI member) {
-        HullSize hullSize = member.getHullSpec() == null ? null : member.getHullSpec().getHullSize();
-        return hullSize == null ? -1 : hullSize.ordinal();
+        return ShipHullSizes.rank(ShipHullSizes.of(member));
     }
 }

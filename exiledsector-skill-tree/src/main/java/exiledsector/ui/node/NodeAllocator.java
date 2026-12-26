@@ -8,8 +8,8 @@ import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import exiledsector.DockedStorage;
 import exiledsector.items.doctrine.DoctrineRevertConflicts;
 import exiledsector.items.doctrine.DoctrineRevertRelease;
-import exiledsector.effectsource.FluxReservationPreview;
-import exiledsector.effectsource.LogisticsDocking;
+import exiledsector.skills.allocation.FluxReservationPreview;
+import exiledsector.skills.allocation.LogisticsDocking;
 import exiledsector.effectsource.OpReserveParity;
 import exiledsector.effectsource.phantom.PhantomConflictWatch;
 import exiledsector.effectsource.PlayerShipFacts;
@@ -20,21 +20,20 @@ import exiledsector.items.ItemStore;
 import exiledsector.items.custody.SocketCustody;
 import exiledsector.persistence.ShipSkillDataManager;
 import exiledsector.skills.allocation.AllocationCheck;
-import exiledsector.skills.HullForms;
 import exiledsector.skills.hullmod.HullModNames;
 import exiledsector.skills.shiptree.ItemCostLedger;
 import exiledsector.skills.LogisticsNodes;
 import exiledsector.skills.allocation.NodeEligibility;
 import exiledsector.skills.integration.NodeIntegration;
-import exiledsector.skills.allocation.ReleasedNodes;
-import exiledsector.skills.ResearchStationAccess;
-import exiledsector.skills.shiptree.ResearchStationNodes;
+import exiledsector.skills.AiSubsystemAccess;
+import exiledsector.skills.shiptree.AiSubsystemNodes;
 import exiledsector.skills.allocation.RespecPlan;
 import exiledsector.skills.ShipFacts;
 import exiledsector.skills.shiptree.ShipSkillData;
 import exiledsector.skills.allocation.CostItems;
 import exiledsector.skills.shiptree.ShipTreeLinks;
 import exiledsector.skills.shiptree.ShipTrees;
+import exiledsector.skills.shiptree.SocketSettling;
 import exiledsector.skills.shiptree.TreeReach;
 import exiledsector.skills.shiptree.StartingRoots;
 import exiledsector.skills.allocation.SkillItemCost;
@@ -56,7 +55,6 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -229,6 +227,7 @@ final class NodeAllocator {
     private final Supplier<SkillNode> startingRootSupplier;
     private final ShipEditSession shipEdit;
     private boolean variantHullModsRefreshed;
+    private int knownDataRevision;
     private String pendingRefusal;
 
     NodeAllocator(FleetMemberAPI fleetMember, ShipVariantAPI shipVariant, Supplier<SkillNode> startingRootSupplier) {
@@ -351,52 +350,46 @@ final class NodeAllocator {
     }
 
     boolean integrate(SkillNode node) {
-        if (ResearchStationNodes.isStation(node)) {
-            return changed(integrateStation(node));
+        if (AiSubsystemNodes.isIntegrationNode(node)) {
+            return changed(integrateAiSubsystem(node));
         }
         return changed(NodeIntegration.integrate(data(), node, fleetMember.getShipName()));
     }
 
-    ResearchStationAccess stationAccess() {
-        return ResearchStationAccess.of(shipVariant, data());
+    AiSubsystemAccess aiSubsystemAccess() {
+        return AiSubsystemAccess.of(shipVariant, data());
     }
 
-    private boolean integrateStation(SkillNode station) {
+    private boolean integrateAiSubsystem(SkillNode integrationNode) {
         ShipSkillData skillData = data();
-        if (!stationAccess().allowsIntegration() || skillData.isIntegrated(station.getId())) {
+        if (!aiSubsystemAccess().allowsIntegration() || skillData.isIntegrated(integrationNode.getId())) {
             return false;
         }
-        boolean grantedHere = !skillData.isAllocated(station.getId());
+        boolean grantedHere = !skillData.isAllocated(integrationNode.getId());
         if (grantedHere) {
-            ShipTrees.allocateGranted(skillData, station);
+            ShipTrees.allocateGranted(skillData, integrationNode);
         }
-        if (NodeIntegration.integrate(skillData, station, fleetMember.getShipName())) {
+        if (NodeIntegration.integrate(skillData, integrationNode, fleetMember.getShipName())) {
             return true;
         }
         if (grantedHere) {
-            ShipTrees.deallocate(skillData, station);
+            ShipTrees.deallocate(skillData, integrationNode);
         }
         return false;
     }
 
     boolean selectSubsystem(SkillNode subsystem, Snapshot snapshot) {
         ShipSkillData skillData = snapshot.skillData();
-        if (!ResearchStationNodes.isSubsystem(subsystem) || skillData.isAllocated(subsystem.getId())
-                || !ResearchStationNodes.isActive(skillData, stationAccess().isFree()) || !snapshot.gate().grant(subsystem).allowed()) {
+        if (!AiSubsystemNodes.isSubsystem(subsystem) || skillData.isAllocated(subsystem.getId())
+                || !AiSubsystemNodes.isActive(skillData, aiSubsystemAccess().isFree()) || !snapshot.gate().grant(subsystem).allowed()) {
             return false;
         }
-        ResearchStationNodes.select(skillData, subsystem);
+        AiSubsystemNodes.select(skillData, subsystem);
         return changed(true);
     }
 
     boolean releaseSubsystem() {
-        return changed(ResearchStationNodes.release(data()));
-    }
-
-    boolean syncResearchStation() {
-        ShipSkillData skillData = data();
-        HullForms.bindHull(skillData, shipVariant);
-        return changed(ResearchStationNodes.sync(skillData, stationAccess().isFree()));
+        return changed(AiSubsystemNodes.release(data()));
     }
 
     void applyIntegrationReset() {
@@ -421,56 +414,42 @@ final class NodeAllocator {
 
     boolean unsocketItem(SkillNode node) {
         ShipSkillData skillData = data();
-        Set<String> reachableBefore = reachable(skillData);
-        if (skillData.unsocketItem(node.getId()) == null) {
+        if (skillData.getSocketedItem(node.getId()) == null) {
             return false;
         }
-        releaseStranded(skillData, reachableBefore);
+        ShipTrees.unsocket(skillData, SkillTree.topology(), satisfiedRootId(), List.of(node.getId())).refundToPlayer();
         return changed(true);
     }
 
-    boolean openAnchorWormholes() {
-        return changed(!ShipTrees.openAnchorWormholes(data(), ShipLevelConfig.maxAllocatedNodes()).isEmpty());
-    }
-
-    boolean grantSocketedNodes() {
+    boolean settleSockets() {
         ShipSkillData skillData = data();
-        ReleasedNodes ungranted = ShipTrees.releaseUngrantedFreeNodes(skillData, SkillTree.topology(), satisfiedRootId());
-        ungranted.refundToPlayer();
-        boolean changedAny = !ungranted.nodeIds().isEmpty();
-        Map<String, List<String>> grantedNodesBySocket = ShipTreeLinks.grantedNodesBySocket(skillData);
-        if (grantedNodesBySocket.isEmpty()) {
-            NodeGrantStatus.rememberForShip(fleetMember.getId(), Map.of());
-            return changed(changedAny);
-        }
-        Set<String> grantedNodeIds = new LinkedHashSet<>();
-        grantedNodesBySocket.values().forEach(grantedNodeIds::addAll);
-        Snapshot current = null;
-        for (String grantedNodeId : grantedNodeIds) {
-            SkillNode grantedNode = SkillTree.get(grantedNodeId);
-            if (grantedNode == null || skillData.isAllocated(grantedNodeId)) {
-                continue;
-            }
-            if (current == null) {
-                current = snapshot();
-            }
-            if (current.gate().grant(grantedNode).allowed()) {
-                ShipTrees.allocateGranted(skillData, grantedNode);
-                changedAny = true;
-                current = null;
-            }
-        }
-        boolean changed = changed(changedAny);
-        rememberGrantStatuses(skillData, changedAny || current == null ? snapshot() : current);
+        refreshVariantHullModsOnce();
+        boolean changed = changed(SocketSettling.settle(skillData, shipVariant, PlayerShipFacts.of(fleetMember, shipVariant), satisfiedRootId()));
+        rememberGrantStatuses(skillData);
+        knownDataRevision = skillData.revision();
         return changed;
     }
 
-    private void rememberGrantStatuses(ShipSkillData skillData, Snapshot snapshot) {
+    boolean changedOutsideSession() {
+        return data().revision() != knownDataRevision;
+    }
+
+    void settleOutsideChange() {
+        if (!settleSockets()) {
+            changed(true);
+        }
+    }
+
+    private void rememberGrantStatuses(ShipSkillData skillData) {
         Map<String, List<NodeGrantStatus>> statusesByItemId = new LinkedHashMap<>();
+        Snapshot current = null;
         for (String socketId : ShipTreeLinks.grantedNodesBySocket(skillData).keySet()) {
             String itemId = skillData.getSocketedItem(socketId);
             if (itemId != null) {
-                statusesByItemId.put(itemId, snapshot.nodeGrantStatuses(socketId));
+                if (current == null) {
+                    current = snapshot();
+                }
+                statusesByItemId.put(itemId, current.nodeGrantStatuses(socketId));
             }
         }
         NodeGrantStatus.rememberForShip(fleetMember.getId(), statusesByItemId);
@@ -568,6 +547,7 @@ final class NodeAllocator {
             return false;
         }
         variantHullModsRefreshed = true;
+        knownDataRevision = data().revision();
         return true;
     }
 

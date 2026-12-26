@@ -13,7 +13,7 @@ import exiledsector.persistence.ShipSkillDataManager;
 import exiledsector.skills.allocation.AllocationCheck;
 import exiledsector.skills.allocation.AllocationPath;
 import exiledsector.skills.allocation.AnchorRoute;
-import exiledsector.skills.shiptree.ResearchStationNodes;
+import exiledsector.skills.shiptree.AiSubsystemNodes;
 import exiledsector.skills.shiptree.ShipSkillData;
 import exiledsector.skills.shiptree.ShipTreeLinks;
 import exiledsector.skills.shiptree.ShipTrees;
@@ -92,9 +92,7 @@ public final class TreeAllocationSession {
         this.integration = new IntegrationHolds(this, allocator, planning);
         WormholeAnchorLinks.refresh();
         NodeGrantLinks.refresh();
-        allocator.openAnchorWormholes();
-        allocator.grantSocketedNodes();
-        allocator.syncResearchStation();
+        allocator.settleSockets();
     }
 
     static SkillTreeSounds.NodeSize allocationSound(SkillTier tier) {
@@ -162,6 +160,13 @@ public final class TreeAllocationSession {
     }
 
     public void advance(float amount) {
+        if (allocator.changedOutsideSession()) {
+            allocator.settleOutsideChange();
+            allocationSnapshot = null;
+            if (refitButton != null) {
+                refitButton.refreshVariant();
+            }
+        }
         if (PhantomConflictWatch.hasPendingReverts()) {
             Set<String> allocatedBefore = allocatedNodeIds();
             if (allocator.applyPendingPhantomConflicts()) {
@@ -309,7 +314,7 @@ public final class TreeAllocationSession {
         Set<String> plannedNodeIds = new HashSet<>();
         for (String nodeId : plannedTemplateNodeIds) {
             SkillNode node = SkillTree.get(nodeId);
-            if (node != null && !data.isAllocated(nodeId) && !ResearchStationNodes.isStationNode(node)
+            if (node != null && !data.isAllocated(nodeId) && !AiSubsystemNodes.isAiSubsystemNode(node)
                     && !plannedNodeIds.contains(WormholePartners.pairedWith(node))) {
                 plannedNodeIds.add(nodeId);
             }
@@ -368,8 +373,8 @@ public final class TreeAllocationSession {
         }
     }
 
-    public boolean clickStationSubsystem(SkillNode subsystem) {
-        if (planning.isActive() || isBusy() || !ResearchStationNodes.isSubsystem(subsystem)) {
+    public boolean clickAiSubsystem(SkillNode subsystem) {
+        if (planning.isActive() || isBusy() || !AiSubsystemNodes.isSubsystem(subsystem)) {
             SkillTreeSounds.refused();
             return false;
         }
@@ -384,8 +389,8 @@ public final class TreeAllocationSession {
         return true;
     }
 
-    public SkillNode selectedStationSubsystem() {
-        return ResearchStationNodes.selectedSubsystem(viewSnapshot().skillData());
+    public SkillNode selectedAiSubsystem() {
+        return AiSubsystemNodes.selectedSubsystem(viewSnapshot().skillData());
     }
 
     private void removeOrSwitchOption(SkillNode node, NodeAllocator.Snapshot allocation) {
@@ -786,9 +791,7 @@ public final class TreeAllocationSession {
     }
 
     private void settleAllocation() {
-        allocator.openAnchorWormholes();
-        allocator.grantSocketedNodes();
-        allocator.syncResearchStation();
+        allocator.settleSockets();
         allocationSnapshot = null;
     }
 

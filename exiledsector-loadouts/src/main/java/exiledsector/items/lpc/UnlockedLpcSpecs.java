@@ -64,8 +64,8 @@ public final class UnlockedLpcSpecs {
 
     private static void applyRecord(UnlockedLpc lpc, FighterWingSpecAPI spec) {
         applyModifiers(lpc, spec);
-        PrivateFighters.name(spec, baseSpec(lpc.baseWingId()), lpc.displayName().title());
-        StyledText uniqueDescription = lpc.rarity() == ItemRarity.UNIQUE ? lpc.definition().descriptionText() : null;
+        PrivateFighters.name(spec, baseSpec(lpc.baseWingId()), I18n.forGameText(() -> lpc.displayName().title()));
+        StyledText uniqueDescription = lpc.rarity() == ItemRarity.UNIQUE ? I18n.forGameText(() -> lpc.definition().descriptionText()) : null;
         if (uniqueDescription != null) {
             PrivateFighters.describe(spec, uniqueDescription.plain());
         }

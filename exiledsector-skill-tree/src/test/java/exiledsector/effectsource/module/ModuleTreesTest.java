@@ -1,7 +1,10 @@
 package exiledsector.effectsource.module;
 
+import com.fs.starfarer.api.FactoryAPI;
+import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
+import com.fs.starfarer.api.fleet.FleetMemberType;
 import com.fs.starfarer.api.loading.VariantSource;
 import exiledsector.persistence.ShipRecords;
 import exiledsector.persistence.ShipSkillDataManager;
@@ -22,6 +25,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 class ModuleTreesTest {
@@ -187,5 +191,21 @@ class ModuleTreesTest {
         assertFalse(ModuleTrees.sync(parent, parentVariant));
 
         assertEquals("docked-core", ShipRecords.taggedShipId(docked));
+    }
+
+    @Test
+    void theTreeMemberOfARecordHeldAtACarrierIsTheDockedShipNotTheCarrier() {
+        ShipVariantAPI dockedVariant = dockedCore();
+        ShipVariantAPI parentVariant = parent(VariantSource.REFIT, dockedVariant);
+        FleetMemberAPI parent = member("parent", parentVariant);
+        FleetMemberAPI dockedStandIn = member("docked-core", dockedVariant);
+        FactoryAPI factory = mock(FactoryAPI.class);
+        when(factory.createFleetMember(FleetMemberType.SHIP, dockedVariant)).thenReturn(dockedStandIn);
+        game.global().when(Global::getFactory).thenReturn(factory);
+
+        assertSame(parent, ModuleTrees.treeMember("parent", parent));
+        assertSame(dockedStandIn, ModuleTrees.treeMember("docked-core", parent));
+        assertNull(ModuleTrees.treeMember(ModuleTrees.recordId("another-parent", "WS0001"), parent));
+        assertNull(ModuleTrees.treeMember("elsewhere", parent));
     }
 }

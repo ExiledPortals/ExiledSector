@@ -8,7 +8,7 @@ import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.util.Misc;
 import exiledsector.FleetMembers;
 import exiledsector.PlayerFleet;
-import exiledsector.effectsource.LogisticsDocking;
+import exiledsector.skills.allocation.LogisticsDocking;
 import exiledsector.effectsource.ShipTreeSync;
 import exiledsector.i18n.I18n;
 import exiledsector.i18n.Translation;

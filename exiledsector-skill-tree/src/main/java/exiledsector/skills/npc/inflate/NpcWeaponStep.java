@@ -14,6 +14,7 @@ import com.fs.starfarer.api.loading.FighterWingSpecAPI;
 import com.fs.starfarer.api.loading.WeaponSpecAPI;
 import com.fs.starfarer.api.plugins.AutofitPlugin.AvailableFighter;
 import com.fs.starfarer.api.plugins.AutofitPlugin.AvailableWeapon;
+import exiledsector.GameSpecs;
 import exiledsector.compat.VariantsLibCompat;
 import exiledsector.effectsource.NpcFleetLeveller;
 import exiledsector.fleet.FleetFactions;
@@ -150,7 +151,7 @@ final class NpcWeaponStep {
         if (knownWingIds == null) {
             return List.of();
         }
-        return new TreeSet<>(knownWingIds).stream().map(NpcSlotSwap::wingSpec).filter(Objects::nonNull).toList();
+        return new TreeSet<>(knownWingIds).stream().map(GameSpecs::wingOrNull).filter(Objects::nonNull).toList();
     }
 
     void offerPalette(FleetMemberAPI member, List<AvailableWeapon> palette) {

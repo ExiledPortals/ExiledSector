@@ -14,7 +14,7 @@ import exiledsector.items.drop.HullItemDropSetting;
 import exiledsector.items.drop.ItemChances;
 import exiledsector.items.drop.SalvageSiteDrops;
 import exiledsector.loot.DropType;
-import exiledsector.skills.shiptree.ResearchStationNodes;
+import exiledsector.skills.shiptree.AiSubsystemNodes;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillTree;
@@ -100,12 +100,12 @@ class ModspecCachesTest {
     }
 
     @Test
-    void stationSubsystemsAndTheirStationNeverRoll() {
-        SkillType station = new SkillType.Builder(ResearchStationNodes.STATION_TYPE_ID, "station", "a.png", SkillTier.NOTABLE).effects(List.of())
+    void aiSubsystemsAndTheirIntegrationNodeNeverRoll() {
+        SkillType integrationType = new SkillType.Builder(AiSubsystemNodes.INTEGRATION_TYPE_ID, "integration", "a.png", SkillTier.NOTABLE).effects(List.of())
                 .build();
         SkillType subsystem = new SkillType.Builder("subsystem_type", "subsystem", "a.png", SkillTier.NOTABLE).effects(List.of())
-                .tags(List.of(SkillTags.STATION_SUBSYSTEM)).build();
-        SkillTree.register(new SkillNode("station_notable", station, List.of(), 0f, 0f, SkillNodeDecoration.NONE, List.of("core")));
+                .tags(List.of(SkillTags.AI_SUBSYSTEM)).build();
+        SkillTree.register(new SkillNode("integration_notable", integrationType, List.of(), 0f, 0f, SkillNodeDecoration.NONE, List.of("core")));
         SkillTree.register(new SkillNode("subsystem_notable", subsystem, List.of(), 0f, 0f, SkillNodeDecoration.NONE, List.of("core")));
 
         assertEquals(List.of("abyss_notable", "core_notable_a", "hegemony_notable"), SubroutineNodePools.candidates(ItemDefinitions.get(CACHE)));

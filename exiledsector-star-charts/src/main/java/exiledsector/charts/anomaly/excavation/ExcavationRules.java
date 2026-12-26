@@ -4,6 +4,7 @@ import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import exiledsector.charts.content.ChartContentPlanner;
 import exiledsector.charts.generation.ChartGenContext;
 import exiledsector.charts.generation.ChartTier;
+import exiledsector.skills.ShipHullSizes;
 
 import java.util.Random;
 
@@ -89,16 +90,7 @@ public final class ExcavationRules {
     }
 
     public static int shipSize(HullSize size) {
-        if (size == null) {
-            return 0;
-        }
-        return switch (size) {
-            case FRIGATE -> 1;
-            case DESTROYER -> 2;
-            case CRUISER -> 3;
-            case CAPITAL_SHIP -> 4;
-            default -> 0;
-        };
+        return ShipHullSizes.rank(size) + 1;
     }
 
     public static boolean fitsExcavation(HullSize size, int maxShipSize) {

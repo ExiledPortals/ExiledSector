@@ -76,7 +76,7 @@ public final class ChartSites {
             if (!derelict) {
                 site.getMemoryWithoutUpdate().set(MemFlags.SALVAGE_SPEC_ID_OVERRIDE, poi.specForSalvage());
             }
-            ChartContentGenerator.tagContent(site, runId);
+            ChartIds.tagContent(site, runId);
         } catch (RuntimeException | LinkageError e) {
             system.removeEntity(site);
             throw e;

@@ -1,6 +1,7 @@
 package exiledsector.skills.npc.scoring;
 
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
+import exiledsector.skills.ShipHullSizes;
 import exiledsector.skills.SkillType;
 import exiledsector.skills.SkillTypeEffect;
 import exiledsector.skills.skilleffect.SkillEffect;
@@ -17,7 +18,6 @@ public final class NpcMobility {
     public static final String MOBILITY_TAG = "mobility";
     public static final float FAST_HULL_FRACTION = 0.3f;
     static final HullSize MAIN_EFFECT_HULL_SIZE = HullSize.CRUISER;
-    static final List<HullSize> EFFECT_HULL_SIZES = List.of(HullSize.FRIGATE, HullSize.DESTROYER, HullSize.CRUISER, HullSize.CAPITAL_SHIP);
     static final Set<SkillEffect> SPEED_AND_MANEUVER_EFFECTS = Set.of(MovementSkillEffect.TOP_SPEED_PERCENT, MovementSkillEffect.TOP_SPEED_FLAT,
             MovementSkillEffect.TOP_SPEED_MULT, MovementSkillEffect.TOP_SPEED_PER_MAX_CREW_PERCENT, MovementSkillEffect.HYPER_ENGINE_ZERO_FLUX_SPEED_FLAT,
             MovementSkillEffect.MANEUVERABILITY_PERCENT, MovementSkillEffect.MANEUVERABILITY_MULT);
@@ -33,7 +33,7 @@ public final class NpcMobility {
         if (type.getTags().contains(MOBILITY_TAG)) {
             return true;
         }
-        for (HullSize hullSize : EFFECT_HULL_SIZES) {
+        for (HullSize hullSize : ShipHullSizes.ORDER) {
             for (SkillTypeEffect typeEffect : type.effectsFor(hullSize)) {
                 if (raisesSpeedOrManeuver(typeEffect)) {
                     return true;

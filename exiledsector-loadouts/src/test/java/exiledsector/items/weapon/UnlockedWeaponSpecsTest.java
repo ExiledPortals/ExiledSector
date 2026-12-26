@@ -1,6 +1,8 @@
 package exiledsector.items.weapon;
 
+import com.fs.starfarer.api.SettingsAPI;
 import com.fs.starfarer.api.impl.campaign.ids.Tags;
+import com.fs.starfarer.api.loading.Description;
 import com.fs.starfarer.api.loading.WeaponSpecAPI;
 import exiledsector.i18n.StyledText;
 import exiledsector.items.ItemEffects;
@@ -17,8 +19,11 @@ import exiledsector.items.modifier.ModifierSlot;
 import exiledsector.testkit.RecordedKitMocks;
 import exiledsector.testkit.TestGame;
 import exiledsector.testkit.TestWeaponSpec;
+import org.json.JSONArray;
+import org.json.JSONObject;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
+import org.mockito.ArgumentCaptor;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -30,10 +35,13 @@ import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
 
 @RecordedKitMocks
 class UnlockedWeaponSpecsTest {
+
+    private static final String UNIQUE_ID = "unlocked_weapon_test_unique";
 
     @RegisterExtension
     final TestGame game = TestGame.inCampaign();
@@ -153,6 +161,24 @@ class UnlockedWeaponSpecsTest {
 
         assertTrue(UnlockedWeaponSpecs.SPECS.rebuild(weapon));
         assertEquals(List.of(40f), appliedMagnitudes);
+    }
+
+    @Test
+    void aUniqueSpecIsNamedAndDescribedInTheGameTextLanguageWhateverTheUiLanguage() throws Exception {
+        SettingsAPI settings = game.settings();
+        UnlockedFixtures.MapRegistry<WeaponSpecAPI> registry = UnlockedWeaponFixtures.install(TestWeaponSpec.weapon("lightmortar").build());
+        UnlockedWeapons.DEFINITIONS.register(new JSONArray().put(new JSONObject().put("id", UNIQUE_ID).put("name", "Last Word")
+                .put("base_weapon", "lightmortar").put("icon", "").put("description", "Spoken once.").put("lines", "").put("source", "")
+                .put("rarity", "1")));
+        UnlockedFixtures.uniqueTranslatedForUiOnly(UNIQUE_ID, "遗言", "只说一次。");
+        UnlockedWeapon weapon = UnlockedWeaponFixtures.unique(new ItemStore(), UNIQUE_ID, "lightmortar", "uuu");
+        ArgumentCaptor<Description> writtenDescription = ArgumentCaptor.forClass(Description.class);
+
+        UnlockedWeaponSpecs.SPECS.track(weapon);
+
+        verify(registry.find(weapon.specId())).setWeaponName("Last Word");
+        verify(settings).putSpec(eq(Description.class), eq(weapon.specId() + "_WEAPON"), writtenDescription.capture());
+        assertEquals("Spoken once.", writtenDescription.getValue().getText1());
     }
 
     private record RecordingSpecEffect(List<Float> appliedMagnitudes) implements WeaponSpecEffect {

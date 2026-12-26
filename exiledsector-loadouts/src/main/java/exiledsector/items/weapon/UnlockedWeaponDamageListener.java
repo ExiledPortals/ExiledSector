@@ -108,7 +108,7 @@ final class UnlockedWeaponDamageListener extends ShipCombatListener implements D
         percent += localMagnitude(PHASE_EXIT_KEY, weapon) * phaseExitShare();
         float percentPerAura = localMagnitude(AURA_COUNT_KEY, weapon);
         if (percentPerAura > 0f) {
-            percent += percentPerAura * AuraCoverage.auraCount(CombatQueries.owningShip(ownerShip));
+            percent += percentPerAura * AuraCoverage.friendlyAuraCount(CombatQueries.owningShip(ownerShip));
         }
         return percent;
     }

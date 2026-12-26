@@ -3,7 +3,7 @@ package exiledsector.charts.anomaly.skirmish;
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.campaign.FleetAssignment;
 import com.fs.starfarer.api.campaign.StarSystemAPI;
-import exiledsector.charts.content.ChartContentGenerator;
+import exiledsector.charts.content.ChartFleetOrders;
 import exiledsector.charts.content.ChartStations;
 
 final class SkirmishAdvance {
@@ -33,9 +33,9 @@ final class SkirmishAdvance {
         attacker.getMemoryWithoutUpdate().set(PUSHED_MEMORY_KEY, true);
         attacker.clearAssignments();
         if (station != null) {
-            attacker.addAssignment(FleetAssignment.ORBIT_AGGRESSIVE, station, ChartContentGenerator.ASSIGNMENT_DAYS);
+            attacker.addAssignment(FleetAssignment.ORBIT_AGGRESSIVE, station, ChartFleetOrders.ASSIGNMENT_DAYS);
         }
-        ChartContentGenerator.patrolSystem(attacker, system);
+        ChartFleetOrders.patrolSystem(attacker, system);
         return true;
     }
 }

@@ -43,7 +43,7 @@ import exiledsector.skills.npc.level.NpcElite;
 import exiledsector.skills.npc.level.NpcLevelCaps;
 import exiledsector.skills.npc.level.NpcLevelLimit;
 import exiledsector.skills.npc.level.NpcShipSelector;
-import exiledsector.skills.npc.record.NpcStationSubsystem;
+import exiledsector.skills.npc.record.NpcAiSubsystem;
 import exiledsector.skills.npc.build.NpcSkillTreeBuilder;
 import exiledsector.skills.npc.level.NpcTreeSize;
 import exiledsector.skills.npc.build.NpcTreeBuild;
@@ -389,7 +389,7 @@ public final class NpcFleetLeveller {
                 integrations = Math.max(integrations, NpcIntegratedNodes.ofTypes(shipData, integratedTypeIds));
             }
             NpcIntegratedNodes.mark(shipData, integrations, treeBuild.integrationPriority(), random);
-            NpcStationSubsystem.grant(shipData, member, fleetContext.fleetMemory(), random,
+            NpcAiSubsystem.grant(shipData, member, fleetContext.fleetMemory(), random,
                     slotBuild == null || slotBuild.buildaround() == null ? List.of() : slotBuild.buildaround().nodeTypeIds());
             record = NpcTreeTag.encode(shipData, treeBuild.roleId());
         }

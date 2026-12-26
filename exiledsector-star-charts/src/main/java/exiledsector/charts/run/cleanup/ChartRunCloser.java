@@ -41,6 +41,7 @@ public final class ChartRunCloser {
 
     private static final Logger LOG = Logger.getLogger(ChartRunCloser.class);
     private static final CloseStep DELETE_RUN_RECORD = new CloseStep("delete the run record", ChartRunCloser::deleteRunRecord);
+    private static final String ALL_STEPS_DONE = "all steps done";
 
     static final List<CloseStep> STEPS = List.of(
             new CloseStep("record the failed atlas system", whenRunKnown(AtlasProgress::closed)),
@@ -87,7 +88,7 @@ public final class ChartRunCloser {
     public static final class Closing {
 
         private final CloseTarget target;
-        private int ownStepsDone;
+        private String ownNextStep;
         private int failedSteps;
         private boolean finished;
 
@@ -96,18 +97,27 @@ public final class ChartRunCloser {
         }
 
         public boolean isDone() {
-            return finished || stepsDone() >= STEPS.size();
+            return finished || nextStepIndex() >= STEPS.size();
         }
 
-        private int stepsDone() {
-            return target.run() == null ? ownStepsDone : target.run().closeStepsDone();
+        private int nextStepIndex() {
+            String nextStepName = target.run() == null ? ownNextStep : target.run().nextCloseStep();
+            if (ALL_STEPS_DONE.equals(nextStepName)) {
+                return STEPS.size();
+            }
+            for (int stepIndex = 0; stepIndex < STEPS.size(); stepIndex++) {
+                if (STEPS.get(stepIndex).name().equals(nextStepName)) {
+                    return stepIndex;
+                }
+            }
+            return 0;
         }
 
-        private void countStepDone() {
+        private void setNextStep(String stepName) {
             if (target.run() == null) {
-                ownStepsDone++;
+                ownNextStep = stepName;
             } else {
-                target.run().markCloseStepDone();
+                target.run().setNextCloseStep(stepName);
             }
         }
 
@@ -123,16 +133,17 @@ public final class ChartRunCloser {
         }
 
         private void runNextStep() {
-            CloseStep step = STEPS.get(stepsDone());
-            countStepDone();
-            boolean lastStep = stepsDone() >= STEPS.size();
+            int stepIndex = nextStepIndex();
+            CloseStep step = STEPS.get(stepIndex);
+            boolean lastStep = stepIndex == STEPS.size() - 1;
+            setNextStep(lastStep ? ALL_STEPS_DONE : STEPS.get(stepIndex + 1).name());
             try {
                 step.action().accept(target);
             } catch (RuntimeException | LinkageError e) {
                 failedSteps++;
                 LOG.warn(ExiledSector.LOG_PREFIX + "Closing Star Chart run " + target.runId() + " could not " + step.name() + "; the remaining steps still run", e);
-                if (step == DELETE_RUN_RECORD && target.run() != null) {
-                    target.run().markCloseStepUndone();
+                if (step == DELETE_RUN_RECORD) {
+                    setNextStep(DELETE_RUN_RECORD.name());
                 }
             }
             if (lastStep) {

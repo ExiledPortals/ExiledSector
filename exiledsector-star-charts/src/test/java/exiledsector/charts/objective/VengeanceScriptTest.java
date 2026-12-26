@@ -6,7 +6,7 @@ import com.fs.starfarer.api.campaign.FleetAssignment;
 import com.fs.starfarer.api.campaign.SectorEntityToken;
 import com.fs.starfarer.api.campaign.StarSystemAPI;
 import com.fs.starfarer.api.campaign.ai.FleetAssignmentDataAPI;
-import exiledsector.charts.content.ChartContentGenerator;
+import exiledsector.charts.content.ChartFleetOrders;
 import exiledsector.charts.content.ChartFleetMarks;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -61,7 +61,7 @@ class VengeanceScriptTest {
 
     private static void verifyOrdered(CampaignFleetAPI fleet, FleetAssignment assignment, SectorEntityToken target) {
         verify(fleet).addAssignmentAtStart(eq(assignment), eq(target),
-                eq(ChartContentGenerator.ASSIGNMENT_DAYS), anyString(), any());
+                eq(ChartFleetOrders.ASSIGNMENT_DAYS), anyString(), any());
     }
 
     @Test

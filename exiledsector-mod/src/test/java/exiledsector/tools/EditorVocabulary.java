@@ -67,7 +67,7 @@ public final class EditorVocabulary {
             "gate_blood_trail_defeated", "gate_frost_fire_defeated", "gate_last_strive_completed", "gate_mothership_defeated",
             "gate_kesteven_anchor_found", "gate_tania_anchor_found", "gate_ix_battlegroup_anchor_found", "gate_melodic_anchor_found",
             "gate_dustkeeper_anchor_found");
-    private static final List<String> RULE_TAGS = List.of("logistics_cap", SkillTags.AI_SUBSYSTEM_INTEGRATION, SkillTags.STATION_SUBSYSTEM);
+    private static final List<String> RULE_TAGS = List.of("logistics_cap", SkillTags.AI_SUBSYSTEM_INTEGRATION, SkillTags.AI_SUBSYSTEM);
 
     private EditorVocabulary() {
     }

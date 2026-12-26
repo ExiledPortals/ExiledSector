@@ -1,13 +1,13 @@
 package exiledsector.items.lpc;
 
 import com.fs.starfarer.api.combat.CombatEntityAPI;
-import com.fs.starfarer.api.combat.FighterWingAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.listeners.ApplyDamageResultAPI;
 import com.fs.starfarer.api.combat.listeners.DamageListener;
+import exiledsector.combat.CombatData;
+import exiledsector.combat.ExpiringStacks;
 import exiledsector.combat.LiveCombat;
 import exiledsector.skills.skilleffect.DamagePercentListener;
-import exiledsector.combat.ExpiringStacks;
 
 final class WingLossDamageListener extends DamagePercentListener implements DamageListener {
 
@@ -23,25 +23,14 @@ final class WingLossDamageListener extends DamagePercentListener implements Dama
 
     WingLossDamageListener(ShipAPI strikecraft, ShipAPI carrier, float percentPerLoss) {
         super(strikecraft, carrier, MOD_ID_PREFIX);
-        this.wingLosses = lossesOf(strikecraft.getWing());
+        this.wingLosses = CombatData.getOrCreate(strikecraft.getWing(), WING_DATA_KEY, ExpiringStacks.class,
+                () -> new ExpiringStacks(MAX_COUNTED_LOSSES, LOSS_SECONDS));
         this.percentPerLoss = percentPerLoss;
     }
 
     static StrikecraftLine line() {
         return StrikecraftLine.listener(WingLossDamageListener.class,
                 (strikecraft, carrier, value) -> new WingLossDamageListener(strikecraft, carrier, value));
-    }
-
-    static ExpiringStacks lossesOf(FighterWingAPI wing) {
-        if (wing == null) {
-            return new ExpiringStacks(MAX_COUNTED_LOSSES, LOSS_SECONDS);
-        }
-        if (!(wing.getCustomData().get(WING_DATA_KEY) instanceof ExpiringStacks losses)) {
-            ExpiringStacks created = new ExpiringStacks(MAX_COUNTED_LOSSES, LOSS_SECONDS);
-            wing.getCustomData().put(WING_DATA_KEY, created);
-            return created;
-        }
-        return losses;
     }
 
     static float damagePercent(float percentPerLoss, int recentLosses) {

@@ -1,7 +1,7 @@
 package exiledsector.skills.skilleffect.fighter;
 
 import com.fs.starfarer.api.combat.ShipAPI;
-import exiledsector.persistence.CombatData;
+import exiledsector.combat.CombatData;
 import exiledsector.combat.ExpiringStacks;
 
 final class AccretionStacks {

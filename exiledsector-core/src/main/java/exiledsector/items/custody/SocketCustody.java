@@ -156,6 +156,15 @@ public final class SocketCustody {
         return false;
     }
 
+    public static boolean takeBackFitted(String specId) {
+        for (ShipCustody custody : custodies()) {
+            if (custody.takeBackFitted(specId)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     private static String fittedShipId(Item item) {
         for (ShipCustody custody : custodies()) {
             String hostShipId = custody.hostShipId(item);

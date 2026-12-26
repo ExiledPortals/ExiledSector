@@ -47,7 +47,7 @@ public final class PlayerEngagementPipeline extends BaseCampaignEventListener {
     public void reportPlayerEngagement(EngagementResultAPI engagementResult) {
         if (engagementResult == null) return;
 
-        PlayerEngagement engagement = PlayerEngagement.of(engagementResult, BattleDifficulty.current());
+        PlayerEngagement engagement = PlayerEngagement.of(engagementResult);
         for (Step step : stepsByStage.values()) {
             step.afterPlayerEngagement(engagement);
         }

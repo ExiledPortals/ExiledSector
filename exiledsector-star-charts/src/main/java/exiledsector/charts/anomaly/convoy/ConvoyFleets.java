@@ -13,7 +13,7 @@ import exiledsector.charts.layout.ChartGeometry;
 import exiledsector.i18n.Translation;
 import exiledsector.charts.anomaly.AnomalyContentSite;
 import exiledsector.charts.content.ChartAnomalyFleets;
-import exiledsector.charts.content.ChartContentGenerator;
+import exiledsector.charts.content.ChartFleetOrders;
 import exiledsector.charts.generation.ChartGenContext;
 import exiledsector.charts.generation.ChartTier;
 import org.lwjgl.util.vector.Vector2f;
@@ -65,7 +65,7 @@ final class ConvoyFleets {
             convoy.markHostile();
             ConvoyHostility.makeHostile(fleet);
         }
-        fleet.addAssignment(FleetAssignment.ORBIT_PASSIVE, entry, ChartContentGenerator.ASSIGNMENT_DAYS);
+        fleet.addAssignment(FleetAssignment.ORBIT_PASSIVE, entry, ChartFleetOrders.ASSIGNMENT_DAYS);
         fleet.addEventListener(convoyListener);
         return true;
     }

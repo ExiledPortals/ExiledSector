@@ -10,6 +10,7 @@ import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.fleet.FleetMemberType;
 import com.fs.starfarer.api.loading.VariantSource;
+import exiledsector.GameSpecs;
 import exiledsector.effectsource.ShipTreeSync;
 import exiledsector.officers.OfficerSkill;
 import exiledsector.officers.OfficerSkills;
@@ -180,7 +181,7 @@ final class AddShipStep extends CampaignStep {
         if (!fitting.weaponsBySlot().isEmpty()) {
             clearWeapons(variant);
             fitting.weaponsBySlot().forEach((slotId, weaponId) -> {
-                if (variant.getSlot(slotId) != null && weaponExists(settings, weaponId)) {
+                if (variant.getSlot(slotId) != null && GameSpecs.weaponOrNull(weaponId) != null) {
                     variant.addWeapon(slotId, weaponId);
                 } else {
                     skipped.add("weapon " + weaponId + " in " + slotId);
@@ -191,7 +192,7 @@ final class AddShipStep extends CampaignStep {
         if (!fitting.wingIds().isEmpty()) {
             for (int bay = 0; bay < variant.getHullSpec().getFighterBays(); bay++) {
                 String wingId = bay < fitting.wingIds().size() ? fitting.wingIds().get(bay) : null;
-                boolean known = wingId != null && wingExists(settings, wingId);
+                boolean known = wingId != null && GameSpecs.wingOrNull(wingId) != null;
                 if (wingId != null && !known) {
                     skipped.add("wing " + wingId);
                 }
@@ -238,23 +239,5 @@ final class AddShipStep extends CampaignStep {
         }
         playerFleet.getFleetData().setFlagship(member);
         member.setCaptain(playerFleet.getCommander());
-    }
-
-    @SuppressWarnings("java:S1166") // the game throws for unknown weapon ids, which this step reports as skipped
-    private static boolean weaponExists(SettingsAPI settings, String weaponId) {
-        try {
-            return settings.getWeaponSpec(weaponId) != null;
-        } catch (RuntimeException unknownWeapon) {
-            return false;
-        }
-    }
-
-    @SuppressWarnings("java:S1166") // the game throws for unknown wing ids, which this step reports as skipped
-    private static boolean wingExists(SettingsAPI settings, String wingId) {
-        try {
-            return settings.getFighterWingSpec(wingId) != null;
-        } catch (RuntimeException unknownWing) {
-            return false;
-        }
     }
 }

@@ -1,7 +1,8 @@
 package exiledsector.ui.node;
 
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
-import exiledsector.effectsource.FluxReservationPreview;
+import exiledsector.effectsource.module.ModuleTrees;
+import exiledsector.skills.allocation.FluxReservationPreview;
 import exiledsector.items.Item;
 import exiledsector.items.custody.HeldItem;
 import exiledsector.items.custody.SocketCustody;
@@ -24,11 +25,12 @@ public final class HeldSocketEditor {
     }
 
     public static HeldSocketEditor of(HeldItem heldItem) {
-        if (heldItem == null || heldItem.member() == null) {
+        FleetMemberAPI holder = heldItem == null ? null : ModuleTrees.treeMember(heldItem.shipId(), heldItem.member());
+        if (holder == null) {
             return null;
         }
         SkillNode socket = SkillTree.get(heldItem.installation().nodeId());
-        return socket == null ? null : new HeldSocketEditor(heldItem.member(), socket);
+        return socket == null ? null : new HeldSocketEditor(holder, socket);
     }
 
     private static SkillNode startingRoot(FleetMemberAPI holder) {
@@ -60,7 +62,7 @@ public final class HeldSocketEditor {
         if (!item.id().equals(allocator.data().getSocketedItem(socket.getId())) || !allocator.unsocketItem(socket)) {
             return false;
         }
-        settle();
+        allocator.settleSockets();
         return true;
     }
 
@@ -68,13 +70,7 @@ public final class HeldSocketEditor {
         if (!accepts(item) || SocketCustody.isInstalled(item) || !allocator.socketItem(socket, item.id())) {
             return false;
         }
-        settle();
+        allocator.settleSockets();
         return true;
-    }
-
-    private void settle() {
-        allocator.openAnchorWormholes();
-        allocator.grantSocketedNodes();
-        allocator.syncResearchStation();
     }
 }

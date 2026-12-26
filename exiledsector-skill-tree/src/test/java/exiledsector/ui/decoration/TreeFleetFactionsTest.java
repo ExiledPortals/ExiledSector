@@ -50,11 +50,11 @@ class TreeFleetFactionsTest {
     }
 
     @Test
-    void theResearchStationIsAHomeForFleetsWithoutBeingAVolume() throws Exception {
+    void theAiSubsystemsAreAHomeForFleetsWithoutBeingAVolume() throws Exception {
         loadFleetFactions(new JSONArray("[{\"faction\": \"diamond_nexus\", \"volume\": \"ai_subsystem_integration\"}]"));
 
-        assertTrue(TreeFleetFactions.stationHasFleets());
-        assertEquals(List.of("diamond_nexus"), TreeFleetFactions.factionsIn(TreeFleetFactions.STATION_HOME));
-        assertFalse(TreeFleetFactions.volumes().contains(TreeFleetFactions.STATION_HOME));
+        assertTrue(TreeFleetFactions.aiSubsystemHomeHasFleets());
+        assertEquals(List.of("diamond_nexus"), TreeFleetFactions.factionsIn(TreeFleetFactions.AI_SUBSYSTEM_HOME));
+        assertFalse(TreeFleetFactions.volumes().contains(TreeFleetFactions.AI_SUBSYSTEM_HOME));
     }
 }

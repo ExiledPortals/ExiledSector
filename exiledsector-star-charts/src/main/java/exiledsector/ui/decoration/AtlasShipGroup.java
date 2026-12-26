@@ -1,9 +1,9 @@
 package exiledsector.ui.decoration;
 
-import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.combat.ShipHullSpecAPI;
 import com.fs.starfarer.api.graphics.SpriteAPI;
 import exiledsector.ExiledSector;
+import exiledsector.GameSpecs;
 import exiledsector.ui.util.SpriteCache;
 import exiledsector.ui.util.SpriteDraw;
 import exiledsector.ui.ships.DrawnShips;
@@ -278,11 +278,10 @@ public final class AtlasShipGroup implements AtlasShipScene {
     }
 
     static ShipHullSpecAPI hullSpec(String hullId) {
-        try {
-            return Global.getSettings().getHullSpec(hullId);
-        } catch (RuntimeException e) {
+        ShipHullSpecAPI hullSpec = GameSpecs.hullOrNull(hullId);
+        if (hullSpec == null) {
             LOG.warn(ExiledSector.LOG_PREFIX + "atlas fleet hull \"" + hullId + "\" is missing");
-            return null;
         }
+        return hullSpec;
     }
 }

@@ -6,7 +6,7 @@ import exiledsector.i18n.StyledText;
 import exiledsector.i18n.Translation;
 import exiledsector.skills.DescriptionLine;
 import exiledsector.skills.NodeDescription;
-import exiledsector.skills.shiptree.ResearchStationNodes;
+import exiledsector.skills.shiptree.AiSubsystemNodes;
 import exiledsector.skills.shiptree.ShipSkillData;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillType;
@@ -46,7 +46,7 @@ public final class IntegrationLines {
         public static State of(ShipSkillData data, SkillNode node, boolean integrationAvailable, TemplateMark templateMark) {
             boolean integrated = data.isIntegrated(node.getId());
             return new State(integrated, IntegratedNodes.nextCost(data), integrationAvailable && !data.isNpcBuild()
-                    && (data.isAllocated(node.getId()) || ResearchStationNodes.isStation(node)),
+                    && (data.isAllocated(node.getId()) || AiSubsystemNodes.isIntegrationNode(node)),
                     templateMark);
         }
     }

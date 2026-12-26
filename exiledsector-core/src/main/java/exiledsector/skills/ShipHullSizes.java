@@ -18,6 +18,10 @@ public final class ShipHullSizes {
         return hullSize != null && ORDER.contains(hullSize);
     }
 
+    public static int rank(HullSize hullSize) {
+        return hullSize == null ? -1 : ORDER.indexOf(hullSize);
+    }
+
     public static HullSize of(FleetMemberAPI member) {
         return member.getHullSpec() == null ? null : member.getHullSpec().getHullSize();
     }

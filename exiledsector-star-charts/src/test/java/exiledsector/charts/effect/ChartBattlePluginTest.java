@@ -9,7 +9,7 @@ import com.fs.starfarer.api.combat.MutableStat;
 import com.fs.starfarer.api.combat.StatBonus;
 import com.fs.starfarer.api.fleet.MutableFleetStatsAPI;
 import com.fs.starfarer.api.mission.FleetSide;
-import exiledsector.charts.content.ChartContentGenerator;
+import exiledsector.charts.content.ChartAnomalyFleets;
 import exiledsector.charts.generation.ChartGenContext.AppliedEffect;
 import exiledsector.charts.generation.ChartGenContext;
 import exiledsector.charts.ChartIds;
@@ -137,12 +137,12 @@ class ChartBattlePluginTest {
         when(fleet.getStats()).thenReturn(fleetStats);
         when(fleetStats.getSensorRangeMod()).thenReturn(sensorRange);
 
-        ChartContentGenerator.applyEnemySensorRange(fleet, context.enemySensorRangeBonus());
+        ChartAnomalyFleets.applyEnemySensorRange(fleet, context.enemySensorRangeBonus());
         assertEquals(5000f, sensorRange.getFlatBonus(ChartIds.ENEMY_SENSOR_MOD_ID).getValue(), 0.0001f);
 
         StatBonus untouched = new StatBonus();
         when(fleetStats.getSensorRangeMod()).thenReturn(untouched);
-        ChartContentGenerator.applyEnemySensorRange(fleet, ChartGenContext.none().enemySensorRangeBonus());
+        ChartAnomalyFleets.applyEnemySensorRange(fleet, ChartGenContext.none().enemySensorRangeBonus());
         assertNull(untouched.getFlatBonus(ChartIds.ENEMY_SENSOR_MOD_ID));
     }
 }

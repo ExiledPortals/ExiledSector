@@ -2,12 +2,9 @@ package exiledsector.items;
 
 import com.fs.starfarer.api.campaign.SpecialItemData;
 import exiledsector.ExiledSector;
-import exiledsector.data.CsvRows;
 import exiledsector.data.CsvTable;
 import exiledsector.skills.shiptree.ShipSkillData;
 import org.apache.log4j.Logger;
-import org.json.JSONArray;
-import org.json.JSONException;
 
 import java.util.Collection;
 import java.util.HashSet;
@@ -20,8 +17,7 @@ public final class RetiredItemDefinitions {
 
     static final String DATA_FILE = "retired_item_definitions.csv";
     private static final Logger LOG = Logger.getLogger(RetiredItemDefinitions.class);
-    private static final CsvTable<Set<String>> IDS = new CsvTable<>(ExiledSector.configPath(DATA_FILE), "id", LOG, Set.of(),
-            (csv, rows) -> parseIds(rows));
+    private static final CsvTable<Set<String>> IDS = CsvTable.idSet(ExiledSector.configPath(DATA_FILE), "id", LOG);
 
     private RetiredItemDefinitions() {
     }
@@ -75,11 +71,5 @@ public final class RetiredItemDefinitions {
                 emptySlot.accept(slotId);
             }
         });
-    }
-
-    private static Set<String> parseIds(JSONArray rows) throws JSONException {
-        Set<String> loaded = new HashSet<>();
-        CsvRows.forEachIdRow(rows, "id", (id, row) -> loaded.add(id));
-        return Set.copyOf(loaded);
     }
 }

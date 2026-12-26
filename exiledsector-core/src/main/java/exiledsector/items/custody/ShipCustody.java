@@ -41,6 +41,10 @@ public interface ShipCustody {
         return false;
     }
 
+    default boolean takeBackFitted(String specId) {
+        return false;
+    }
+
     default void itemChanged(Item item) {
     }
 }

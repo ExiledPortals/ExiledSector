@@ -2,7 +2,7 @@ package exiledsector.skills.skilleffect.weapon;
 
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.WeaponAPI;
-import exiledsector.persistence.CombatData;
+import exiledsector.combat.CombatData;
 
 import java.util.HashMap;
 import java.util.List;

@@ -2,7 +2,7 @@ package exiledsector.ui.node;
 
 import exiledsector.skills.allocation.AllocationPath;
 import exiledsector.skills.integration.IntegratedNodes;
-import exiledsector.skills.shiptree.ResearchStationNodes;
+import exiledsector.skills.shiptree.AiSubsystemNodes;
 import exiledsector.skills.allocation.RespecPlan;
 import exiledsector.skills.shiptree.ShipDataCache;
 import exiledsector.skills.shiptree.ShipSkillData;
@@ -185,7 +185,7 @@ final class TemplatePlanner {
         if (integrationMarks.contains(node.getId())) {
             return !planData.isIntegrated(node.getId());
         }
-        return !planNodeIds().grantOnly().contains(node.getId()) && !ResearchStationNodes.isStationNode(node) && IntegratedNodes.canIntegrate(planData, node);
+        return !planNodeIds().grantOnly().contains(node.getId()) && !AiSubsystemNodes.isAiSubsystemNode(node) && IntegratedNodes.canIntegrate(planData, node);
     }
 
     boolean toggleIntegrationMark(SkillNode node) {

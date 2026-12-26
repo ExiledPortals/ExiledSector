@@ -10,8 +10,10 @@ import org.junit.jupiter.api.Test;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -113,5 +115,16 @@ class CsvTableTest {
         assertThrows(JSONException.class, () -> table.register(new JSONArray()));
 
         assertEquals("kept", table.get());
+    }
+
+    @Test
+    void anIdSetHoldsTheIdColumnAndAnswersNullIdsWithoutThrowing() throws Exception {
+        CsvTable<Set<String>> table = CsvTable.idSet(PATH, "weapon", mock(Logger.class));
+
+        assertFalse(table.get().contains(null));
+        table.register(rows(new JSONObject().put("weapon", "a"), new JSONObject().put("weapon", "b"), new JSONObject().put("weapon", "a")));
+
+        assertEquals(Set.of("a", "b"), table.get());
+        assertFalse(table.get().contains(null));
     }
 }

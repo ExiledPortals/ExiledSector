@@ -58,7 +58,7 @@ public final class ChartRun {
     private String originEntityId;
     private String anomalyStates;
     private transient Map<String, String> parsedAnomalyStates;
-    private transient int closeStepsDone;
+    private String nextCloseStep;
 
     public ChartRun(String runId, String originLocationId, float originX, float originY, int entriesAllowed) {
         this.runId = runId;
@@ -398,15 +398,11 @@ public final class ChartRun {
         runState = ChartRunState.CLOSED;
     }
 
-    public int closeStepsDone() {
-        return closeStepsDone;
+    public String nextCloseStep() {
+        return nextCloseStep;
     }
 
-    public void markCloseStepDone() {
-        closeStepsDone++;
-    }
-
-    public void markCloseStepUndone() {
-        closeStepsDone--;
+    public void setNextCloseStep(String stepName) {
+        nextCloseStep = stepName;
     }
 }

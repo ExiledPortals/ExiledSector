@@ -8,12 +8,8 @@ import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.campaign.SectorEntityToken;
 import com.fs.starfarer.api.campaign.StarSystemAPI;
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
-import com.fs.starfarer.api.characters.PersonAPI;
-import com.fs.starfarer.api.characters.PersonalityAPI;
-import com.fs.starfarer.api.impl.campaign.fleets.FleetParamsV3;
 import com.fs.starfarer.api.impl.campaign.ids.Abilities;
 import com.fs.starfarer.api.impl.campaign.ids.MemFlags;
-import com.fs.starfarer.api.impl.campaign.ids.Personalities;
 import com.fs.starfarer.api.impl.campaign.procgen.SalvageEntityGenDataSpec.DropData;
 import exiledsector.charts.atlas.AtlasRunNode;
 import exiledsector.charts.anomaly.ChartAnomalies;
@@ -27,8 +23,6 @@ import exiledsector.charts.ChartTables;
 import exiledsector.charts.generation.ChartTier;
 import exiledsector.charts.generation.ChartTiers;
 import exiledsector.charts.content.ChartContentGenerator.Hazard;
-import exiledsector.charts.content.ChartContentPlan.FleetRole;
-import exiledsector.charts.content.ChartContentPlan.PlannedFleet;
 import exiledsector.charts.anomaly.RunFactionDress;
 import exiledsector.charts.anomaly.skirmish.FactionSkirmish;
 import exiledsector.charts.anomaly.skirmish.SkirmishFight;
@@ -50,7 +44,6 @@ import org.mockito.Mockito;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Random;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -203,7 +196,7 @@ class ChartContentGeneratorTest {
 
         assertFalse(engine.fleets.isEmpty());
         for (CampaignFleetAPI fleet : engine.fleets) {
-            for (String flag : ChartContentGenerator.HOSTILITY_FLAGS) {
+            for (String flag : ChartAnomalyFleets.HOSTILITY_FLAGS) {
                 assertTrue(fleet.getMemoryWithoutUpdate().getBoolean(flag), flag);
             }
             boolean boss = fleet.getMemoryWithoutUpdate().getBoolean(ChartIds.BOSS_MEMORY_KEY);
@@ -432,25 +425,6 @@ class ChartContentGeneratorTest {
     }
 
     @Test
-    void fleetParametersFollowThePlanWithoutAnyMarketOrHyperspaceLocation() {
-        PlannedFleet planned = new PlannedFleet(FleetRole.BOSS, 0, new FleetStrength(250f, 0.9f, 3, 2, 0), 2);
-
-        FleetParamsV3 params = ChartContentGenerator.fleetParams("hegemony", planned, new Random(5));
-
-        assertEquals("hegemony", params.factionId);
-        assertNull(params.source);
-        assertNull(params.locInHyper);
-        assertEquals(0.9f, params.qualityOverride);
-        assertEquals(250f, params.combatPts);
-        assertEquals(3, params.officerLevelBonus);
-        assertEquals(2, params.officerNumberBonus);
-        assertNull(params.averageSMods);
-        assertEquals(Boolean.TRUE, params.ignoreMarketFleetSizeMult);
-        assertEquals(Boolean.TRUE, params.doNotPrune);
-        assertNotNull(params.random);
-    }
-
-    @Test
     void lootIsKeptAwayFromTheWormholeAndFromStarsAndCoronas() {
         List<Hazard> hazards = List.of(new Hazard(new Vector2f(), 1100f), new Hazard(new Vector2f(3000f, 3000f), 400f));
 
@@ -515,61 +489,6 @@ class ChartContentGeneratorTest {
 
         assertEquals(0, content.fleets());
         assertTrue(inSystem.isEmpty());
-    }
-
-    @Test
-    void theBossIsRenamedAndMadeAggressive() {
-        CampaignFleetAPI boss = engine.tagged(mock(CampaignFleetAPI.class));
-        MemoryAPI bossMemory = FakeChartContentEngine.memory();
-        when(boss.getMemoryWithoutUpdate()).thenReturn(bossMemory);
-        when(boss.hasAbility(anyString())).thenReturn(false);
-
-        ChartContentGenerator.prepareFleet(boss, RUN_ID, 9, FleetRole.BOSS, 12, 77L);
-
-        verify(boss).setName(anyString());
-        verify(boss, never()).removeAbility(anyString());
-        assertTrue(boss.getMemoryWithoutUpdate().getBoolean(MemFlags.FLEET_FIGHT_TO_THE_LAST));
-        assertEquals(9, boss.getMemoryWithoutUpdate().get(ChartIds.TIER_MEMORY_KEY));
-        assertEquals(12, boss.getMemoryWithoutUpdate().get(ChartIds.STRENGTH_BONUS_MEMORY_KEY));
-    }
-
-    @Test
-    void aFleetWithinItsSizeCapGetsNoStrengthBonus() {
-        CampaignFleetAPI patrol = engine.tagged(mock(CampaignFleetAPI.class));
-        MemoryAPI patrolMemory = FakeChartContentEngine.memory();
-        when(patrol.getMemoryWithoutUpdate()).thenReturn(patrolMemory);
-
-        ChartContentGenerator.prepareFleet(patrol, RUN_ID, 9, FleetRole.PATROL, 0, 78L);
-
-        assertFalse(patrol.getMemoryWithoutUpdate().contains(ChartIds.STRENGTH_BONUS_MEMORY_KEY));
-    }
-
-    @Test
-    void everyChartFleetGetsAnAggressiveCommanderSoItJoinsFightsAtTheOddsOtherFactionsDo() {
-        PersonAPI steady = commanderWith(Personalities.STEADY);
-        PersonAPI reckless = commanderWith(Personalities.RECKLESS);
-
-        ChartContentGenerator.prepareFleet(fleetCommandedBy(steady), RUN_ID, 9, FleetRole.PATROL, 0, 78L);
-        ChartContentGenerator.prepareFleet(fleetCommandedBy(reckless), RUN_ID, 9, FleetRole.GUARD, 0, 79L);
-
-        verify(steady).setPersonality(Personalities.AGGRESSIVE);
-        verify(reckless, never()).setPersonality(anyString());
-    }
-
-    private static PersonAPI commanderWith(String personalityId) {
-        PersonalityAPI personality = mock(PersonalityAPI.class);
-        when(personality.getId()).thenReturn(personalityId);
-        PersonAPI commander = mock(PersonAPI.class);
-        when(commander.getPersonalityAPI()).thenReturn(personality);
-        return commander;
-    }
-
-    private CampaignFleetAPI fleetCommandedBy(PersonAPI commander) {
-        CampaignFleetAPI fleet = engine.tagged(mock(CampaignFleetAPI.class));
-        MemoryAPI fleetMemory = FakeChartContentEngine.memory();
-        when(fleet.getMemoryWithoutUpdate()).thenReturn(fleetMemory);
-        when(fleet.getCommander()).thenReturn(commander);
-        return fleet;
     }
 
     private ChartGenContext certainColonyItem() throws Exception {

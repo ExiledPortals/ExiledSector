@@ -13,7 +13,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -83,18 +82,8 @@ class UnlockedLpcCombatTest {
     }
 
     @Test
-    void lossesAndMarksAreCountedPerWingUpToTheirCaps() {
+    void lossesAreCountedUpToTheirCap() {
         assertEquals(15f, WingLossDamageListener.damagePercent(5f, 4));
         assertEquals(10f, WingLossDamageListener.damagePercent(5f, 2));
-
-        WingMarkListener.WingMarks marks = new WingMarkListener.WingMarks();
-        ShipAPI target = TestShip.ship().enemy().build();
-        float applied = 0f;
-        for (int hit = 0; hit < 8; hit++) {
-            applied = marks.hit(target, 2f, hit * 0.1f);
-        }
-        assertEquals(10f, applied);
-        assertEquals(0f, marks.hit(target, 2f, 10f));
-        assertTrue(WingMarkListener.MAX_DAMAGE_PERCENT > 0f);
     }
 }
