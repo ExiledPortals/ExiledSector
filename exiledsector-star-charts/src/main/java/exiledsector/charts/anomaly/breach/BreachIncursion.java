@@ -13,7 +13,7 @@ import com.fs.starfarer.api.util.Misc;
 import exiledsector.charts.ChartIds;
 import exiledsector.charts.anomaly.StarAnomalies;
 import exiledsector.charts.content.ChartAnomalyFleets;
-import exiledsector.charts.content.ChartContentGenerator;
+import exiledsector.charts.content.ChartFleetOrders;
 import exiledsector.charts.content.ChartContentPlanner;
 import exiledsector.charts.content.ChartFleetMarks;
 import exiledsector.charts.content.ChartPois;
@@ -98,7 +98,7 @@ final class BreachIncursion {
         }
         system.addEntity(guard);
         guard.setLocation(stationX, stationY);
-        guard.addAssignment(FleetAssignment.ORBIT_AGGRESSIVE, station, ChartContentGenerator.ASSIGNMENT_DAYS);
+        guard.addAssignment(FleetAssignment.ORBIT_AGGRESSIVE, station, ChartFleetOrders.ASSIGNMENT_DAYS);
         return GUARDED;
     }
 

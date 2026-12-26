@@ -92,6 +92,11 @@ public final class ChartIds {
         entity.addTag(runTag(runId));
     }
 
+    public static void tagContent(SectorEntityToken entity, String runId) {
+        tagForRun(entity, runId);
+        entity.addTag(CONTENT_TAG);
+    }
+
     public static String sectorHostId(StarSystemAPI system) {
         return SECTOR_HOST_PREFIX + system.getId();
     }

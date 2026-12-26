@@ -9,13 +9,6 @@ import com.fs.starfarer.api.campaign.PlanetAPI;
 import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.campaign.SectorEntityToken;
 import com.fs.starfarer.api.campaign.StarSystemAPI;
-import com.fs.starfarer.api.campaign.rules.MemoryAPI;
-import com.fs.starfarer.api.characters.PersonAPI;
-import com.fs.starfarer.api.impl.campaign.fleets.FleetParamsV3;
-import com.fs.starfarer.api.impl.campaign.ids.Abilities;
-import com.fs.starfarer.api.impl.campaign.ids.FleetTypes;
-import com.fs.starfarer.api.impl.campaign.ids.MemFlags;
-import com.fs.starfarer.api.impl.campaign.ids.Personalities;
 import com.fs.starfarer.api.impl.campaign.terrain.BaseRingTerrain;
 import com.fs.starfarer.api.impl.campaign.terrain.StarCoronaTerrainPlugin;
 import exiledsector.ExiledSector;
@@ -24,10 +17,8 @@ import exiledsector.charts.layout.ChartGeometry;
 import exiledsector.charts.layout.NebulaCentre;
 import exiledsector.compat.FirstFailureLog;
 import exiledsector.compat.Guarded;
-import exiledsector.compat.VariantsLibCompat;
 import exiledsector.charts.effect.ChartEnemyShipEffects;
 import exiledsector.charts.generation.ChartGenContext;
-import exiledsector.charts.ChartIds;
 import exiledsector.charts.generation.ChartTiers;
 import exiledsector.charts.wormhole.ChartWormholePlacement;
 import exiledsector.charts.StarChartSettings;
@@ -40,8 +31,6 @@ import exiledsector.charts.anomaly.ChartAnomaly;
 import exiledsector.charts.anomaly.ContentPlacer;
 import exiledsector.charts.officer.OfficerFleets;
 import exiledsector.data.WeightedPick;
-import exiledsector.i18n.Translation;
-import exiledsector.charts.loot.ChartFleetLedger;
 import exiledsector.charts.loot.ChartVanillaLoot;
 import exiledsector.charts.objective.ChartObjectives;
 import exiledsector.charts.run.ChartRun;
@@ -77,7 +66,6 @@ public final class ChartContentGenerator {
     static final float STAR_CLEARANCE = 600f;
     static final float CORONA_CLEARANCE = 300f;
     static final float DERELICT_RECOVERY_CHANCE = 0.5f;
-    public static final float ASSIGNMENT_DAYS = 1_000_000f;
     static final float MIN_SPOT_WEIGHT = 0.0001f;
     static final long PLACEMENT_SALT = 0x43485053504f54L;
     static final long SALVAGE_SALT = 0x434853414c5647L;
@@ -86,11 +74,6 @@ public final class ChartContentGenerator {
     static final long COLONY_ITEM_SALT = 0x4348434f4c4f4eL;
     static final long STATION_SALT = 0x43485354415449L;
     static final long TWIN_SALT = 0x43485457494e4eL;
-    static final String BOSS_REVEAL_MOD_ID = ChartIds.PREFIX + "boss_reveal";
-    static final List<String> HOSTILITY_FLAGS = List.of(MemFlags.MEMORY_KEY_MAKE_HOSTILE, MemFlags.MEMORY_KEY_ALLOW_LONG_PURSUIT, MemFlags.MEMORY_KEY_NO_JUMP,
-            MemFlags.MEMORY_KEY_NO_REP_IMPACT, MemFlags.MEMORY_KEY_LOW_REP_IMPACT, MemFlags.MEMORY_KEY_IGNORE_PLAYER_COMMS);
-    static final List<String> REMOVED_ABILITIES = List.of(Abilities.GO_DARK, Abilities.TRANSVERSE_JUMP);
-    static final Set<String> MEEK_PERSONALITIES = Set.of(Personalities.TIMID, Personalities.CAUTIOUS, Personalities.STEADY);
     private static final Logger LOG = Logger.getLogger(ChartContentGenerator.class);
     private static final ChartContentEngine VANILLA_ENGINE = new VanillaChartContentEngine();
     private static final FirstFailureLog FAILURES = FirstFailureLog.errors(LOG);
@@ -196,102 +179,6 @@ public final class ChartContentGenerator {
             return new Vector2f(-FLEET_WORMHOLE_CLEARANCE, 0f);
         }
         return new Vector2f(-innerWormhole.x, -innerWormhole.y);
-    }
-
-    static FleetParamsV3 fleetParams(String factionId, PlannedFleet planned, Random fleetRandom) {
-        FleetParamsV3 params = planned.strength().toParams(factionId, fleetType(planned.role()), fleetRandom);
-        if (planned.role().bossFleet()) {
-            params.forceAllowPhaseShipsEtc = true;
-        }
-        return params;
-    }
-
-    static String fleetType(FleetRole role) {
-        return switch (role) {
-            case GUARD -> FleetTypes.PATROL_MEDIUM;
-            case PATROL -> FleetTypes.PATROL_LARGE;
-            case BOSS, STATION_GUARD -> FleetTypes.TASK_FORCE;
-        };
-    }
-
-    public static void applyEnemySensorRange(CampaignFleetAPI fleet, float sensorRangeBonus) {
-        if (sensorRangeBonus > 0f && fleet.getStats() != null) {
-            fleet.getStats().getSensorRangeMod().modifyFlat(ChartIds.ENEMY_SENSOR_MOD_ID, sensorRangeBonus);
-        }
-    }
-
-    static void armAgainstPlayer(CampaignFleetAPI fleet, boolean boss, ChartGenContext context, int tier) {
-        applyEnemySensorRange(fleet, context.enemySensorRangeBonus());
-        ChartEnemyShipEffects.grant(fleet, context);
-        ChartVanillaLoot.addToFleet(fleet, boss, context, tier);
-    }
-
-    static void prepareFleet(CampaignFleetAPI fleet, String runId, int tier, FleetRole role, int strengthBonus, long fleetSeed) {
-        markContent(fleet, runId, tier, strengthBonus, fleetSeed, role.bossFleet());
-        if (role == FleetRole.STATION_GUARD) {
-            fleet.getMemoryWithoutUpdate().unset(MemFlags.MEMORY_KEY_ALLOW_LONG_PURSUIT);
-        }
-        fleet.setTransponderOn(true);
-        for (String abilityId : REMOVED_ABILITIES) {
-            if (fleet.hasAbility(abilityId)) {
-                fleet.removeAbility(abilityId);
-            }
-        }
-        if (role.bossFleet()) {
-            fleet.setName(Translation.gameText(role == FleetRole.STATION_GUARD ? "chart.fleet.bossDefenders.name" : "chart.fleet.boss.name"));
-        }
-        PersonAPI commander = fleet.getCommander();
-        if (commander != null && commander.getPersonalityAPI() != null && MEEK_PERSONALITIES.contains(commander.getPersonalityAPI().getId())) {
-            commander.setPersonality(Personalities.AGGRESSIVE);
-        }
-    }
-
-    static void revealBoss(CampaignFleetAPI boss) {
-        ChartFleetVisibility.reveal(boss, BOSS_REVEAL_MOD_ID);
-    }
-
-    static void unmarkBossStation(CampaignFleetAPI station) {
-        ChartFleetVisibility.conceal(station, BOSS_REVEAL_MOD_ID);
-        station.setName(Translation.gameText("chart.fleet.unnamed.station"));
-    }
-
-    static void prepareStation(CampaignFleetAPI station, String runId, int tier, long stationSeed) {
-        markContent(station, runId, tier, 0, stationSeed, true);
-        station.setName(Translation.gameText("chart.fleet.bossStation.name"));
-    }
-
-    public static void markRunFleet(CampaignFleetAPI fleet, String runId, int tier, long fleetSeed) {
-        ChartFleetMarks.markRunFleet(fleet.getMemoryWithoutUpdate(), runId, tier, fleetSeed);
-        VariantsLibCompat.leaveFleetAlone(fleet);
-        ChartFleetLedger.recordStart(fleet);
-        fleet.setNoAutoDespawn(true);
-        tagContent(fleet, runId);
-    }
-
-    private static void markContent(CampaignFleetAPI fleet, String runId, int tier, int strengthBonus, long fleetSeed, boolean boss) {
-        MemoryAPI memory = fleet.getMemoryWithoutUpdate();
-        ChartFleetMarks.setStrengthBonus(memory, strengthBonus);
-        for (String flag : HOSTILITY_FLAGS) {
-            memory.set(flag, true);
-        }
-        if (boss) {
-            memory.set(MemFlags.MEMORY_KEY_MAKE_AGGRESSIVE, true);
-            memory.set(MemFlags.FLEET_FIGHT_TO_THE_LAST, true);
-            ChartFleetMarks.markBoss(memory);
-        }
-        markRunFleet(fleet, runId, tier, fleetSeed);
-    }
-
-    public static void tagContent(SectorEntityToken entity, String runId) {
-        ChartIds.tagForRun(entity, runId);
-        entity.addTag(ChartIds.CONTENT_TAG);
-    }
-
-    public static void patrolSystem(CampaignFleetAPI fleet, StarSystemAPI system) {
-        SectorEntityToken patrolCentre = ChartSites.centreOf(system);
-        if (patrolCentre != null) {
-            fleet.addAssignment(FleetAssignment.PATROL_SYSTEM, patrolCentre, ASSIGNMENT_DAYS);
-        }
     }
 
     private static void report(String what, long seed, Throwable cause) {
@@ -457,18 +344,18 @@ public final class ChartContentGenerator {
             } else if (role == FleetRole.BOSS) {
                 bossFleet = fleet;
                 bossType = ChartBossType.FLEET;
-                revealBoss(fleet);
+                ChartAnomalyFleets.revealBoss(fleet);
             }
         }
 
         private CampaignFleetAPI launchBuilt(ChartContentPlan plan, PlannedFleet built, SectorEntityToken guarded, long fleetSeed,
                                              Random buildRandom, Supplier<Vector2f> spawnPoint, boolean officerFlagship) {
             FleetRole role = built.role();
-            CampaignFleetAPI fleet = engine.createFleet(fleetParams(plan.faction().factionId(), built, buildRandom));
+            CampaignFleetAPI fleet = engine.createFleet(ChartAnomalyFleets.fleetParams(plan.faction().factionId(), built, buildRandom));
             if (fleet == null || fleet.isEmpty()) {
                 return null;
             }
-            prepareFleet(fleet, runId, tier, role, built.strengthBonus(), fleetSeed);
+            ChartAnomalyFleets.prepareForRole(fleet, runId, tier, role, built.strengthBonus(), fleetSeed);
             if (officerFlagship) {
                 dressOfficer(fleet);
             }
@@ -492,7 +379,7 @@ public final class ChartContentGenerator {
                 }
                 ChartFleetMarks.markTwinBoss(twin, ChartObjectives.flagshipIdOf(twin));
                 if (built.role() == FleetRole.BOSS) {
-                    revealBoss(twin);
+                    ChartAnomalyFleets.revealBoss(twin);
                 }
             });
         }
@@ -503,7 +390,7 @@ public final class ChartContentGenerator {
 
         private void arm(CampaignFleetAPI fleet, FleetRole role) {
             Guarded.run(this::failed, "add loot to a " + role.name().toLowerCase(Locale.ROOT) + " fleet",
-                    () -> armAgainstPlayer(fleet, role == FleetRole.BOSS, chartContext, tier));
+                    () -> ChartAnomalyFleets.arm(fleet, role == FleetRole.BOSS, chartContext, tier));
         }
 
         private void launch(CampaignFleetAPI fleet, FleetRole role, Runnable placement) {
@@ -537,7 +424,7 @@ public final class ChartContentGenerator {
                     report("build a boss station", seed, new IllegalStateException("Station variant " + planned.variantId() + " is not loaded"));
                     return null;
                 }
-                prepareStation(station, runId, tier, stationSeed);
+                ChartAnomalyFleets.prepareStation(station, runId, tier, stationSeed);
                 ChartEnemyShipEffects.grant(station, chartContext);
                 addStationLoot(station);
                 launch(station, FleetRole.STATION_GUARD, () -> {
@@ -546,7 +433,7 @@ public final class ChartContentGenerator {
                 });
                 bossFleet = station;
                 bossType = ChartBossType.STATION;
-                revealBoss(station);
+                ChartAnomalyFleets.revealBoss(station);
                 return station;
             }, null);
         }
@@ -591,9 +478,9 @@ public final class ChartContentGenerator {
                     holdPoint = system.createToken(farSide.x, farSide.y);
                 }
                 FleetAssignment hold = role == FleetRole.STATION_GUARD ? FleetAssignment.ORBIT_PASSIVE : FleetAssignment.ORBIT_AGGRESSIVE;
-                fleet.addAssignment(hold, holdPoint, ASSIGNMENT_DAYS);
+                fleet.addAssignment(hold, holdPoint, ChartFleetOrders.ASSIGNMENT_DAYS);
             }
-            patrolSystem(fleet, system);
+            ChartFleetOrders.patrolSystem(fleet, system);
         }
 
         void generateAnomalies(ChartContentPlan plan) {

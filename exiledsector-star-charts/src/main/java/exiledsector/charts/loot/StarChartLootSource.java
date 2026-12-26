@@ -19,7 +19,6 @@ import exiledsector.charts.anomaly.LootShaper;
 import exiledsector.charts.anomaly.breach.EventHorizon;
 import exiledsector.charts.effect.ChartEliteShips;
 import exiledsector.charts.effect.ChartEnemyShipEffects;
-import exiledsector.charts.content.ChartAnomalyFleets;
 import exiledsector.charts.run.ChartRun;
 import exiledsector.charts.run.ChartRuns;
 import exiledsector.compat.Guarded;
@@ -153,7 +152,7 @@ public final class StarChartLootSource implements LootSource {
         if (run == null) {
             return false;
         }
-        ChartAnomalyFleets.tag(pods, run.runId());
+        ChartIds.tagContent(pods, run.runId());
         return true;
     }
 

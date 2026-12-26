@@ -10,7 +10,7 @@ import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import com.fs.starfarer.api.combat.StatBonus;
 import exiledsector.charts.ChartIds;
 import exiledsector.charts.anomaly.debris.DormantFleets;
-import exiledsector.charts.content.ChartContentGenerator;
+import exiledsector.charts.content.ChartFleetOrders;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.lwjgl.util.vector.Vector2f;
@@ -68,7 +68,7 @@ class BreachChargeTest {
 
         BreachCharge.rally(system, breach, false, false);
 
-        verify(patrol).addAssignmentAtStart(eq(FleetAssignment.ATTACK_LOCATION), eq(breach), eq(ChartContentGenerator.ASSIGNMENT_DAYS),
+        verify(patrol).addAssignmentAtStart(eq(FleetAssignment.ATTACK_LOCATION), eq(breach), eq(ChartFleetOrders.ASSIGNMENT_DAYS),
                 anyString(), any());
     }
 
@@ -127,7 +127,7 @@ class BreachChargeTest {
         BreachCharge.rally(system, breach, true, false);
 
         assertFalse(DormantFleets.isDormant(dormant));
-        verify(dormant).addAssignmentAtStart(eq(FleetAssignment.ATTACK_LOCATION), eq(breach), eq(ChartContentGenerator.ASSIGNMENT_DAYS), anyString(), any());
+        verify(dormant).addAssignmentAtStart(eq(FleetAssignment.ATTACK_LOCATION), eq(breach), eq(ChartFleetOrders.ASSIGNMENT_DAYS), anyString(), any());
         verify(dormant, never()).addAssignment(eq(FleetAssignment.PATROL_SYSTEM), any(), anyFloat());
         assertFalse(BreachCharge.canCharge(guard));
         verify(guard, never()).addAssignmentAtStart(any(), any(), anyFloat(), anyString(), any());

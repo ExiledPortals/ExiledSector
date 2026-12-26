@@ -6,7 +6,6 @@ import exiledsector.charts.tree.AtlasBodyArt;
 import exiledsector.ui.util.SpriteCache;
 import exiledsector.ui.atlas.AtlasBodyPainter.Lighting;
 import exiledsector.ui.atlas.AtlasBodyPainter.Placement;
-import exiledsector.ui.decoration.PlanetClouds;
 import exiledsector.ui.decoration.PlanetSphere;
 import exiledsector.ui.decoration.UnitSphere;
 import exiledsector.ui.util.ColorUtil;

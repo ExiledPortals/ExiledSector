@@ -1,4 +1,4 @@
-package exiledsector.ui.decoration;
+package exiledsector.ui.atlas;
 
 import org.junit.jupiter.api.Test;
 

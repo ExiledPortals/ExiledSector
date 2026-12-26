@@ -5,6 +5,7 @@ import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.campaign.CargoAPI;
 import com.fs.starfarer.api.campaign.CargoStackAPI;
 import com.fs.starfarer.api.campaign.PlayerMarketTransaction;
+import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.campaign.SpecialItemData;
 import com.fs.starfarer.api.campaign.econ.MarketAPI;
 import com.fs.starfarer.api.campaign.econ.SubmarketAPI;
@@ -14,6 +15,7 @@ import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import com.fs.starfarer.api.impl.campaign.submarkets.BaseSubmarketPlugin;
 import exiledsector.ExiledSector;
 import exiledsector.PlayerFleet;
+import exiledsector.SectorMarkets;
 import exiledsector.compat.RandomAssortmentCompat;
 import exiledsector.domain.DomainContributions;
 import exiledsector.domain.ExiledSectorDomain;
@@ -115,6 +117,15 @@ public class MarketItemStock implements SubmarketUpdateListener, ColonyInteracti
         }
     }
 
+    public static void unlistHeld(SectorAPI sector) {
+        unlistPlayerCargo();
+        try {
+            SectorMarkets.forEachPlayerStorage(sector, MarketItemStock::unlistBought);
+        } catch (RuntimeException e) {
+            LOG.error(ExiledSector.LOG_PREFIX + "Converting stored market item listings failed", e);
+        }
+    }
+
     private static void unlistPlayerCargo() {
         CampaignFleetAPI playerFleet = PlayerFleet.orNull();
         try {
@@ -132,6 +143,14 @@ public class MarketItemStock implements SubmarketUpdateListener, ColonyInteracti
     @Override
     public void reportPlayerClosedMarket(MarketAPI market) {
         unlistPlayerCargo();
+        if (market == null) {
+            return;
+        }
+        try {
+            SectorMarkets.forEachPlayerStorage(market, MarketItemStock::unlistBought);
+        } catch (RuntimeException e) {
+            LOG.error(ExiledSector.LOG_PREFIX + "Converting stored market item listings failed", e);
+        }
     }
 
     @Override

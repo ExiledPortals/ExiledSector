@@ -22,6 +22,7 @@ public final class SettlingDust {
     static final Set<String> IONIZED_ANOMALY_IDS = Set.of(MagneticStorm.ANOMALY_ID, StormFront.ANOMALY_ID);
     static final String STATE_ID = "settling_dust";
     static final String STACKS_FIELD = "stacks";
+    private static final String STACKS_STATE_KEY = AnomalyState.fieldKey(STATE_ID, STACKS_FIELD);
     private static final String INTEL_KEY = "chart.anomaly.dense_nebula.intel";
     public static final RunWideRule RULE = new Rule();
 
@@ -74,6 +75,10 @@ public final class SettlingDust {
 
     public static int storedStacks(ChartRun run) {
         return AnomalyState.of(run, STATE_ID).integer(STACKS_FIELD);
+    }
+
+    public static String storedStacksText(ChartRun run) {
+        return run == null ? null : run.anomalyState(STACKS_STATE_KEY);
     }
 
     public static void battleWon(AnomalyRun anomalyRun) {

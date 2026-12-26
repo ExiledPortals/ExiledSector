@@ -1,5 +1,6 @@
 package exiledsector;
 
+import com.fs.starfarer.api.campaign.CargoAPI;
 import com.fs.starfarer.api.campaign.LocationAPI;
 import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.campaign.SectorEntityToken;
@@ -28,6 +29,19 @@ public final class SectorMarkets {
         for (LocationAPI location : sector.getAllLocations()) {
             for (SectorEntityToken entity : location.getAllEntities()) {
                 visitOnce(entity.getMarket(), visitedMarkets, visitor);
+            }
+        }
+    }
+
+    public static void forEachPlayerStorage(SectorAPI sector, Consumer<CargoAPI> visitor) {
+        forEach(sector, market -> forEachPlayerStorage(market, visitor));
+    }
+
+    public static void forEachPlayerStorage(MarketAPI market, Consumer<CargoAPI> visitor) {
+        for (SubmarketAPI submarket : market.getSubmarketsCopy()) {
+            CargoAPI storageCargo = isPlayerStorage(submarket) ? submarket.getCargoNullOk() : null;
+            if (storageCargo != null) {
+                visitor.accept(storageCargo);
             }
         }
     }

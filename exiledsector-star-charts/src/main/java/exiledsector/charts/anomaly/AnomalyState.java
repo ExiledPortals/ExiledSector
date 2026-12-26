@@ -97,7 +97,11 @@ public final class AnomalyState {
         put(field, value == null ? null : value.name());
     }
 
-    String key(String field) {
+    public static String fieldKey(String anomalyId, String field) {
         return anomalyId + FIELD_SEPARATOR + field;
+    }
+
+    String key(String field) {
+        return fieldKey(anomalyId, field);
     }
 }

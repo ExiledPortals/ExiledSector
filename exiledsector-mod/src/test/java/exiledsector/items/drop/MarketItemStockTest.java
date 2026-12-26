@@ -5,6 +5,7 @@ import com.fs.starfarer.api.campaign.CampaignClockAPI;
 import com.fs.starfarer.api.campaign.CargoAPI;
 import com.fs.starfarer.api.campaign.CargoStackAPI;
 import com.fs.starfarer.api.campaign.SpecialItemData;
+import com.fs.starfarer.api.campaign.econ.EconomyAPI;
 import com.fs.starfarer.api.campaign.econ.MarketAPI;
 import com.fs.starfarer.api.campaign.econ.SubmarketAPI;
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
@@ -235,6 +236,58 @@ class MarketItemStockTest {
         assertEquals(ItemData.ITEM_ID, converted.getId());
         assertEquals(anchor.definitionId(), ItemData.of(converted).definitionId());
         verify(Global.getSector().getMemoryWithoutUpdate()).set("$exiledSector_anchorFound_hegemony", true);
+    }
+
+    @Test
+    void closingAMarketConvertsAnAnchorListingMovedIntoItsStorageAndRecordsItFound() {
+        ItemData anchor = ItemData.rolled(ItemDefinitions.get(HEGEMONY_ANCHOR), 7L);
+        CargoStackAPI bought = specialStack(anchor.toMarketListing());
+        CargoAPI storage = cargoWith(bought);
+
+        listener.reportPlayerClosedMarket(marketWith(submarketHolding(Submarkets.SUBMARKET_STORAGE, storage)));
+
+        verify(storage).removeStack(bought);
+        assertEquals(ItemData.ITEM_ID, added(storage, 1).get(0).getId());
+        verify(Global.getSector().getMemoryWithoutUpdate()).set("$exiledSector_anchorFound_hegemony", true);
+    }
+
+    @Test
+    void loadingConvertsListingsLeftInAnyStorageButLeavesMarketStockListed() {
+        ItemData anchor = ItemData.rolled(ItemDefinitions.get(HEGEMONY_ANCHOR), 7L);
+        CargoStackAPI stored = specialStack(anchor.toMarketListing());
+        CargoStackAPI forSale = specialStack(anchor.toMarketListing());
+        CargoAPI storage = cargoWith(stored);
+        CargoAPI openMarket = cargoWith(forSale);
+        MarketAPI market = marketWith(submarketHolding(Submarkets.SUBMARKET_OPEN, openMarket), submarketHolding(Submarkets.SUBMARKET_STORAGE, storage));
+        EconomyAPI economy = mock(EconomyAPI.class);
+        when(economy.getMarketsCopy()).thenReturn(List.of(market));
+        when(game.sector().getEconomy()).thenReturn(economy);
+
+        MarketItemStock.unlistHeld(game.sector());
+
+        verify(storage).removeStack(stored);
+        assertEquals(ItemData.ITEM_ID, added(storage, 1).get(0).getId());
+        verify(openMarket, never()).removeStack(any());
+        verify(Global.getSector().getMemoryWithoutUpdate()).set("$exiledSector_anchorFound_hegemony", true);
+    }
+
+    private static CargoAPI cargoWith(CargoStackAPI... stacks) {
+        CargoAPI cargo = mock(CargoAPI.class);
+        when(cargo.getStacksCopy()).thenReturn(List.of(stacks));
+        return cargo;
+    }
+
+    private static SubmarketAPI submarketHolding(String specId, CargoAPI cargo) {
+        SubmarketAPI submarket = mock(SubmarketAPI.class);
+        when(submarket.getSpecId()).thenReturn(specId);
+        when(submarket.getCargoNullOk()).thenReturn(cargo);
+        return submarket;
+    }
+
+    private static MarketAPI marketWith(SubmarketAPI... submarkets) {
+        MarketAPI market = mock(MarketAPI.class);
+        when(market.getSubmarketsCopy()).thenReturn(List.of(submarkets));
+        return market;
     }
 
     @Test

@@ -4,7 +4,6 @@ import com.fs.starfarer.api.campaign.PlanetSpecAPI;
 import com.fs.starfarer.api.graphics.SpriteAPI;
 import com.fs.starfarer.api.impl.campaign.procgen.StarSystemGenerator.StarSystemType;
 import exiledsector.Easing;
-import exiledsector.ui.decoration.PlanetClouds;
 import exiledsector.ui.decoration.PlanetSphere;
 import exiledsector.PlanetSpecs;
 import exiledsector.ui.util.CategorySprite;

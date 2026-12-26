@@ -12,6 +12,7 @@ import exiledsector.charts.anomaly.RunFactionDress;
 import exiledsector.charts.content.ChartAnomalyFleets;
 import exiledsector.charts.content.ChartBossType;
 import exiledsector.charts.content.ChartContentGenerator;
+import exiledsector.charts.content.ChartFleetOrders;
 import exiledsector.charts.content.ChartContentPlan.FleetRole;
 import exiledsector.charts.content.ChartContentPlan.PlannedFleet;
 import exiledsector.charts.content.ChartSpot;
@@ -95,8 +96,8 @@ final class SkirmishBattle {
 
     private void rallyAtStation(CampaignFleetAPI patrol) {
         patrol.clearAssignments();
-        patrol.addAssignment(FleetAssignment.ORBIT_AGGRESSIVE, station, ChartContentGenerator.ASSIGNMENT_DAYS);
-        ChartContentGenerator.patrolSystem(patrol, site.system());
+        patrol.addAssignment(FleetAssignment.ORBIT_AGGRESSIVE, station, ChartFleetOrders.ASSIGNMENT_DAYS);
+        ChartFleetOrders.patrolSystem(patrol, site.system());
     }
 
     private CampaignFleetAPI spawnOfficerFleet(FightingSide side, AnomalyState state) {
@@ -125,11 +126,11 @@ final class SkirmishBattle {
         Vector2f holdPoint = attacking ? stagingPoint() : defendedPoint();
         site.addFleet(fleet, ChartGeometry.pointAtRandomAngle(holdPoint, ChartContentGenerator.GUARD_OFFSET, oneFleetRandom));
         if (attacking) {
-            fleet.addAssignment(FleetAssignment.ORBIT_PASSIVE, site.system().createToken(holdPoint.x, holdPoint.y), ChartContentGenerator.ASSIGNMENT_DAYS);
+            fleet.addAssignment(FleetAssignment.ORBIT_PASSIVE, site.system().createToken(holdPoint.x, holdPoint.y), ChartFleetOrders.ASSIGNMENT_DAYS);
         } else {
             SectorEntityToken guarded = station != null ? station : site.system().createToken(holdPoint.x, holdPoint.y);
-            fleet.addAssignment(FleetAssignment.ORBIT_AGGRESSIVE, guarded, ChartContentGenerator.ASSIGNMENT_DAYS);
-            ChartContentGenerator.patrolSystem(fleet, site.system());
+            fleet.addAssignment(FleetAssignment.ORBIT_AGGRESSIVE, guarded, ChartFleetOrders.ASSIGNMENT_DAYS);
+            ChartFleetOrders.patrolSystem(fleet, site.system());
         }
         ChartAnomalyFleets.revealBoss(fleet);
         String flagshipId = ChartObjectives.flagshipIdOf(fleet);

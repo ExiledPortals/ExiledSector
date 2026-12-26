@@ -1,4 +1,4 @@
-package exiledsector.ui.decoration;
+package exiledsector.ui.atlas;
 
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.graphics.SpriteAPI;
@@ -9,6 +9,7 @@ import exiledsector.ExiledSector;
 import exiledsector.Seeds;
 import exiledsector.ui.util.SpriteCache;
 import exiledsector.ui.TreeViewport;
+import exiledsector.ui.decoration.DepthLens;
 import exiledsector.ui.util.GLDraw;
 import exiledsector.ui.util.GlScope;
 import exiledsector.ui.util.HoloShapes;
