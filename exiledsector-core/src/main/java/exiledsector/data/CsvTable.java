@@ -5,7 +5,10 @@ import org.apache.log4j.Logger;
 import org.json.JSONArray;
 import org.json.JSONException;
 
+import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 public final class CsvTable<T> {
 
@@ -28,6 +31,14 @@ public final class CsvTable<T> {
         this.emptyValue = emptyValue;
         this.parser = parser;
         this.loadedValue = emptyValue;
+    }
+
+    public static CsvTable<Set<String>> idSet(String path, String idColumn, Logger log) {
+        return new CsvTable<>(path, idColumn, log, Collections.emptySet(), (csv, rows) -> {
+            Set<String> loadedIds = new HashSet<>();
+            CsvRows.forEachIdRow(rows, idColumn, (id, row) -> loadedIds.add(id));
+            return Collections.unmodifiableSet(loadedIds);
+        });
     }
 
     public String path() {

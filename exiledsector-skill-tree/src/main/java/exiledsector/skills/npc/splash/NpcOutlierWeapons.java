@@ -5,16 +5,11 @@ import com.fs.starfarer.api.combat.WeaponAPI.WeaponSize;
 import com.fs.starfarer.api.combat.WeaponAPI.WeaponType;
 import com.fs.starfarer.api.loading.WeaponSpecAPI;
 import exiledsector.ExiledSector;
-import exiledsector.data.CsvRows;
 import exiledsector.data.CsvTable;
 import org.apache.log4j.Logger;
-import org.json.JSONArray;
-import org.json.JSONException;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.EnumMap;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -34,8 +29,7 @@ public final class NpcOutlierWeapons {
             WeaponSize.MEDIUM, new VanillaHighest(3000f, 4000f, 4500f),
             WeaponSize.LARGE, new VanillaHighest(6666.67f, 4000f, 8000f)));
     private static final Logger LOG = Logger.getLogger(NpcOutlierWeapons.class);
-    private static final CsvTable<Set<String>> ALLOWED_WEAPON_IDS = new CsvTable<>(DATA_PATH, WEAPON_COLUMN, LOG, Set.of(),
-            (csv, rows) -> parseTable(rows));
+    private static final CsvTable<Set<String>> ALLOWED_WEAPON_IDS = CsvTable.idSet(DATA_PATH, WEAPON_COLUMN, LOG);
 
     public enum Stat { DAMAGE_PER_OP, RANGE, BURST }
 
@@ -66,12 +60,6 @@ public final class NpcOutlierWeapons {
 
     public static CsvTable<Set<String>> allowList() {
         return ALLOWED_WEAPON_IDS;
-    }
-
-    private static Set<String> parseTable(JSONArray rows) throws JSONException {
-        Set<String> allowedWeaponIds = new HashSet<>();
-        CsvRows.forEachIdRow(rows, WEAPON_COLUMN, (weaponId, row) -> allowedWeaponIds.add(weaponId));
-        return Collections.unmodifiableSet(allowedWeaponIds);
     }
 
     public static boolean keptOut(WeaponSpecAPI weapon) {
