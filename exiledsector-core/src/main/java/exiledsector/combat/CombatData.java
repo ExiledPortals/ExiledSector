@@ -1,4 +1,4 @@
-package exiledsector.persistence;
+package exiledsector.combat;
 
 import com.fs.starfarer.api.combat.CombatEngineAPI;
 import com.fs.starfarer.api.combat.EveryFrameCombatPlugin;

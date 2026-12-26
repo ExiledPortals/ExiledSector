@@ -4,7 +4,7 @@ import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.WeaponAPI;
 import com.fs.starfarer.api.combat.WeaponAPI.WeaponType;
 import com.fs.starfarer.api.loading.WeaponSpecAPI;
-import exiledsector.persistence.CombatData;
+import exiledsector.combat.CombatData;
 
 import java.util.Collections;
 import java.util.HashSet;
