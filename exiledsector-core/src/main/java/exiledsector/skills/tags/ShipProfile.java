@@ -6,10 +6,12 @@ import com.fs.starfarer.api.combat.ShieldAPI;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import com.fs.starfarer.api.combat.ShipHullSpecAPI;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
+import com.fs.starfarer.api.combat.WeaponAPI.WeaponSize;
 import com.fs.starfarer.api.combat.WeaponAPI.WeaponType;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.impl.campaign.ids.HullMods;
 import com.fs.starfarer.api.impl.campaign.ids.Tags;
+import com.fs.starfarer.api.loading.WeaponSlotAPI;
 import com.fs.starfarer.api.loading.WeaponSpecAPI;
 import com.fs.starfarer.api.loading.WithSourceMod;
 import exiledsector.SpecTraits;
@@ -27,7 +29,7 @@ import java.util.function.Predicate;
 public record ShipProfile(HullSize hullSize, ShieldAPI.ShieldType shieldType, int fighterBays,
                           Set<WeaponKind> weaponKinds, boolean flagship, float baseArmor, boolean phaseHull,
                           boolean limitedSystemCharges, boolean onlyBuiltInWings, boolean station, boolean automated,
-                          boolean scriptedHull, boolean concordShift) {
+                          boolean scriptedHull, boolean concordShift, boolean largeBallisticSlot) {
 
     public ShipProfile {
         weaponKinds = weaponKinds == null ? Set.of() : Set.copyOf(weaponKinds);
@@ -39,12 +41,13 @@ public record ShipProfile(HullSize hullSize, ShieldAPI.ShieldType shieldType, in
                 fighterBays(member, hullSpec),
                 fittedWeaponKinds(member.getVariant()), member.isFlagship(), hullSpec.getArmorRating(),
                 hullSpec.isPhase(), ShipSystemCharges.limited(hullSpec), ShipFacts.onlyBuiltInWings(hullSpec), member.isStation(),
-                automated(member.getVariant()), scriptedHull(hullSpec), SecretsOfTheFrontierCompat.hasConcordShift(hullSpec));
+                automated(member.getVariant()), scriptedHull(hullSpec), SecretsOfTheFrontierCompat.hasConcordShift(hullSpec),
+                hasLargeBallisticSlot(hullSpec));
     }
 
     public ShipProfile withShieldTypeAndFighterBays(ShieldAPI.ShieldType fittedShieldType, int fittedFighterBays) {
         return new ShipProfile(hullSize, fittedShieldType, fittedFighterBays, weaponKinds, flagship, baseArmor, phaseHull, limitedSystemCharges,
-                onlyBuiltInWings, station, automated, scriptedHull, concordShift);
+                onlyBuiltInWings, station, automated, scriptedHull, concordShift, largeBallisticSlot);
     }
 
     public boolean allowsPhaseNodes() {
@@ -54,6 +57,12 @@ public record ShipProfile(HullSize hullSize, ShieldAPI.ShieldType shieldType, in
     public static boolean automated(ShipVariantAPI variant) {
         return variant != null && (variant.hasHullMod(HullMods.AUTOMATED) || variant.hasTag(Tags.AUTOMATED)
                 || (variant.getHullSpec() != null && variant.getHullSpec().hasTag(Tags.AUTOMATED)));
+    }
+
+    public static boolean hasLargeBallisticSlot(ShipHullSpecAPI hullSpec) {
+        List<WeaponSlotAPI> weaponSlots = hullSpec == null ? null : hullSpec.getAllWeaponSlotsCopy();
+        return weaponSlots != null && weaponSlots.stream()
+                .anyMatch(slot -> !slot.isDecorative() && slot.getWeaponType() == WeaponType.BALLISTIC && slot.getSlotSize() == WeaponSize.LARGE);
     }
 
     public static boolean scriptedHull(ShipHullSpecAPI hullSpec) {

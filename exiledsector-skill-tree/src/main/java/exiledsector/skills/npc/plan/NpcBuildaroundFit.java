@@ -453,7 +453,7 @@ public final class NpcBuildaroundFit {
         boolean automated = hullSpec.hasTag(Tags.AUTOMATED) || builtInMods.contains(HullMods.AUTOMATED);
         ShipProfile profile = new ShipProfile(hullSpec.getHullSize(), hullSpec.getShieldType(), hullSpec.getFighterBays(), mountableKinds(hullSpec), false,
                 hullSpec.getArmorRating(), hullSpec.isPhase(), ShipSystemCharges.limited(hullSpec), ShipFacts.onlyBuiltInWings(hullSpec), false, automated,
-                ShipProfile.scriptedHull(hullSpec), SecretsOfTheFrontierCompat.hasConcordShift(hullSpec));
+                ShipProfile.scriptedHull(hullSpec), SecretsOfTheFrontierCompat.hasConcordShift(hullSpec), ShipProfile.hasLargeBallisticSlot(hullSpec));
         ShipFacts facts = ShipFacts.of(hullSpec, builtInMods::contains, builtInMods::contains);
         return new NodeEligibility.Context(List.of(), hullSpec.getShieldType(), facts, NpcBuildaroundFit::lockedWormhole, profile);
     }

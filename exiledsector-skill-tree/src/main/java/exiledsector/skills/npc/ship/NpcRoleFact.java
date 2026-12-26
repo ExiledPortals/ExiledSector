@@ -32,6 +32,7 @@ public enum NpcRoleFact {
     BEAM_THIRD,
     MISSILE_HALF,
     SMALL_TURRETS,
+    NO_LARGE_BALLISTIC_SLOT,
     PROJECTILE_SHARE,
     SLOW_PROJECTILES,
     NO_PROJECTILES,
@@ -98,6 +99,7 @@ public enum NpcRoleFact {
             case BEAM_THIRD -> holds(weaponShare.of(WeaponKind.OFFENSIVE_BEAM) >= MAIN_BEAM_SHARE);
             case MISSILE_HALF -> holds(weaponShare.of(WeaponKind.MISSILE) >= MAIN_FAMILY_SHARE);
             case SMALL_TURRETS -> holds(fit.smallTurrets());
+            case NO_LARGE_BALLISTIC_SLOT -> holds(!profile.largeBallisticSlot());
             case PROJECTILE_SHARE -> fit.projectileShare();
             case SLOW_PROJECTILES -> holds(fit.slowProjectiles());
             case NO_PROJECTILES -> holds(fit.noProjectiles());

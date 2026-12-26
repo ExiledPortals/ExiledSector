@@ -53,6 +53,7 @@ class NpcDataTest {
     private static final Set<String> OFFICER_INTENTS = Set.of("expand", "push", "challenge", "defend", "hold");
     private static final Set<String> NEVER_TAKEN = Set.of("ludds_light", "at_any_cost");
     private static final String LONG_RANGE = "long_range";
+    private static final String BALLISTIC_RANGEFINDER = "ballistic_rangefinder";
     private static final String DEFENSIVE_TARGETING_ARRAY = "defensive_targeting_array";
     private static final String CARRIER_ROLE = "carrier";
     private static final String AI_SUBSYSTEM = "ai_subsystem";
@@ -239,6 +240,16 @@ class NpcDataTest {
                 NpcNodeTags.neverTakenBy(defensiveTargetingArray, carrier, escortWings),
                 NpcNodeTags.takenFirstBy(defensiveTargetingArray, carrier, escortWings),
                 NpcRoles.byId(CARRIER_ROLE).isPayoff(DEFENSIVE_TARGETING_ARRAY)));
+    }
+
+    @Test
+    void ballisticRangefinderIsOnlyForShipsWithALargeBallisticSlot() {
+        SkillType ballisticRangefinder = SkillTree.getType(BALLISTIC_RANGEFINDER);
+        ShipProfile largeSlot = ShipProfileFixture.of(HullSize.CRUISER, ShieldType.FRONT).largeBallisticSlot(true).build();
+        ShipProfile mediumSlots = ShipProfileFixture.of(HullSize.CRUISER, ShieldType.FRONT).build();
+
+        assertEquals(List.of(false, true), List.of(NpcNodeTags.neverTakenBy(ballisticRangefinder, largeSlot, NpcWeaponShare.NONE),
+                NpcNodeTags.neverTakenBy(ballisticRangefinder, mediumSlots, NpcWeaponShare.NONE)));
     }
 
     @Test

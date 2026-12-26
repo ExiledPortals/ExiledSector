@@ -19,6 +19,7 @@ public final class ShipProfileFixture {
     private boolean scriptedHull;
     private boolean concordShift;
     private boolean onlyBuiltInWings;
+    private boolean largeBallisticSlot;
 
     private ShipProfileFixture(HullSize hullSize, ShieldType shieldType) {
         this.hullSize = hullSize;
@@ -79,8 +80,13 @@ public final class ShipProfileFixture {
         return this;
     }
 
+    public ShipProfileFixture largeBallisticSlot(boolean largeBallisticSlot) {
+        this.largeBallisticSlot = largeBallisticSlot;
+        return this;
+    }
+
     public ShipProfile build() {
         return new ShipProfile(hullSize, shieldType, fighterBays, weaponKinds, flagship, baseArmor, phaseHull, false, onlyBuiltInWings, station, automated,
-                scriptedHull, concordShift);
+                scriptedHull, concordShift, largeBallisticSlot);
     }
 }
