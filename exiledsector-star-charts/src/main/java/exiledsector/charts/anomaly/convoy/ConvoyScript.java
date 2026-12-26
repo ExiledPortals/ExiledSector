@@ -23,7 +23,7 @@ import exiledsector.charts.anomaly.breach.BreachTerrainPlugin;
 import exiledsector.charts.anomaly.breach.SpatialBreach;
 import exiledsector.charts.anomaly.excavation.ExcavationDeliveries;
 import exiledsector.charts.atlas.AtlasState;
-import exiledsector.charts.content.ChartContentGenerator;
+import exiledsector.charts.content.ChartFleetOrders;
 import exiledsector.charts.generation.ChartGenContext;
 import exiledsector.charts.loot.ChartFleetLedger;
 import exiledsector.charts.run.ChartRun;
@@ -236,7 +236,7 @@ public final class ConvoyScript extends AnomalyRunScript implements FleetEventLi
         CampaignFleetAPI fleet = fleet(convoy);
         if (fleet != null) {
             fleet.clearAssignments();
-            fleet.addAssignment(FleetAssignment.GO_TO_LOCATION_AND_DESPAWN, convoy.exitToken(), ChartContentGenerator.ASSIGNMENT_DAYS);
+            fleet.addAssignment(FleetAssignment.GO_TO_LOCATION_AND_DESPAWN, convoy.exitToken(), ChartFleetOrders.ASSIGNMENT_DAYS);
         }
     }
 
@@ -315,7 +315,7 @@ public final class ConvoyScript extends AnomalyRunScript implements FleetEventLi
         for (String waypointId : convoy.waypointIds()) {
             SectorEntityToken waypoint = entity(waypointId);
             if (waypoint != null) {
-                fleet.addAssignment(FleetAssignment.GO_TO_LOCATION, waypoint, ChartContentGenerator.ASSIGNMENT_DAYS);
+                fleet.addAssignment(FleetAssignment.GO_TO_LOCATION, waypoint, ChartFleetOrders.ASSIGNMENT_DAYS);
                 fleet.addAssignment(FleetAssignment.ORBIT_PASSIVE, waypoint, ConvoyRules.STOP_DAYS);
             }
         }
@@ -325,10 +325,10 @@ public final class ConvoyScript extends AnomalyRunScript implements FleetEventLi
     void headForDestination(ConvoyState convoy, CampaignFleetAPI fleet) {
         SectorEntityToken destination = entity(convoy.destinationId());
         if (destination == null) {
-            fleet.addAssignment(FleetAssignment.GO_TO_LOCATION_AND_DESPAWN, convoy.exitToken(), ChartContentGenerator.ASSIGNMENT_DAYS);
+            fleet.addAssignment(FleetAssignment.GO_TO_LOCATION_AND_DESPAWN, convoy.exitToken(), ChartFleetOrders.ASSIGNMENT_DAYS);
             return;
         }
-        fleet.addAssignment(FleetAssignment.GO_TO_LOCATION, destination, ChartContentGenerator.ASSIGNMENT_DAYS,
+        fleet.addAssignment(FleetAssignment.GO_TO_LOCATION, destination, ChartFleetOrders.ASSIGNMENT_DAYS,
                 new ConvoyStep(this, convoy.index(), ConvoyStep.Kind.ARRIVED));
         fleet.addAssignment(FleetAssignment.ORBIT_PASSIVE, destination, ConvoyRules.UNLOAD_DAYS,
                 new ConvoyStep(this, convoy.index(), ConvoyStep.Kind.UNLOADED));
@@ -355,7 +355,7 @@ public final class ConvoyScript extends AnomalyRunScript implements FleetEventLi
         }
         if (fleet != null) {
             ChartFleetLedger.spendLoot(fleet);
-            fleet.addAssignment(FleetAssignment.GO_TO_LOCATION_AND_DESPAWN, convoy.exitToken(), ChartContentGenerator.ASSIGNMENT_DAYS);
+            fleet.addAssignment(FleetAssignment.GO_TO_LOCATION_AND_DESPAWN, convoy.exitToken(), ChartFleetOrders.ASSIGNMENT_DAYS);
         }
         if (destination != null && (convoy.hasCache() || convoy.deliveredToExcavation())) {
             String planet = destination.getName();

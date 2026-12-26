@@ -15,7 +15,7 @@ import exiledsector.charts.anomaly.debris.AnomalousDebris;
 import exiledsector.charts.anomaly.excavation.ExcavationSites;
 import exiledsector.charts.anomaly.sector.SectorAnomalies;
 import exiledsector.charts.anomaly.sector.SectorSystems;
-import exiledsector.charts.content.ChartContentGenerator;
+import exiledsector.charts.content.ChartFleetOrders;
 import exiledsector.charts.loot.ChartDrops;
 import exiledsector.charts.loot.StarChartLootSource;
 import exiledsector.testkit.TestGame;
@@ -197,11 +197,11 @@ class SpatialBreachSectorBreachesTest {
         BreachCharge.rally(system, breach, false, true);
 
         verify(trader, never()).addAssignmentAtStart(any(), any(), anyFloat(), anyString(), any());
-        verify(pirate).addAssignmentAtStart(eq(FleetAssignment.ATTACK_LOCATION), eq(breach), eq(ChartContentGenerator.ASSIGNMENT_DAYS), anyString(), any());
+        verify(pirate).addAssignmentAtStart(eq(FleetAssignment.ATTACK_LOCATION), eq(breach), eq(ChartFleetOrders.ASSIGNMENT_DAYS), anyString(), any());
 
         BreachCharge.rally(system, breach, false, false);
 
-        verify(trader).addAssignmentAtStart(eq(FleetAssignment.ATTACK_LOCATION), eq(breach), eq(ChartContentGenerator.ASSIGNMENT_DAYS), anyString(), any());
+        verify(trader).addAssignmentAtStart(eq(FleetAssignment.ATTACK_LOCATION), eq(breach), eq(ChartFleetOrders.ASSIGNMENT_DAYS), anyString(), any());
     }
 
     @Test

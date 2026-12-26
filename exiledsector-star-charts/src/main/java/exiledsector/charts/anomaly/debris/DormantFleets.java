@@ -29,7 +29,8 @@ import exiledsector.data.WeightedPick;
 import exiledsector.i18n.Translation;
 import exiledsector.charts.ChartIds;
 import exiledsector.charts.anomaly.RunFactionDress;
-import exiledsector.charts.content.ChartContentGenerator;
+import exiledsector.charts.content.ChartAnomalyFleets;
+import exiledsector.charts.content.ChartFleetOrders;
 import exiledsector.charts.content.ChartFaction;
 import exiledsector.charts.content.ChartFactions;
 import exiledsector.charts.content.ChartFleetMarks;
@@ -216,7 +217,7 @@ public final class DormantFleets {
         RemnantSeededFleetManager.initRemnantFleetProperties(random, fleet, true);
         MemoryAPI memory = fleet.getMemoryWithoutUpdate();
         memory.unset(MemFlags.FLEET_INTERACTION_DIALOG_CONFIG_OVERRIDE_GEN);
-        ChartContentGenerator.markRunFleet(fleet, runId, tier, seed);
+        ChartAnomalyFleets.markRunFleet(fleet, runId, tier, seed);
         ChartFleetMarks.markAnomalyFleet(fleet);
         memory.set(BUILD_SEED_KEY, Long.toString(seed, SEED_RADIX));
         memory.set(DORMANT_KEY, true);
@@ -325,9 +326,9 @@ public final class DormantFleets {
         fleet.clearAssignments();
         LocationAPI location = fleet.getContainingLocation();
         if (roams && location instanceof StarSystemAPI system) {
-            ChartContentGenerator.patrolSystem(fleet, system);
+            ChartFleetOrders.patrolSystem(fleet, system);
         } else if (location != null) {
-            fleet.addAssignment(FleetAssignment.ORBIT_AGGRESSIVE, location.createToken(home.x, home.y), ChartContentGenerator.ASSIGNMENT_DAYS);
+            fleet.addAssignment(FleetAssignment.ORBIT_AGGRESSIVE, location.createToken(home.x, home.y), ChartFleetOrders.ASSIGNMENT_DAYS);
         }
         return true;
     }

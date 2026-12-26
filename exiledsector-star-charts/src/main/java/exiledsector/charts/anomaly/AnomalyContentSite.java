@@ -7,7 +7,7 @@ import com.fs.starfarer.api.campaign.SectorEntityToken;
 import com.fs.starfarer.api.campaign.StarSystemAPI;
 import exiledsector.Seeds;
 import exiledsector.charts.generation.ChartGenContext;
-import exiledsector.charts.content.ChartContentGenerator;
+import exiledsector.charts.ChartIds;
 import exiledsector.charts.content.ChartPoi;
 import exiledsector.charts.content.ChartSites;
 import exiledsector.charts.layout.ChartGeometry;
@@ -290,7 +290,7 @@ public final class AnomalyContentSite {
         SectorEntityToken entity = system.addCustomEntity(entityId, name, entityType, entityFactionId);
         placed.add(entity);
         entity.setCircularOrbitPointingDown(orbit.focus(), orbit.angle(), orbit.radius(), orbit.days());
-        ChartContentGenerator.tagContent(entity, runId);
+        ChartIds.tagContent(entity, runId);
         return entity;
     }
 

@@ -14,7 +14,7 @@ import exiledsector.charts.ChartIds;
 import exiledsector.charts.anomaly.AnomalyContentSite;
 import exiledsector.charts.anomaly.settlingdust.SettlingDustFleets;
 import exiledsector.charts.content.ChartAnomalyFleets;
-import exiledsector.charts.content.ChartContentGenerator;
+import exiledsector.charts.content.ChartFleetOrders;
 import exiledsector.charts.content.ChartContentPlanner;
 import exiledsector.charts.content.ChartFleetMarks;
 import exiledsector.charts.content.ChartFleetVisibility;
@@ -62,7 +62,7 @@ final class Pickets {
         SectorEntityToken point = site.system().createToken(at.x, at.y);
         station.setPoint(point);
         station.setFleetId(fleet.getId());
-        fleet.addAssignment(FleetAssignment.ORBIT_PASSIVE, point, ChartContentGenerator.ASSIGNMENT_DAYS);
+        fleet.addAssignment(FleetAssignment.ORBIT_PASSIVE, point, ChartFleetOrders.ASSIGNMENT_DAYS);
         fleet.addEventListener(listener);
         return fleet;
     }
@@ -104,7 +104,7 @@ final class Pickets {
         MemoryAPI memory = picket.getMemoryWithoutUpdate();
         memory.unset(REPORT_MEMORY_KEY);
         picket.clearAssignments();
-        picket.addAssignment(FleetAssignment.GO_TO_LOCATION, post, ChartContentGenerator.ASSIGNMENT_DAYS);
+        picket.addAssignment(FleetAssignment.GO_TO_LOCATION, post, ChartFleetOrders.ASSIGNMENT_DAYS);
     }
 
     static boolean isHunting(CampaignFleetAPI picket) {
@@ -125,12 +125,12 @@ final class Pickets {
 
     static void chase(CampaignFleetAPI picket, SectorEntityToken target) {
         picket.clearAssignments();
-        picket.addAssignment(FleetAssignment.INTERCEPT, target, ChartContentGenerator.ASSIGNMENT_DAYS);
+        picket.addAssignment(FleetAssignment.INTERCEPT, target, ChartFleetOrders.ASSIGNMENT_DAYS);
     }
 
     static void search(CampaignFleetAPI picket, SectorEntityToken post) {
         picket.clearAssignments();
-        picket.addAssignment(FleetAssignment.PATROL_SYSTEM, post, ChartContentGenerator.ASSIGNMENT_DAYS);
+        picket.addAssignment(FleetAssignment.PATROL_SYSTEM, post, ChartFleetOrders.ASSIGNMENT_DAYS);
     }
 
     static boolean chasing(CampaignFleetAPI picket) {
@@ -147,7 +147,7 @@ final class Pickets {
         memory.set(GUARD_MEMORY_KEY, true);
         guard.setName(Translation.gameText("chart.anomaly.listening_post.fleet.guard.name"));
         guard.clearAssignments();
-        guard.addAssignment(FleetAssignment.ORBIT_AGGRESSIVE, post, ChartContentGenerator.ASSIGNMENT_DAYS);
+        guard.addAssignment(FleetAssignment.ORBIT_AGGRESSIVE, post, ChartFleetOrders.ASSIGNMENT_DAYS);
     }
 
     static void merge(CampaignFleetAPI picket, CampaignFleetAPI guard) {
