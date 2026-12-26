@@ -9,29 +9,32 @@ public final class AuraCoverage {
 
     private static final String CUSTOM_DATA_KEY = "exiledSector_auraCoverage";
 
-    private final Map<Aura, Integer> appliedStatsByAura = new EnumMap<>(Aura.class);
+    private final Map<Aura, Integer> appliedStatsByFriendlyAura = new EnumMap<>(Aura.class);
 
     private AuraCoverage() {
     }
 
-    public static int auraCount(ShipAPI ship) {
+    public static int friendlyAuraCount(ShipAPI ship) {
         AuraCoverage coverage = existing(ship);
-        return coverage == null ? 0 : coverage.appliedStatsByAura.size();
+        return coverage == null ? 0 : coverage.appliedStatsByFriendlyAura.size();
     }
 
     static void cover(ShipAPI ship, Aura aura) {
+        if (!aura.friendly()) {
+            return;
+        }
         AuraCoverage coverage = existing(ship);
         if (coverage == null) {
             coverage = new AuraCoverage();
             ship.setCustomData(CUSTOM_DATA_KEY, coverage);
         }
-        coverage.appliedStatsByAura.merge(aura, 1, Integer::sum);
+        coverage.appliedStatsByFriendlyAura.merge(aura, 1, Integer::sum);
     }
 
     static void uncover(ShipAPI ship, Aura aura) {
         AuraCoverage coverage = existing(ship);
         if (coverage != null) {
-            coverage.appliedStatsByAura.computeIfPresent(aura, (coveringAura, appliedStats) -> appliedStats > 1 ? appliedStats - 1 : null);
+            coverage.appliedStatsByFriendlyAura.computeIfPresent(aura, (coveringAura, appliedStats) -> appliedStats > 1 ? appliedStats - 1 : null);
         }
     }
 
