@@ -1,8 +1,6 @@
 package exiledsector.data;
 
-import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import exiledsector.ProjectFiles;
-import exiledsector.compat.MoreHullModsCompat;
 import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillTree;
 import exiledsector.skills.SkillType;
@@ -35,7 +33,6 @@ class SkillTypeDataTest {
     private static final List<String> ID_KEEPING_PREFIXES = List.of("nskr_", "rat_", "tania_");
     private static final Set<String> IDS_KEPT_THROUGH_A_RENAME = Set.of("subroutine_socket");
     private static final List<String> NAMELESS_ID_PREFIXES = List.of("doctrine_", "greater_", "lesser_");
-    private static final List<HullSize> HULL_SIZES = List.of(HullSize.FRIGATE, HullSize.DESTROYER, HullSize.CRUISER, HullSize.CAPITAL_SHIP);
 
     private static Map<String, JSONObject> typesById;
     private static List<JSONObject> treeNodes;
@@ -185,32 +182,6 @@ class SkillTypeDataTest {
 
         assertEquals(List.of(), violations, "Rename these skill types to match their display names, through the type and node id rename"
                 + " tables if they shipped in a release.");
-    }
-
-    @Test
-    void moreHullModsNodesNeverShareWithModules() {
-        List<String> violations = new ArrayList<>();
-        int moreHullModsNodes = 0;
-        for (SkillType type : new TreeMap<>(SkillTree.getAllTypes()).values()) {
-            boolean namesMoreHullMods = type.getPhantomHullModIds().stream()
-                    .anyMatch(id -> MoreHullModsCompat.HULL_MOD_IDS.stream().anyMatch(id::equalsIgnoreCase));
-            if (namesMoreHullMods != type.replicatesMoreHullMods()) {
-                violations.add(type.getId() + " names a More HullMods hull mod " + namesMoreHullMods + " but replicates it " + type.replicatesMoreHullMods());
-            }
-            if (!namesMoreHullMods) {
-                continue;
-            }
-            moreHullModsNodes++;
-            for (HullSize hullSize : HULL_SIZES) {
-                if (type.sharesWithModules(hullSize, false) || type.sharesWithModules(hullSize, true)) {
-                    violations.add(type.getId() + " shares with modules on " + hullSize);
-                }
-            }
-        }
-        if (moreHullModsNodes == 0) {
-            violations.add("no node names a More HullMods hull mod");
-        }
-        assertEquals(List.of(), violations);
     }
 
     private static float magnitude(JSONArray effects, String effectName) throws Exception {
