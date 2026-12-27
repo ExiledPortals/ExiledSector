@@ -42,7 +42,8 @@ public final class VanillaShipData {
     public record Hull(String hullId, ShipHullSpecAPI spec, int ordnancePoints, Set<String> tags, Set<String> hints) {
     }
 
-    public record StockVariant(String variantId, String hullId, Map<String, String> weaponIdsBySlot, int vents, int capacitors) {
+    public record StockVariant(String variantId, String hullId, Map<String, String> weaponIdsBySlot, int vents, int capacitors,
+                               Map<String, String> moduleVariantIdsBySlot) {
     }
 
     private record HullSource(JSONArray slots, Map<String, String> builtInWeapons, int ordnancePoints, Set<String> tags, Set<String> hints, HullSize hullSize) {
@@ -249,8 +250,13 @@ public final class VanillaShipData {
                 JSONObject weaponGroup = weaponGroups.optJSONObject(groupIndex);
                 weaponIdsBySlot.putAll(stringMap(weaponGroup == null ? null : weaponGroup.optJSONObject("weapons")));
             }
+            Map<String, String> moduleVariantIdsBySlot = new LinkedHashMap<>();
+            JSONArray modules = variant.optJSONArray("modules");
+            for (int moduleIndex = 0; modules != null && moduleIndex < modules.length(); moduleIndex++) {
+                moduleVariantIdsBySlot.putAll(stringMap(modules.optJSONObject(moduleIndex)));
+            }
             variants.add(new StockVariant(variant.optString("variantId"), hullId, weaponIdsBySlot, variant.optInt("fluxVents", 0),
-                    variant.optInt("fluxCapacitors", 0)));
+                    variant.optInt("fluxCapacitors", 0), moduleVariantIdsBySlot));
         }
         return variants;
     }

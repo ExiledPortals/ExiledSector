@@ -73,7 +73,7 @@ public final class NpcPlanSlotAssignment {
     }
 
     static float score(NpcPlanSlot slot, Ship ship) {
-        return ship.mayJoin(slot) ? slot.score(ship.hull()) : 0f;
+        return ship.mayJoin(slot) ? slot.score(ship.hull()) * slot.preferenceMult(ship.hull(), ship.meetsBuildaround()) : 0f;
     }
 
     public static Map<String, SlotBounds> boundsOf(NpcBuildPlan plan) {
@@ -192,7 +192,7 @@ public final class NpcPlanSlotAssignment {
             return;
         }
         filledDpBySlot.merge(slot.id(), ship.deploymentPoints(), Float::sum);
-        NpcBuildaround buildaround = slot.rollBuildaround(ship.meetsBuildaround(), Seeds.derived(seed, ship.id().hashCode()));
+        NpcBuildaround buildaround = slot.rollBuildaround(ship.hull(), ship.meetsBuildaround(), Seeds.derived(seed, ship.id().hashCode()));
         placementsByShip.put(ship.id(), new Placement(ship.id(), slot.id(), slot.shipBuildFor(ship.hull()).id(), buildaround == null ? null : buildaround.id(),
                 score(slot, ship)));
     }

@@ -454,7 +454,7 @@ describe('NPC plans page', () => {
     const lionsGaze = getLabelled('Required node lions_gaze', buildaround);
     expect(lionsGaze.textContent).toContain("Lion's Gaze");
     expect(lionsGaze.querySelector('img')?.getAttribute('src')).toBe('/files/graphics/exiledSector/tree/sindrian_dictat/lions_gaze.png');
-    expect(getLabelled('Weapon rules', buildaround).textContent).toBe('Weapon rules:beam at least 50%');
+    expect(getLabelled('Weapon rules', buildaround).textContent).toBe('Weapon rules:beam at least 50%beam + range over 700 at least 50%');
     expect((await findLabelled('lions_gaze anchor', buildaround)).textContent).toBe('Sindrian dictat');
     expect(queryLabelled('additional_beam_splits anchor', buildaround)).toBeNull();
     expect(queryLabelled('beam_anchor buildaround locked', buildaround)).toBeNull();

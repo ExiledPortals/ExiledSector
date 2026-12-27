@@ -2,6 +2,8 @@ import type { NpcPlanVocabulary } from '../../../api/vocabulary.ts';
 import { splitList } from '../../../shared/csv.ts';
 import {
   AFFINITY_TAGS,
+  D_MOD_COUNTS,
+  MAX_D_MODS,
   WING_ROLES,
   buildaroundNodeEntries,
   buildaroundNodeTypeIds,
@@ -244,7 +246,7 @@ function buildaroundNodeProblems(buildaround: Buildaround, context: PlanCheckCon
       return [
         problem(
           'bad buildaround node',
-          `Node "${entry}" is not a node type, or node types joined by |, optionally followed in brackets by hull sizes, if eligible, integrated, arc followed by up to 360 degrees or chance followed by a share from 0 to 1`,
+          `Node "${entry}" is not a node type, or node types joined by |, optionally followed in brackets by hull sizes, if eligible, integrated, optional, arc followed by up to 360 degrees or chance followed by a share from 0 to 1`,
         ),
       ];
     }
@@ -270,6 +272,12 @@ function wingRoleProblems(wingRole: string): Problem[] {
   return wingRole === '' || WING_ROLES.includes(wingRole)
     ? []
     : [problem('unknown wing role', `Wing role "${wingRole}" is not ${joinWords(WING_ROLES, 'or')}`)];
+}
+
+function dModProblems(dMods: string): Problem[] {
+  return dMods === '' || D_MOD_COUNTS.includes(dMods)
+    ? []
+    : [problem('bad d-mod count', `D-mods "${dMods}" is not a whole number from 0 to ${MAX_D_MODS}`)];
 }
 
 function rootProblems(root: string): Problem[] {
@@ -301,6 +309,7 @@ export function buildaroundIssues(buildaround: Buildaround, context: PlanCheckCo
     ...hullSizeProblems(buildaround.hulls, context),
     ...rootProblems(buildaround.root),
     ...wingRoleProblems(buildaround.wingRole),
+    ...dModProblems(buildaround.dMods),
   ];
   return problems.map((found) => buildaroundProblem(buildaround, found));
 }

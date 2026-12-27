@@ -42,7 +42,7 @@ class NpcFitFactRowsTest {
             NpcRoleFact.PROJECTILE_SHARE);
     private static final List<HullSize> HULL_SIZES = List.of(HullSize.FRIGATE, HullSize.DESTROYER, HullSize.CRUISER, HullSize.CAPITAL_SHIP);
     private static final float WARM_FLUX_RATIO = 0.9f;
-    private static final ShipProfile CRUISER = ShipProfileFixture.of(HullSize.CRUISER, ShieldType.FRONT).build();
+    private static final ShipProfile CRUISER = ShipProfileFixture.of(HullSize.CRUISER, ShieldType.FRONT).largeBallisticSlot(true).build();
 
     @BeforeAll
     static void loadTreeAndRows() throws Exception {

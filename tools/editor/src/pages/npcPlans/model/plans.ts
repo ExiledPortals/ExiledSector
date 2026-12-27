@@ -78,6 +78,8 @@ export interface Buildaround extends CsvRecord {
   hulls: string;
   root: string;
   wingRole: string;
+  dMods: string;
+  preferredHullMods: string;
   note: string;
 }
 
@@ -140,6 +142,8 @@ export const BUILDAROUND_COLUMNS: readonly CsvColumn<Buildaround>[] = [
   { column: 'hulls', field: 'hulls' },
   { column: 'root', field: 'root' },
   { column: 'wing_role', field: 'wingRole' },
+  { column: 'd_mods', field: 'dMods' },
+  { column: 'preferred_hull_mods', field: 'preferredHullMods' },
   { column: 'note', field: 'note' },
 ];
 

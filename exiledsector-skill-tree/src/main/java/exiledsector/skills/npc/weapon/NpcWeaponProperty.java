@@ -1,6 +1,7 @@
 package exiledsector.skills.npc.weapon;
 
 import com.fs.starfarer.api.combat.DamageType;
+import com.fs.starfarer.api.combat.WeaponAPI.DerivedWeaponStatsAPI;
 import com.fs.starfarer.api.combat.WeaponAPI.WeaponType;
 import com.fs.starfarer.api.loading.WeaponSpecAPI;
 import exiledsector.skills.npc.identity.NpcWeaponFamily;
@@ -16,6 +17,7 @@ public record NpcWeaponProperty(String id, Function<WeaponSpecAPI, Float> matchO
 
     public static final float MID_RANGE = 600f;
     public static final float LONG_RANGE = 900f;
+    static final float EMP_OVER_DAMAGE = 2f;
     public static final String ALL_OF = "+";
     public static final String ONE_OF = "|";
     public static final String RANGE_OVER_PREFIX = "over_";
@@ -111,6 +113,7 @@ public record NpcWeaponProperty(String id, Function<WeaponSpecAPI, Float> matchO
         properties.add(damageType("high_explosive", DamageType.HIGH_EXPLOSIVE));
         properties.add(damageType("fragmentation", DamageType.FRAGMENTATION));
         properties.add(damageType("energy_damage", DamageType.ENERGY));
+        properties.add(new NpcWeaponProperty("emp", weapon -> mainlyEmp(weapon) ? 1f : 0f));
         for (NpcWeaponAxis axis : NpcWeaponAxis.values()) {
             properties.add(new NpcWeaponProperty(axis.id(), weapon -> axisMatch(weapon, axis)));
         }
@@ -120,6 +123,18 @@ public record NpcWeaponProperty(String id, Function<WeaponSpecAPI, Float> matchO
 
     private static NpcWeaponProperty damageType(String propertyId, DamageType damageType) {
         return new NpcWeaponProperty(propertyId, weapon -> weapon.getDamageType() == damageType ? 1f : 0f);
+    }
+
+    private static boolean mainlyEmp(WeaponSpecAPI weapon) {
+        DerivedWeaponStatsAPI derived = weapon.getDerivedStats();
+        if (derived == null || !(derived.getEmpPerShot() > 0f)) {
+            return false;
+        }
+        float empPerSecond = derived.getEmpPerSecond();
+        if (Float.isNaN(empPerSecond) || derived.getDamagePerShot() <= 0f) {
+            return true;
+        }
+        return empPerSecond >= EMP_OVER_DAMAGE * derived.getDps();
     }
 
     private static boolean isEnergy(WeaponSpecAPI weapon) {

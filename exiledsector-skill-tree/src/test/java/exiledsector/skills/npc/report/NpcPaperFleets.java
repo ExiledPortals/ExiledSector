@@ -30,6 +30,7 @@ import exiledsector.effectsource.PaperFleetLevelling;
 import exiledsector.effectsource.SkillTreeHullMod;
 import exiledsector.items.anchor.WormholeAnchorLinks;
 import exiledsector.testkit.paper.PaperShip;
+import exiledsector.testkit.paper.PaperWeapon;
 import exiledsector.skills.npc.grant.NpcGrants;
 import exiledsector.skills.shiptree.ShipSkillData;
 import exiledsector.skills.shiptree.ShipTrees;
@@ -79,6 +80,7 @@ import exiledsector.skills.npc.splash.NpcSplashes;
 import exiledsector.skills.npc.elitefleet.NpcElitePlan;
 import exiledsector.skills.npc.elitefleet.NpcElitePlanRecord;
 import exiledsector.skills.npc.elitefleet.NpcElitePlans;
+import exiledsector.skills.npc.weapon.NpcArmamentRules;
 import exiledsector.skills.npc.weapon.VanillaWeaponData;
 import exiledsector.skills.progression.ShipLevelConfig;
 import exiledsector.testkit.TestFleet;
@@ -220,7 +222,7 @@ public final class NpcPaperFleets implements AutoCloseable {
 
     public record ShipOrdnance(Set<String> hullMods, float spent, float total, int treeOp, Set<String> treeNodeIds, int ventsAndCapacitors,
                                NpcHardRuleCheck hardRules, NpcCohesionFacts cohesion, NpcPlanFacts plan,
-                               Map<String, String> weaponIdsBySlot, NpcPlanHull planHull) {
+                               Map<String, String> weaponIdsBySlot, NpcPlanHull planHull, List<PaperWeapon> moduleWeapons) {
 
         public float unspent() {
             return total - spent;
@@ -265,7 +267,13 @@ public final class NpcPaperFleets implements AutoCloseable {
         }
     }
 
-    private record Candidate(String variantId, VanillaShipData.Hull hull, VanillaShipData.StockVariant stock) {
+    private record Candidate(String variantId, VanillaShipData.Hull hull, VanillaShipData.StockVariant stock, Map<String, Candidate> modulesBySlot) {
+
+        long mountedWeapons(VanillaCombatData data) {
+            long mounted = stock.weaponIdsBySlot().entrySet().stream().filter(slotWeapon -> data.weapon(slotWeapon.getValue()) != null
+                    && hull.spec().getWeaponSlotAPI(slotWeapon.getKey()) != null).count();
+            return mounted + modulesBySlot.values().stream().mapToLong(module -> module.mountedWeapons(data)).sum();
+        }
     }
 
     private record ComposedMember(FleetMemberAPI member, String name) {
@@ -287,7 +295,7 @@ public final class NpcPaperFleets implements AutoCloseable {
     private static final String FULL_ELITE_PERCENT = "100";
     private static final Set<HullSize> FLAGSHIP_SIZES = EnumSet.of(HullSize.CRUISER, HullSize.CAPITAL_SHIP);
     private static final Set<HullSize> OTHER_SIZES = EnumSet.of(HullSize.FRIGATE, HullSize.DESTROYER, HullSize.CRUISER);
-    private static final Set<String> SKIPPED_HINTS = Set.of("CIVILIAN", "STATION", "MODULE", "SHIP_WITH_MODULES", "HIDE_IN_CODEX", "UNBOARDABLE");
+    private static final Set<String> SKIPPED_HINTS = Set.of("CIVILIAN", "STATION", "MODULE", "HIDE_IN_CODEX", "UNBOARDABLE");
     private static final List<String> SKIPPED_HULL_MOD_IDS = List.of(SkillTreeHullMod.ID);
     private static final List<String> SERVED_GAME_SETTINGS = List.of("dissipationPerVent", "fluxPerCapacitor");
     private static final Path OLD_BASELINE_FOLDER = Path.of("exiledsector-skill-tree/src/test/resources/npc/old_baseline");
@@ -452,21 +460,19 @@ public final class NpcPaperFleets implements AutoCloseable {
 
     private void findCandidates(VanillaWeaponData weapons, Set<String> autofitWeaponIds) throws Exception {
         VanillaShipData ships = VanillaShipData.load();
+        Map<String, VanillaShipData.StockVariant> stocksById = new HashMap<>();
+        ships.variants().forEach(stock -> stocksById.put(stock.variantId(), stock));
         List<Candidate> candidates = new ArrayList<>();
         for (VanillaShipData.StockVariant stock : ships.variants()) {
             VanillaShipData.Hull hull = ships.hullsById().get(stock.hullId());
             if (hull == null || skipped(hull) || data.hull(stock.hullId()) == null) {
                 continue;
             }
-            long mounted = stock.weaponIdsBySlot().entrySet().stream().filter(slotWeapon -> data.weapon(slotWeapon.getValue()) != null
-                    && hull.spec().getWeaponSlotAPI(slotWeapon.getKey()) != null).count();
+            Candidate candidate = candidate(stock, hull, ships, stocksById);
             HullSize size = hull.spec().getHullSize();
-            if (mounted >= MIN_MOUNTED_WEAPONS && (FLAGSHIP_SIZES.contains(size) || OTHER_SIZES.contains(size))) {
-                describeHull(hull.spec(), data.hull(stock.hullId()));
-                sharedSpecs.add(hull.spec());
-                sharedSpecs.addAll(hull.spec().getAllWeaponSlotsCopy());
-                hullSpecsById.put(hull.hullId(), hull.spec());
-                candidates.add(new Candidate(stock.variantId(), hull, stock));
+            if (candidate != null && candidate.mountedWeapons(data) >= MIN_MOUNTED_WEAPONS && (FLAGSHIP_SIZES.contains(size) || OTHER_SIZES.contains(size))) {
+                share(candidate);
+                candidates.add(candidate);
             }
         }
         for (VanillaShipData.Hull hull : ships.hullsById().values()) {
@@ -502,6 +508,29 @@ public final class NpcPaperFleets implements AutoCloseable {
                         && !paletteByFaction.get(factionId).isEmpty())
                 .sorted(Comparator.comparingInt((String factionId) -> -candidatesByFaction.get(factionId).size()).thenComparing(factionId -> factionId))
                 .limit(MAX_MOD_FACTIONS).forEach(factionIds::add);
+    }
+
+    private Candidate candidate(VanillaShipData.StockVariant stock, VanillaShipData.Hull hull, VanillaShipData ships,
+                                Map<String, VanillaShipData.StockVariant> stocksById) {
+        Map<String, Candidate> modulesBySlot = new LinkedHashMap<>();
+        for (Map.Entry<String, String> module : stock.moduleVariantIdsBySlot().entrySet()) {
+            VanillaShipData.StockVariant moduleStock = stocksById.get(module.getValue());
+            VanillaShipData.Hull moduleHull = moduleStock == null ? null : ships.hullsById().get(moduleStock.hullId());
+            if (moduleHull == null || data.hull(moduleHull.hullId()) == null) {
+                return null;
+            }
+            modulesBySlot.put(module.getKey(), new Candidate(moduleStock.variantId(), moduleHull, moduleStock, Map.of()));
+        }
+        return new Candidate(stock.variantId(), hull, stock, modulesBySlot);
+    }
+
+    private void share(Candidate candidate) {
+        if (hullSpecsById.putIfAbsent(candidate.hull().hullId(), candidate.hull().spec()) == null) {
+            describeHull(candidate.hull().spec(), data.hull(candidate.hull().hullId()));
+            sharedSpecs.add(candidate.hull().spec());
+            sharedSpecs.addAll(candidate.hull().spec().getAllWeaponSlotsCopy());
+        }
+        candidate.modulesBySlot().values().forEach(this::share);
     }
 
     private boolean canCompose(String factionId) {
@@ -766,7 +795,7 @@ public final class NpcPaperFleets implements AutoCloseable {
                     NpcCohesionFacts.of(entry.member(), fleet.getMemoryWithoutUpdate(), treeData),
                     NpcPlanFacts.of(entry.member(), fleet.getMemoryWithoutUpdate(), grantedTreeData, sheet, shipsByName.get(entry.name()),
                             optionsByShip.get(entry.name())),
-                    weaponIdsBySlot(variant), NpcPlanHull.of(entry.member())));
+                    weaponIdsBySlot(variant), NpcPlanHull.of(entry.member()), moduleWeapons(entry.member())));
             if (hasSplash(factionId, entry.member())) {
                 splashedShips++;
             }
@@ -920,6 +949,21 @@ public final class NpcPaperFleets implements AutoCloseable {
         fit.append(" | ").append(String.join(" ", variant.getFittedWings()));
         fit.append(" | ").append(variant.getNumFluxVents()).append('v').append(variant.getNumFluxCapacitors()).append('c');
         return fit.toString();
+    }
+
+    private List<PaperWeapon> moduleWeapons(FleetMemberAPI member) {
+        ShipVariantAPI variant = member.getVariant();
+        List<PaperWeapon> weapons = new ArrayList<>();
+        for (String moduleSlotId : variant.getModuleSlots() == null ? List.<String>of() : variant.getModuleSlots()) {
+            ShipVariantAPI moduleVariant = variant.getModuleVariant(moduleSlotId);
+            for (WeaponSpecAPI weaponSpec : moduleVariant == null ? List.<WeaponSpecAPI>of() : NpcArmamentRules.fittedWeapons(moduleVariant)) {
+                PaperWeapon weapon = sheet.probeWeapon(weaponSpec.getWeaponId(), member.getStats());
+                if (weapon != null) {
+                    weapons.add(weapon);
+                }
+            }
+        }
+        return weapons;
     }
 
     private static Map<String, String> weaponIdsBySlot(ShipVariantAPI variant) {
@@ -1201,6 +1245,7 @@ public final class NpcPaperFleets implements AutoCloseable {
                 variantBuilder.weapon(slotId, spec);
             }
         });
+        candidate.modulesBySlot().forEach((slotId, module) -> variantBuilder.module(slotId, stockVariantOf(module)));
         ShipVariantAPI variant = variantBuilder.build();
         when(variant.isStockVariant()).thenReturn(true);
         return variant;

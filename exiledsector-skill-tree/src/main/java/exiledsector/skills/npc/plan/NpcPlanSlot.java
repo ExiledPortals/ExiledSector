@@ -9,6 +9,8 @@ import java.util.function.Predicate;
 public record NpcPlanSlot(String id, NpcPlanShare share, List<NpcShipBuild> shipBuilds, Map<String, Float> treeFocus, Map<String, Float> officerSkills,
                           List<NpcWeightedBuildaround> buildarounds, float minSpeed) {
 
+    static final float PREFERRED_HULL_MULT = 1.5f;
+
     public NpcPlanSlot {
         shipBuilds = List.copyOf(shipBuilds);
         treeFocus = Map.copyOf(treeFocus);
@@ -38,6 +40,11 @@ public record NpcPlanSlot(String id, NpcPlanShare share, List<NpcShipBuild> ship
             bestScore = Math.max(bestScore, shipBuild.score(hull));
         }
         return bestScore;
+    }
+
+    public float preferenceMult(NpcPlanHull hull, Predicate<NpcBuildaround> meetsBuildaround) {
+        return buildarounds.stream().anyMatch(weighted -> weighted.weight() > 0f && weighted.buildaround().prefers(hull)
+                && meetsBuildaround.test(weighted.buildaround())) ? PREFERRED_HULL_MULT : 1f;
     }
 
     public boolean fastEnough(NpcPlanHull hull) {
@@ -83,13 +90,14 @@ public record NpcPlanSlot(String id, NpcPlanShare share, List<NpcShipBuild> ship
         return buildarounds.isEmpty() || buildarounds.stream().anyMatch(weighted -> meetsBuildaround.test(weighted.buildaround()));
     }
 
-    public NpcBuildaround rollBuildaround(Predicate<NpcBuildaround> meetsBuildaround, Random random) {
+    public NpcBuildaround rollBuildaround(NpcPlanHull hull, Predicate<NpcBuildaround> meetsBuildaround, Random random) {
         List<NpcWeightedBuildaround> met = new ArrayList<>();
         float totalWeight = 0f;
         for (NpcWeightedBuildaround weighted : buildarounds) {
             if (weighted.weight() > 0f && meetsBuildaround.test(weighted.buildaround())) {
-                met.add(weighted);
-                totalWeight += weighted.weight();
+                float weight = weighted.buildaround().prefers(hull) ? weighted.weight() * PREFERRED_HULL_MULT : weighted.weight();
+                met.add(new NpcWeightedBuildaround(weighted.buildaround(), weight));
+                totalWeight += weight;
             }
         }
         if (met.isEmpty()) {

@@ -31,10 +31,14 @@ class NpcWeaponRuleTest {
             .missile(1500f).range(1000f).ordnancePoints(5f).build();
     private final WeaponSpecAPI fragMissile = TestWeaponSpec.weapon("rule_frag_missile").type(WeaponType.MISSILE)
             .damageType(DamageType.FRAGMENTATION).missile(200f).range(1000f).ordnancePoints(5f).build();
+    private final WeaponSpecAPI ionCannon = TestWeaponSpec.weapon("rule_ion_cannon").type(WeaponType.ENERGY).damageType(DamageType.ENERGY)
+            .damagePerShot(25f).dps(25f).emp(400f, 400f).range(600f).ordnancePoints(10f).build();
+    private final WeaponSpecAPI hypervelocityDriver = TestWeaponSpec.weapon("rule_hypervelocity_driver").type(WeaponType.BALLISTIC)
+            .damageType(DamageType.KINETIC).damagePerShot(275f).dps(275f).emp(400f, 400f).range(1000f).ordnancePoints(10f).build();
 
     @BeforeEach
     void setUp() {
-        game.weapons(kineticGun, pulseLaser, kineticBeam, torpedo, fragMissile);
+        game.weapons(kineticGun, pulseLaser, kineticBeam, torpedo, fragMissile, ionCannon, hypervelocityDriver);
     }
 
     @Test
@@ -48,6 +52,17 @@ class NpcWeaponRuleTest {
         assertFalse(fewMissiles.minimum());
         assertFalse(fewMissiles.metBy(List.of(kineticGun, torpedo, fragMissile)));
         assertTrue(fewMissiles.metBy(List.of(kineticGun, pulseLaser, kineticBeam, torpedo)));
+    }
+
+    @Test
+    void theEmpPropertyCountsTheOrdnanceShareOfWeaponsWhoseEmpIsAtLeastTwiceTheirDamage() {
+        NpcWeaponRule empMajority = NpcWeaponRule.parse("emp>=0.8");
+
+        assertEquals(List.of(1f, 0f, 0f), List.of(empMajority.property().match(ionCannon), empMajority.property().match(pulseLaser),
+                empMajority.property().match(hypervelocityDriver)));
+        assertEquals(0.5f, empMajority.shareIn(List.of(ionCannon, pulseLaser)), 0.001f);
+        assertFalse(empMajority.metBy(List.of(ionCannon, pulseLaser)));
+        assertTrue(empMajority.metBy(List.of(ionCannon, ionCannon, ionCannon, ionCannon, torpedo)));
     }
 
     @Test

@@ -44,6 +44,22 @@ public record NpcSlotBuild(NpcPlanSlot slot, NpcShipBuild shipBuild, NpcBuildaro
         return typeIds;
     }
 
+    public List<String> rolledOptionalTypeIds(ShipHullSpecAPI hullSpec, Random random) {
+        List<String> typeIds = new ArrayList<>();
+        if (buildaround != null) {
+            for (NpcRequiredNode node : NpcBuildaroundFit.optionalNodes(buildaround, hullSpec)) {
+                if (!node.sometimes() || random.nextFloat() < node.chance()) {
+                    typeIds.add(node.typeId());
+                }
+            }
+        }
+        return typeIds;
+    }
+
+    public int dModCount() {
+        return buildaround == null ? NpcBuildaround.ANY_D_MODS : buildaround.dModCount();
+    }
+
     public WingRole wingRole() {
         return buildaround == null ? null : buildaround.wingRole();
     }

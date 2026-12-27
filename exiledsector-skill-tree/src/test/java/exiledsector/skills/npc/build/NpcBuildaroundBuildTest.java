@@ -79,6 +79,22 @@ class NpcBuildaroundBuildTest {
     }
 
     @Test
+    void anOptionalNodeIsTakenAfterTheRequiredOnesOnlyWhenNoneOfThemMissed() {
+        notable("held", List.of());
+        notable("extra", List.of());
+        registered(type("missing", SkillTier.NOTABLE).build());
+
+        NpcTreeBuild complete = NpcSkillTreeBuilder.generate(NpcBuildRequestFixture.of(BALLISTIC_CRUISER, 12).build()
+                .withBuildaroundNeeds(new NpcBuildaroundNeeds(List.of("held"), List.of(), null, Map.of(), List.of("extra"))), new Random(1L));
+        NpcTreeBuild missed = NpcSkillTreeBuilder.generate(NpcBuildRequestFixture.of(BALLISTIC_CRUISER, 12).build()
+                .withBuildaroundNeeds(new NpcBuildaroundNeeds(List.of("held", "missing"), List.of(), null, Map.of(), List.of("extra"))), new Random(1L));
+
+        assertTrue(complete.steps().contains(new NpcBuildStep("extra_1", NpcBuildStep.BUILDAROUND)));
+        assertTrue(missed.steps().contains(new NpcBuildStep("root", NpcBuildStep.BUILDAROUND_MISSED + "missing")));
+        assertFalse(missed.steps().contains(new NpcBuildStep("extra_1", NpcBuildStep.BUILDAROUND)));
+    }
+
+    @Test
     void requiredNodesComeFirstInTheIntegrationPriorityInTheirListedOrderAfterTheOnesMarkedIntegrated() {
         notable("first", List.of());
         notable("second", List.of());

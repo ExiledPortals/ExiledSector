@@ -23,8 +23,11 @@ final class NpcBuildaroundNodes {
     private final NpcPathAllocator allocator;
     private final NpcBuildaroundNeeds needs;
     private final List<String> requiredTypeIds;
+    private final List<String> optionalTypeIds;
     private int nextIndex;
+    private int nextOptionalIndex;
     private int taken;
+    private boolean missed;
 
     NpcBuildaroundNodes(NpcBuildContext context, NpcNodeBudget budget, NpcPathfinder pathfinder, NpcPathAllocator allocator,
                         NpcBuildaroundNeeds needs) {
@@ -34,18 +37,31 @@ final class NpcBuildaroundNodes {
         this.allocator = allocator;
         this.needs = needs;
         this.requiredTypeIds = needs.requiredTypeIds();
+        this.optionalTypeIds = needs.optionalTypeIds();
     }
 
     boolean takeNext() {
-        if (nextIndex >= requiredTypeIds.size()) {
+        if (nextIndex < requiredTypeIds.size()) {
+            String typeId = requiredTypeIds.get(nextIndex);
+            int copiesNeeded = (int) requiredTypeIds.subList(0, ++nextIndex).stream().filter(typeId::equals).count();
+            if (heldCount(typeId) >= copiesNeeded || take(typeId)) {
+                taken++;
+            } else {
+                missed = true;
+                context.log(context.rootId(), NpcBuildStep.BUILDAROUND_MISSED + typeId);
+            }
+            return true;
+        }
+        if (missed || nextOptionalIndex >= optionalTypeIds.size()) {
             return false;
         }
-        String typeId = requiredTypeIds.get(nextIndex);
-        int copiesNeeded = (int) requiredTypeIds.subList(0, ++nextIndex).stream().filter(typeId::equals).count();
+        String typeId = optionalTypeIds.get(nextOptionalIndex);
+        int copiesNeeded = (int) (requiredTypeIds.stream().filter(typeId::equals).count()
+                + optionalTypeIds.subList(0, ++nextOptionalIndex).stream().filter(typeId::equals).count());
         if (heldCount(typeId) >= copiesNeeded || take(typeId)) {
             taken++;
         } else {
-            context.log(context.rootId(), NpcBuildStep.BUILDAROUND_MISSED + typeId);
+            context.log(context.rootId(), NpcBuildStep.OPTIONAL_BUILDAROUND_MISSED + typeId);
         }
         return true;
     }

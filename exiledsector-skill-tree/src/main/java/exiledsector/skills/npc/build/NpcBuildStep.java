@@ -20,6 +20,7 @@ public record NpcBuildStep(String nodeId, String outcome) {
     public static final String PATH_TO_BUILDAROUND = "allocated: path to buildaround node";
     public static final String ANCHOR_SOCKETED = "wormhole anchor socketed for the buildaround: ";
     public static final String BUILDAROUND_MISSED = "buildaround node out of reach: ";
+    public static final String OPTIONAL_BUILDAROUND_MISSED = "optional buildaround node out of reach: ";
     public static final String PATH_TO_CONVERTED_HULLMOD = "allocated: path to converted hullmod ";
     public static final String CONVERTED_HULLMOD = "allocated: converts hullmod ";
     public static final String FREED_OP_SUFFIX = " (OP freed by stripped hullmods)";

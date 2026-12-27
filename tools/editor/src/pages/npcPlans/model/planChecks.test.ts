@@ -50,6 +50,7 @@ const BUILDAROUNDS: Buildaround[] = [
     hulls: 'capital; titan',
     root: 'hi_tech',
     wingRole: 'gunboat',
+    dMods: '6',
   }),
   blankBuildaround({ id: 'no_nodes', nodes: '', weapons: '' }),
 ];
@@ -185,11 +186,11 @@ describe('build plan checks', () => {
     expect(messages(plan)).toEqual([
       '0: Buildaround odd_rules: Node "made_up_node" is not a skill tree node type in skill_types.json',
       '0: Buildaround odd_rules: Node "made_up_alternative" is not a skill tree node type in skill_types.json',
-      '0: Buildaround odd_rules: Node "escort_package (if eligble)" is not a node type, or node types joined by |, optionally followed in brackets by hull sizes, if eligible, integrated, arc followed by up to 360 degrees or chance followed by a share from 0 to 1',
-      '0: Buildaround odd_rules: Node "heavy_armor (destroyer" is not a node type, or node types joined by |, optionally followed in brackets by hull sizes, if eligible, integrated, arc followed by up to 360 degrees or chance followed by a share from 0 to 1',
-      '0: Buildaround odd_rules: Node "safety_overrides (arc 400)" is not a node type, or node types joined by |, optionally followed in brackets by hull sizes, if eligible, integrated, arc followed by up to 360 degrees or chance followed by a share from 0 to 1',
-      '0: Buildaround odd_rules: Node "safety_overrides (chance 2)" is not a node type, or node types joined by |, optionally followed in brackets by hull sizes, if eligible, integrated, arc followed by up to 360 degrees or chance followed by a share from 0 to 1',
-      '0: Buildaround odd_rules: Node "safety_overrides|" is not a node type, or node types joined by |, optionally followed in brackets by hull sizes, if eligible, integrated, arc followed by up to 360 degrees or chance followed by a share from 0 to 1',
+      '0: Buildaround odd_rules: Node "escort_package (if eligble)" is not a node type, or node types joined by |, optionally followed in brackets by hull sizes, if eligible, integrated, optional, arc followed by up to 360 degrees or chance followed by a share from 0 to 1',
+      '0: Buildaround odd_rules: Node "heavy_armor (destroyer" is not a node type, or node types joined by |, optionally followed in brackets by hull sizes, if eligible, integrated, optional, arc followed by up to 360 degrees or chance followed by a share from 0 to 1',
+      '0: Buildaround odd_rules: Node "safety_overrides (arc 400)" is not a node type, or node types joined by |, optionally followed in brackets by hull sizes, if eligible, integrated, optional, arc followed by up to 360 degrees or chance followed by a share from 0 to 1',
+      '0: Buildaround odd_rules: Node "safety_overrides (chance 2)" is not a node type, or node types joined by |, optionally followed in brackets by hull sizes, if eligible, integrated, optional, arc followed by up to 360 degrees or chance followed by a share from 0 to 1',
+      '0: Buildaround odd_rules: Node "safety_overrides|" is not a node type, or node types joined by |, optionally followed in brackets by hull sizes, if eligible, integrated, optional, arc followed by up to 360 degrees or chance followed by a share from 0 to 1',
       '0: Buildaround odd_rules: Personality "brave" is not aggressive, cautious, reckless, steady or timid',
       '0: Buildaround odd_rules: Weapon rule "beam>0.5" is not property>=share or property<=share, with properties joined by + or grouped as (a|b)',
       '0: Buildaround odd_rules: Weapon rule "lasers>=0.5" names "lasers", which is not a weapon group, range band, range threshold such as over_700, damage type or weapon axis',
@@ -205,6 +206,7 @@ describe('build plan checks', () => {
       '0: Buildaround odd_rules: Hull size "titan" is not frigate, destroyer, cruiser or capital',
       '0: Buildaround odd_rules: Root "hi_tech" is not high_tech, midline or low_tech',
       '0: Buildaround odd_rules: Wing role "gunboat" is not assault, bomber, fighter, interceptor or support',
+      '0: Buildaround odd_rules: D-mods "6" is not a whole number from 0 to 5',
       '1: Buildaround no_nodes: Names no node type, so the game skips it',
     ]);
     expect(planIssues(plan, [plan], context, null).map((issue) => issue.short)).toEqual([
@@ -230,6 +232,7 @@ describe('build plan checks', () => {
       'unknown hull size',
       'unknown root',
       'unknown wing role',
+      'bad d-mod count',
       'no buildaround nodes',
     ]);
   });

@@ -43,6 +43,8 @@ const BLANK_BUILDAROUND: Buildaround = {
   hulls: '',
   root: '',
   wingRole: '',
+  dMods: '',
+  preferredHullMods: '',
   note: '',
 };
 

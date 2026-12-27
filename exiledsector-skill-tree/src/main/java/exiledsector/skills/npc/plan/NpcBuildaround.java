@@ -12,7 +12,10 @@ import java.util.Set;
 
 public record NpcBuildaround(String id, List<NpcRequiredNode> nodes, List<String> wingIds, String personalityId, NpcWeaponRules weaponRules,
                              Map<String, Float> weaponLean, Map<String, Float> treeFocus, List<String> officerSkillIds, String affinityTag,
-                             Set<HullSize> hullSizes, String rootTag, WingRole wingRole) {
+                             Set<HullSize> hullSizes, String rootTag, WingRole wingRole, int dModCount, Set<String> preferredHullModIds) {
+
+    public static final int ANY_D_MODS = -1;
+    public static final int MAX_D_MODS = 5;
 
     public NpcBuildaround {
         nodes = List.copyOf(nodes);
@@ -22,6 +25,14 @@ public record NpcBuildaround(String id, List<NpcRequiredNode> nodes, List<String
         treeFocus = treeFocus == null ? Map.of() : Map.copyOf(treeFocus);
         officerSkillIds = officerSkillIds == null ? List.of() : List.copyOf(officerSkillIds);
         hullSizes = hullSizes == null || hullSizes.isEmpty() ? Set.of() : Collections.unmodifiableSet(EnumSet.copyOf(hullSizes));
+        preferredHullModIds = preferredHullModIds == null ? Set.of() : Set.copyOf(preferredHullModIds);
+    }
+
+    public NpcBuildaround(String id, List<NpcRequiredNode> nodes, List<String> wingIds, String personalityId, NpcWeaponRules weaponRules,
+                          Map<String, Float> weaponLean, Map<String, Float> treeFocus, List<String> officerSkillIds, String affinityTag,
+                          Set<HullSize> hullSizes, String rootTag, WingRole wingRole) {
+        this(id, nodes, wingIds, personalityId, weaponRules, weaponLean, treeFocus, officerSkillIds, affinityTag, hullSizes, rootTag, wingRole,
+                ANY_D_MODS, Set.of());
     }
 
     public NpcBuildaround(String id, List<NpcRequiredNode> nodes, List<String> wingIds, String personalityId, NpcWeaponRules weaponRules,
@@ -50,5 +61,9 @@ public record NpcBuildaround(String id, List<NpcRequiredNode> nodes, List<String
 
     public boolean takesHullSize(HullSize hullSize) {
         return hullSizes.isEmpty() || hullSizes.contains(hullSize);
+    }
+
+    public boolean prefers(NpcPlanHull hull) {
+        return hull != null && hull.builtInHullModIds().stream().anyMatch(preferredHullModIds::contains);
     }
 }

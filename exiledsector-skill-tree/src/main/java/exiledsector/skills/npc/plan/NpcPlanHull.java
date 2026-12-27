@@ -19,11 +19,17 @@ import java.util.EnumSet;
 import java.util.Set;
 
 public record NpcPlanHull(HullSize hullSize, boolean shielded, boolean phase, NpcHullFrame hullFrame, float maxSpeed,
-                          Set<NpcWeaponFamily> templateArmedGroups) {
+                          Set<NpcWeaponFamily> templateArmedGroups, Set<String> builtInHullModIds) {
 
     public NpcPlanHull {
         templateArmedGroups = templateArmedGroups == null ? null : Collections.unmodifiableSet(templateArmedGroups.isEmpty()
                 ? EnumSet.noneOf(NpcWeaponFamily.class) : EnumSet.copyOf(templateArmedGroups));
+        builtInHullModIds = builtInHullModIds == null ? Set.of() : Set.copyOf(builtInHullModIds);
+    }
+
+    public NpcPlanHull(HullSize hullSize, boolean shielded, boolean phase, NpcHullFrame hullFrame, float maxSpeed,
+                       Set<NpcWeaponFamily> templateArmedGroups) {
+        this(hullSize, shielded, phase, hullFrame, maxSpeed, templateArmedGroups, Set.of());
     }
 
     public NpcPlanHull(HullSize hullSize, boolean shielded, boolean phase, NpcHullFrame hullFrame, float maxSpeed) {
@@ -45,7 +51,8 @@ public record NpcPlanHull(HullSize hullSize, boolean shielded, boolean phase, Np
         NpcHullFrame hullFrame = new NpcHullFrame(false, false, hullSpec.getFighterBays(), false, NpcHullFrame.slotWeightsOf(hullSpec));
         ShipHullSpecAPI.EngineSpecAPI engineSpec = hullSpec.getEngineSpec();
         float maxSpeed = engineSpec == null ? 0f : engineSpec.getMaxSpeed();
-        return new NpcPlanHull(hullSpec.getHullSize(), shielded, hullSpec.isPhase(), hullFrame, maxSpeed, templateArmedGroups);
+        return new NpcPlanHull(hullSpec.getHullSize(), shielded, hullSpec.isPhase(), hullFrame, maxSpeed, templateArmedGroups,
+                hullSpec.getBuiltInMods() == null ? Set.of() : Set.copyOf(hullSpec.getBuiltInMods()));
     }
 
     private static Set<NpcWeaponFamily> armedGroupsOf(ShipVariantAPI template) {

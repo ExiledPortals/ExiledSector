@@ -182,7 +182,8 @@ class ModEditorDataTest {
                     List.of(new EditorSource(NPC_BUILD_PLANS_MODEL, "ELITE_PLAN_COLUMNS")), true),
             new Pin("npc_ship_builds.csv columns", NPC_SHIP_BUILDS, List.of("parseBuild"),
                     List.of(new EditorSource(NPC_BUILD_PLANS_MODEL, "SHIP_BUILD_COLUMNS")), true),
-            new Pin("npc_buildarounds.csv columns", NPC_BUILDAROUNDS, List.of("parseBuildaround", "officerSkillIds", "affinityTag", "hullSizes", "rootTag", "wingRole"),
+            new Pin("npc_buildarounds.csv columns", NPC_BUILDAROUNDS, List.of("parseBuildaround", "officerSkillIds", "affinityTag", "hullSizes", "rootTag", "wingRole",
+                    "dModCount"),
                     List.of(new EditorSource(NPC_BUILD_PLANS_MODEL, "BUILDAROUND_COLUMNS")), true));
 
     private static final String JAVA_KEY_READ_PREFIX = "(?:\\.\\s*(?:opt|get|has|isNull)[A-Za-z]*\\s*\\(\\s*"

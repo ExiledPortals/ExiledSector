@@ -184,6 +184,8 @@ export function SlotBuildaround({ slotId, buildaroundId, weightShare, buildaroun
           <ChipLine label="Hulls" chips={splitList(buildaround.hulls).map(capitalise)} />
           <ChipLine label="Root" chips={buildaround.root === '' ? [] : [humanise(buildaround.root)]} />
           <ChipLine label="Wing role" chips={buildaround.wingRole === '' ? [] : [capitalise(buildaround.wingRole)]} />
+          <ChipLine label="D-mods" chips={buildaround.dMods === '' ? [] : [buildaround.dMods]} />
+          <ChipLine label="Preferred hull mods" chips={splitList(buildaround.preferredHullMods).map(humanise)} />
         </>
       ) : null}
     </Stack>

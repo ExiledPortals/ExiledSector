@@ -61,9 +61,9 @@ class NpcBuildaroundsTest {
                 "typos nodes = 'escort_package (corvette) (needs a node type, optionally followed in brackets by the hull sizes"
                         + " that take it, if eligible when only hulls able to take it need it, integrated when it must be integrated, and arc and a"
                         + " number of degrees when it is taken as often as it takes to bring the shield arc up to that, and chance and a share from 0 to 1"
-                        + " when only that share of ships take it, such as rift_harmonics"
-                        + " (integrated), escort_package (if eligible), shield_arc (arc 300)"
-                        + " or nav_relay (chance 0.5), with node types joined by | when any one of them will do)'",
+                        + " when only that share of ships take it, and optional when it is taken only once every other node is held, such as"
+                        + " rift_harmonics (integrated), escort_package (if eligible), shield_arc (arc 300), nav_relay (chance 0.5) or"
+                        + " restriction_breeds_creativity (optional), with node types joined by | when any one of them will do)'",
                 "typos personality = 'brave (needs one of aggressive, cautious, reckless, steady, timid)'",
                 "typos weapons = 'lasers>=0.5 (needs property>=share or property<=share with a share from 0 to 1, property one of "
                         + String.join(", ", NpcWeaponProperty.ids()) + RULE_JOINING + ")'",
@@ -118,6 +118,22 @@ class NpcBuildaroundsTest {
         assertEquals(List.of("gunboats wing_role = 'gunboat (needs one of assault, bomber, fighter, interceptor, support)'"), problems);
         assertEquals(WingRole.BOMBER, NpcBuildarounds.byId("bombers").wingRole());
         assertNull(NpcBuildarounds.byId("gunboats").wingRole());
+    }
+
+    @Test
+    void anOptionalNodeIsMarkedAndADModCountAndPreferredHullModsAreRead() throws Exception {
+        assertTrue(NpcRequiredNode.parse("restriction_breeds_creativity (Optional)").optional());
+        assertFalse(NpcRequiredNode.parse("restriction_breeds_creativity").optional());
+        List<String> problems = NpcBuildarounds.register(new JSONArray("["
+                + "{\"buildaround\": \"scarred\", \"nodes\": \"nav_relay\", \"d_mods\": \"5\", \"preferred_hull_mods\": \"rugged; solar_shielding\"},"
+                + "{\"buildaround\": \"plain\", \"nodes\": \"nav_relay\"},"
+                + "{\"buildaround\": \"wrecked\", \"nodes\": \"nav_relay\", \"d_mods\": \"6\"}]"));
+
+        assertEquals(List.of("wrecked d_mods = '6 (needs a whole number from 0 to 5)'"), problems);
+        assertEquals(5, NpcBuildarounds.byId("scarred").dModCount());
+        assertEquals(Set.of("rugged", "solar_shielding"), NpcBuildarounds.byId("scarred").preferredHullModIds());
+        assertEquals(NpcBuildaround.ANY_D_MODS, NpcBuildarounds.byId("plain").dModCount());
+        assertEquals(NpcBuildaround.ANY_D_MODS, NpcBuildarounds.byId("wrecked").dModCount());
     }
 
     @Test

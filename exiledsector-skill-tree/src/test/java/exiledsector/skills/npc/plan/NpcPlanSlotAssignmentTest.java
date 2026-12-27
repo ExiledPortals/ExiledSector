@@ -155,6 +155,27 @@ class NpcPlanSlotAssignmentTest {
     }
 
     @Test
+    void aHullWithAHullModItsSlotsBuildaroundPrefersBuiltInIsPlacedThereBeforeAnEquallyGoodHull() {
+        NpcPlanHull ruggedCruiser = new NpcPlanHull(HullSize.CRUISER, true, false,
+                new NpcHullFrame(false, false, 0, false, Map.of(WeaponType.BALLISTIC, 6f, WeaponType.MISSILE, 2f)), 0f, null, Set.of("rugged"));
+        NpcBuildaround scarredTank = new NpcBuildaround("scarred_tank", List.of(NpcRequiredNode.always("heavy_armor")), List.of(), null, null, Map.of(),
+                Map.of(), List.of(), null, Set.of(), null, null, NpcBuildaround.ANY_D_MODS, Set.of("rugged"));
+        NpcShipBuild gunBuild = NpcTestPlans.shipBuild("gun_build", new NpcPlanHulls(Set.of(), Set.of(), Set.of()), NpcWeaponFamily.BALLISTIC,
+                Set.of(), NpcPlanRange.MID);
+        NpcBuildPlan tankAndLine = new NpcBuildPlan("tank_and_line", List.of(
+                new NpcPlanSlot("line", new NpcPlanShare(0.5f, 0.5f, false), List.of(gunBuild), Map.of(), Map.of(), (NpcBuildaround) null),
+                new NpcPlanSlot("tank", new NpcPlanShare(0.5f, 0.5f, false), List.of(gunBuild), Map.of(), Map.of(), scarredTank)));
+        List<NpcPlanSlotAssignment.Ship> ships = List.of(ship("plain", BALLISTIC_CRUISER, 20f), ship("rugged", ruggedCruiser, 20f));
+
+        for (long seed = 1L; seed <= 6L; seed++) {
+            Map<String, String> slots = slotsOf(NpcPlanSlotAssignment.assign(tankAndLine, ships, seed));
+
+            assertEquals("tank", slots.get("rugged"));
+            assertEquals("line", slots.get("plain"));
+        }
+    }
+
+    @Test
     void aShipTakesTheShipBuildOfItsSlotThatSuitsItsHullBest() {
         NpcShipBuild beamBuild = NpcTestPlans.shipBuild("beam_build", new NpcPlanHulls(Set.of(), Set.of(), Set.of()), NpcWeaponFamily.BEAM,
                 Set.of(), NpcPlanRange.LONG);

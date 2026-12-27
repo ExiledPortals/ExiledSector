@@ -141,6 +141,20 @@ class NpcBuildaroundFitTest {
     }
 
     @Test
+    void anOptionalNodeIsNeverRequiredNorTurnsAHullAwayAndIsOfferedOnlyWhereTheHullCanTakeIt() {
+        ShipHullSpecAPI frigate = TestHullSpec.hullSpec("wolf").hullSize(HullSize.FRIGATE).build();
+        ShipHullSpecAPI cruiser = TestHullSpec.hullSpec("eagle").hullSize(HullSize.CRUISER).build();
+        NpcBuildaround optional = buildaround(PLAIN, "mid_sizes (optional)", "made_up (optional)");
+
+        assertEquals(List.of(PLAIN), NpcBuildaroundFit.requiredTypeIds(optional, cruiser));
+        assertEquals(List.of(MID_SIZES), NpcBuildaroundFit.optionalNodes(optional, cruiser).stream().map(NpcRequiredNode::typeId).toList());
+        assertEquals(List.of(), NpcBuildaroundFit.optionalNodes(optional, frigate));
+        assertEquals(List.of(), NpcBuildaroundFit.sometimesNodes(optional, cruiser));
+        assertTrue(NpcBuildaroundFit.usable(optional, Set.of()));
+        assertTrue(NpcBuildaroundFit.nodesFit(optional, frigate));
+    }
+
+    @Test
     void aWingRoleNeedsTheFactionToKnowAWingOfThatRoleAndTheHullAFreeBay() {
         game.fighterWings(TestWingSpec.wing("piranha_wing").role(WingRole.BOMBER).build(),
                 TestWingSpec.wing("talon_wing").role(WingRole.INTERCEPTOR).build());

@@ -129,7 +129,7 @@ public final class NpcBuildaroundFit {
 
     public static NpcBuildaroundShortfall usableShortfall(NpcBuildaround buildaround, Set<String> knownWingIds) {
         for (NpcRequiredNode node : buildaround.nodes()) {
-            NpcBuildaroundShortfall shortfall = node.ifEligible() || node.sometimes() ? null : nodeShortfall(node);
+            NpcBuildaroundShortfall shortfall = node.ifEligible() || node.sometimes() || node.optional() ? null : nodeShortfall(node);
             if (shortfall != null) {
                 return shortfall;
             }
@@ -194,7 +194,7 @@ public final class NpcBuildaroundFit {
         float shieldArc = frontShieldArc(hullSpec);
         for (NpcRequiredNode listedNode : buildaround.nodes()) {
             NpcRequiredNode node = resolved(listedNode, buildaround, hullSpec);
-            if (node.sometimes() || !node.appliesTo(hullSpec.getHullSize()) || node.ifEligible() && !hullTakes(node, hullSpec)) {
+            if (node.sometimes() || node.optional() || !node.appliesTo(hullSpec.getHullSize()) || node.ifEligible() && !hullTakes(node, hullSpec)) {
                 continue;
             }
             if (!node.hasArcTarget()) {
@@ -215,11 +215,22 @@ public final class NpcBuildaroundFit {
         List<NpcRequiredNode> sometimesNodes = new ArrayList<>();
         for (NpcRequiredNode listedNode : buildaround.nodes()) {
             NpcRequiredNode node = resolved(listedNode, buildaround, hullSpec);
-            if (node.sometimes() && node.appliesTo(hullSpec.getHullSize()) && hullTakes(node, hullSpec)) {
+            if (node.sometimes() && !node.optional() && node.appliesTo(hullSpec.getHullSize()) && hullTakes(node, hullSpec)) {
                 sometimesNodes.add(node);
             }
         }
         return sometimesNodes;
+    }
+
+    public static List<NpcRequiredNode> optionalNodes(NpcBuildaround buildaround, ShipHullSpecAPI hullSpec) {
+        List<NpcRequiredNode> optionalNodes = new ArrayList<>();
+        for (NpcRequiredNode listedNode : buildaround.nodes()) {
+            NpcRequiredNode node = resolved(listedNode, buildaround, hullSpec);
+            if (node.optional() && node.appliesTo(hullSpec.getHullSize()) && hullTakes(node, hullSpec)) {
+                optionalNodes.add(node);
+            }
+        }
+        return optionalNodes;
     }
 
     private static NpcRequiredNode resolved(NpcRequiredNode node, NpcBuildaround buildaround, ShipHullSpecAPI hullSpec) {

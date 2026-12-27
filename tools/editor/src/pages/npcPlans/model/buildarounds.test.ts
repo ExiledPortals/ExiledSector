@@ -10,9 +10,9 @@ const SKILL_TYPE_NAMES = new Map([
 
 describe('buildaround nodes', () => {
   it('reads a node type alone or with bracketed hull sizes, if eligible and integrated in any case and spacing', () => {
-    expect(parseBuildaroundNode(' converted_hangar ', HULL_SIZES)).toEqual({ typeId: 'converted_hangar', alternativeTypeIds: [], hullSizes: [], ifEligible: false, integrated: false, arcTarget: null, chance: null });
-    expect(parseBuildaroundNode('escort_package (if eligible)', HULL_SIZES)).toEqual({ typeId: 'escort_package', alternativeTypeIds: [], hullSizes: [], ifEligible: true, integrated: false, arcTarget: null, chance: null });
-    expect(parseBuildaroundNode('rift_harmonics(Integrated)', HULL_SIZES)).toEqual({ typeId: 'rift_harmonics', alternativeTypeIds: [], hullSizes: [], ifEligible: false, integrated: true, arcTarget: null, chance: null });
+    expect(parseBuildaroundNode(' converted_hangar ', HULL_SIZES)).toEqual({ typeId: 'converted_hangar', alternativeTypeIds: [], hullSizes: [], ifEligible: false, integrated: false, arcTarget: null, chance: null, optional: false });
+    expect(parseBuildaroundNode('escort_package (if eligible)', HULL_SIZES)).toEqual({ typeId: 'escort_package', alternativeTypeIds: [], hullSizes: [], ifEligible: true, integrated: false, arcTarget: null, chance: null, optional: false });
+    expect(parseBuildaroundNode('rift_harmonics(Integrated)', HULL_SIZES)).toEqual({ typeId: 'rift_harmonics', alternativeTypeIds: [], hullSizes: [], ifEligible: false, integrated: true, arcTarget: null, chance: null, optional: false });
     expect(parseBuildaroundNode('heavy_armor ( Destroyer ,cruiser, IF   eligible, cruiser )', HULL_SIZES)).toEqual({
       typeId: 'heavy_armor',
       alternativeTypeIds: [],
@@ -21,6 +21,7 @@ describe('buildaround nodes', () => {
       integrated: false,
       arcTarget: null,
       chance: null,
+      optional: false,
     });
   });
 
@@ -34,6 +35,7 @@ describe('buildaround nodes', () => {
       integrated: false,
       arcTarget: null,
       chance: null,
+      optional: false,
     });
     expect(node && buildaroundNodeName(new Map([['integrated_targeting_unit', 'Integrated Targeting Unit']]), node)).toBe('Integrated Targeting Unit or dedicated_targeting_core');
     expect(parseBuildaroundNode('heavy_armor|', HULL_SIZES)).toBeNull();
@@ -45,9 +47,16 @@ describe('buildaround nodes', () => {
     expect(parseBuildaroundNode('|heavy_armor (capital)', HULL_SIZES)).toBeNull();
   });
 
+  it('reads an optional condition as a node taken only once the others are held', () => {
+    const optional = parseBuildaroundNode('restriction_breeds_creativity (Optional)', HULL_SIZES);
+    expect(optional?.optional).toBe(true);
+    expect(optional && buildaroundNodeConditions(optional)).toEqual(['once the others are held']);
+    expect(parseBuildaroundNode('restriction_breeds_creativity', HULL_SIZES)?.optional).toBe(false);
+  });
+
   it('reads an arc condition as the shield arc the node is repeated up to', () => {
-    expect(parseBuildaroundNode('shield_arc (arc  300)', HULL_SIZES)).toEqual({ typeId: 'shield_arc', alternativeTypeIds: [], hullSizes: [], ifEligible: false, integrated: false, arcTarget: 300, chance: null });
-    expect(buildaroundNodeConditions({ typeId: 'shield_arc', alternativeTypeIds: [], hullSizes: [], ifEligible: false, integrated: false, arcTarget: 300, chance: null })).toEqual(['shield arc to 300°']);
+    expect(parseBuildaroundNode('shield_arc (arc  300)', HULL_SIZES)).toEqual({ typeId: 'shield_arc', alternativeTypeIds: [], hullSizes: [], ifEligible: false, integrated: false, arcTarget: 300, chance: null, optional: false });
+    expect(buildaroundNodeConditions({ typeId: 'shield_arc', alternativeTypeIds: [], hullSizes: [], ifEligible: false, integrated: false, arcTarget: 300, chance: null, optional: false })).toEqual(['shield arc to 300°']);
     expect(parseBuildaroundNode('shield_arc (arc 400)', HULL_SIZES)).toBeNull();
     expect(parseBuildaroundNode('shield_arc (arc wide)', HULL_SIZES)).toBeNull();
   });
@@ -102,6 +111,7 @@ describe('buildaround weapon rules', () => {
       'high_explosive',
       'fragmentation',
       'energy_damage',
+      'emp',
       'burst',
       'sustain',
       'shield_pressure',

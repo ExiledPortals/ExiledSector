@@ -3,7 +3,7 @@ import type { Buildaround } from './plans.ts';
 import { humanise } from './planNames.ts';
 
 const WEAPON_RULE_GROUPS = ['ballistic', 'energy', 'non_beam_energy', 'beam', 'missile', 'non_beam'];
-const WEAPON_RULE_DAMAGE_TYPES = ['kinetic', 'high_explosive', 'fragmentation', 'energy_damage'];
+const WEAPON_RULE_DAMAGE_TYPES = ['kinetic', 'high_explosive', 'fragmentation', 'energy_damage', 'emp'];
 const WEAPON_RULE_AXES = ['burst', 'sustain', 'shield_pressure', 'armour_cracking', 'disable', 'point_defense', 'range', 'strike'];
 const WEAPON_PROPERTY_NAMES: Record<string, string> = {
   non_beam: 'non-beam',
@@ -11,6 +11,7 @@ const WEAPON_PROPERTY_NAMES: Record<string, string> = {
   close: 'close range',
   mid: 'mid range',
   long: 'long range',
+  emp: 'EMP',
 };
 const WEAPON_RULE = /^([^<>=]*)(>=|<=)(.*)$/;
 const RANGE_OVER = /^over_([1-9][0-9]*)$/;
@@ -22,6 +23,7 @@ const GROUP_CLOSE = ')';
 const CONDITION_SEPARATOR = ',';
 const IF_ELIGIBLE = 'if eligible';
 const INTEGRATED = 'integrated';
+const OPTIONAL = 'optional';
 const ARC_PREFIX = 'arc ';
 const CHANCE_PREFIX = 'chance ';
 const ARC_DEGREES = /^[0-9]+$/;
@@ -30,6 +32,8 @@ const PERCENT = 100;
 export const PERSONALITY_IDS = ['aggressive', 'cautious', 'reckless', 'steady', 'timid'];
 export const AFFINITY_TAGS = ['high_tech', 'midline', 'low_tech'];
 export const WING_ROLES = ['assault', 'bomber', 'fighter', 'interceptor', 'support'];
+export const MAX_D_MODS = 5;
+export const D_MOD_COUNTS = Array.from({ length: MAX_D_MODS + 1 }, (_, count) => String(count));
 
 export interface WeaponRule {
   property: string;
@@ -45,6 +49,7 @@ export interface BuildaroundNode {
   integrated: boolean;
   arcTarget: number | null;
   chance: number | null;
+  optional: boolean;
 }
 
 export function parseWeaponRule(text: string): WeaponRule | null {
@@ -128,7 +133,7 @@ function nodeWithTypeIds(typeIdText: string): BuildaroundNode | null {
   if (typeIds.includes('')) {
     return null;
   }
-  return { typeId: typeIds[0], alternativeTypeIds: typeIds.slice(1), hullSizes: [], ifEligible: false, integrated: false, arcTarget: null, chance: null };
+  return { typeId: typeIds[0], alternativeTypeIds: typeIds.slice(1), hullSizes: [], ifEligible: false, integrated: false, arcTarget: null, chance: null, optional: false };
 }
 
 export function buildaroundNodeTypeIds(node: BuildaroundNode): string[] {
@@ -154,6 +159,8 @@ export function parseBuildaroundNode(entry: string, hullSizes: readonly string[]
       node.ifEligible = true;
     } else if (conditionId === INTEGRATED) {
       node.integrated = true;
+    } else if (conditionId === OPTIONAL) {
+      node.optional = true;
     } else if (conditionId.startsWith(CHANCE_PREFIX)) {
       node.chance = chanceOf(conditionId.slice(CHANCE_PREFIX.length));
       if (node.chance === null) {
@@ -218,6 +225,7 @@ export function buildaroundNodeConditions(node: BuildaroundNode): string[] {
     ...(node.integrated ? [INTEGRATED] : []),
     ...(node.arcTarget === null ? [] : [`shield arc to ${node.arcTarget}°`]),
     ...(node.chance === null ? [] : [`${percent(node.chance)} of ships`]),
+    ...(node.optional ? ['once the others are held'] : []),
   ];
 }
 

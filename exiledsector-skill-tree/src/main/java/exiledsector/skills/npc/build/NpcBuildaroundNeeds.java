@@ -4,7 +4,7 @@ import java.util.List;
 import java.util.Map;
 
 public record NpcBuildaroundNeeds(List<String> requiredTypeIds, List<String> integratedTypeIds, String affinityTag,
-                                  Map<String, List<String>> alternativeTypeIdsByTypeId) {
+                                  Map<String, List<String>> alternativeTypeIdsByTypeId, List<String> optionalTypeIds) {
 
     public static final NpcBuildaroundNeeds NONE = new NpcBuildaroundNeeds(List.of(), List.of(), null);
 
@@ -12,6 +12,12 @@ public record NpcBuildaroundNeeds(List<String> requiredTypeIds, List<String> int
         requiredTypeIds = requiredTypeIds == null ? List.of() : List.copyOf(requiredTypeIds);
         integratedTypeIds = integratedTypeIds == null ? List.of() : List.copyOf(integratedTypeIds);
         alternativeTypeIdsByTypeId = alternativeTypeIdsByTypeId == null ? Map.of() : Map.copyOf(alternativeTypeIdsByTypeId);
+        optionalTypeIds = optionalTypeIds == null ? List.of() : List.copyOf(optionalTypeIds);
+    }
+
+    public NpcBuildaroundNeeds(List<String> requiredTypeIds, List<String> integratedTypeIds, String affinityTag,
+                               Map<String, List<String>> alternativeTypeIdsByTypeId) {
+        this(requiredTypeIds, integratedTypeIds, affinityTag, alternativeTypeIdsByTypeId, List.of());
     }
 
     public NpcBuildaroundNeeds(List<String> requiredTypeIds, List<String> integratedTypeIds, String affinityTag) {

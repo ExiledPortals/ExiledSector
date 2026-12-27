@@ -338,6 +338,8 @@ public final class NpcSampleFleets implements AutoCloseable {
     private JSONObject shipJson(PaperShip ship, NpcPaperFleets.ShipOrdnance ordnance, NpcBuildPlan buildPlan, FactionFit factionFit) throws JSONException {
         ShipHullSpecAPI hullSpec = fleets.hullSpec(ship.hullId());
         NpcPlanFacts facts = ordnance.plan();
+        List<PaperWeapon> cardWeapons = new ArrayList<>(facts.weapons());
+        cardWeapons.addAll(ordnance.moduleWeapons());
         NpcSlotBuild slot = facts.slot();
         NpcWeaponFamily dominant = facts.plan().dominant();
         JSONObject shipJson = new JSONObject()
@@ -352,7 +354,7 @@ public final class NpcSampleFleets implements AutoCloseable {
                 .put("job", orNull(facts.jobId()))
                 .put("safetyOverrides", runsSafetyOverrides(ordnance))
                 .put("convertedHangar", ordnance.hullMods().contains(HullMods.CONVERTED_HANGAR))
-                .put("weapons", weaponsJson(facts.weapons()))
+                .put("weapons", weaponsJson(cardWeapons))
                 .put("wings", wingsJson(facts.wingIds()))
                 .put("picture", orNull(pictures.pictureOf(ship.hullId(), ordnance.weaponIdsBySlot(), facts.wingIds())))
                 .put("nodes", nodesJson(facts.nodes()))
@@ -375,7 +377,7 @@ public final class NpcSampleFleets implements AutoCloseable {
             shipJson.put("unslottedReasons", unslottedReasonsJson(buildPlan, hullSpec, ordnance.planHull(), factionFit));
         }
         putModName(shipJson, modIdsByHull.get(ship.hullId()));
-        if (facts.weapons().stream().anyMatch(weapon -> scriptedModWeapon(weapon.id()))) {
+        if (cardWeapons.stream().anyMatch(weapon -> scriptedModWeapon(weapon.id()))) {
             shipJson.put("scriptedWeapons", true);
         }
         List<String> unrunHullModNames = fleets.unrunBuiltInHullModNames(ship.hullId());

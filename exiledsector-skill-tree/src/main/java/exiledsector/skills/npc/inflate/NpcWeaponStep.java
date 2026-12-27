@@ -57,6 +57,7 @@ final class NpcWeaponStep {
     static final String SYMMETRY_SEED = "symmetry";
     static final String CONVERTED_HANGAR_SEED = "converted hangar";
     static final String CONVERTED_HANGAR_WING_SEED = "converted hangar wing";
+    static final String D_MODS_SEED = "d-mods";
     static final int AVAILABLE_COUNT = 1000;
 
     private final CampaignFleetAPI fleet;
@@ -169,6 +170,9 @@ final class NpcWeaponStep {
             ShipVariantAPI fitted = shipFit.member().getVariant();
             NpcConvertedHangarFit.settle(fitted);
             NpcTemplateHullMods.restorePermanent(fitted, shipFit.template());
+            if (shipFit.slot() != null) {
+                NpcRequiredDMods.install(shipFit.member(), shipFit.slot().dModCount(), NpcFleetSeeds.shipRandom(fleet, shipFit.member(), D_MODS_SEED));
+            }
             NpcSymmetry.mirrorShip(fitted, shipFit.template(), shipFit.asymmetric(), ordnance);
             Set<String> swappedSlotIds = NpcSlotSwap.applyAll(ordnance, fitted, NpcFleetAudits.swapsOf(fleetMemory, shipFit.member()));
             NpcRequiredWings.install(ordnance, fitted, shipFit.slot() == null ? List.of() : shipFit.slot().requiredWingIds());

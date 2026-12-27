@@ -68,7 +68,9 @@ final class NpcBuildContext {
         this.profile = request.profile();
         this.weaponShare = request.weaponShare();
         this.lockedTypes = request.lockedTypes();
-        this.requiredTypeIds = Collections.unmodifiableSet(new LinkedHashSet<>(request.buildaroundNeeds().requiredTypeIds()));
+        Set<String> buildaroundTypeIds = new LinkedHashSet<>(request.buildaroundNeeds().requiredTypeIds());
+        buildaroundTypeIds.addAll(request.buildaroundNeeds().optionalTypeIds());
+        this.requiredTypeIds = Collections.unmodifiableSet(buildaroundTypeIds);
         this.integratedTypeIds = Set.copyOf(request.buildaroundNeeds().integratedTypeIds());
         this.affinityTag = request.buildaroundNeeds().affinityTag();
         this.random = random;
