@@ -64,10 +64,10 @@ class VaultsOfKnowledgeTechRowsTest {
             assertTrue(specialItems.contains(ownItem), ownItem + " is not a special item");
         });
         assertEquals("none", techs.get(VaultsOfKnowledgeCompat.GATEWAY_RESEARCH_ID).getString("reqToResearchFirst"));
-        assertTrue(techs.get(VaultsOfKnowledgeCompat.GATEWAY_ARRAY_RESEARCH_ID).getString("reqToResearchFirst")
-                .contains(VaultsOfKnowledgeCompat.GATEWAY_RESEARCH_ID));
-        assertTrue(techs.get(VaultsOfKnowledgeCompat.GATEWAY_NEXUS_RESEARCH_ID).getString("reqToResearchFirst")
-                .contains(VaultsOfKnowledgeCompat.GATEWAY_ARRAY_RESEARCH_ID));
+        assertEquals(VaultsOfKnowledgeCompat.GATEWAY_RESEARCH_ID,
+                techs.get(VaultsOfKnowledgeCompat.GATEWAY_ARRAY_RESEARCH_ID).getString("reqToResearchFirst"));
+        assertEquals(VaultsOfKnowledgeCompat.GATEWAY_ARRAY_RESEARCH_ID,
+                techs.get(VaultsOfKnowledgeCompat.GATEWAY_NEXUS_RESEARCH_ID).getString("reqToResearchFirst"));
         JSONObject phaseGate = techs.get(VaultsOfKnowledgeCompat.PHASE_GATE_RESEARCH_ID);
         assertEquals(VaultsOfKnowledgeCompat.GATEWAY_NEXUS_RESEARCH_ID, phaseGate.getString("reqToResearchFirst"));
         assertEquals(PhaseDisplacementGate.INDUSTRY_ID + ":industry", phaseGate.getString("rewards"));
@@ -106,7 +106,7 @@ class VaultsOfKnowledgeTechRowsTest {
     }
 
     @Test
-    void everyPrerequisiteInOurTabSitsBeforeTheResearchItUnlocks() throws Exception {
+    void everyPrerequisiteIsOurOwnResearchSittingBeforeTheResearchItUnlocks() throws Exception {
         Map<String, JSONObject> techs = new HashMap<>();
         JSONArray techRows = csvRows("data/campaign/aotd_tech_options.csv");
         for (int index = 0; index < techRows.length(); index++) {
@@ -114,11 +114,13 @@ class VaultsOfKnowledgeTechRowsTest {
             techs.put(row.getString("id"), row);
         }
         for (JSONObject row : techs.values()) {
-            for (String prerequisiteId : row.getString("reqToResearchFirst").split(",")) {
+            String prerequisites = row.getString("reqToResearchFirst");
+            if ("none".equals(prerequisites)) {
+                continue;
+            }
+            for (String prerequisiteId : prerequisites.split(",")) {
                 JSONObject prerequisite = techs.get(prerequisiteId);
-                if (prerequisite == null) {
-                    continue;
-                }
+                assertTrue(prerequisite != null, row.getString("id") + " needs research outside our tab: " + prerequisiteId);
                 int tier = row.getInt("tier");
                 int prerequisiteTier = prerequisite.getInt("tier");
                 boolean later = tier > prerequisiteTier
