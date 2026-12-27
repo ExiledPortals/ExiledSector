@@ -4,12 +4,14 @@ import { findLabelled, getLabelled, queryLabelled } from '../../test/labelledQue
 import { renderWithProviders } from '../../test/renderWithProviders.tsx';
 import { readRepositoryFile, startTestServer, type TestServer } from '../../test/testServer.ts';
 import type { BuildPlanFacts, HullFacts, PlanFactsRequest } from './model/facts.ts';
+import { parseElitePlansCsv } from './model/plans.ts';
 import type { ModdedContent, SampleBuildaround, SampleFleet, SampleFleetResult, SampleShip, SlotHullsResult } from './model/sampleFleets.ts';
 import { NpcPlansPage } from './NpcPlansPage.tsx';
 
 const LOAD_TIMEOUT = { timeout: 30000 };
 const PLANS_FILE = 'data/config/exiledSector/npc_build_plans.csv';
 const SLOTS_FILE = 'data/config/exiledSector/npc_slots.csv';
+const ELITE_PLANS_FILE = 'data/config/exiledSector/npc_elite_plans.csv';
 const PROJECT_FILES = [
   'tools/editor_vocabulary.json',
   PLANS_FILE,
@@ -18,7 +20,7 @@ const PROJECT_FILES = [
   'data/config/exiledSector/npc_buildarounds.csv',
   'data/config/exiledSector/npc_roles.csv',
   'data/config/exiledSector/npc_jobs.csv',
-  'data/config/exiledSector/npc_elite_plans.csv',
+  ELITE_PLANS_FILE,
   'data/skilltrees/skill_types.json',
 ];
 const UNFIT_SLOT = 'objective_runner';
@@ -457,6 +459,21 @@ describe('NPC plans page', () => {
     expect(savedPlans).toContain(`${SIEGE_LINE},picket,0.1 optional,`);
     expect(savedPlans).not.toContain(`${SIEGE_LINE},he_breaker,`);
     expect(server?.readProjectFile(SLOTS_FILE)).toBe(readRepositoryFile(SLOTS_FILE));
+    expect(server?.readProjectFile(ELITE_PLANS_FILE)).toBe(readRepositoryFile(ELITE_PLANS_FILE));
+  }, 90000);
+
+  it('sets the splash chance of an archetype on its plan detail and saves it into the elite plans', async () => {
+    const detail = await openPlan(GAZE_BATTERY);
+    const splashChance = getLabelled(`${GAZE_BATTERY} splash chance`, detail);
+    expect(splashChance).toHaveProperty('value', '30%');
+
+    fireEvent.change(splashChance, { target: { value: '45' } });
+    await saveAnyway();
+
+    const savedElitePlans = parseElitePlansCsv(server?.readProjectFile(ELITE_PLANS_FILE) ?? '');
+    expect(savedElitePlans.find((plan) => plan.id === GAZE_BATTERY)?.splashChance).toBe('0.45');
+    expect(savedElitePlans.find((plan) => plan.id === SIEGE_LINE)?.splashChance).toBe('0.3');
+    expect(server?.readProjectFile(PLANS_FILE)).toBe(readRepositoryFile(PLANS_FILE));
   }, 90000);
 
   it('asks before a slot takes the rest, then hands the former rest slot the target it had', async () => {
@@ -529,11 +546,12 @@ describe('NPC plans page', () => {
     expect((await findLabelled('lions_gaze anchor', buildaround)).textContent).toBe('Sindrian dictat');
     expect(queryLabelled('additional_beam_splits anchor', buildaround)).toBeNull();
     expect(queryLabelled('beam_anchor buildaround locked', buildaround)).toBeNull();
-    expect(getLabelled('graviton_escort slot additions', detail).textContent).toBe('Slot adds tree focus: MissilesSlot adds officer skills: Missile Specialization');
+    expect(queryLabelled('graviton_escort slot additions', detail)).toBeNull();
     expect(getLabelled('hil_brawler buildaround', detail).textContent).toContain('Safety Overrides');
     expect(queryLabelled('beam_anchor buildaround locked', detail)).toBeNull();
 
     const siegeLine = await openPlanFromCards(SIEGE_LINE);
+    expect(getLabelled('carrier_support slot additions', siegeLine).textContent).toBe('Slot adds officer skills: Point Defense');
     const carrier = getLabelled('carrier_support pd_escort_carrier weight', siegeLine).closest<HTMLElement>('[aria-label="carrier_support buildaround"]');
     if (!carrier) {
       throw new Error('No PD escort carrier buildaround panel');

@@ -13,6 +13,7 @@ import { planIssues, type PlanCheckContext } from './model/planChecks.ts';
 import { factionName } from './model/planNames.ts';
 import type { BuildPlan } from './model/plans.ts';
 import {
+  elitePlanIds,
   factionsOfPlan,
   NPC_PLANS_RESOURCES,
   parseNpcPlansModel,
@@ -20,6 +21,7 @@ import {
   planFactionOptions,
   rollsForAnyFactionOf,
   serializeNpcPlansModel,
+  setSplashChance,
   VANILLA_FLEET_TYPES,
   weightedWeaponsOfPlan,
   type NpcPlansModel,
@@ -63,7 +65,7 @@ function NpcPlansDocument({ vocabulary }: { vocabulary: Vocabulary }) {
     warnings: (model) => placementProblems(model, npcPlans),
     savedMessage: () => {
       void queryClient.invalidateQueries({ queryKey: ['slotHulls'] });
-      return 'Saved the slot placements';
+      return 'Saved the plans';
     },
   });
   return (
@@ -105,12 +107,13 @@ function NpcPlansView({ model, vocabulary, document }: NpcPlansViewProps) {
   const [libraryShown, setLibraryShown] = useState(true);
   const context = useMemo(() => planCheckContext(model, vocabulary), [model, vocabulary]);
   const plans = useMemo(() => joinedPlans(model), [model]);
-  const planIds = useMemo(() => archetypeIds(model, model.elitePlans.map((plan) => plan.id)), [model]);
+  const planIds = useMemo(() => archetypeIds(model, elitePlanIds(model)), [model]);
   const factsQuery = useBuildPlanFacts(plans, context);
   const factsResult = factsQuery.data;
   const facts = factsResult && 'facts' in factsResult ? factsResult.facts : null;
   const factsNote = factsResult && 'note' in factsResult ? factsResult.note : null;
   const onEdit: PlacementEdit = (recipe) => document.update((draft) => recipe(draft as NpcPlansModel));
+  const onSplashChance = (planId: string, splashChance: string) => document.update((draft) => setSplashChance(draft as NpcPlansModel, planId, splashChance));
   const cards: PlanCardView[] = useMemo(
     () =>
       planIds
@@ -174,6 +177,7 @@ function NpcPlansView({ model, vocabulary, document }: NpcPlansViewProps) {
             factsNote={factsNote}
             model={model}
             onEdit={onEdit}
+            onSplashChance={(splashChance) => onSplashChance(openPlan.id, splashChance)}
             unsaved={document.dirty}
             onSave={document.save}
             onBack={() => setOpenPlanId(null)}

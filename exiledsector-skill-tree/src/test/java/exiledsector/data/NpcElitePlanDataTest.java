@@ -76,6 +76,10 @@ class NpcElitePlanDataTest {
             if (plan.factionWeights().isEmpty()) {
                 violations.add(planId + " names no faction");
             }
+            String splashChanceText = ModCsv.text(row, "splash_chance");
+            if (!splashChanceText.isEmpty() && plan.splashChance() == null) {
+                violations.add(planId + " has the splash_chance '" + splashChanceText + "', which is not a number from 0 to 1");
+            }
             if (VanillaWeaponData.available()) {
                 plan.weaponWeights().keySet().stream().filter(weaponId -> !vanillaWeaponIds().contains(weaponId))
                         .forEach(weaponId -> violations.add(planId + " weighs " + weaponId + ", which is not a vanilla weapon"));

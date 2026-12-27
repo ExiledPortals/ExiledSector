@@ -6,15 +6,19 @@ import {
   joinPlans,
   parseBuildPlansCsv,
   parseElitePlansCsv,
+  parseElitePlansFile,
   parseShipBuildsCsv,
   parseSlotsCsv,
   parseWeights,
   rollsForAnyFaction,
   serializeBuildaroundsCsv,
   serializeBuildPlansCsv,
+  serializeElitePlansFile,
   serializeShipBuildsCsv,
   serializeSlotsCsv,
   slotBuildIds,
+  splashChanceFromPercent,
+  splashChancePercent,
 } from './plans.ts';
 
 const PLANS_PATH = 'data/config/exiledSector/npc_build_plans.csv';
@@ -92,6 +96,7 @@ describe('npc_build_plans.csv and npc_slots.csv', () => {
     expect(siegeLine && rollsForAnyFaction(siegeLine)).toBe(true);
     expect(siegeLine?.weaponWeights[0]).toEqual({ id: 'hellbore', weight: '2' });
     expect(siegeLine && 'safetyOverrides' in siegeLine).toBe(false);
+    expect(siegeLine?.splashChance).toBe('0.3');
     expect(parseElitePlansCsv('plan,factions,weapon_weights\n,hegemony:1,\nkeepers,any:1,lightmg:0\n')).toMatchObject([
       { id: 'keepers', weaponWeights: [{ id: 'lightmg', weight: '0' }] },
     ]);
@@ -151,3 +156,23 @@ describe('npc_buildarounds.csv', () => {
   });
 });
 
+
+describe('npc_elite_plans.csv', () => {
+  it('saves the unchanged file byte for byte and writes a changed splash chance back in place', () => {
+    const text = readRepositoryFile(ELITE_PLANS_PATH, { stripByteOrderMark: true });
+    const model = parseElitePlansFile(text);
+    expect(serializeElitePlansFile(model)).toBe(text);
+    model.records[0].splashChance = '0.15';
+    expect(parseElitePlansCsv(serializeElitePlansFile(model))[0].splashChance).toBe('0.15');
+  });
+
+  it('turns a splash chance into whole percents and back, with an empty or unreadable chance as none', () => {
+    expect(splashChancePercent('0.3')).toBe(30);
+    expect(splashChancePercent('0.05')).toBe(5);
+    expect(splashChancePercent('')).toBeNull();
+    expect(splashChancePercent('1.5')).toBeNull();
+    expect(splashChancePercent('often')).toBeNull();
+    expect(splashChanceFromPercent(7)).toBe('0.07');
+    expect(splashChanceFromPercent(null)).toBe('');
+  });
+});

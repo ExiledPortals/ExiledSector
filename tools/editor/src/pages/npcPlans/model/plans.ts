@@ -119,9 +119,20 @@ export interface ElitePlan {
   weaponBias: WeightedEntry[];
   treeFocus: WeightedEntry[];
   officerSkills: WeightedEntry[];
+  splashChance: string;
 }
 
-type ElitePlanRow = Record<keyof ElitePlan, string> & { note: string };
+export interface ElitePlanRecord extends CsvRecord {
+  factions: string;
+  volumes: string;
+  weaponWeights: string;
+  roles: string;
+  weaponBias: string;
+  treeFocus: string;
+  officerSkills: string;
+  splashChance: string;
+  note: string;
+}
 
 export const PLAN_COLUMNS: readonly CsvColumn<PlacementRow>[] = [
   { column: 'plan', field: 'id' },
@@ -273,7 +284,7 @@ export function parseWeights(text: string): WeightedEntry[] {
   });
 }
 
-export const ELITE_PLAN_COLUMNS: readonly CsvColumn<ElitePlanRow>[] = [
+export const ELITE_PLAN_COLUMNS: readonly CsvColumn<ElitePlanRecord>[] = [
   { column: 'plan', field: 'id' },
   { column: 'factions', field: 'factions' },
   { column: 'volumes', field: 'volumes' },
@@ -282,28 +293,47 @@ export const ELITE_PLAN_COLUMNS: readonly CsvColumn<ElitePlanRow>[] = [
   { column: 'weapon_bias', field: 'weaponBias' },
   { column: 'tree_focus', field: 'treeFocus' },
   { column: 'officer_skills', field: 'officerSkills' },
+  { column: 'splash_chance', field: 'splashChance' },
   { column: 'note', field: 'note' },
 ];
 
+export function parseElitePlansFile(text: string): CsvRecords<ElitePlanRecord> {
+  return parseCsvRecords(text, ELITE_PLAN_COLUMNS);
+}
+
+export function serializeElitePlansFile(model: CsvRecords<ElitePlanRecord>): string {
+  return serializeCsvRecords(model.table, model.records, ELITE_PLAN_COLUMNS);
+}
+
+export function elitePlansOf(file: CsvRecords<ElitePlanRecord>): ElitePlan[] {
+  return file.records
+    .filter((record) => record.id.trim() !== '')
+    .map((record) => ({
+      id: record.id.trim(),
+      factions: parseWeights(record.factions),
+      volumes: parseWeights(record.volumes),
+      weaponWeights: parseWeights(record.weaponWeights),
+      roles: parseWeights(record.roles),
+      weaponBias: parseWeights(record.weaponBias),
+      treeFocus: parseWeights(record.treeFocus),
+      officerSkills: parseWeights(record.officerSkills),
+      splashChance: record.splashChance.trim(),
+    }));
+}
+
 export function parseElitePlansCsv(text: string): ElitePlan[] {
-  const table = parseCsvTable(text);
-  const plans: ElitePlan[] = [];
-  for (const cells of table.rows) {
-    const row = Object.fromEntries(ELITE_PLAN_COLUMNS.map((column) => [column.field, csvCell(table, cells, column.column).trim()])) as unknown as ElitePlanRow;
-    if (row.id !== '') {
-      plans.push({
-        id: row.id,
-        factions: parseWeights(row.factions),
-        volumes: parseWeights(row.volumes),
-        weaponWeights: parseWeights(row.weaponWeights),
-        roles: parseWeights(row.roles),
-        weaponBias: parseWeights(row.weaponBias),
-        treeFocus: parseWeights(row.treeFocus),
-        officerSkills: parseWeights(row.officerSkills),
-      });
-    }
-  }
-  return plans;
+  return elitePlansOf(parseElitePlansFile(text));
+}
+
+const PERCENT = 100;
+
+export function splashChancePercent(splashChance: string): number | null {
+  const chance = Number(splashChance);
+  return splashChance.trim() === '' || !Number.isFinite(chance) || chance < 0 || chance > 1 ? null : Math.round(chance * PERCENT);
+}
+
+export function splashChanceFromPercent(percent: number | null): string {
+  return percent === null ? '' : String(percent / PERCENT);
 }
 
 export function namedFactionIds(plan: ElitePlan): string[] {

@@ -8,20 +8,22 @@ import {
   BUILD_PLANS_RESOURCE,
   BUILDAROUNDS_RESOURCE,
   ELITE_PLANS_RESOURCE,
+  elitePlansOf,
   JOBS_RESOURCE,
   namedFactionIds,
   parseBuildaroundsCsv,
   parseBuildPlansCsv,
-  parseElitePlansCsv,
+  parseElitePlansFile,
   parseShipBuildsCsv,
   parseSlotsCsv,
   ROLES_RESOURCE,
   rollsForAnyFaction,
   serializeBuildPlansCsv,
+  serializeElitePlansFile,
   SHIP_BUILDS_RESOURCE,
   SLOTS_RESOURCE,
   type Buildaround,
-  type ElitePlan,
+  type ElitePlanRecord,
   type ShipBuild,
 } from './plans.ts';
 
@@ -34,7 +36,7 @@ export interface NpcPlansModel extends PlacementsModel {
   buildaroundsFile: CsvRecords<Buildaround>;
   roleIds: string[];
   jobIds: string[];
-  elitePlans: ElitePlan[];
+  elitePlansFile: CsvRecords<ElitePlanRecord>;
   skillTypeNames: Map<string, string>;
   skillTypeIcons: Map<string, string>;
 }
@@ -75,14 +77,25 @@ export function parseNpcPlansModel(files: DataFiles): NpcPlansModel {
     buildaroundsFile: parseBuildaroundsCsv(files[BUILDAROUNDS_RESOURCE].content),
     roleIds: idColumn(files[ROLES_RESOURCE].content, 'role'),
     jobIds: idColumn(files[JOBS_RESOURCE].content, 'job'),
-    elitePlans: parseElitePlansCsv(files[ELITE_PLANS_RESOURCE].content),
+    elitePlansFile: parseElitePlansFile(files[ELITE_PLANS_RESOURCE].content),
     skillTypeNames: skillTypeNamesOf(files[SKILL_TYPES_RESOURCE].content),
     skillTypeIcons: skillTypeIconsOf(files[SKILL_TYPES_RESOURCE].content),
   };
 }
 
 export function serializeNpcPlansModel(model: NpcPlansModel): Record<string, string> {
-  return { [BUILD_PLANS_RESOURCE]: serializeBuildPlansCsv(model.plansFile) };
+  return { [BUILD_PLANS_RESOURCE]: serializeBuildPlansCsv(model.plansFile), [ELITE_PLANS_RESOURCE]: serializeElitePlansFile(model.elitePlansFile) };
+}
+
+export function elitePlanIds(model: NpcPlansModel): string[] {
+  return elitePlansOf(model.elitePlansFile).map((plan) => plan.id);
+}
+
+export function setSplashChance(model: NpcPlansModel, planId: string, splashChance: string): void {
+  const record = model.elitePlansFile.records.find((candidate) => candidate.id.trim() === planId);
+  if (record) {
+    record.splashChance = splashChance;
+  }
 }
 
 export function shipThemeTagIds(vocabulary: Vocabulary): string[] {
@@ -105,7 +118,7 @@ export function planCheckContext(model: NpcPlansModel, vocabulary: Vocabulary): 
     shipThemeTags: new Set(shipThemeTagIds(vocabulary)),
     roleIds: new Set(model.roleIds),
     jobIds: new Set(model.jobIds),
-    elitePlans: new Map(model.elitePlans.map((plan) => [plan.id, plan])),
+    elitePlans: new Map(elitePlansOf(model.elitePlansFile).map((plan) => [plan.id, plan])),
     shipBuilds: byFirstId(model.shipBuildsFile.records),
     buildarounds: byFirstId(model.buildaroundsFile.records),
     skillTypeNames: model.skillTypeNames,

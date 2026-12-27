@@ -1,6 +1,7 @@
 package exiledsector.skills.npc.elitefleet;
 
 import exiledsector.ExiledSector;
+import exiledsector.ModCsv;
 import exiledsector.data.CsvRows;
 import exiledsector.data.CsvTable;
 import exiledsector.skills.npc.role.NpcRole;
@@ -30,6 +31,7 @@ public final class NpcElitePlans {
     static final String WEAPON_BIAS_COLUMN = "weapon_bias";
     static final String TREE_FOCUS_COLUMN = "tree_focus";
     static final String OFFICER_SKILLS_COLUMN = "officer_skills";
+    static final String SPLASH_CHANCE_COLUMN = "splash_chance";
     private static final Logger LOG = Logger.getLogger(NpcElitePlans.class);
     private static final CsvTable<List<NpcElitePlan>> PLANS = new CsvTable<>(DATA_PATH, PLAN_COLUMN, LOG, List.of(), NpcElitePlans::parseTable);
 
@@ -68,7 +70,7 @@ public final class NpcElitePlans {
             plans.add(new NpcElitePlan(planId, factionWeights, volumeWeights, weaponWeights(csv, row, planId),
                     csv.weights(row, ROLES_COLUMN, planId, roleIds),
                     csv.weights(row, WEAPON_BIAS_COLUMN, planId, weaponBiasTags), treeFocus(csv, row, planId),
-                    csv.weights(row, OFFICER_SKILLS_COLUMN, planId, null)));
+                    csv.weights(row, OFFICER_SKILLS_COLUMN, planId, null), splashChance(csv, row, planId)));
         });
         return List.copyOf(plans);
     }
@@ -83,6 +85,14 @@ public final class NpcElitePlans {
             }
         });
         return weights;
+    }
+
+    private static Float splashChance(CsvRows csv, JSONObject row, String planId) {
+        if (ModCsv.text(row, SPLASH_CHANCE_COLUMN).isEmpty()) {
+            return null;
+        }
+        float chance = csv.fraction(row, SPLASH_CHANCE_COLUMN, Float.NaN, planId);
+        return chance >= 0f && chance <= 1f ? chance : null;
     }
 
     private static Map<String, Float> treeFocus(CsvRows csv, JSONObject row, String planId) {

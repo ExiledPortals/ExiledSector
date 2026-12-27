@@ -8,6 +8,7 @@ import exiledsector.skills.npc.inflate.NpcOrdnance;
 import exiledsector.skills.npc.ship.NpcWeaponShare;
 import exiledsector.skills.npc.weapon.NpcArmamentRules;
 import exiledsector.skills.npc.weapon.NpcWeaponAxis;
+import exiledsector.skills.npc.weapon.NpcWeaponCaps;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -291,6 +292,9 @@ final class NpcFluxLoop {
     }
 
     private boolean keepsRules(List<WeaponSpecAPI> before, Reading candidate, WeaponSpecAPI replacement, RuleCheck ruleCheck) {
+        if (replacement != null && !keepsCopyCaps(candidate, replacement)) {
+            return false;
+        }
         if (armamentRules == NpcArmamentRules.NONE) {
             return true;
         }
@@ -300,6 +304,14 @@ final class NpcFluxLoop {
             candidate.weapons().forEach(weapon -> after.add(replacement));
         }
         return ruleCheck.keeps(before, after);
+    }
+
+    private boolean keepsCopyCaps(Reading candidate, WeaponSpecAPI replacement) {
+        List<WeaponSpecAPI> before = NpcArmamentRules.fittedWeapons(variant);
+        List<WeaponSpecAPI> after = new ArrayList<>(before);
+        candidate.weapons().forEach(after::remove);
+        candidate.weapons().forEach(weapon -> after.add(replacement));
+        return NpcWeaponCaps.keeps(before, after);
     }
 
     private boolean keepsMountWeight(Reading candidate, WeaponSpecAPI replacement) {
@@ -433,7 +445,8 @@ final class NpcFluxLoop {
         }
         boolean addsNoFlux = meter.fluxPerSecond(offered) <= 0f && variant.getNumFluxVents() == vents;
         boolean keepsBand = candidates(refillBand).isEmpty() || alreadyOverBand && addsNoFlux;
-        if (spareOp() < 0 || !keepsBand || !armamentRules.keeps(before, NpcArmamentRules.fittedWeapons(variant))) {
+        List<WeaponSpecAPI> after = NpcArmamentRules.fittedWeapons(variant);
+        if (spareOp() < 0 || !keepsBand || !armamentRules.keeps(before, after) || !NpcWeaponCaps.keeps(before, after)) {
             unit.slotIds().forEach(variant::clearSlot);
             variant.setNumFluxVents(vents);
             variant.setNumFluxCapacitors(capacitors);

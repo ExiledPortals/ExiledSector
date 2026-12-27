@@ -125,6 +125,7 @@ import exiledsector.skills.npc.elitefleet.NpcEliteFleets;
 import exiledsector.skills.npc.elitefleet.NpcElitePlans;
 import exiledsector.skills.npc.weapon.NpcAxisTags;
 import exiledsector.skills.npc.weapon.NpcJobs;
+import exiledsector.skills.npc.weapon.NpcWeaponCaps;
 import exiledsector.skills.npc.weapon.NpcWeaponOverrides;
 import exiledsector.skills.radius.NodeRadii;
 import exiledsector.skills.tags.VolumeToggles;
@@ -270,6 +271,7 @@ public final class SkillTreeDomain implements ExiledSectorDomain {
         NpcJobs.load();
         NpcAxisTags.load();
         NpcWeaponOverrides.load();
+        NpcWeaponCaps.load();
         NpcShipBuilds.load();
         NpcBuildarounds.load();
         NpcSlots.load();

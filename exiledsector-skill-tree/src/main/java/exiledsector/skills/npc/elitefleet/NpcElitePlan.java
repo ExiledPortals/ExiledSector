@@ -5,7 +5,7 @@ import java.util.Map;
 
 public record NpcElitePlan(String id, Map<String, Float> factionWeights, Map<String, Float> volumeWeights, Map<String, Float> weaponWeights,
                            Map<String, Float> roleWeights,
-                           Map<String, Float> weaponBias, Map<String, Float> treeFocus, Map<String, Float> officerSkills) {
+                           Map<String, Float> weaponBias, Map<String, Float> treeFocus, Map<String, Float> officerSkills, Float splashChance) {
 
     public static final String ANY_FACTION = "any";
     public static final List<String> WEAPON_BIAS_TAGS = List.of("long_range", "short_range", "point_defense", "anti_fighter", "strike", "burst",

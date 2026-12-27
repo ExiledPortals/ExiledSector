@@ -4,6 +4,8 @@ import exiledsector.ExiledSector;
 import exiledsector.ModCsv;
 import exiledsector.data.CsvRows;
 import exiledsector.data.CsvTable;
+import exiledsector.skills.npc.elitefleet.NpcElitePlan;
+import exiledsector.skills.npc.elitefleet.NpcElitePlans;
 import exiledsector.skills.npc.level.NpcBuildQuality;
 import org.apache.log4j.Logger;
 import org.json.JSONArray;
@@ -23,7 +25,6 @@ public final class NpcSplashRates {
     public static final String AUTOMATED_SOURCE = "fleet:automated";
     public static final String FLEET_TYPE_PREFIX = "fleet_type:";
     public static final String FACTION_PREFIX = "faction:";
-    public static final String ELITE_PLAN_PREFIX = "plan:";
     public static final int HIGHEST_TIER = 3;
     static final float LOW_QUALITY_CHANCE_MULT = 1.5f;
     static final int LOWEST_QUALITY_TIER_CAP = 1;
@@ -63,35 +64,29 @@ public final class NpcSplashRates {
     }
 
     public static Rate of(FleetToSplash fleet) {
-        Map<String, Rate> ratesBySource = RATES_BY_SOURCE.get();
-        Rate rate = null;
-        for (String source : sourcesOf(fleet)) {
-            Rate sourceRate = ratesBySource.get(source);
-            if (sourceRate == null) {
-                continue;
-            }
-            if (sourceRate.shipChance() <= 0f) {
-                return Rate.NONE;
-            }
-            rate = rate == null ? sourceRate : new Rate(Math.max(rate.shipChance(), sourceRate.shipChance()), Math.min(rate.maxTier(),
-                    sourceRate.maxTier()));
+        if (forbids(fleet)) {
+            return Rate.NONE;
         }
-        if (rate == null) {
-            rate = ratesBySource.getOrDefault(DEFAULT_SOURCE, Rate.NONE);
-        }
-        if (rate.shipChance() <= 0f) {
+        Rate rowRate = rowRate(fleet);
+        Float planChance = planSplashChance(fleet);
+        float shipChance = planChance != null ? planChance : rowRate.shipChance();
+        if (shipChance <= 0f) {
             return Rate.NONE;
         }
         float qualityMult = fleet.buildQuality() == NpcBuildQuality.LOW ? LOW_QUALITY_CHANCE_MULT : 1f;
-        int maxTier = Math.min(rate.maxTier(), qualityTierCap(fleet.fleetQuality()));
+        int maxTier = Math.min(rowRate.maxTier(), qualityTierCap(fleet.fleetQuality()));
         if (fleet.inflaterMaxTier() != null) {
             maxTier = Math.min(maxTier, fleet.inflaterMaxTier());
         }
-        return maxTier < 0 ? Rate.NONE : new Rate(Math.min(1f, rate.shipChance() * qualityMult), maxTier);
+        return maxTier < 0 ? Rate.NONE : new Rate(Math.min(1f, shipChance * qualityMult), maxTier);
     }
 
     public static boolean forbids(FleetToSplash fleet) {
         Map<String, Rate> ratesBySource = RATES_BY_SOURCE.get();
+        Float planChance = planSplashChance(fleet);
+        if (planChance != null && planChance <= 0f) {
+            return true;
+        }
         boolean matched = false;
         for (String source : sourcesOf(fleet)) {
             Rate sourceRate = ratesBySource.get(source);
@@ -102,6 +97,24 @@ public final class NpcSplashRates {
         }
         Rate defaultRate = ratesBySource.get(DEFAULT_SOURCE);
         return !matched && defaultRate != null && defaultRate.shipChance() <= 0f;
+    }
+
+    private static Rate rowRate(FleetToSplash fleet) {
+        Map<String, Rate> ratesBySource = RATES_BY_SOURCE.get();
+        Rate rate = null;
+        for (String source : sourcesOf(fleet)) {
+            Rate sourceRate = ratesBySource.get(source);
+            if (sourceRate != null) {
+                rate = rate == null ? sourceRate : new Rate(Math.max(rate.shipChance(), sourceRate.shipChance()), Math.min(rate.maxTier(),
+                        sourceRate.maxTier()));
+            }
+        }
+        return rate != null ? rate : ratesBySource.getOrDefault(DEFAULT_SOURCE, new Rate(0f, HIGHEST_TIER));
+    }
+
+    private static Float planSplashChance(FleetToSplash fleet) {
+        NpcElitePlan elitePlan = fleet.elitePlanId() == null ? null : NpcElitePlans.byId(fleet.elitePlanId());
+        return elitePlan == null ? null : elitePlan.splashChance();
     }
 
     public static float scaledByLoadedWeapons(float shipChance, int eligibleWeapons) {
@@ -121,7 +134,6 @@ public final class NpcSplashRates {
         }
         addPrefixed(sources, FLEET_TYPE_PREFIX, fleet.fleetType());
         addPrefixed(sources, FACTION_PREFIX, fleet.factionId());
-        addPrefixed(sources, ELITE_PLAN_PREFIX, fleet.elitePlanId());
         return sources;
     }
 

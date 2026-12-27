@@ -175,7 +175,7 @@ Shares and tags are first guesses for review in the editor.
 |---|---|---|---|---|---|---|
 | beam_anchor | cruiser, capital with energy slots | 0.4 | beam; missile spike | long | artillery / anchor | beam, long_range, shield; gunnery_implants, energy_weapon_mastery |
 | hil_brawler | destroyer, cruiser with energy slots | 0.15-0.3 | beam and non-beam energy | close | brawler / strike, Safety Overrides | beam, flux, close_range; energy_weapon_mastery, field_modulation |
-| graviton_escort | frigate, destroyer | 0.2-0.35 | beam for pressure; missile spike | mid | support / escort | beam, missile, shield; missile_specialization, gunnery_implants |
+| graviton_escort | frigate, destroyer, cruiser | 0.2 | beam for pressure; missile spike | mid | support / escort | beam, point_defense, shield; gunnery_implants, point_defense, field_modulation |
 | ballistic_line | any hull without energy slots | rest | ballistic; point defense | mid | bastion / line | shield, point_defense, armour; field_modulation |
 
 The Diktat's hull pool carries few energy slots, so the editor's hull check will show how much of a gaze battery can be beam ships at all.
@@ -223,7 +223,7 @@ Each buildaround and the slots that follow it. Required nodes in order; a volume
 
 | Buildaround | Nodes | Other rules | Slots |
 |---|---|---|---|
-| lions_gaze_battery | Lion's Gaze, Additional Beam Splits, Advanced Optics, Integrated Targeting Unit | beam at least 50%, beam over 700 range at least 50% | tritachyon_pulse_skirmish.beam_escort, diktat_gaze_battery.beam_anchor and graviton_escort |
+| lions_gaze_battery | Lion's Gaze, Advanced Optics, Integrated Targeting Unit | beam at least 50%, beam over 700 range at least 50% | tritachyon_pulse_skirmish.beam_escort, diktat_gaze_battery.beam_anchor and graviton_escort |
 | scatter_overrides | Safety Overrides, High Scatter Amplifier | beam at least 50% | diktat_gaze_battery.hil_brawler |
 | safety_overrides_brawler | Safety Overrides, Hardened Subsystems | close at least 50% | hegemony_breacher_gunline.so_brawler and burst_skirmisher, tritachyon_pulse_skirmish.pulse_skirmisher, pirate_raider_pack.ballistic_brawler |
 | flux_overdrive | Flux Generator, Flux Overdrive | missile at most 20% | remnant_line_ordo.flux_anchor |

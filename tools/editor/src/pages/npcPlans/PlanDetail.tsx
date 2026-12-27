@@ -22,6 +22,7 @@ import {
 } from './model/sampleFleets.ts';
 import { PlanToolbar, type FactionOption } from './PlanToolbar.tsx';
 import { SlotColumns } from './SlotColumns.tsx';
+import { SplashChanceInput } from './SplashChanceInput.tsx';
 import { useGeneratedFleets, useSlotHulls } from './usePlanSamples.ts';
 import { useModdedContent } from './useModdedContent.ts';
 import { InlineWarnings, WarningCount } from './Warnings.tsx';
@@ -38,6 +39,7 @@ interface PlanDetailProps {
   factsNote: string | null;
   model: PlacementsModel;
   onEdit: PlacementEdit;
+  onSplashChance: (splashChance: string) => void;
   unsaved: boolean;
   onSave: () => Promise<boolean>;
   onBack: () => void;
@@ -71,7 +73,7 @@ function FleetLine({ planId, generated }: { planId: string; generated: Generated
 }
 
 export function PlanDetail(props: PlanDetailProps) {
-  const { plan, factions, elitePlan, fleetTypes, issues, context, skillTypeIcons, facts, factsNote, model, onEdit, unsaved, onSave, onBack } = props;
+  const { plan, factions, elitePlan, fleetTypes, issues, context, skillTypeIcons, facts, factsNote, model, onEdit, onSplashChance, unsaved, onSave, onBack } = props;
   const [settings, setSettings] = useState<SampleSettings>({
     content: DEFAULT_CONTENT,
     faction: factions[0] ?? '',
@@ -148,7 +150,10 @@ export function PlanDetail(props: PlanDetailProps) {
                 onContent={switchContent}
               />
             )}
-            <ElitePlanWeapons elitePlan={elitePlan} unknownWeapons={facts?.plans[plan.id]?.unknownWeapons ?? []} facts={facts} />
+            <Group gap="md" align="flex-start" wrap="nowrap">
+              {elitePlan ? <SplashChanceInput planId={plan.id} splashChance={elitePlan.splashChance} onChange={onSplashChance} /> : null}
+              <ElitePlanWeapons elitePlan={elitePlan} unknownWeapons={facts?.plans[plan.id]?.unknownWeapons ?? []} facts={facts} />
+            </Group>
           </Group>
           {generatedFleets.loading ? (
             <Group gap="xs">

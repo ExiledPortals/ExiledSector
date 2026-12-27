@@ -25,6 +25,7 @@ import {
   slotBuildarounds,
   slotBuildIds,
   slotPrefersSpeed,
+  splashChancePercent,
   WEAPON_BIAS_TAGS,
   type Buildaround,
   type BuildPlan,
@@ -424,6 +425,9 @@ function planIdProblems(plan: BuildPlan, plans: readonly BuildPlan[], context: P
     problems.push(problem('unused plan', `${plan.id} is not an elite plan in npc_elite_plans.csv, so no fleet uses it`));
   } else {
     problems.push(...weaponWeightProblems(elitePlan, facts));
+    if (elitePlan.splashChance !== '' && splashChancePercent(elitePlan.splashChance) === null) {
+      problems.push(problem('bad splash chance', `Splash chance "${elitePlan.splashChance}" is not a number from 0 to 1, so the game uses the fleet's splash rates`));
+    }
   }
   if (plans.filter((other) => other.id === plan.id).length > 1) {
     problems.push(problem('duplicate plan', `Another plan is also ${plan.id}; the game merges their slots`));

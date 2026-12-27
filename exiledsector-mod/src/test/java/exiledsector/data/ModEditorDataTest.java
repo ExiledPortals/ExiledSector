@@ -181,7 +181,7 @@ class ModEditorDataTest {
                     List.of(new EditorSource(NPC_BUILD_PLANS_MODEL, "PLAN_COLUMNS")), true),
             new Pin("npc_slots.csv columns", NPC_SLOTS, List.of("parseSlot"),
                     List.of(new EditorSource(NPC_BUILD_PLANS_MODEL, "SLOT_COLUMNS")), true),
-            new Pin("npc_elite_plans.csv columns", NPC_ELITE_PLANS, List.of("parseTable", "weaponWeights", "treeFocus"),
+            new Pin("npc_elite_plans.csv columns", NPC_ELITE_PLANS, List.of("parseTable", "weaponWeights", "splashChance", "treeFocus"),
                     List.of(new EditorSource(NPC_BUILD_PLANS_MODEL, "ELITE_PLAN_COLUMNS")), true),
             new Pin("npc_ship_builds.csv columns", NPC_SHIP_BUILDS, List.of("parseBuild"),
                     List.of(new EditorSource(NPC_BUILD_PLANS_MODEL, "SHIP_BUILD_COLUMNS")), true),

@@ -69,6 +69,8 @@ const context: PlanCheckContext = {
         { id: 'hellbore', weight: '0' },
       ]),
     ],
+    ['odd_splash', { ...elitePlan('odd_splash', []), splashChance: '1.5' }],
+    ['set_splash', { ...elitePlan('set_splash', []), splashChance: '0.3' }],
   ]),
   shipBuilds: new Map(SHIP_BUILDS.map((shipBuild) => [shipBuild.id, shipBuild])),
   buildarounds: new Map(BUILDAROUNDS.map((buildaround) => [buildaround.id, buildaround])),
@@ -93,6 +95,7 @@ function elitePlan(id: string, weaponWeights: WeightedEntry[]): ElitePlan {
     weaponBias: [],
     treeFocus: [],
     officerSkills: [],
+    splashChance: '',
   };
 }
 
@@ -311,6 +314,13 @@ describe('build plan checks', () => {
       'Weapon weight "gauss:1.5" is not a whole number, so the game skips it',
       'Weapon weight names not_a_gun, which is not a vanilla weapon',
     ]);
+  });
+
+  it('flags a splash chance that is not a number from 0 to 1', () => {
+    expect(messages({ id: 'odd_splash', slots: [slot({})] })).toEqual([
+      `Splash chance "1.5" is not a number from 0 to 1, so the game uses the fleet's splash rates`,
+    ]);
+    expect(messages({ id: 'set_splash', slots: [slot({})] })).toEqual([]);
   });
 
   it('keeps slow hulls in a slot that prefers speed and flags a prefers speed that is not yes or no', () => {

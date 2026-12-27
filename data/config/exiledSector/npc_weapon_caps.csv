@@ -1,0 +1,2 @@
+weapon,max_per_ship,note
+gravitonbeam,3,"Most copies of a weapon one NPC ship mounts. After the fit, the copies past it are swapped for the best other weapon the ship has room for, and no later swap adds more. Weapons not listed have no limit"

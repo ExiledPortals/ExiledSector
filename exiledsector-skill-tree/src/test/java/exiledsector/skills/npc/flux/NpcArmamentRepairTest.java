@@ -12,12 +12,14 @@ import exiledsector.skills.npc.identity.NpcWeaponFamily;
 import exiledsector.skills.npc.level.NpcBuildQuality;
 import exiledsector.skills.npc.weapon.NpcArmamentRules;
 import exiledsector.skills.npc.weapon.NpcJobs;
+import exiledsector.skills.npc.weapon.NpcWeaponCaps;
 import exiledsector.skills.npc.weapon.NpcWeaponProfiles;
 import exiledsector.skills.npc.weapon.NpcWeaponRange;
 import exiledsector.testkit.TestGame;
 import exiledsector.testkit.TestHullSpec;
 import exiledsector.testkit.TestVariant;
 import exiledsector.testkit.TestWeaponSpec;
+import org.json.JSONArray;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
@@ -170,5 +172,29 @@ class NpcArmamentRepairTest {
 
         assertEquals(Set.of(NpcArmamentRules.Rule.DAMAGE_MIX), broken);
         assertEquals(List.of(weapons.autocannon), NpcArmamentRules.fittedWeapons(variant));
+    }
+
+    @Test
+    void copiesOfACappedWeaponPastItsCapAreSwappedForTheNextBestGun() throws Exception {
+        assertEquals(List.of(), NpcWeaponCaps.register(new JSONArray("[{\"weapon\": \"" + weapons.autocannon.getWeaponId() + "\", \"max_per_ship\": \"3\"}]")));
+        ShipVariantAPI variant = ship(Map.of(BALLISTIC_FIRST, weapons.autocannon, BALLISTIC_SECOND, weapons.autocannon,
+                BALLISTIC_THIRD, weapons.autocannon, HYBRID_FIRST, weapons.autocannon, HYBRID_SECOND, weapons.autocannon));
+
+        repair(variant, "escort", weapons.autocannon, weapons.heavyMauler);
+
+        List<WeaponSpecAPI> fitted = NpcArmamentRules.fittedWeapons(variant);
+        assertEquals(3, fitted.stream().filter(weapon -> weapon == weapons.autocannon).count(), fitted.toString());
+        assertEquals(5, fitted.size(), fitted.toString());
+    }
+
+    @Test
+    void aRepairSwapNeverTakesAWeaponPastItsCap() throws Exception {
+        assertEquals(List.of(), NpcWeaponCaps.register(new JSONArray("[{\"weapon\": \"" + weapons.autocannon.getWeaponId() + "\", \"max_per_ship\": \"2\"}]")));
+        ShipVariantAPI variant = ship(Map.of(BALLISTIC_FIRST, weapons.autocannon, BALLISTIC_SECOND, weapons.autocannon,
+                BALLISTIC_THIRD, weapons.heavyMauler, HYBRID_FIRST, shortCannon));
+
+        repair(variant, "escort", weapons.autocannon, weapons.heavyMauler);
+
+        assertEquals(2, NpcArmamentRules.fittedWeapons(variant).stream().filter(weapon -> weapon == weapons.autocannon).count());
     }
 }

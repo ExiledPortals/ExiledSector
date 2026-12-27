@@ -4,9 +4,11 @@ import com.fs.starfarer.api.impl.campaign.ids.Factions;
 import com.fs.starfarer.api.impl.campaign.ids.FleetTypes;
 import exiledsector.ProjectFiles;
 import exiledsector.TestCsv;
+import exiledsector.skills.npc.elitefleet.NpcElitePlans;
 import exiledsector.skills.npc.level.NpcBuildQuality;
 import exiledsector.testkit.TestGame;
 import org.json.JSONArray;
+import org.json.JSONObject;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
@@ -80,13 +82,37 @@ class NpcSplashRatesTest {
     @Test
     void theFleetUsesItsMostSplashingRowAndItsLowestTierCap() {
         NpcSplashRates.Rate scavengers = rate(Factions.INDEPENDENT, FleetTypes.SCAVENGER_LARGE, null, NpcBuildQuality.FACTION, HIGH_QUALITY);
-        NpcSplashRates.Rate raiderPack = rate(Factions.PIRATES, FleetTypes.PATROL_SMALL, "pirate_raider_pack", NpcBuildQuality.FACTION,
-                HIGH_QUALITY);
-        NpcSplashRates.Rate pirates = rate(Factions.PIRATES, FleetTypes.PATROL_SMALL, null, NpcBuildQuality.FACTION, HIGH_QUALITY);
 
         assertEquals(0.35f, scavengers.shipChance(), TOLERANCE);
         assertEquals(2, scavengers.maxTier());
-        assertTrue(raiderPack.shipChance() > pirates.shipChance(), "pack " + raiderPack + " pirates " + pirates);
+    }
+
+    @Test
+    void anElitePlansSplashChanceReplacesTheFleetsRowsWhileAZeroRowStillStopsIt() throws Exception {
+        JSONArray plans = new JSONArray()
+                .put(elitePlanRow("set_plan", "0.3"))
+                .put(elitePlanRow("silent_plan", "0"))
+                .put(elitePlanRow("unset_plan", ""));
+        TestCsv.serve(game.settings(), NpcElitePlans.PLAN_COLUMN, NpcElitePlans.DATA_PATH, plans);
+        NpcElitePlans.load();
+
+        NpcSplashRates.Rate scavengers = rate(Factions.INDEPENDENT, FleetTypes.SCAVENGER_LARGE, "set_plan", NpcBuildQuality.FACTION, HIGH_QUALITY);
+        NpcSplashRates.Rate patrol = rate(Factions.HEGEMONY, FleetTypes.PATROL_MEDIUM, "set_plan", NpcBuildQuality.FACTION, HIGH_QUALITY);
+        NpcSplashRates.Rate unset = rate(Factions.HEGEMONY, FleetTypes.PATROL_MEDIUM, "unset_plan", NpcBuildQuality.FACTION, HIGH_QUALITY);
+        NpcSplashRates.Rate unplanned = rate(Factions.HEGEMONY, FleetTypes.PATROL_MEDIUM, null, NpcBuildQuality.FACTION, HIGH_QUALITY);
+
+        assertEquals(0.3f, scavengers.shipChance(), TOLERANCE);
+        assertEquals(2, scavengers.maxTier());
+        assertEquals(0.3f, patrol.shipChance(), TOLERANCE);
+        assertEquals(unplanned, unset);
+        assertEquals(NpcSplashRates.Rate.NONE, rate(Factions.REMNANTS, FleetTypes.PATROL_MEDIUM, "set_plan", NpcBuildQuality.FACTION, HIGH_QUALITY));
+        assertEquals(NpcSplashRates.Rate.NONE, rate(Factions.HEGEMONY, FleetTypes.PATROL_MEDIUM, "silent_plan", NpcBuildQuality.FACTION, HIGH_QUALITY));
+        assertTrue(NpcSplashRates.forbids(new NpcSplashRates.FleetToSplash(Factions.HEGEMONY, FleetTypes.PATROL_MEDIUM, "silent_plan", false,
+                NpcBuildQuality.FACTION, HIGH_QUALITY, null)));
+    }
+
+    private static JSONObject elitePlanRow(String planId, String splashChance) throws Exception {
+        return new JSONObject().put(NpcElitePlans.PLAN_COLUMN, planId).put("factions", "hegemony:1").put("splash_chance", splashChance);
     }
 
     @Test

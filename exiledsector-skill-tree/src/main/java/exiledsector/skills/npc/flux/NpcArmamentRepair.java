@@ -7,6 +7,7 @@ import exiledsector.skills.npc.inflate.NpcOrdnance;
 import exiledsector.skills.npc.ship.NpcWeaponShare;
 import exiledsector.skills.npc.weapon.NpcArmamentRules;
 import exiledsector.skills.npc.weapon.NpcWeaponAxis;
+import exiledsector.skills.npc.weapon.NpcWeaponCaps;
 import exiledsector.skills.npc.weapon.NpcWeaponRule;
 import exiledsector.skills.npc.weapon.NpcWeaponRules;
 
@@ -45,12 +46,34 @@ final class NpcArmamentRepair {
     }
 
     Set<NpcArmamentRules.Rule> repair() {
+        repairCopyCaps();
         repairBuildaround();
         repairSlotGroups();
         repairSpread();
         repairMix();
         repairFocus();
         return rules.broken(NpcArmamentRules.fittedWeapons(variant));
+    }
+
+    private void repairCopyCaps() {
+        for (int attempt = 0; attempt < units.size(); attempt++) {
+            String cappedWeaponId = NpcWeaponCaps.overCapWeaponId(NpcArmamentRules.fittedWeapons(variant));
+            if (cappedWeaponId == null) {
+                return;
+            }
+            List<NpcFluxUnit> holding = unitsByLeastValue(unit -> unit.weapons(variant).stream()
+                    .anyMatch(weapon -> weapon.getWeaponId().equals(cappedWeaponId)));
+            if (holding.isEmpty()) {
+                return;
+            }
+            NpcFluxUnit unit = holding.get(0);
+            List<WeaponSpecAPI> offered = offeredFor(unit, weapon -> !weapon.getWeaponId().equals(cappedWeaponId));
+            FitCheck fewerOverCap = (before, after) -> NpcWeaponCaps.copiesOverCap(after) < NpcWeaponCaps.copiesOverCap(before);
+            if (!replaceWithFirst(unit, offered, (before, after) -> rules.keeps(before, after) && fewerOverCap.holds(before, after))
+                    && !replaceWithFirst(unit, offered, fewerOverCap)) {
+                unit.slotIds().forEach(variant::clearSlot);
+            }
+        }
     }
 
     private void repairBuildaround() {
@@ -233,7 +256,7 @@ final class NpcArmamentRepair {
         List<WeaponSpecAPI> expected = new ArrayList<>(before);
         previous.forEach(expected::remove);
         unit.slotIds().forEach(slotId -> expected.add(offered));
-        if (!check.holds(before, expected) || !rules.keepsSlotGroups(before, expected)) {
+        if (!check.holds(before, expected) || !rules.keepsSlotGroups(before, expected) || !NpcWeaponCaps.keeps(before, expected)) {
             return false;
         }
         List<String> previousIds = unit.slotIds().stream().map(variant::getWeaponId).toList();

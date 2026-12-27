@@ -76,13 +76,14 @@ describe('slot text', () => {
   });
 
   it('lists what a slot adds to its Ship Builds', () => {
-    const [, , gravitonEscort, lineHolder] = planNamed('diktat_gaze_battery').slots;
+    const [fireship] = planNamed('path_martyr_host').slots;
+    const [, , gravitonEscort] = planNamed('diktat_gaze_battery').slots;
 
-    expect(slotExtraDetails(gravitonEscort, facts)).toEqual([
-      { label: 'Slot adds tree focus', text: 'Missiles' },
-      { label: 'Slot adds officer skills', text: 'Missile Specialization' },
+    expect(slotExtraDetails(fireship, facts)).toEqual([
+      { label: 'Slot adds tree focus', text: 'Hull and high explosive' },
+      { label: 'Slot adds officer skills', text: 'Damage Control' },
     ]);
-    expect(slotExtraDetails(lineHolder, facts)).toEqual([]);
+    expect(slotExtraDetails(gravitonEscort, facts)).toEqual([]);
   });
 
   it('orders weighted lists by weight and names a build that cracks no armour', () => {
