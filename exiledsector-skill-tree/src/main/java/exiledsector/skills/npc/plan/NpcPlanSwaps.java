@@ -26,18 +26,18 @@ public final class NpcPlanSwaps {
     public record Swap(String shipId, String hullId) {
     }
 
-    private record SlotFill(float filledDp, float minimumDp, float maximumDp) {
+    private record SlotFill(float filledDp, float targetDp, boolean rest) {
 
         float missingDp() {
-            return minimumDp - filledDp;
+            return rest ? 0f : roomDp();
         }
 
         float roomDp() {
-            return maximumDp - filledDp;
+            return targetDp - filledDp;
         }
 
         boolean spares(float deploymentPoints) {
-            return filledDp - deploymentPoints >= minimumDp - DP_TOLERANCE;
+            return rest || filledDp - deploymentPoints >= targetDp - DP_TOLERANCE;
         }
     }
 
@@ -60,8 +60,8 @@ public final class NpcPlanSwaps {
             }
             Map<String, SlotFill> fillsBySlot = new HashMap<>();
             float totalDp = fleetDp;
-            NpcPlanSlotAssignment.boundsOf(plan).forEach((slotId, bounds) -> fillsBySlot.put(slotId,
-                    new SlotFill(filledDpBySlot.getOrDefault(slotId, 0f), bounds.min() * totalDp, bounds.max() * totalDp)));
+            NpcPlanSlotAssignment.targetsOf(plan).forEach((slotId, target) -> fillsBySlot.put(slotId,
+                    new SlotFill(filledDpBySlot.getOrDefault(slotId, 0f), target * totalDp, plan.slot(slotId).share().rest())));
             return new FleetFill(placementsByShip, fillsBySlot);
         }
 

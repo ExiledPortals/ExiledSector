@@ -4,7 +4,7 @@ import { repositoryVocabulary } from '../../../test/testVocabulary.ts';
 import { slotBuilds, type BuildPlanFacts } from './facts.ts';
 import { slotName } from './planNames.ts';
 import { joinPlans, parseBuildPlansCsv, parseShipBuildsCsv, parseSlotsCsv, type BuildPlan, type ShipBuild } from './plans.ts';
-import { fitsText, shareText, shipBuildDetails, slotExtraDetails, slotOverview } from './slotText.ts';
+import { shipBuildDetails, slotExtraDetails, slotOverview } from './slotText.ts';
 import { blankShipBuild } from './testSlots.ts';
 
 const { npcPlans } = repositoryVocabulary();
@@ -41,17 +41,17 @@ function shipBuild(buildId: string): ShipBuild {
 
 function overviewLines(plan: BuildPlan): string[] {
   return plan.slots.map(
-    (slot, slotIndex) => `${slotName(slot, slotIndex)}, ${shareText(slot.share, npcPlans.restShare)}: ${slotOverview(slotBuilds(slot, shipBuilds), npcPlans)}`,
+    (slot, slotIndex) => `${slotName(slot, slotIndex)}: ${slotOverview(slotBuilds(slot, shipBuilds), npcPlans)}`,
   );
 }
 
 describe('slot text', () => {
   it("reads each gaze battery slot as one overview line from its Ship Build", () => {
     expect(overviewLines(planNamed('diktat_gaze_battery'))).toEqual([
-      'Beam anchor, 30-50%: cruisers and capitals, long range, beams with missiles.',
-      'HIL brawler, 15-30%: destroyers and cruisers, close range, beams with non-beam energy weapons.',
-      'Graviton escort, 20-35%: frigates, destroyers and cruisers, mid range, beams with missiles.',
-      'Ballistic line, the rest: any hull, mid range, ballistics.',
+      'Beam anchor: cruisers and capitals, long range, beams with missiles.',
+      'HIL brawler: destroyers and cruisers, close range, beams with non-beam energy weapons.',
+      'Graviton escort: frigates, destroyers and cruisers, mid range, beams with missiles.',
+      'Ballistic line: any hull, mid range, ballistics.',
     ]);
   });
 
@@ -101,15 +101,5 @@ describe('slot text', () => {
       { label: 'Tree', text: 'Leans to strikecraft, missiles and ammo' },
       { label: 'Officer', text: 'Ordnance Expertise' },
     ]);
-  });
-
-  it('lists the first fitting hulls by name and counts the rest', () => {
-    const hulls = ['Odyssey', 'Champion', 'Paragon', 'Conquest', 'Onslaught'].sort().map((name) => ({ id: name.toLowerCase(), name }));
-    expect(fitsText(hulls)).toBe('Fits Champion, Conquest, Odyssey +2');
-    expect(fitsText(hulls.slice(0, 2))).toBe('Fits Champion, Conquest');
-    expect(fitsText([])).toBe('');
-    expect(shareText('0.3', 'rest')).toBe('30%');
-    expect(shareText('', 'rest')).toBe('no share');
-    expect(shareText('lots', 'rest')).toBe('share "lots"');
   });
 });

@@ -27,9 +27,9 @@ class NpcPlanSlotAssignmentTest {
     private static final NpcPlanHull BALLISTIC_DESTROYER = hull(HullSize.DESTROYER, 0, Map.of(WeaponType.BALLISTIC, 4f));
     private static final NpcPlanHull CARRIER = hull(HullSize.CRUISER, 2, Map.of(WeaponType.BALLISTIC, 1f));
     private static final NpcBuildPlan GAZE = new NpcBuildPlan("gaze", List.of(
-            slot("beam_anchor", Set.of(HullSize.CRUISER, HullSize.CAPITAL_SHIP), new NpcPlanShare(0.3f, 0.5f, false), NpcWeaponFamily.BEAM,
+            slot("beam_anchor", Set.of(HullSize.CRUISER, HullSize.CAPITAL_SHIP), new NpcPlanShare(0.3f, false, false), NpcWeaponFamily.BEAM,
                     Set.of(NpcWeaponFamily.MISSILE)),
-            slot("escort", Set.of(HullSize.DESTROYER), new NpcPlanShare(0.2f, 0.3f, false), NpcWeaponFamily.BALLISTIC, Set.of()),
+            slot("escort", Set.of(HullSize.DESTROYER), new NpcPlanShare(0.2f, false, false), NpcWeaponFamily.BALLISTIC, Set.of()),
             slot("line_holder", Set.of(), NpcPlanShare.REST_SHARE, NpcWeaponFamily.BALLISTIC, Set.of())));
 
     @Test
@@ -47,15 +47,14 @@ class NpcPlanSlotAssignmentTest {
 
     @Test
     void theRestSlotTakesWhatTheOtherSlotsLeave() {
-        Map<String, NpcPlanSlotAssignment.SlotBounds> bounds = NpcPlanSlotAssignment.boundsOf(GAZE);
+        Map<String, Float> targets = NpcPlanSlotAssignment.targetsOf(GAZE);
 
-        assertEquals(new NpcPlanSlotAssignment.SlotBounds(0.3f, 0.5f), bounds.get("beam_anchor"));
-        assertEquals(0.2f, bounds.get("line_holder").min(), TOLERANCE);
-        assertEquals(0.5f, bounds.get("line_holder").max(), TOLERANCE);
+        assertEquals(0.3f, targets.get("beam_anchor"), TOLERANCE);
+        assertEquals(0.5f, targets.get("line_holder"), TOLERANCE);
     }
 
     @Test
-    void minimumsFillFirstWithTheBestScoringHullsAndTheRestStaysWithinEachMaximum() {
+    void eachSlotFillsToItsTargetWithTheBestScoringHullsAndSpareShipsGoToTheRestSlot() {
         List<NpcPlanSlotAssignment.Ship> ships = List.of(ship("beam_1", BEAM_CRUISER, 20f), ship("beam_2", BEAM_CRUISER, 20f),
                 ship("beam_3", BEAM_CRUISER, 20f), ship("gun_1", BALLISTIC_DESTROYER, 10f), ship("gun_2", BALLISTIC_DESTROYER, 10f),
                 ship("gun_3", BALLISTIC_CRUISER, 20f));
@@ -71,7 +70,7 @@ class NpcPlanSlotAssignmentTest {
     @Test
     void aHullThatFitsNoSlotTakesTheRestSlotAndIsMarkedAsNotFitting() {
         NpcBuildPlan beamOnly = new NpcBuildPlan("beams", List.of(
-                slot("beam_anchor", Set.of(), new NpcPlanShare(0.5f, 1f, false), NpcWeaponFamily.BEAM, Set.of()),
+                slot("beam_anchor", Set.of(), new NpcPlanShare(0.5f, false, false), NpcWeaponFamily.BEAM, Set.of()),
                 slot("carrier", Set.of(), NpcPlanShare.REST_SHARE, NpcWeaponFamily.STRIKECRAFT, Set.of())));
 
         List<NpcPlanSlotAssignment.Placement> placements = NpcPlanSlotAssignment.assign(beamOnly,
@@ -89,7 +88,7 @@ class NpcPlanSlotAssignmentTest {
         NpcShipBuild gunBuild = NpcTestPlans.shipBuild("gun_line", new NpcPlanHulls(Set.of(), Set.of(), Set.of()), NpcWeaponFamily.BALLISTIC,
                 Set.of(), NpcPlanRange.MID);
         NpcBuildPlan strikersAndLine = new NpcBuildPlan("strikers_and_line", List.of(
-                slot("frigate_striker", Set.of(HullSize.FRIGATE), new NpcPlanShare(0.35f, 0.6f, false), NpcWeaponFamily.BALLISTIC, Set.of()),
+                slot("frigate_striker", Set.of(HullSize.FRIGATE), new NpcPlanShare(0.35f, false, false), NpcWeaponFamily.BALLISTIC, Set.of()),
                 new NpcPlanSlot("shield_line", NpcPlanShare.REST_SHARE, List.of(gunBuild), Map.of(), Map.of(), boltCoherers)));
 
         List<NpcPlanSlotAssignment.Placement> placements = NpcPlanSlotAssignment.assign(strikersAndLine,
@@ -109,7 +108,7 @@ class NpcPlanSlotAssignmentTest {
         List<NpcPlanSlotAssignment.Placement> first = NpcPlanSlotAssignment.assign(GAZE, ships, 7L);
 
         assertEquals(first, NpcPlanSlotAssignment.assign(GAZE, ships, 7L));
-        assertEquals(4, countIn(slotsOf(first), "beam_anchor"));
+        assertEquals(3, countIn(slotsOf(first), "beam_anchor"));
     }
 
     @Test
@@ -163,8 +162,8 @@ class NpcPlanSlotAssignmentTest {
         NpcShipBuild gunBuild = NpcTestPlans.shipBuild("gun_build", new NpcPlanHulls(Set.of(), Set.of(), Set.of()), NpcWeaponFamily.BALLISTIC,
                 Set.of(), NpcPlanRange.MID);
         NpcBuildPlan tankAndLine = new NpcBuildPlan("tank_and_line", List.of(
-                new NpcPlanSlot("line", new NpcPlanShare(0.5f, 0.5f, false), List.of(gunBuild), Map.of(), Map.of(), (NpcBuildaround) null),
-                new NpcPlanSlot("tank", new NpcPlanShare(0.5f, 0.5f, false), List.of(gunBuild), Map.of(), Map.of(), scarredTank)));
+                new NpcPlanSlot("line", new NpcPlanShare(0.5f, false, false), List.of(gunBuild), Map.of(), Map.of(), (NpcBuildaround) null),
+                new NpcPlanSlot("tank", new NpcPlanShare(0.5f, false, false), List.of(gunBuild), Map.of(), Map.of(), scarredTank)));
         List<NpcPlanSlotAssignment.Ship> ships = List.of(ship("plain", BALLISTIC_CRUISER, 20f), ship("rugged", ruggedCruiser, 20f));
 
         for (long seed = 1L; seed <= 6L; seed++) {

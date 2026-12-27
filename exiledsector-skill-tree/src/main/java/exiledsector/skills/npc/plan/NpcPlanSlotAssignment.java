@@ -47,23 +47,21 @@ public final class NpcPlanSlotAssignment {
         }
     }
 
-    public record SlotBounds(float min, float max) {
-    }
 
     private record Candidate(Ship ship, int order) {
     }
 
     private final NpcBuildPlan plan;
     private final long seed;
-    private final Map<String, SlotBounds> dpBoundsBySlot = new LinkedHashMap<>();
+    private final Map<String, Float> targetDpBySlot = new LinkedHashMap<>();
     private final Map<String, Float> filledDpBySlot = new HashMap<>();
     private final Map<String, Placement> placementsByShip = new HashMap<>();
 
     private NpcPlanSlotAssignment(NpcBuildPlan plan, float fleetDp, long seed) {
         this.plan = plan;
         this.seed = seed;
-        boundsOf(plan).forEach((slotId, bounds) -> {
-            dpBoundsBySlot.put(slotId, new SlotBounds(bounds.min() * fleetDp, bounds.max() * fleetDp));
+        targetsOf(plan).forEach((slotId, target) -> {
+            targetDpBySlot.put(slotId, target * fleetDp);
             filledDpBySlot.put(slotId, 0f);
         });
     }
@@ -76,22 +74,18 @@ public final class NpcPlanSlotAssignment {
         return ship.mayJoin(slot) ? slot.score(ship.hull()) * slot.preferenceMult(ship.hull(), ship.meetsBuildaround()) : 0f;
     }
 
-    public static Map<String, SlotBounds> boundsOf(NpcBuildPlan plan) {
-        float fixedMin = 0f;
-        float fixedMax = 0f;
+    public static Map<String, Float> targetsOf(NpcBuildPlan plan) {
+        float fixedTargets = 0f;
         for (NpcPlanSlot slot : plan.slots()) {
             if (!slot.share().rest()) {
-                fixedMin += slot.share().min();
-                fixedMax += slot.share().max();
+                fixedTargets += slot.share().target();
             }
         }
-        Map<String, SlotBounds> boundsBySlot = new LinkedHashMap<>();
+        Map<String, Float> targetBySlot = new LinkedHashMap<>();
         for (NpcPlanSlot slot : plan.slots()) {
-            NpcPlanShare share = slot.share();
-            boundsBySlot.put(slot.id(), share.rest() ? new SlotBounds(Math.max(0f, 1f - fixedMax), Math.max(0f, 1f - fixedMin))
-                    : new SlotBounds(share.min(), share.max()));
+            targetBySlot.put(slot.id(), slot.share().rest() ? Math.max(0f, 1f - fixedTargets) : slot.share().target());
         }
-        return boundsBySlot;
+        return targetBySlot;
     }
 
     public static List<Placement> assign(NpcBuildPlan plan, List<Ship> ships, long seed) {
@@ -104,9 +98,9 @@ public final class NpcPlanSlotAssignment {
         }
         NpcPlanSlotAssignment assignment = new NpcPlanSlotAssignment(plan, fleetDp, seed);
         List<Candidate> waiting = assignment.byDeploymentPoints(ships, seed);
-        assignment.fillMinimums(waiting);
+        assignment.fillTargets(waiting);
         for (Candidate candidate : waiting) {
-            assignment.place(candidate.ship(), assignment.slotWithRoomFor(candidate.ship()));
+            assignment.place(candidate.ship(), assignment.overflowSlotFor(candidate.ship()));
         }
         List<Placement> placements = new ArrayList<>();
         ships.forEach(ship -> placements.add(assignment.placementsByShip.get(ship.id())));
@@ -125,18 +119,18 @@ public final class NpcPlanSlotAssignment {
         return candidates;
     }
 
-    private void fillMinimums(List<Candidate> waiting) {
+    private void fillTargets(List<Candidate> waiting) {
         while (true) {
             Candidate bestCandidate = null;
             NpcPlanSlot bestSlot = null;
             float bestScore = 0f;
             for (NpcPlanSlot slot : plan.slots()) {
-                if (filledDpBySlot.get(slot.id()) >= dpBoundsBySlot.get(slot.id()).min() - DP_TOLERANCE) {
+                if (!belowTarget(slot)) {
                     continue;
                 }
                 for (Candidate candidate : waiting) {
                     float score = score(slot, candidate.ship());
-                    if (score > bestScore && hasRoom(slot, candidate.ship())) {
+                    if (score > bestScore) {
                         bestCandidate = candidate;
                         bestSlot = slot;
                         bestScore = score;
@@ -151,18 +145,6 @@ public final class NpcPlanSlotAssignment {
         }
     }
 
-    private NpcPlanSlot slotWithRoomFor(Ship ship) {
-        NpcPlanSlot bestSlot = null;
-        float bestScore = 0f;
-        for (NpcPlanSlot slot : plan.slots()) {
-            float score = score(slot, ship);
-            if (score > bestScore && hasRoom(slot, ship)) {
-                bestSlot = slot;
-                bestScore = score;
-            }
-        }
-        return bestSlot != null ? bestSlot : overflowSlotFor(ship);
-    }
 
     private NpcPlanSlot overflowSlotFor(Ship ship) {
         for (NpcPlanSlot slot : plan.slots()) {
@@ -182,8 +164,8 @@ public final class NpcPlanSlotAssignment {
         return bestSlot;
     }
 
-    private boolean hasRoom(NpcPlanSlot slot, Ship ship) {
-        return filledDpBySlot.get(slot.id()) + ship.deploymentPoints() <= dpBoundsBySlot.get(slot.id()).max() + DP_TOLERANCE;
+    private boolean belowTarget(NpcPlanSlot slot) {
+        return filledDpBySlot.get(slot.id()) < targetDpBySlot.get(slot.id()) - DP_TOLERANCE;
     }
 
     private void place(Ship ship, NpcPlanSlot slot) {

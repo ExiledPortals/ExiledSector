@@ -35,14 +35,14 @@ Per ship, dedication to one weapon group is 67 to 97% against the twin's 67 to 8
 
 An elite plan is a short list of plan slots plus the fleet-wide parts of the elite fleet's identity. Each slot is a kind of ship the fleet wants:
 
-- its share of the fleet's DP, as a range;
+- its target share of the fleet's DP, filled first, which may be marked optional;
 - the Ship Builds it draws from, each ship taking the one that suits its hull best;
 - extra tree focus tags and officer skills on top of the Ship Build's;
 - optionally a buildaround every ship in the slot must meet.
 
 A Ship Build is a reusable kind of ship, independent of plan and faction: which hulls may take it (hull sizes and the hull facts it needs: weapon slot capacity for its main group, fighter bays, a shield, phase), its main weapon group and complement groups, its range band, its role and job, its damage needs (what counts as its pressure, its spike and its finisher), and its tree focus and officer skills. Several slots and plans share one Ship Build.
 
-A buildaround is a named rule set, shared by any number of slots: the tree nodes every ship takes before anything else, the fighter wings it carries, the captain personality, and the weapon ordnance shares it must reach. Its rules are hard for the whole slot. A hull that can't meet them never joins the slot and goes to another one, and a plan only rolls for a faction with a hull able to meet the buildaround of every slot with a minimum share. Safety Overrides and Converted Hangar come only from a buildaround that requires them.
+A buildaround is a named rule set, shared by any number of slots: the tree nodes every ship takes before anything else, the fighter wings it carries, the captain personality, and the weapon ordnance shares it must reach. Its rules are hard for the whole slot. A hull that can't meet them never joins the slot and goes to another one, and a plan only rolls for a faction with a hull able to meet the buildaround of every slot with a target share that isn't optional. Safety Overrides and Converted Hangar come only from a buildaround that requires them.
 
 The weapon groups are the cohesion report's: beam, non-beam energy, ballistic, missile, strikecraft. A Ship Build's complement is what it may mount beside its main group, such as missiles for spike on a beam ship.
 
@@ -84,7 +84,7 @@ The old `safety_overrides` column is gone: nothing read it once slots took Safet
 |---|---|
 | plan | elite plan id |
 | slot | a slot from `npc_slots.csv`, at most once per plan |
-| share | DP share range, such as `0.3-0.5`, or `rest` |
+| share | target DP share, such as `0.4`, followed by `optional` when the plan may still roll for a faction with no hull for the slot (`0.1 optional`), or `rest` for the one slot per plan that takes what the others leave |
 | note | free text |
 
 `data/config/exiledSector/npc_ship_builds.csv`, one row per Ship Build:
@@ -137,7 +137,7 @@ Weapon weights may add weapons a faction doesn't know, but never Superweapons Ar
 
 This is an interim rule for the sector. How elite fleets should spawn in the regular sector, beyond bounties and elite factions, is still open.
 
-An elite fleet gets the old Elite NPC Fleets boosts at its elite share (bigger trees, more ships with trees, stronger node bonuses), the uncapped build quality, and an elite plan. Its plan is rolled once from its seed among the plans whose weight for its faction is above 0 and whose slots with a minimum share have a hull the faction knows. An ordinary fleet takes the plan's fleet name; a fleet with its own identity (a boss, a bounty, a named fleet) keeps its name. Saved fleets keep the plan, seed and quality they already have.
+An elite fleet gets the old Elite NPC Fleets boosts at its elite share (bigger trees, more ships with trees, stronger node bonuses), the uncapped build quality, and an elite plan. Its plan is rolled once from its seed among the plans whose weight for its faction is above 0 and whose slots with a target share that isn't optional have a hull the faction knows. An ordinary fleet takes the plan's fleet name; a fleet with its own identity (a boss, a bounty, a named fleet) keeps its name. Saved fleets keep the plan, seed and quality they already have.
 
 ## Non-elite fleets follow the faction's vanilla data
 
@@ -147,7 +147,7 @@ A fleet that isn't elite has no plan and no slots. Its hulls, weapons and wings 
 
 1. At spawn, after the doctrine, pick the elite plan as above and store it with the fleet's seed.
 2. When the fleet inflates, score every hull in the fleet against every slot's Ship Builds from fixed hull facts the pipeline already reads (`NpcHullFrame`, `NpcWeaponFamily.slotWeightIn`, `ShipProfile`, bays, shield and phase facts). A hull that can't mount enough of a build's main group scores zero there, and a hull that can't meet the slot's buildaround (`NpcBuildaroundFit`) never joins the slot, not even as overflow.
-3. Fill each slot up to its minimum share, best-scoring hulls first by DP. Then hand out the rest by score, within each slot's maximum share. Before that, ships are swapped for stock variants of faction hulls: first to meet each minimum, then every ship no slot takes (civilian hulls too, never the flagship) for the fitting hull closest in DP for the slot with the most room, so no ship stays unslotted and fleet DP stays close.
+3. Fill each slot up to its target share, best-scoring hulls first by DP; the ship that reaches the target may take the slot past it. Spare ships go to the rest slot, or to the slot that scores them best when the rest slot can't take them. Before that, ships are swapped for stock variants of faction hulls: first to meet each target (the rest slot has none), then every ship no slot takes (civilian hulls too, never the flagship) for the fitting hull closest in DP for the slot with the most room, so no ship stays unslotted and fleet DP stays close.
 4. Store the slot and Ship Build on the member as a variant tag (`exiledSector_npcPlanSlot:<plan>:<slot>:<build>`), as the Converted Hangar decision is stored, so the inflater, tree, officers and audit read the same plan.
 
 The assignment uses the fleet's seed and is deterministic.
@@ -173,7 +173,7 @@ Shares and tags are first guesses for review in the editor.
 
 | Slot | Hulls | Share | Weapons | Range | Role / job | Tree and officers |
 |---|---|---|---|---|---|---|
-| beam_anchor | cruiser, capital with energy slots | 0.3-0.5 | beam; missile spike | long | artillery / anchor | beam, long_range, shield; gunnery_implants, energy_weapon_mastery |
+| beam_anchor | cruiser, capital with energy slots | 0.4 | beam; missile spike | long | artillery / anchor | beam, long_range, shield; gunnery_implants, energy_weapon_mastery |
 | hil_brawler | destroyer, cruiser with energy slots | 0.15-0.3 | beam and non-beam energy | close | brawler / strike, Safety Overrides | beam, flux, close_range; energy_weapon_mastery, field_modulation |
 | graviton_escort | frigate, destroyer | 0.2-0.35 | beam for pressure; missile spike | mid | support / escort | beam, missile, shield; missile_specialization, gunnery_implants |
 | ballistic_line | any hull without energy slots | rest | ballistic; point defense | mid | bastion / line | shield, point_defense, armour; field_modulation |
@@ -254,33 +254,31 @@ Rules shared by all of them:
 - Required nodes are the tree's first goals, ahead of every other goal, and they override the NPC tree's dislikes: a logistics node or a campaign-only node (Fuel Additive, Militarized Subsystems) is taken when required. The ship's logistics cap rises by what its required logistics nodes need, if-eligible ones included, so Navy Heartbeat takes Militarized Subsystems on civilian hulls; its other logistics goals keep the normal cap.
 - An if-eligible station subsystem (Adaptive Drive Field) is never taken in the tree: when the ship gets a research station subsystem, the required one takes the place of the rolled one.
 - Integrated required nodes are integrated first, and the ship's integration count rises to cover them. Its other integrations go to its required nodes next, in their listed order, before its payoff and best goals. Only Rift Harmonics is marked integrated. A node the fleet already grants can't be integrated.
-- Volume nodes come through the NPC wormhole anchor path. A required node behind a node gate the player hasn't met, or in a volume whose gate is unmet, makes the buildaround unusable, read the way the player's tree reads the gate: Living Storm waits for the Remnant gate and Rift Beamer for the Omega gate. Until then their slots stay empty and a plan with such a slot at a minimum share doesn't roll. NPC volume grants check gates on their own, as before.
+- Volume nodes come through the NPC wormhole anchor path. A required node behind a node gate the player hasn't met, or in a volume whose gate is unmet, makes the buildaround unusable, read the way the player's tree reads the gate: Living Storm waits for the Remnant gate and Rift Beamer for the Omega gate. Until then their slots stay empty and a plan with such a slot doesn't roll unless the slot is optional. NPC volume grants check gates on their own, as before.
 - Lion's Gaze split beams are drones and never roll Rift Harmonics, while a ship's own split helix beams each roll on their own.
 - A hull meets a buildaround when its nodes exist and are reachable within the node budget, the hull can take each required node, it has a free bay for each required wing, and its mounts can hold each minimum share from its faction's weapons.
 
 ## Editor page
 
-The editor's NPC plans page shows what each elite plan in `npc_elite_plans.csv` and `npc_build_plans.csv` produces, so a plan can be judged by its fleets rather than its numbers. It is read-only: plans are edited by hand in the CSV or on the NPC slots page, and the page reloads them.
-
-### NPC slots page
-
-The NPC slots page lists every slot in `npc_slots.csv` on the left, each with its Ship Builds, its buildarounds and the elite plans that place it, and every elite plan on the right as a card of the slots it places. A slot joins a plan by dragging it onto the card or picking it from the card's slot list, and each placed slot's share is set as a minimum and maximum percent or as the rest. Each card shows its share totals and the plan's share warnings. Saving writes only `npc_build_plans.csv` and leaves the slots file as it was.
+The editor's NPC plans page shows what each elite plan in `npc_elite_plans.csv` and `npc_build_plans.csv` produces, so a plan can be judged by its fleets rather than its numbers, and places slots into plans with their shares. Slot settings (Ship Builds, buildarounds, tree focus, minimum speed) are edited by hand in `npc_slots.csv`. Saving writes only `npc_build_plans.csv` and leaves the slots file as it was.
 
 ### Overview
 
-One card per plan, named as the game names the fleet (the elite plan's fleet name), with its factions ("any faction" for plans that roll for every faction) and warning count, and a faction filter above the cards. Each slot is one full-width bar coloured by its main group, filled solid up to its minimum share of the fleet's DP and lighter up to its maximum, with the rest slot taking what the others leave. The text inside the bar reads as the kind of ship it is ("Beam anchor, 30-50%: cruisers and capitals, long range, beams with missiles. Fits Champion, Conquest, Odyssey +2"), with its warnings at the end in short words and the full sentences on hover.
+One card per plan, named as the game names the fleet (the elite plan's fleet name), with its factions ("any faction" for plans that roll for every faction) and warning count, and a faction filter above the cards. Each slot is one full-width bar coloured by its main group, filled up to its target share of the fleet's DP (lighter when optional), with the rest slot taking what the others leave. The bar holds only the slot's name, its warnings in short words with the full sentences on hover, its target percent with an Optional tick, a Rest tick and a button that takes the slot out of the plan. Only one slot per plan takes the rest: ticking Rest asks first, then the slot gives up its target and the former rest slot takes that target. Unticking Rest gives the slot what the other targets leave. Under the bars the card picks a slot to add and shows its target total.
+
+A foldable slot library beside the cards lists every slot in `npc_slots.csv` with its Ship Builds, its buildarounds and the plans that place it; a slot joins a plan by dragging it onto the card.
 
 ### Plan detail
 
-A toolbar (faction, fleet type, fleet points, level, seed, Generate, Generate more, a Gates met / not met switch and the Vanilla / Modded switch) with the plan's weapon weights beside it, each weapon by name and weight; whether its factions know it, add it or keep it out shows on hover. Below it one column per slot, side by side in plan order and scrolling sideways when they don't fit, then an Unslotted column.
+A toolbar (faction, fleet type, fleet points, level, seed, Generate, Generate more, a Gates met / not met switch and the Vanilla / Modded switch) with the plan's weapon weights beside it, each weapon by name and weight; whether its factions know it, add it or keep it out shows on hover. Below it one column per slot, side by side in plan order and scrolling sideways when they don't fit, then a column to add a slot (picked or dragged in) and an Unslotted column. While there are unsaved changes Generate becomes Save and generate, since fleets are built from the files on disk.
 
-Each slot column is headed by its planned share and, once fleets are shown, the share of their DP it got; its warnings; its note cut to one line with the rest on hover (the first row's note documents the file and isn't shown); its Ship Builds with their damage jobs, tree role and focus and officer skills; what the slot adds; and its buildaround in full: each required node with its icon, its conditions as badges (if eligible, integrated, hull sizes), the volume and anchor of a node that needs one and the gate it waits behind, then its weapon rules, lean, wings, personality and tree focus as chips. A buildaround whose node waits behind a gate the Gates setting leaves unmet is marked locked. Last comes the count of the faction's known hulls that qualify, as "N of M" of the hulls its Ship Builds take, with the qualifying hulls and the reason each other one is turned away on hover ("can't reach Lion's Gaze", "mounts can't hold beam ≥ 50% (best 32%)", "Safety Overrides not allowed on capitals"). Every id shows by its display name.
+Each slot column is headed by its share fields with the button that takes it out of the plan, the other plans that place the slot and, once fleets are shown, the share of their DP it got; its warnings; its note cut to one line with the rest on hover (the first row's note documents the file and isn't shown); its Ship Builds with their damage jobs, tree role and focus and officer skills; what the slot adds; and its buildaround in full: each required node with its icon, its conditions as badges (if eligible, integrated, hull sizes), the volume and anchor of a node that needs one and the gate it waits behind, then its weapon rules, lean, wings, personality and tree focus as chips. A buildaround whose node waits behind a gate the Gates setting leaves unmet is marked locked. Last comes the count of the faction's known hulls that qualify, as "N of M" of the hulls its Ship Builds take, with the qualifying hulls and the reason each other one is turned away on hover ("can't reach Lion's Gaze", "mounts can't hold beam ≥ 50% (best 32%)", "Safety Overrides not allowed on capitals"). Every id shows by its display name.
 
 Checks shown as warnings:
 
 - no known hull qualifies for a slot;
 - a slot's main group has no known weapon in the faction;
-- the minimum shares add up to more than 1, or the maximum shares to less;
+- the targets add up to more than 1, or to less when no slot takes the rest;
 - a slot's damage jobs or tree focus name a group it doesn't mount;
 - unknown ids and bad values, weapon weights that aren't whole numbers or name no vanilla weapon included, and buildaround nodes with bad conditions, unknown personalities, lean tags or weapon rule properties.
 
@@ -325,7 +323,7 @@ Each is the simplest choice and sits in one place, so it can change later:
 
 - Slot strictness: every non-point-defence mount comes from the main and complement groups where the faction knows a weapon that fits it; a mount nothing in the slot's groups fits keeps what autofit and the job's gaps give it (`NpcArmamentRules.keepsSlotGroups`, `NpcArmamentRepair.repairSlotGroups`).
 - Only elite fleets take a plan; every other fleet follows its faction's vanilla data (`NpcFleetPlan.planFor`).
-- Slot shares are fixed min-max bounds, not rolled per fleet (`NpcPlanSlotAssignment`).
+- Slot shares are fixed targets, not rolled per fleet (`NpcPlanSlotAssignment`).
 - With a plan, Safety Overrides and Converted Hangar come only from a buildaround that requires them; unplanned fleets keep the fleet-wide rolls (`NpcWeaponStep.planFit`).
 - Built-in weapons outside a slot's groups count in every measure but are never fought (mounts the fit can't change are skipped).
 - Elite fleets of modded factions roll the plans that list `any`, when their known hulls fit those plans' main slots; automated factions roll only plans that name them.

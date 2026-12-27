@@ -20,7 +20,7 @@ public final class NpcBuildPlans {
     public static final String PLAN_COLUMN = "plan";
     static final String SLOT_COLUMN = "slot";
     static final String SHARE_COLUMN = "share";
-    static final NpcPlanShare ANY_SHARE = new NpcPlanShare(0f, 1f, false);
+    static final NpcPlanShare NO_SHARE = new NpcPlanShare(0f, false, false);
     private static final Logger LOG = Logger.getLogger(NpcBuildPlans.class);
     private static final CsvTable<List<NpcBuildPlan>> PLANS = new CsvTable<>(DATA_PATH, PLAN_COLUMN, LOG, List.of(), NpcBuildPlans::parseTable);
 
@@ -88,8 +88,9 @@ public final class NpcBuildPlans {
     private static NpcPlanShare share(CsvRows csv, String slotLabel, String shareText) {
         NpcPlanShare share = NpcPlanShare.parse(shareText);
         if (share == null) {
-            csv.problem(slotLabel, SHARE_COLUMN, shareText + " (needs min-max from 0 to 1, one number or " + NpcPlanShare.REST + ")");
-            return ANY_SHARE;
+            csv.problem(slotLabel, SHARE_COLUMN, shareText + " (needs a number from 0 to 1, that number followed by " + NpcPlanShare.OPTIONAL + ", or "
+                    + NpcPlanShare.REST + ")");
+            return NO_SHARE;
         }
         return share;
     }

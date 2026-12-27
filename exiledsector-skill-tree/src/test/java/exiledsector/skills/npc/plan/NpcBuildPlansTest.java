@@ -29,7 +29,7 @@ class NpcBuildPlansTest {
     private static final String BUILDAROUND_ROWS = "[{\"buildaround\": \"gaze\", \"nodes\": \"lions_gaze\", \"weapons\": \"beam>=0.5\"},"
             + " {\"buildaround\": \"tank\", \"nodes\": \"hardened_shields\"}]";
     private static final String GAZE_ROWS = "["
-            + "{\"plan\": \"gaze\", \"slot\": \"beam_anchor\", \"share\": \"0.3-0.5\", \"builds\": \"beam_artillery; ballistic_line\","
+            + "{\"plan\": \"gaze\", \"slot\": \"beam_anchor\", \"share\": \"0.3\", \"builds\": \"beam_artillery; ballistic_line\","
             + " \"tree_focus\": \"beam:2; long_range:1.5\", \"officer_skills\": \"gunnery_implants:2\", \"buildaround\": \"gaze\"},"
             + "{\"plan\": \"gaze\", \"slot\": \"line_holder\", \"share\": \"rest\", \"builds\": \"ballistic_line\"},"
             + "{\"plan\": \"siege_line\", \"slot\": \"line\", \"share\": \"0.4\", \"builds\": \"ballistic_line\"}]";
@@ -56,14 +56,14 @@ class NpcBuildPlansTest {
 
         assertEquals(List.of("gaze", "siege_line"), NpcBuildPlans.all().stream().map(NpcBuildPlan::id).toList());
         assertEquals(List.of("beam_anchor", "line_holder"), gaze.slots().stream().map(NpcPlanSlot::id).toList());
-        assertEquals(new NpcPlanShare(0.3f, 0.5f, false), beamAnchor.share());
+        assertEquals(new NpcPlanShare(0.3f, false, false), beamAnchor.share());
         assertEquals(List.of(NpcShipBuilds.byId("beam_artillery"), NpcShipBuilds.byId("ballistic_line")), beamAnchor.shipBuilds());
         assertEquals(Map.of("beam", 2f, "long_range", 1.5f), beamAnchor.treeFocus());
         assertEquals(Map.of("gunnery_implants", 2f), beamAnchor.officerSkills());
         assertEquals(List.of(new NpcWeightedBuildaround(NpcBuildarounds.byId("gaze"), 1f)), beamAnchor.buildarounds());
         assertEquals(List.of(), gaze.slot("line_holder").buildarounds());
-        assertEquals(new NpcPlanShare(0f, 1f, true), gaze.slot("line_holder").share());
-        assertEquals(new NpcPlanShare(0.4f, 0.4f, false), NpcBuildPlans.byId("siege_line").slot("line").share());
+        assertEquals(new NpcPlanShare(0f, false, true), gaze.slot("line_holder").share());
+        assertEquals(new NpcPlanShare(0.4f, false, false), NpcBuildPlans.byId("siege_line").slot("line").share());
         assertNull(NpcBuildPlans.byId("unknown"));
     }
 
@@ -80,14 +80,14 @@ class NpcBuildPlansTest {
     void aSlotIsDefinedOnceAndEveryPlanThatPlacesItGetsTheSameSlotWithItsOwnShare() throws Exception {
         assertEquals(List.of(), NpcSlots.register(new JSONArray("[{\"slot\": \"line\", \"builds\": \"ballistic_line\", \"buildaround\": \"tank\","
                 + " \"min_speed\": \"60\"}]")));
-        assertEquals(List.of(), NpcBuildPlans.register(new JSONArray("[{\"plan\": \"siege\", \"slot\": \"line\", \"share\": \"0.2-0.4\"},"
+        assertEquals(List.of(), NpcBuildPlans.register(new JSONArray("[{\"plan\": \"siege\", \"slot\": \"line\", \"share\": \"0.2 optional\"},"
                 + "{\"plan\": \"picket\", \"slot\": \"line\", \"share\": \"rest\"}]")));
 
         NpcPlanSlot siegeLine = NpcBuildPlans.byId("siege").slot("line");
         NpcPlanSlot picketLine = NpcBuildPlans.byId("picket").slot("line");
 
-        assertEquals(new NpcPlanShare(0.2f, 0.4f, false), siegeLine.share());
-        assertEquals(new NpcPlanShare(0f, 1f, true), picketLine.share());
+        assertEquals(new NpcPlanShare(0.2f, true, false), siegeLine.share());
+        assertEquals(new NpcPlanShare(0f, false, true), picketLine.share());
         assertEquals(siegeLine.shipBuilds(), picketLine.shipBuilds());
         assertEquals(siegeLine.buildarounds(), picketLine.buildarounds());
         assertEquals(60f, picketLine.minSpeed());
@@ -128,7 +128,7 @@ class NpcBuildPlansTest {
                 + "{\"plan\": \"typos\", \"slot\": \"rest_two\", \"share\": \"rest\"}]"));
 
         assertEquals(List.of(
-                "typos.first share = '0.6-0.2 (needs min-max from 0 to 1, one number or rest)'",
+                "typos.first share = '0.6-0.2 (needs a number from 0 to 1, that number followed by optional, or rest)'",
                 "typos.first skipped: the plan already has this slot",
                 "typos.frist skipped: its slot is not in " + NpcSlots.DATA_PATH,
                 "typos skipped: a row has no slot id",

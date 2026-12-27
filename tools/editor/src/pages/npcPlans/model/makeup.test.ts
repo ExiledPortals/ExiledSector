@@ -1,25 +1,28 @@
 import { describe, expect, it } from 'vitest';
-import { slotBounds } from './makeup.ts';
+import { repositoryVocabulary } from '../../../test/testVocabulary.ts';
+import { slotTargets } from './makeup.ts';
 import { blankSlot } from './testSlots.ts';
+
+const { npcPlans } = repositoryVocabulary();
 
 function shares(...shareTexts: string[]) {
   return shareTexts.map((share, slotIndex) => blankSlot({ slot: `slot_${slotIndex}`, share }));
 }
 
-describe('slot bounds', () => {
-  it('gives the rest slot what the other slots leave at their largest and smallest shares', () => {
-    expect(slotBounds(shares('0.3-0.5', '0.15-0.3', '0.2-0.35', 'rest'), 'rest')).toEqual([
-      { min: 0.3, max: 0.5, rest: false },
-      { min: 0.15, max: 0.3, rest: false },
-      { min: 0.2, max: 0.35, rest: false },
-      { min: 0, max: expect.closeTo(0.35), rest: true },
+describe('slot targets', () => {
+  it('gives the rest slot what the other targets leave, optional ones included', () => {
+    expect(slotTargets(shares('0.4', '0.23', '0.1 optional', 'rest'), npcPlans)).toEqual([
+      { target: 0.4, optional: false, rest: false },
+      { target: 0.23, optional: false, rest: false },
+      { target: 0.1, optional: true, rest: false },
+      { target: expect.closeTo(0.27), optional: false, rest: true },
     ]);
   });
 
   it('skips bad shares and later rest slots', () => {
-    const bounds = slotBounds(shares('0.2-0.4', 'lots', '0.1', 'rest', 'rest'), 'rest');
+    const targets = slotTargets(shares('0.2-0.4', 'lots', '0.1', 'rest', 'rest'), npcPlans);
 
-    expect(bounds.map((bound) => bound !== null)).toEqual([true, false, true, true, false]);
-    expect(bounds[3]).toEqual({ min: expect.closeTo(0.5), max: expect.closeTo(0.7), rest: true });
+    expect(targets.map((target) => target !== null)).toEqual([false, false, true, true, false]);
+    expect(targets[3]).toEqual({ target: expect.closeTo(0.9), optional: false, rest: true });
   });
 });

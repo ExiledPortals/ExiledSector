@@ -51,7 +51,7 @@ class NpcEliteRosterTest {
     void setUp() throws Exception {
         NpcShipBuilds.register(new JSONArray("[{\"build\": \"beamer\", \"main\": \"beam\", \"range\": \"mid\"},"
                 + "{\"build\": \"gunship\", \"main\": \"ballistic\", \"range\": \"mid\"}]"));
-        NpcPlanRows.register("[{\"plan\": \"strike\", \"slot\": \"strikers\", \"share\": \"0.35-0.6\", \"builds\": \"beamer\"},"
+        NpcPlanRows.register("[{\"plan\": \"strike\", \"slot\": \"strikers\", \"share\": \"0.35\", \"builds\": \"beamer\"},"
                 + "{\"plan\": \"strike\", \"slot\": \"line\", \"share\": \"rest\", \"builds\": \"gunship\"}]");
         gunHull = hull(GUN_HULL_ID, HullSize.CRUISER, WeaponType.BALLISTIC);
         beamHull = hull(BEAM_HULL_ID, HullSize.CRUISER, WeaponType.ENERGY);

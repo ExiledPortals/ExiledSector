@@ -29,7 +29,7 @@ export interface DataDocument<TModel> {
   saving: boolean;
   update: (recipe: (draft: Draft<TModel>) => void) => void;
   reload: () => Promise<void>;
-  save: () => Promise<void>;
+  save: () => Promise<boolean>;
   confirmDiscard: (question: string) => Promise<boolean>;
 }
 
@@ -83,16 +83,16 @@ export function useDataDocument<TModel>(options: DataDocumentOptions<TModel>): D
     }
   }, [confirmDiscard, load]);
 
-  const save = useCallback(async () => {
+  const save = useCallback(async (): Promise<boolean> => {
     if (state.status !== 'ready') {
-      return;
+      return false;
     }
     const { validate, warnings, serialize, savedMessage, afterSave, noun } = optionsRef.current;
     const savedModel = state.model;
     const issues = validate(savedModel);
     if (issues.length > 0) {
       showIssues('Not saved', issues);
-      return;
+      return false;
     }
     const ticket: SaveTicket = { revision: editRevision.current, loadGeneration: loadGeneration.current };
     const warningList = warnings ? warnings(savedModel) : [];
@@ -105,14 +105,16 @@ export function useDataDocument<TModel>(options: DataDocumentOptions<TModel>): D
       })) ||
       loadGeneration.current !== ticket.loadGeneration
     ) {
-      return;
+      return false;
     }
     setSaving(true);
+    let written = false;
     try {
       const result = await saveDataFiles(serialize(savedModel), baseHashes.current);
       await handleSaveResult(result, {
         discardedChanges: `your unsaved ${noun} changes`,
         onSaved: (hashes) => {
+          written = true;
           const outcome = saveOutcome(ticket, { revision: editRevision.current, loadGeneration: loadGeneration.current });
           if (outcome === 'superseded') {
             return;
@@ -133,6 +135,7 @@ export function useDataDocument<TModel>(options: DataDocumentOptions<TModel>): D
     } finally {
       setSaving(false);
     }
+    return written;
   }, [state, load]);
 
   return { state, dirty, saving, update, reload, save, confirmDiscard };

@@ -109,9 +109,9 @@ public final class NpcEliteFleets {
         if (buildPlan == null) {
             return true;
         }
-        Map<String, NpcPlanSlotAssignment.SlotBounds> boundsBySlot = NpcPlanSlotAssignment.boundsOf(buildPlan);
+        Map<String, Float> targetBySlot = NpcPlanSlotAssignment.targetsOf(buildPlan);
         for (NpcPlanSlot slot : buildPlan.slots()) {
-            if (boundsBySlot.get(slot.id()).min() > 0f && knownHulls.stream()
+            if (!slot.share().optional() && targetBySlot.get(slot.id()) > 0f && knownHulls.stream()
                     .noneMatch(hullSpec -> slotTakes(slot, hullSpec, hullCheck))) {
                 return false;
             }

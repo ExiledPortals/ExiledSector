@@ -1,14 +1,12 @@
 import type { NpcPlanVocabulary } from '../../../api/vocabulary.ts';
 import { splitList } from '../../../shared/csv.ts';
 import type { BuildPlanFacts } from './facts.ts';
-import { parseShare } from './planChecks.ts';
 import { capitalise, groupNoun, hullNeeds, hullsPhrase, humanise, joinWords, rangeName, skillName, tagNoun } from './planNames.ts';
 import { parseWeights, type PlanSlot, type ShipBuild } from './plans.ts';
 
 const PERCENT = 100;
 const NUMBER = /^[0-9]*\.?[0-9]+$/;
 const DEFAULT_WEIGHT = 1;
-const LISTED_HULLS = 3;
 const DAMAGE_JOBS = [
   { field: 'pressure', word: 'pressure' },
   { field: 'spike', word: 'spike' },
@@ -24,16 +22,8 @@ function wholePercent(fraction: number): number {
   return Math.round(fraction * PERCENT);
 }
 
-export function shareRangeText(min: number, max: number): string {
-  return wholePercent(min) === wholePercent(max) ? `${wholePercent(min)}%` : `${wholePercent(min)}-${wholePercent(max)}%`;
-}
-
-export function shareText(shareText: string, restShare: string): string {
-  const share = parseShare(shareText, restShare);
-  if (!share) {
-    return shareText === '' ? 'no share' : `share "${shareText}"`;
-  }
-  return share.rest ? 'the rest' : shareRangeText(share.min, share.max);
+export function sharePercentText(fraction: number): string {
+  return `${wholePercent(fraction)}%`;
 }
 
 function weaponsPhrase(build: ShipBuild): string {
@@ -57,29 +47,6 @@ export function slotOverview(builds: readonly ShipBuild[], npcPlans: NpcPlanVoca
 
 export function slotMainGroup(builds: readonly ShipBuild[]): string {
   return builds[0]?.main ?? '';
-}
-
-export interface FittingHull {
-  id: string;
-  name: string;
-}
-
-export function fittingHulls(hullIds: readonly string[] | null, facts: BuildPlanFacts | null): FittingHull[] {
-  if (!hullIds || !facts) {
-    return [];
-  }
-  return hullIds
-    .map((hullId) => ({ id: hullId, name: facts.hulls[hullId]?.name ?? hullId }))
-    .sort((first, second) => first.name.localeCompare(second.name));
-}
-
-export function fitsText(hulls: readonly FittingHull[]): string {
-  if (hulls.length === 0) {
-    return '';
-  }
-  const listed = hulls.slice(0, LISTED_HULLS).map((hull) => hull.name);
-  const more = hulls.length - listed.length;
-  return `Fits ${listed.join(', ')}${more > 0 ? ` +${more}` : ''}`;
 }
 
 export function byWeight(text: string): string[] {

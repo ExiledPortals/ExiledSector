@@ -64,7 +64,7 @@ class NpcPlanSlotTest {
         NpcShipBuild shipBuild = new NpcShipBuild("beam_artillery", new NpcPlanHulls(Set.of(), Set.of(), Set.of()), NpcWeaponFamily.BEAM, Set.of(),
                 NpcPlanRange.LONG, null, null, Set.of(), Set.of(), Set.of(), Map.of("beam", 2f), Map.of("gunnery_implants", 1f));
         NpcWeaponRules beamMajority = new NpcWeaponRules(List.of(NpcWeaponRule.parse("beam>=0.5")));
-        NpcPlanSlot slot = new NpcPlanSlot("beam_anchor", new NpcPlanShare(0.2f, 0.4f, false), List.of(shipBuild),
+        NpcPlanSlot slot = new NpcPlanSlot("beam_anchor", new NpcPlanShare(0.2f, false, false), List.of(shipBuild),
                 Map.of("beam", 1f, "long_range", 1f), Map.of("gunnery_implants", 1f),
                 new NpcBuildaround("gaze", List.of(NpcRequiredNode.always("lions_gaze")), List.of(), null, beamMajority, Map.of(), Map.of("long_range", 1f)));
         NpcSlotBuild slotBuild = slot.with(shipBuild);
@@ -77,7 +77,7 @@ class NpcPlanSlotTest {
     private static NpcSlotBuild slot(NpcWeaponFamily mainGroup, Set<NpcWeaponFamily> complementGroups) {
         NpcShipBuild shipBuild = NpcTestPlans.shipBuild("build", new NpcPlanHulls(Set.of(), Set.of(), Set.of()), mainGroup, complementGroups,
                 NpcPlanRange.LONG);
-        return NpcTestPlans.slot("slot", new NpcPlanShare(0.2f, 0.4f, false), shipBuild).with(shipBuild);
+        return NpcTestPlans.slot("slot", new NpcPlanShare(0.2f, false, false), shipBuild).with(shipBuild);
     }
 
     private static NpcWeaponShare ballisticGuns(int mediums) {

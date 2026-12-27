@@ -105,20 +105,21 @@ function messages(plan: BuildPlan, facts: BuildPlanFacts | null = null): string[
 }
 
 describe('build plan checks', () => {
-  it('reads shares as ranges, single numbers or the rest', () => {
-    expect(parseShare('0.2-0.4', 'rest')).toEqual({ min: 0.2, max: 0.4, rest: false });
-    expect(parseShare(' 0.3 ', 'rest')).toEqual({ min: 0.3, max: 0.3, rest: false });
-    expect(parseShare('rest', 'rest')).toEqual({ min: 0, max: 1, rest: true });
-    expect(parseShare('', 'rest')).toBeNull();
-    expect(parseShare('0.5-0.2', 'rest')).toBeNull();
-    expect(parseShare('0.5-1.2', 'rest')).toBeNull();
+  it('reads shares as one target, a target marked optional or the rest', () => {
+    const words = { restShare: 'rest', optionalShare: 'optional' };
+    expect(parseShare(' 0.3 ', words)).toEqual({ target: 0.3, optional: false, rest: false });
+    expect(parseShare('0.1 optional', words)).toEqual({ target: 0.1, optional: true, rest: false });
+    expect(parseShare('rest', words)).toEqual({ target: 0, optional: false, rest: true });
+    expect(parseShare('', words)).toBeNull();
+    expect(parseShare('0.2-0.4', words)).toBeNull();
+    expect(parseShare('1.2', words)).toBeNull();
   });
 
   it('passes a plan whose slots name known Ship Builds and buildarounds and whose shares can make up the fleet', () => {
     const plan: BuildPlan = {
       id: 'hegemony_siege_line',
       slots: [
-        slot({ slot: 'gun', share: '0.3-0.5', builds: 'gun; line', treeFocus: 'missile:1', officerSkills: 'helmsmanship:0.5', buildaround: 'lions_gaze_battery' }),
+        slot({ slot: 'gun', share: '0.4', builds: 'gun; line', treeFocus: 'missile:1', officerSkills: 'helmsmanship:0.5', buildaround: 'lions_gaze_battery' }),
         slot({ slot: 'line', share: 'rest' }),
       ],
     };
@@ -131,7 +132,7 @@ describe('build plan checks', () => {
       slots: [slot({ slot: 'gun', share: '0.6', builds: 'bad_gun' }), slot({ slot: 'gun', share: '0.5' })],
     };
     expect(messages(plan)).toEqual([
-      'The smallest shares already add up to 110%',
+      'The targets add up to 110%',
       '0: Ship Build bad_gun: Hulls "wings" is not a hull size or hull fact',
       '0: Ship Build bad_gun: Hulls "no_shields" is not a hull size or hull fact',
       '0: Ship Build bad_gun: Main group "railgun" is not a weapon group, so the game skips the build',
@@ -252,9 +253,9 @@ describe('build plan checks', () => {
   });
 
   it('flags shares that cannot fill the fleet, a second rest slot and plan ids that match no elite plan', () => {
-    expect(messages({ id: 'mystery_fleet', slots: [slot({ slot: 'a', share: '0.2-0.4' }), slot({ slot: 'b', share: '0.1-0.3' })] })).toEqual([
+    expect(messages({ id: 'mystery_fleet', slots: [slot({ slot: 'a', share: '0.4' }), slot({ slot: 'b', share: '0.3 optional' })] })).toEqual([
       'mystery_fleet is not an elite plan in npc_elite_plans.csv, so no fleet uses it',
-      'The largest shares add up to only 70% and no slot takes the rest',
+      'The targets add up to only 70% and no slot takes the rest',
     ]);
     expect(messages({ id: 'hegemony_siege_line', slots: [slot({ slot: 'a' }), slot({ slot: 'b' })] })).toEqual([
       '2 slots take the rest; the game keeps only the first',

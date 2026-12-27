@@ -32,7 +32,7 @@ class NpcSlotLeanTest {
     private static final NpcShipBuild BEAM_ARTILLERY = new NpcShipBuild("beam_artillery", new NpcPlanHulls(Set.of(), Set.of(), Set.of()),
             NpcWeaponFamily.BEAM, Set.of(NpcWeaponFamily.MISSILE), NpcPlanRange.LONG, null, null, Set.of(NpcWeaponFamily.BEAM), Set.of(), Set.of(),
             Map.of(), Map.of());
-    private static final NpcSlotBuild BEAM_ANCHOR = new NpcPlanSlot("beam_anchor", new NpcPlanShare(0.3f, 0.5f, false), List.of(BEAM_ARTILLERY),
+    private static final NpcSlotBuild BEAM_ANCHOR = new NpcPlanSlot("beam_anchor", new NpcPlanShare(0.3f, false, false), List.of(BEAM_ARTILLERY),
             Map.of(), Map.of(), List.of(), 0f).with(BEAM_ARTILLERY);
 
     @RegisterExtension

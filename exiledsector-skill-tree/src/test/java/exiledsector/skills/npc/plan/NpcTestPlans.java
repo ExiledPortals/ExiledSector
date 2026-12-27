@@ -27,7 +27,7 @@ final class NpcTestPlans {
             + "{\"build\": \"ballistic_line\", \"main\": \"ballistic\", \"range\": \"mid\", \"role\": \"bastion\", \"job\": \"line\","
             + " \"pressure\": \"ballistic\", \"finisher\": \"ballistic\"}]";
     private static final String PLAN_ROWS = "["
-            + "{\"plan\": \"gaze\", \"slot\": \"beam_anchor\", \"share\": \"0.3-0.6\", \"builds\": \"beam_artillery\"},"
+            + "{\"plan\": \"gaze\", \"slot\": \"beam_anchor\", \"share\": \"0.3\", \"builds\": \"beam_artillery\"},"
             + "{\"plan\": \"gaze\", \"slot\": \"line_holder\", \"share\": \"rest\", \"builds\": \"ballistic_brawler\"},"
             + "{\"plan\": \"line\", \"slot\": \"line\", \"share\": \"rest\", \"builds\": \"ballistic_line\"}]";
 

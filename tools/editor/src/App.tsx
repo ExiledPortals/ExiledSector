@@ -8,7 +8,6 @@ import { AtlasTreePage } from './pages/atlasTree/AtlasTreePage.tsx';
 import { ImagesPage } from './pages/images/ImagesPage.tsx';
 import { ItemsPage } from './pages/items/ItemsPage.tsx';
 import { NpcPlansPage } from './pages/npcPlans/NpcPlansPage.tsx';
-import { NpcSlotsPage } from './pages/npcSlots/NpcSlotsPage.tsx';
 import { TextPage } from './pages/text/TextPage.tsx';
 import { TreePage } from './pages/tree/TreePage.tsx';
 import { editorTheme } from './theme.ts';
@@ -28,7 +27,6 @@ const router = createBrowserRouter([
       { path: '/items', element: <ItemsPage /> },
       { path: '/hull-items', element: <Navigate to="/items" replace /> },
       { path: '/npc-plans', element: <NpcPlansPage /> },
-      { path: '/npc-slots', element: <NpcSlotsPage /> },
       { path: '/text', element: <TextPage /> },
       { path: '*', element: <Navigate to="/tree" replace /> },
     ],

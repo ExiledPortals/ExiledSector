@@ -1,15 +1,19 @@
 import { Box, Group, Paper, Stack, Text, Tooltip } from '@mantine/core';
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import type { NpcPlanVocabulary } from '../../api/vocabulary.ts';
 import { slotBuilds, type BuildPlanFacts } from './model/facts.ts';
+import { archetypesUsing, type PlacementEdit, type PlacementsModel } from './model/placements.ts';
 import { issuesOf, type PlanCheckContext, type PlanIssue } from './model/planChecks.ts';
-import { slotName } from './model/planNames.ts';
+import { planName, slotName } from './model/planNames.ts';
 import { slotBuildarounds, type BuildPlan, type PlanSlot, type ShipBuild, type WeightedEntry } from './model/plans.ts';
 import { columnShare, shipColumns, wantedMainGroup, type GeneratedFleet, type ShownShip, type SlotHullFacts } from './model/sampleFleets.ts';
-import { buildOverview, shareRangeText, shareText, shipBuildDetails, slotExtraDetails, slotMainGroup, type SlotDetail } from './model/slotText.ts';
+import { buildOverview, sharePercentText, shipBuildDetails, slotExtraDetails, slotMainGroup, type SlotDetail } from './model/slotText.ts';
+import { AddSlotSelect } from './PlanCards.tsx';
+import { ShareEditor } from './ShareEditor.tsx';
 import { ShipCard } from './ShipCard.tsx';
 import { groupColour } from './slotDisplay.ts';
 import { SlotBuildaround } from './SlotBuildaround.tsx';
+import { slotDropHandlers } from './slotDrop.ts';
 import type { SlotHullsState } from './usePlanSamples.ts';
 import { InlineWarnings } from './Warnings.tsx';
 
@@ -17,6 +21,8 @@ const COLUMN_WIDTH = 380;
 const COLOUR_EDGE = 4;
 const NOTE_WIDTH = 360;
 const UNSLOTTED = 'unslotted';
+const ADD_SLOT = 'add';
+const DROP_OUTLINE = { outline: '2px dashed var(--mantine-color-blue-filled)' };
 
 function DetailLines({ details, label }: { details: readonly SlotDetail[]; label: string }) {
   if (details.length === 0) {
@@ -143,6 +149,7 @@ function weightShareOf(entry: WeightedEntry, entries: readonly WeightedEntry[]):
 }
 
 interface SlotHeaderProps {
+  plan: BuildPlan;
   slot: PlanSlot;
   slotIndex: number;
   builds: readonly ShipBuild[];
@@ -152,10 +159,13 @@ interface SlotHeaderProps {
   facts: BuildPlanFacts | null;
   slotHulls: SlotHullsState | null;
   actualShare: number | null;
+  model: PlacementsModel;
+  onEdit: PlacementEdit;
 }
 
-function SlotHeader({ slot, slotIndex, builds, issues, context, skillTypeIcons, facts, slotHulls, actualShare }: SlotHeaderProps) {
+function SlotHeader({ plan, slot, slotIndex, builds, issues, context, skillTypeIcons, facts, slotHulls, actualShare, model, onEdit }: SlotHeaderProps) {
   const { npcPlans } = context;
+  const otherArchetypes = archetypesUsing(model, slot.slot).filter((otherPlanId) => otherPlanId !== plan.id);
   const helperBuildarounds = slotHulls?.status === 'done' ? (slotHulls.result.slots.find((hullFacts) => hullFacts.slot === slot.slot)?.buildarounds ?? []) : [];
   const weightedBuildarounds = slotBuildarounds(slot);
   return (
@@ -165,17 +175,20 @@ function SlotHeader({ slot, slotIndex, builds, issues, context, skillTypeIcons, 
           <Text fw={700} title={slot.slot}>
             {slotName(slot, slotIndex)}
           </Text>
-          <Text size="sm" c="dimmed" aria-label={`${slot.slot} planned share`}>
-            {shareText(slot.share, npcPlans.restShare)}
-          </Text>
           {actualShare === null ? null : (
             <Text size="sm" aria-label={`${slot.slot} actual share`}>
-              got {shareRangeText(actualShare, actualShare)}
+              got {sharePercentText(actualShare)}
             </Text>
           )}
         </Group>
         <InlineWarnings problems={issuesOf(issues, slotIndex)} label={`${slot.slot} slot`} />
       </Group>
+      <ShareEditor plan={plan} slotIndex={slotIndex} words={npcPlans} onEdit={onEdit} />
+      {otherArchetypes.length === 0 ? null : (
+        <Text size="xs" c="dimmed" aria-label={`${slot.slot} other archetypes`}>
+          Also in {otherArchetypes.map((otherPlanId) => planName(otherPlanId, npcPlans)).join(', ')}
+        </Text>
+      )}
       <SlotNote note={slot.note} />
       {builds.map((build) => (
         <ShipBuildLines key={build.id} slotId={slot.slot} build={build} npcPlans={npcPlans} facts={facts} />
@@ -208,9 +221,22 @@ interface SlotColumnsProps {
   facts: BuildPlanFacts | null;
   slotHulls: SlotHullsState | null;
   fleets: readonly GeneratedFleet[];
+  model: PlacementsModel;
+  onEdit: PlacementEdit;
 }
 
-export function SlotColumns({ plan, issues, context, skillTypeIcons, facts, slotHulls, fleets }: SlotColumnsProps) {
+function AddSlotColumn({ planId, model, onEdit }: { planId: string; model: PlacementsModel; onEdit: PlacementEdit }) {
+  const [dropping, setDropping] = useState(false);
+  return (
+    <Stack gap="xs" w={COLUMN_WIDTH} miw={COLUMN_WIDTH} aria-label={`Slot ${ADD_SLOT}`}>
+      <Paper withBorder p="sm" style={dropping ? DROP_OUTLINE : undefined} {...slotDropHandlers(planId, onEdit, setDropping)}>
+        <AddSlotSelect planId={planId} model={model} onEdit={onEdit} />
+      </Paper>
+    </Stack>
+  );
+}
+
+export function SlotColumns({ plan, issues, context, skillTypeIcons, facts, slotHulls, fleets, model, onEdit }: SlotColumnsProps) {
   const columns = shipColumns(
     fleets,
     plan.slots.map((slot) => slot.slot),
@@ -233,6 +259,7 @@ export function SlotColumns({ plan, issues, context, skillTypeIcons, facts, slot
             slotNames={slotNames}
             header={
               <SlotHeader
+                plan={plan}
                 slot={slot}
                 slotIndex={slotIndex}
                 builds={builds}
@@ -242,11 +269,14 @@ export function SlotColumns({ plan, issues, context, skillTypeIcons, facts, slot
                 facts={facts}
                 slotHulls={slotHulls}
                 actualShare={generated ? columnShare(ships, columns.totalDp) : null}
+                model={model}
+                onEdit={onEdit}
               />
             }
           />
         );
       })}
+      <AddSlotColumn planId={plan.id} model={model} onEdit={onEdit} />
       <ColumnFrame
         label={`Slot ${UNSLOTTED}`}
         colour="gray"
@@ -258,7 +288,7 @@ export function SlotColumns({ plan, issues, context, skillTypeIcons, facts, slot
             <Text fw={700}>Unslotted</Text>
             {generated ? (
               <Text size="sm" c="dimmed" aria-label="Unslotted share">
-                {columns.unslotted.length} {columns.unslotted.length === 1 ? 'ship' : 'ships'}, {shareRangeText(columnShare(columns.unslotted, columns.totalDp), columnShare(columns.unslotted, columns.totalDp))} of DP
+                {columns.unslotted.length} {columns.unslotted.length === 1 ? 'ship' : 'ships'}, {sharePercentText(columnShare(columns.unslotted, columns.totalDp))} of DP
               </Text>
             ) : null}
           </Group>

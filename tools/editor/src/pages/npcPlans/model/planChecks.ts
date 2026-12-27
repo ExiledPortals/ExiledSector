@@ -35,7 +35,7 @@ import {
 
 const NUMBER = /^[0-9]*\.?[0-9]+$/;
 const WHOLE_NUMBER = /^[0-9]+(\.0+)?$/;
-const SHARE_SEPARATOR = '-';
+
 const ENERGY_FOCUS_TAG = 'energy';
 const ENERGY_GROUPS = ['non_beam_energy', 'beam'];
 const STRIKECRAFT_GROUP = 'strikecraft';
@@ -63,10 +63,12 @@ export interface PlanIssue extends Problem {
 }
 
 export interface SlotShare {
-  min: number;
-  max: number;
+  target: number;
+  optional: boolean;
   rest: boolean;
 }
+
+export type ShareWords = Pick<NpcPlanVocabulary, 'restShare' | 'optionalShare'>;
 
 function problem(short: string, message: string): Problem {
   return { short, message };
@@ -80,20 +82,22 @@ function buildaroundProblem(buildaround: Buildaround, found: Problem): Problem {
   return { short: found.short, message: `Buildaround ${buildaround.id}: ${found.message}` };
 }
 
-export function parseShare(shareText: string, restShare: string): SlotShare | null {
+export function parseShare(shareText: string, words: ShareWords): SlotShare | null {
   const trimmed = shareText.trim();
-  if (trimmed === restShare) {
-    return { min: 0, max: 1, rest: true };
+  if (trimmed === words.restShare) {
+    return { target: 0, optional: false, rest: true };
   }
-  const separator = trimmed.indexOf(SHARE_SEPARATOR);
-  const minText = (separator < 0 ? trimmed : trimmed.slice(0, separator)).trim();
-  const maxText = (separator < 0 ? trimmed : trimmed.slice(separator + 1)).trim();
-  if (!NUMBER.test(minText) || !NUMBER.test(maxText)) {
+  const optional = trimmed.endsWith(words.optionalShare);
+  const targetText = optional ? trimmed.slice(0, trimmed.length - words.optionalShare.length).trim() : trimmed;
+  if (!NUMBER.test(targetText)) {
     return null;
   }
-  const min = Number(minText);
-  const max = Number(maxText);
-  return max > 1 || min > max ? null : { min, max, rest: false };
+  const target = Number(targetText);
+  return target > 1 ? null : { target, optional, rest: false };
+}
+
+export function badShareMessage(shareText: string, words: ShareWords): string {
+  return `share "${shareText}", which is not a number from 0 to 1, that number followed by ${words.optionalShare}, or ${words.restShare}`;
 }
 
 export function percent(fraction: number): string {
@@ -384,7 +388,7 @@ export function slotIssues(plan: BuildPlan, slotIndex: number, context: PlanChec
   return [
     ...idProblems(plan, slotIndex),
     ...(slot.defined ? [] : [problem('unknown slot', `Slot "${slot.slot}" is not in npc_slots.csv`)]),
-    ...(parseShare(slot.share, npcPlans.restShare) ? [] : [problem('bad share', `Share "${slot.share}" is not min-max, one number or ${npcPlans.restShare}`)]),
+    ...(parseShare(slot.share, npcPlans) ? [] : [problem('bad share', `Slot has ${badShareMessage(slot.share, npcPlans)}`)]),
     ...slotBuildProblems(slotBuildIds(slot), context),
     ...slotBuildaroundProblems(slot, context),
     ...(minSpeed === null ? [problem('bad min speed', `Min speed "${slot.minSpeed}" is not a top speed of 0 or more`)] : []),
@@ -429,19 +433,18 @@ function planIdProblems(plan: BuildPlan, plans: readonly BuildPlan[], context: P
 }
 
 export function shareProblems(plan: BuildPlan, npcPlans: NpcPlanVocabulary): Problem[] {
-  const shares = plan.slots.map((slot) => parseShare(slot.share, npcPlans.restShare)).filter((share): share is SlotShare => share !== null);
+  const shares = plan.slots.map((slot) => parseShare(slot.share, npcPlans)).filter((share): share is SlotShare => share !== null);
   const problems: Problem[] = [];
   const restSlots = shares.filter((share) => share.rest).length;
   if (restSlots > 1) {
     problems.push(problem('two rest slots', `${restSlots} slots take the ${npcPlans.restShare}; the game keeps only the first`));
   }
-  const minSum = shares.reduce((sum, share) => sum + share.min, 0);
-  const maxSum = shares.reduce((sum, share) => sum + share.max, 0);
-  if (minSum > 1 + SHARE_TOLERANCE) {
-    problems.push(problem('minimums over 100%', `The smallest shares already add up to ${percent(minSum)}`));
+  const targetSum = shares.reduce((sum, share) => sum + share.target, 0);
+  if (targetSum > 1 + SHARE_TOLERANCE) {
+    problems.push(problem('targets over 100%', `The targets add up to ${percent(targetSum)}`));
   }
-  if (maxSum < 1 - SHARE_TOLERANCE) {
-    problems.push(problem('maximums under 100%', `The largest shares add up to only ${percent(maxSum)} and no slot takes the ${npcPlans.restShare}`));
+  if (restSlots === 0 && targetSum < 1 - SHARE_TOLERANCE) {
+    problems.push(problem('targets under 100%', `The targets add up to only ${percent(targetSum)} and no slot takes the ${npcPlans.restShare}`));
   }
   return problems;
 }

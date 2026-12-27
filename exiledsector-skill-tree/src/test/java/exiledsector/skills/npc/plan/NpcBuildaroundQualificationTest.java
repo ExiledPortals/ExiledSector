@@ -53,12 +53,13 @@ class NpcBuildaroundQualificationTest {
                 continue;
             }
             for (NpcBuildPlan buildPlan : NpcBuildPlans.all()) {
-                Map<String, NpcPlanSlotAssignment.SlotBounds> boundsBySlot = NpcPlanSlotAssignment.boundsOf(buildPlan);
+                Map<String, Float> targetBySlot = NpcPlanSlotAssignment.targetsOf(buildPlan);
                 for (NpcPlanSlot slot : buildPlan.slots()) {
                     if (slot.buildaround(buildaround.id()) != null) {
-                        float minShare = boundsBySlot.get(slot.id()).min();
-                        report.append("  ").append(buildPlan.id()).append('.').append(slot.id()).append(" min share ").append(minShare)
-                                .append(minShare > 0f ? ": plan STOPS ROLLING\n" : ": slot stays empty\n");
+                        float target = targetBySlot.get(slot.id());
+                        boolean gatesPlan = !slot.share().optional() && target > 0f;
+                        report.append("  ").append(buildPlan.id()).append('.').append(slot.id()).append(" target share ").append(target)
+                                .append(gatesPlan ? ": plan STOPS ROLLING\n" : ": slot stays empty\n");
                     }
                 }
             }
@@ -71,7 +72,7 @@ class NpcBuildaroundQualificationTest {
             if (buildPlan == null) {
                 continue;
             }
-            Map<String, NpcPlanSlotAssignment.SlotBounds> boundsBySlot = NpcPlanSlotAssignment.boundsOf(buildPlan);
+            Map<String, Float> targetBySlot = NpcPlanSlotAssignment.targetsOf(buildPlan);
             for (String factionId : elitePlan.factionWeights().keySet().stream().sorted().toList()) {
                 if (NpcElitePlan.ANY_FACTION.equals(factionId) || fleets.knownCombatHulls(factionId).isEmpty()) {
                     report.append(elitePlan.id()).append(" / ").append(factionId).append(": not a faction the paper fleets know\n");
@@ -90,8 +91,9 @@ class NpcBuildaroundQualificationTest {
                     List<String> meeting = knownHulls.stream().filter(hullSpec -> NpcEliteFleets.slotTakes(slot, hullSpec, hullCheck))
                             .map(ShipHullSpecAPI::getHullId).toList();
                     List<String> buildaroundIds = slot.buildarounds().stream().map(weighted -> weighted.buildaround().id()).toList();
-                    report.append("  ").append(slot.id()).append(" (").append(String.join(", ", buildaroundIds)).append(", min share ")
-                            .append(boundsBySlot.get(slot.id()).min()).append("): ").append(meeting.size()).append(" of ")
+                    report.append("  ").append(slot.id()).append(" (").append(String.join(", ", buildaroundIds)).append(", target share ")
+                            .append(targetBySlot.get(slot.id())).append(slot.share().optional() ? " optional" : "").append("): ")
+                            .append(meeting.size()).append(" of ")
                             .append(admitted.size()).append(" hulls ").append(meeting).append('\n');
                     for (NpcWeightedBuildaround weighted : slot.buildarounds()) {
                         appendBuildaroundFit(report, fleets, factionId, knownHulls, slot, weighted.buildaround());

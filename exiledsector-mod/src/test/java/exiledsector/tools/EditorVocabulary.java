@@ -137,6 +137,7 @@ public final class EditorVocabulary {
                 .append(", \"notFactPrefix\": ").append(quote(NpcPlanHullFact.NOT_PREFIX))
                 .append(", \"shipFacts\": ").append(list(Arrays.stream(NpcRoleFact.values()).map(NpcRoleFact::id).toList()))
                 .append(", \"restShare\": ").append(quote(NpcPlanShare.REST))
+                .append(", \"optionalShare\": ").append(quote(NpcPlanShare.OPTIONAL))
                 .append(", \"npcTags\": ").append(list(NpcNodeTags.VOCABULARY))
                 .append(", \"officerSkills\": ").append(list(NpcOfficerSkills.MANAGED_SKILL_IDS))
                 .append(", \"elitePlanNames\": ").append(object(elitePlanNames())).append("},\n");

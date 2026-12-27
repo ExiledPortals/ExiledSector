@@ -3,6 +3,7 @@ import { IconArrowLeft } from '@tabler/icons-react';
 import { useState } from 'react';
 import { ElitePlanWeapons } from './ElitePlanWeapons.tsx';
 import type { BuildPlanFacts } from './model/facts.ts';
+import type { PlacementEdit, PlacementsModel } from './model/placements.ts';
 import { issuesOf, type PlanCheckContext, type PlanIssue } from './model/planChecks.ts';
 import { factionName, groupNoun, joinWords, planFactionsText, planName } from './model/planNames.ts';
 import { rollsForAnyFaction, type BuildPlan, type ElitePlan } from './model/plans.ts';
@@ -35,6 +36,10 @@ interface PlanDetailProps {
   skillTypeIcons: ReadonlyMap<string, string>;
   facts: BuildPlanFacts | null;
   factsNote: string | null;
+  model: PlacementsModel;
+  onEdit: PlacementEdit;
+  unsaved: boolean;
+  onSave: () => Promise<boolean>;
   onBack: () => void;
 }
 
@@ -65,7 +70,8 @@ function FleetLine({ planId, generated }: { planId: string; generated: Generated
   );
 }
 
-export function PlanDetail({ plan, factions, elitePlan, fleetTypes, issues, context, skillTypeIcons, facts, factsNote, onBack }: PlanDetailProps) {
+export function PlanDetail(props: PlanDetailProps) {
+  const { plan, factions, elitePlan, fleetTypes, issues, context, skillTypeIcons, facts, factsNote, model, onEdit, unsaved, onSave, onBack } = props;
   const [settings, setSettings] = useState<SampleSettings>({
     content: DEFAULT_CONTENT,
     faction: factions[0] ?? '',
@@ -83,7 +89,16 @@ export function PlanDetail({ plan, factions, elitePlan, fleetTypes, issues, cont
     const faction = content === 'vanilla' && !factions.includes(settings.faction) ? (factions[0] ?? '') : settings.faction;
     setSettings({ ...settings, content, faction });
   };
-  const generateMore = () => {
+  const savedFirst = async () => !unsaved || onSave();
+  const generate = async () => {
+    if (await savedFirst()) {
+      generatedFleets.generate(settings);
+    }
+  };
+  const generateMore = async () => {
+    if (!(await savedFirst())) {
+      return;
+    }
     const lastSeed = generatedFleets.fleets.at(-1)?.seed ?? settings.seed;
     const moreSettings = { ...settings, seed: nextSeed(lastSeed) };
     setSettings(moreSettings);
@@ -124,8 +139,9 @@ export function PlanDetail({ plan, factions, elitePlan, fleetTypes, issues, cont
                 onSettings={setSettings}
                 generating={generatedFleets.loading}
                 canGenerateMore={generatedFleets.fleets.length > 0}
-                onGenerate={() => generatedFleets.generate(settings)}
-                onGenerateMore={generateMore}
+                onGenerate={() => void generate()}
+                onGenerateMore={() => void generateMore()}
+                unsaved={unsaved}
                 modded={modded}
                 moddedLoading={loading}
                 moddedNote={settings.content === 'modded' ? note : null}
@@ -163,6 +179,8 @@ export function PlanDetail({ plan, factions, elitePlan, fleetTypes, issues, cont
           facts={facts}
           slotHulls={factions.length === 0 ? null : slotHulls}
           fleets={generatedFleets.fleets}
+          model={model}
+          onEdit={onEdit}
         />
       </Stack>
     </Box>

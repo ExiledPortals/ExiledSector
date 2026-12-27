@@ -28,6 +28,7 @@ export interface NpcPlanVocabulary {
   notFactPrefix: string;
   shipFacts: string[];
   restShare: string;
+  optionalShare: string;
   npcTags: string[];
   officerSkills: string[];
   elitePlanNames: Record<string, string>;
@@ -41,6 +42,7 @@ const DEFAULT_NPC_PLAN_VOCABULARY: NpcPlanVocabulary = {
   notFactPrefix: 'no_',
   shipFacts: [],
   restShare: 'rest',
+  optionalShare: 'optional',
   npcTags: [],
   officerSkills: [],
   elitePlanNames: {},

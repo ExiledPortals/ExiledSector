@@ -51,7 +51,7 @@ class NpcPlanSwapsTest {
     @Test
     void aShipNoSlotTakesIsSwappedIntoTheRoomiestSlotEvenWhenEveryMinimumIsMet() {
         NpcBuildPlan plan = new NpcBuildPlan("strike", List.of(
-                slot("striker", Set.of(HullSize.CRUISER), new NpcPlanShare(0.35f, 0.6f, false), NpcWeaponFamily.BEAM),
+                slot("striker", Set.of(HullSize.CRUISER), new NpcPlanShare(0.35f, false, false), NpcWeaponFamily.BEAM),
                 slot("line", Set.of(HullSize.CRUISER), NpcPlanShare.REST_SHARE, NpcWeaponFamily.BALLISTIC)));
         List<NpcPlanSlotAssignment.Ship> ships = List.of(ship("flagship", BEAM_CRUISER, 20f), ship("gun_1", BALLISTIC_CRUISER, 20f),
                 ship("escort", BALLISTIC_DESTROYER, 10f));
@@ -90,7 +90,7 @@ class NpcPlanSwapsTest {
 
     private static NpcBuildPlan plan(Set<HullSize> restHullSizes) {
         return new NpcBuildPlan("strike", List.of(
-                slot("striker", Set.of(), new NpcPlanShare(0.35f, 0.6f, false), NpcWeaponFamily.BEAM),
+                slot("striker", Set.of(), new NpcPlanShare(0.35f, false, false), NpcWeaponFamily.BEAM),
                 slot("line", restHullSizes, NpcPlanShare.REST_SHARE, NpcWeaponFamily.BALLISTIC)));
     }
 

@@ -33,6 +33,7 @@ interface PlanToolbarProps {
   canGenerateMore: boolean;
   onGenerate: () => void;
   onGenerateMore: () => void;
+  unsaved: boolean;
   modded: ModdedContent | null;
   moddedLoading: boolean;
   moddedNote: string | null;
@@ -40,7 +41,7 @@ interface PlanToolbarProps {
 }
 
 export function PlanToolbar(props: PlanToolbarProps) {
-  const { factions, fleetTypes, settings, onSettings, generating, canGenerateMore, onGenerate, onGenerateMore, modded, moddedLoading, moddedNote, onContent } = props;
+  const { factions, fleetTypes, settings, onSettings, generating, canGenerateMore, onGenerate, onGenerateMore, unsaved, modded, moddedLoading, moddedNote, onContent } = props;
   const noFaction = factions.length === 0;
   return (
     <Group gap="xs" align="flex-end" aria-label="Generate fleet">
@@ -88,7 +89,7 @@ export function PlanToolbar(props: PlanToolbarProps) {
         </ActionIcon>
       </Tooltip>
       <Button size="xs" onClick={onGenerate} loading={generating} disabled={noFaction}>
-        Generate
+        {unsaved ? 'Save and generate' : 'Generate'}
       </Button>
       <Tooltip label={GENERATE_MORE_NOTE}>
         <Button size="xs" variant="default" leftSection={<IconPlus size={14} />} onClick={onGenerateMore} disabled={noFaction || generating || !canGenerateMore}>

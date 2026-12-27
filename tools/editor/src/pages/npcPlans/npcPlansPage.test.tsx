@@ -2,16 +2,18 @@ import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/re
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { findLabelled, getLabelled, queryLabelled } from '../../test/labelledQueries.ts';
 import { renderWithProviders } from '../../test/renderWithProviders.tsx';
-import { startTestServer, type TestServer } from '../../test/testServer.ts';
+import { readRepositoryFile, startTestServer, type TestServer } from '../../test/testServer.ts';
 import type { BuildPlanFacts, HullFacts, PlanFactsRequest } from './model/facts.ts';
 import type { ModdedContent, SampleBuildaround, SampleFleet, SampleFleetResult, SampleShip, SlotHullsResult } from './model/sampleFleets.ts';
 import { NpcPlansPage } from './NpcPlansPage.tsx';
 
 const LOAD_TIMEOUT = { timeout: 30000 };
+const PLANS_FILE = 'data/config/exiledSector/npc_build_plans.csv';
+const SLOTS_FILE = 'data/config/exiledSector/npc_slots.csv';
 const PROJECT_FILES = [
   'tools/editor_vocabulary.json',
-  'data/config/exiledSector/npc_build_plans.csv',
-  'data/config/exiledSector/npc_slots.csv',
+  PLANS_FILE,
+  SLOTS_FILE,
   'data/config/exiledSector/npc_ship_builds.csv',
   'data/config/exiledSector/npc_buildarounds.csv',
   'data/config/exiledSector/npc_roles.csv',
@@ -311,7 +313,7 @@ afterEach(async () => {
 async function openPage(): Promise<HTMLElement> {
   renderWithProviders(<NpcPlansPage />);
   const cards = await findLabelled('Build plans', document);
-  await screen.findByText(/^\d+ warnings$/, undefined, LOAD_TIMEOUT);
+  await waitFor(() => expect(getLabelled('Warning total').textContent).toMatch(/^\d+ warnings$/), LOAD_TIMEOUT);
   return cards;
 }
 
@@ -359,6 +361,15 @@ function shipNames(column: HTMLElement): string[] {
   return [...column.querySelectorAll('[aria-label^="Ship "]')].map((card) => (card.getAttribute('aria-label') ?? '').slice('Ship '.length));
 }
 
+async function saveAnyway() {
+  fireEvent.click(screen.getByRole('button', { name: 'Save to project' }));
+  const confirm = await screen.findByRole('button', { name: 'Save anyway' }).catch(() => null);
+  if (confirm) {
+    fireEvent.click(confirm);
+  }
+  await waitFor(() => expect(screen.getByText('Saved')).toBeTruthy());
+}
+
 async function generateFleet(detail: HTMLElement) {
   fireEvent.click(within(getLabelled('Generate fleet', detail)).getByText('Generate'));
   await waitFor(() => expect(sampleRequests.filter((request) => request.sampleFleet)).not.toHaveLength(0));
@@ -367,7 +378,7 @@ async function generateFleet(detail: HTMLElement) {
 }
 
 describe('NPC plans page', () => {
-  it('shows each plan as coloured slot bars whose length is the share and whose text describes the slot, and narrows the cards to one faction', async () => {
+  it('shows each plan as coloured slot bars whose length is the share, each with the slot name and its share fields, and narrows the cards to one faction', async () => {
     const cards = await openPage();
 
     expect(planIds(cards)).toHaveLength(17);
@@ -378,18 +389,15 @@ describe('NPC plans page', () => {
     const gazeBattery = getLabelled(`Plan ${GAZE_BATTERY}`);
     expect(within(gazeBattery).getByText('Gaze Battery')).toBeTruthy();
     expect(within(gazeBattery).getByText("Sindrian Diktat, Lion's Guard")).toBeTruthy();
-    expect(getLabelled(`${GAZE_BATTERY} beam_anchor bar text`).textContent).toBe(
-      'Beam anchor, 30-50%: cruisers and capitals, long range, beams with missiles. Buildaround Lions gaze battery. Fits Champion, Conquest, Odyssey +2',
-    );
-    expect(getLabelled(`${GAZE_BATTERY} ballistic_line bar text`).textContent).toBe(
-      'Ballistic line, the rest: any hull, mid range, ballistics. Fits Champion, Conquest, Odyssey +2',
-    );
-    expect(width(`${GAZE_BATTERY} beam_anchor smallest share`)).toBe('30%');
-    expect(width(`${GAZE_BATTERY} beam_anchor largest share`)).toBe('50%');
-    expect(width(`${GAZE_BATTERY} ballistic_line smallest share`)).toBe('0%');
-    expect(width(`${GAZE_BATTERY} ballistic_line largest share`)).toBe('35%');
+    expect(getLabelled(`${GAZE_BATTERY} beam_anchor bar text`).textContent).toBe('Beam anchor');
+    expect(getLabelled(`${GAZE_BATTERY} beam_anchor target share`)).toHaveProperty('value', '40%');
+    expect(getLabelled(`${GAZE_BATTERY} beam_anchor optional`)).toHaveProperty('checked', false);
+    expect(getLabelled(`${GAZE_BATTERY} ballistic_line bar text`).textContent).toBe('Ballistic line');
+    expect(getLabelled(`${GAZE_BATTERY} ballistic_line rest`)).toHaveProperty('checked', true);
+    expect(queryLabelled(`${GAZE_BATTERY} ballistic_line target share`)).toBeNull();
+    expect(width(`${GAZE_BATTERY} beam_anchor target fill`)).toBe('40%');
+    expect(width(`${GAZE_BATTERY} ballistic_line target fill`)).toBe('9%');
     expect(within(getLabelled(`Plan ${SIEGE_LINE}`)).getByText('Hegemony, any faction')).toBeTruthy();
-    expect(screen.queryByText('Save to project')).toBeNull();
     expect(screen.queryByText('Add plan')).toBeNull();
     expect(queryLabelled(`Copy ${GAZE_BATTERY}`)).toBeNull();
 
@@ -408,19 +416,72 @@ describe('NPC plans page', () => {
   }, 90000);
 
 
-  it('opens a read-only plan detail with one column per slot in plan order, an unslotted column and no note for the file', async () => {
+  it('opens a plan detail with one column per slot in plan order, an unslotted column, an add slot column and no note for the file', async () => {
     const detail = await openPlan(SIEGE_LINE);
 
-    expect(columnLabels(detail)).toEqual(['Slot artillery_anchor', 'Slot he_breaker', 'Slot carrier_support', 'Slot objective_runner', 'Slot unslotted']);
-    expect(getLabelled('artillery_anchor planned share', detail).textContent).toBe('30-50%');
+    expect(columnLabels(detail)).toEqual(['Slot artillery_anchor', 'Slot he_breaker', 'Slot carrier_support', 'Slot objective_runner', 'Slot add', 'Slot unslotted']);
+    expect(getLabelled(`${SIEGE_LINE} artillery_anchor target share`, detail)).toHaveProperty('value', '40%');
     expect(queryLabelled('artillery_anchor actual share', detail)).toBeNull();
     expect(queryLabelled('Slot note', detail)).toBeNull();
     expect(queryLabelled(`${SIEGE_LINE} artillery_anchor bar text`, detail)).toBeNull();
     expect(detail.querySelectorAll('textarea')).toHaveLength(0);
-    expect(screen.queryByText('Save to project')).toBeNull();
 
     fireEvent.click(screen.getByText('All plans'));
     expect(await findLabelled('Build plans')).toBeTruthy();
+  }, 90000);
+
+  it('places a slot into an archetype card with its share, removes another and saves only the placements', async () => {
+    await openPage();
+    expect(getLabelled('picket archetypes').textContent).not.toBe('In no archetype');
+    expect(getLabelled(`${SIEGE_LINE} share total`).textContent).toBe('Targets add up to 94%');
+
+    await pick(`Add slot to ${SIEGE_LINE}`, 'Picket');
+    fireEvent.change(await findLabelled(`${SIEGE_LINE} picket target share`), { target: { value: '10' } });
+    fireEvent.click(getLabelled(`${SIEGE_LINE} picket optional`));
+    fireEvent.click(getLabelled(`Remove he_breaker from ${SIEGE_LINE}`));
+
+    expect(queryLabelled(`Placement ${SIEGE_LINE} he_breaker`)).toBeNull();
+    expect(getLabelled(`${SIEGE_LINE} share total`).textContent).toBe('Targets add up to 81%');
+    await saveAnyway();
+
+    const savedPlans = server?.readProjectFile(PLANS_FILE) ?? '';
+    expect(savedPlans).toContain(`${SIEGE_LINE},picket,0.1 optional,`);
+    expect(savedPlans).not.toContain(`${SIEGE_LINE},he_breaker,`);
+    expect(server?.readProjectFile(SLOTS_FILE)).toBe(readRepositoryFile(SLOTS_FILE));
+  }, 90000);
+
+  it('asks before a slot takes the rest, then hands the former rest slot the target it had', async () => {
+    await openPage();
+    fireEvent.click(getLabelled(`${GAZE_BATTERY} beam_anchor rest`));
+    expect(await screen.findByText(/Beam anchor takes what the other slots leave and loses its 40% target\./)).toBeTruthy();
+    expect(screen.getByText(/Ballistic line stops taking the rest and gets the 40% target instead\./)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    await waitFor(() => expect(getLabelled(`${GAZE_BATTERY} beam_anchor rest`)).toHaveProperty('checked', false));
+
+    fireEvent.click(getLabelled(`${GAZE_BATTERY} beam_anchor rest`));
+    fireEvent.click(await screen.findByRole('button', { name: 'Make it the rest slot' }));
+
+    await waitFor(() => expect(getLabelled(`${GAZE_BATTERY} beam_anchor rest`)).toHaveProperty('checked', true));
+    expect(getLabelled(`${GAZE_BATTERY} ballistic_line rest`)).toHaveProperty('checked', false);
+    expect(getLabelled(`${GAZE_BATTERY} ballistic_line target share`)).toHaveProperty('value', '40%');
+  }, 90000);
+
+  it('edits a share and removes a slot on the plan detail columns, naming the other archetypes that place the slot', async () => {
+    const detail = await openPlan(SIEGE_LINE);
+    const otherArchetypes = queryLabelled('carrier_support other archetypes', detail);
+    expect(otherArchetypes === null || otherArchetypes.textContent?.startsWith('Also in ')).toBe(true);
+
+    fireEvent.change(getLabelled(`${SIEGE_LINE} artillery_anchor target share`, detail), { target: { value: '45' } });
+    fireEvent.click(getLabelled(`Remove objective_runner from ${SIEGE_LINE}`, detail));
+
+    expect(columnLabels(detail)).not.toContain(`Slot ${UNFIT_SLOT}`);
+    expect(within(getLabelled('Generate fleet', detail)).getByText('Save and generate')).toBeTruthy();
+    await saveAnyway();
+    expect(within(getLabelled('Generate fleet', detail)).getByText('Generate')).toBeTruthy();
+
+    const savedPlans = server?.readProjectFile(PLANS_FILE) ?? '';
+    expect(savedPlans).toContain(`${SIEGE_LINE},artillery_anchor,0.45,`);
+    expect(savedPlans).not.toContain(`${SIEGE_LINE},${UNFIT_SLOT},`);
   }, 90000);
 
   it('shows the elite plan weapon weights beside the toolbar, telling known weapons from added ones on hover', async () => {
