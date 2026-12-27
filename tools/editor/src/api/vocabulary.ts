@@ -26,6 +26,7 @@ export interface NpcPlanVocabulary {
   hullSizes: string[];
   hullFacts: string[];
   notFactPrefix: string;
+  shipFacts: string[];
   restShare: string;
   npcTags: string[];
   officerSkills: string[];
@@ -38,6 +39,7 @@ const DEFAULT_NPC_PLAN_VOCABULARY: NpcPlanVocabulary = {
   hullSizes: [],
   hullFacts: [],
   notFactPrefix: 'no_',
+  shipFacts: [],
   restShare: 'rest',
   npcTags: [],
   officerSkills: [],
@@ -133,6 +135,7 @@ function npcPlanVocabularyOf(npcPlans: NpcPlanVocabulary): NpcPlanVocabulary {
     ranges: npcPlans.ranges.slice(),
     hullSizes: npcPlans.hullSizes.slice(),
     hullFacts: npcPlans.hullFacts.slice(),
+    shipFacts: npcPlans.shipFacts.slice(),
     npcTags: npcPlans.npcTags.slice(),
     officerSkills: npcPlans.officerSkills.slice(),
     elitePlanNames: { ...npcPlans.elitePlanNames },

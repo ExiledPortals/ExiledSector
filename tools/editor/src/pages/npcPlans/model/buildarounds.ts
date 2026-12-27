@@ -26,6 +26,8 @@ const INTEGRATED = 'integrated';
 const OPTIONAL = 'optional';
 const ARC_PREFIX = 'arc ';
 const CHANCE_PREFIX = 'chance ';
+const IF_PREFIX = 'if ';
+const FACT_ID = /^[a-z][a-z0-9_]*$/;
 const ARC_DEGREES = /^[0-9]+$/;
 const FULL_CIRCLE = 360;
 const PERCENT = 100;
@@ -50,6 +52,7 @@ export interface BuildaroundNode {
   arcTarget: number | null;
   chance: number | null;
   optional: boolean;
+  shipFact: string | null;
 }
 
 export function parseWeaponRule(text: string): WeaponRule | null {
@@ -133,7 +136,17 @@ function nodeWithTypeIds(typeIdText: string): BuildaroundNode | null {
   if (typeIds.includes('')) {
     return null;
   }
-  return { typeId: typeIds[0], alternativeTypeIds: typeIds.slice(1), hullSizes: [], ifEligible: false, integrated: false, arcTarget: null, chance: null, optional: false };
+  return {
+    typeId: typeIds[0],
+    alternativeTypeIds: typeIds.slice(1),
+    hullSizes: [],
+    ifEligible: false,
+    integrated: false,
+    arcTarget: null,
+    chance: null,
+    optional: false,
+    shipFact: null,
+  };
 }
 
 export function buildaroundNodeTypeIds(node: BuildaroundNode): string[] {
@@ -161,6 +174,11 @@ export function parseBuildaroundNode(entry: string, hullSizes: readonly string[]
       node.integrated = true;
     } else if (conditionId === OPTIONAL) {
       node.optional = true;
+    } else if (conditionId.startsWith(IF_PREFIX)) {
+      node.shipFact = conditionId.slice(IF_PREFIX.length).trim();
+      if (!FACT_ID.test(node.shipFact)) {
+        return null;
+      }
     } else if (conditionId.startsWith(CHANCE_PREFIX)) {
       node.chance = chanceOf(conditionId.slice(CHANCE_PREFIX.length));
       if (node.chance === null) {
@@ -226,6 +244,7 @@ export function buildaroundNodeConditions(node: BuildaroundNode): string[] {
     ...(node.arcTarget === null ? [] : [`shield arc to ${node.arcTarget}°`]),
     ...(node.chance === null ? [] : [`${percent(node.chance)} of ships`]),
     ...(node.optional ? ['once the others are held'] : []),
+    ...(node.shipFact === null ? [] : [`if ${humanise(node.shipFact).toLowerCase()}`]),
   ];
 }
 

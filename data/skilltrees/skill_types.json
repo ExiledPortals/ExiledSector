@@ -9700,11 +9700,11 @@
 				"effects": [
 					{
 						"effect": "HIT_STRENGTH_PERCENT",
-						"magnitude": 50
+						"magnitude": 40
 					},
 					{
 						"effect": "DAMAGE_TO_SHIELDS_MULT",
-						"magnitude": -5
+						"magnitude": -15
 					}
 				]
 			},

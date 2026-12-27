@@ -7,7 +7,6 @@ import { slotName } from './model/planNames.ts';
 import { slotBuildarounds, type BuildPlan, type PlanSlot, type ShipBuild, type WeightedEntry } from './model/plans.ts';
 import { columnShare, shipColumns, wantedMainGroup, type GeneratedFleet, type ShownShip, type SlotHullFacts } from './model/sampleFleets.ts';
 import { buildOverview, shareRangeText, shareText, shipBuildDetails, slotExtraDetails, slotMainGroup, type SlotDetail } from './model/slotText.ts';
-import { isFileNote } from './model/workspace.ts';
 import { ShipCard } from './ShipCard.tsx';
 import { groupColour } from './slotDisplay.ts';
 import { SlotBuildaround } from './SlotBuildaround.tsx';
@@ -144,7 +143,6 @@ function weightShareOf(entry: WeightedEntry, entries: readonly WeightedEntry[]):
 }
 
 interface SlotHeaderProps {
-  planIndex: number;
   slot: PlanSlot;
   slotIndex: number;
   builds: readonly ShipBuild[];
@@ -156,7 +154,7 @@ interface SlotHeaderProps {
   actualShare: number | null;
 }
 
-function SlotHeader({ planIndex, slot, slotIndex, builds, issues, context, skillTypeIcons, facts, slotHulls, actualShare }: SlotHeaderProps) {
+function SlotHeader({ slot, slotIndex, builds, issues, context, skillTypeIcons, facts, slotHulls, actualShare }: SlotHeaderProps) {
   const { npcPlans } = context;
   const helperBuildarounds = slotHulls?.status === 'done' ? (slotHulls.result.slots.find((hullFacts) => hullFacts.slot === slot.slot)?.buildarounds ?? []) : [];
   const weightedBuildarounds = slotBuildarounds(slot);
@@ -178,7 +176,7 @@ function SlotHeader({ planIndex, slot, slotIndex, builds, issues, context, skill
         </Group>
         <InlineWarnings problems={issuesOf(issues, slotIndex)} label={`${slot.slot} slot`} />
       </Group>
-      {isFileNote(planIndex, slotIndex) ? null : <SlotNote note={slot.note} />}
+      <SlotNote note={slot.note} />
       {builds.map((build) => (
         <ShipBuildLines key={build.id} slotId={slot.slot} build={build} npcPlans={npcPlans} facts={facts} />
       ))}
@@ -204,7 +202,6 @@ function SlotHeader({ planIndex, slot, slotIndex, builds, issues, context, skill
 
 interface SlotColumnsProps {
   plan: BuildPlan;
-  planIndex: number;
   issues: readonly PlanIssue[];
   context: PlanCheckContext;
   skillTypeIcons: ReadonlyMap<string, string>;
@@ -213,7 +210,7 @@ interface SlotColumnsProps {
   fleets: readonly GeneratedFleet[];
 }
 
-export function SlotColumns({ plan, planIndex, issues, context, skillTypeIcons, facts, slotHulls, fleets }: SlotColumnsProps) {
+export function SlotColumns({ plan, issues, context, skillTypeIcons, facts, slotHulls, fleets }: SlotColumnsProps) {
   const columns = shipColumns(
     fleets,
     plan.slots.map((slot) => slot.slot),
@@ -236,7 +233,6 @@ export function SlotColumns({ plan, planIndex, issues, context, skillTypeIcons, 
             slotNames={slotNames}
             header={
               <SlotHeader
-                planIndex={planIndex}
                 slot={slot}
                 slotIndex={slotIndex}
                 builds={builds}

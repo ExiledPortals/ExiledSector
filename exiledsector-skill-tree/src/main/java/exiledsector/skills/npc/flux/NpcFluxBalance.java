@@ -3,6 +3,7 @@ package exiledsector.skills.npc.flux;
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
+import com.fs.starfarer.api.combat.MutableShipStatsAPI;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import exiledsector.skills.npc.grant.NpcGrants;
@@ -15,6 +16,7 @@ import exiledsector.skills.npc.ship.NpcOpCostStats;
 import exiledsector.skills.npc.weapon.NpcArmamentRules;
 import exiledsector.skills.npc.weapon.NpcWeaponProfiles;
 import exiledsector.skills.npc.weapon.NpcWeaponRange;
+import exiledsector.skills.skilleffect.flux.FluxFloor;
 
 import java.util.Map;
 import java.util.Set;
@@ -135,6 +137,16 @@ public final class NpcFluxBalance {
                 : NpcArmamentRules.forSlot(focusFamilies, slotBuild.armament(), range, ship);
     }
 
+    static NpcFluxBand heldAtFluxFloor(FleetMemberAPI member, NpcFluxBand band) {
+        member.updateStats();
+        MutableShipStatsAPI stats = member.getStats();
+        if (stats == null) {
+            return band;
+        }
+        float heldFluxLevel = FluxFloor.heldFluxLevel(stats);
+        return band.heldAtFluxFloor(heldFluxLevel, FluxFloor.weaponFluxCostMultAt(stats, heldFluxLevel));
+    }
+
     static int balance(FleetMemberAPI member, NpcFluxBaseline baseline, NpcFluxImprint imprint, NpcFluxFit fit, int reservedOp) {
         ShipVariantAPI fitted = member.getVariant();
         if (fitted == null) {
@@ -143,7 +155,7 @@ public final class NpcFluxBalance {
         NpcOpCostStats.refresh(fitted);
         NpcFluxMeter meter = NpcFluxMeter.of(baseline, imprint, Global.getSettings().getFloat(NpcFluxMeter.DISSIPATION_PER_VENT_SETTING),
                 Global.getSettings().getFloat(NpcFluxMeter.FLUX_PER_CAPACITOR_SETTING));
-        NpcFluxBand band = baseline.band().balances() && meter.dissipationWith(0) > 0f ? baseline.band() : NpcFluxBand.NONE;
+        NpcFluxBand band = heldAtFluxFloor(member, baseline.band().balances() && meter.dissipationWith(0) > 0f ? baseline.band() : NpcFluxBand.NONE);
         NpcFluxJudge judge = NpcFluxJudge.of(baseline.jobId(), baseline.fittedWeaponIds(), baseline.focusFamilies(), fit.quality(), baseline.phase());
         boolean capacitorsFirst = baseline.phase() || baseline.reservesCapacity();
         if (baseline.phase()) {

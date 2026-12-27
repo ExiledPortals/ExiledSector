@@ -3,26 +3,36 @@ import { readRepositoryFile } from '../../../test/testServer.ts';
 import {
   namedFactionIds,
   parseBuildaroundsCsv,
+  joinPlans,
   parseBuildPlansCsv,
   parseElitePlansCsv,
   parseShipBuildsCsv,
+  parseSlotsCsv,
   parseWeights,
   rollsForAnyFaction,
   serializeBuildaroundsCsv,
   serializeBuildPlansCsv,
   serializeShipBuildsCsv,
+  serializeSlotsCsv,
   slotBuildIds,
 } from './plans.ts';
 
 const PLANS_PATH = 'data/config/exiledSector/npc_build_plans.csv';
+const SLOTS_PATH = 'data/config/exiledSector/npc_slots.csv';
 const SHIP_BUILDS_PATH = 'data/config/exiledSector/npc_ship_builds.csv';
 const BUILDAROUNDS_PATH = 'data/config/exiledSector/npc_buildarounds.csv';
 const ELITE_PLANS_PATH = 'data/config/exiledSector/npc_elite_plans.csv';
 const SMALL_PLANS_CSV =
-  'plan,slot,share,builds,tree_focus,officer_skills,buildaround,min_speed,note\n' +
-  'hegemony_siege_line,line,0.3-0.5,ballistic_artillery; he_breaker,long_range:2,ballistic_mastery:2,,,"format, note"\n' +
-  'hegemony_siege_line,escort,rest,armoured_escort,,,safety_overrides_brawler,,\n' +
-  'pirate_raider_pack,raider,rest,ballistic_raider,,,,130,\n';
+  'plan,slot,share,note\n' +
+  'hegemony_siege_line,line,0.3-0.5,"format, note"\n' +
+  'hegemony_siege_line,escort,rest,\n' +
+  'pirate_raider_pack,raider,rest,\n' +
+  'pirate_raider_pack,ghost,0.1,\n';
+const SMALL_SLOTS_CSV =
+  'slot,builds,tree_focus,officer_skills,buildaround,min_speed,note\n' +
+  'line,ballistic_artillery; he_breaker,long_range:2,ballistic_mastery:2,,,"format, note"\n' +
+  'escort,armoured_escort,,,safety_overrides_brawler,,a quick escort\n' +
+  'raider,ballistic_raider,,,,130,\n';
 const SMALL_SHIP_BUILDS_CSV =
   'build,hulls,main,complement,range,role,job,pressure,spike,finisher,tree_focus,officer_skills,note\r\n' +
   'beam_artillery,cruiser; capital,beam,missile,long,artillery,anchor,beam,missile,missile,beam:2,gunnery_implants:2,"a note, quoted"\r\n' +
@@ -33,25 +43,34 @@ const SMALL_BUILDAROUNDS_CSV =
   'pd_escort_carrier,defensive_targeting_array; escort_package (if eligible),xyphos_wing; talon_wing,reckless,non_beam+(kinetic|energy_damage)>=0.6,disable:4,ballistic:2; damage:1,point_defense,low_tech,cruiser; capital,midline,bomber,5,rugged; solar_shielding,carrier\n' +
   'converted_hangar,converted_hangar,,,,,,,,,,,,,\n';
 
-describe('npc_build_plans.csv', () => {
-  it('saves the unchanged file byte for byte', () => {
-    const text = readRepositoryFile(PLANS_PATH, { stripByteOrderMark: true });
-    expect(serializeBuildPlansCsv(parseBuildPlansCsv(text))).toBe(text);
+describe('npc_build_plans.csv and npc_slots.csv', () => {
+  it('saves the unchanged files byte for byte', () => {
+    const plansText = readRepositoryFile(PLANS_PATH, { stripByteOrderMark: true });
+    const slotsText = readRepositoryFile(SLOTS_PATH, { stripByteOrderMark: true });
+    expect(serializeBuildPlansCsv(parseBuildPlansCsv(plansText))).toBe(plansText);
+    expect(serializeSlotsCsv(parseSlotsCsv(slotsText))).toBe(slotsText);
   });
 
-  it('groups consecutive rows into plans and writes each slot with its plan id', () => {
+  it('groups consecutive placements into plans and writes each with its plan id', () => {
     const model = parseBuildPlansCsv(SMALL_PLANS_CSV);
-    expect(model.plans.map((plan) => [plan.id, plan.slots.map((slot) => slot.slot)])).toEqual([
-      ['hegemony_siege_line', ['line', 'escort']],
-      ['pirate_raider_pack', ['raider']],
+    expect(model.plans.map((plan) => [plan.id, plan.placements.map((placement) => `${placement.slot} ${placement.share}`)])).toEqual([
+      ['hegemony_siege_line', ['line 0.3-0.5', 'escort rest']],
+      ['pirate_raider_pack', ['raider rest', 'ghost 0.1']],
     ]);
-    expect(model.plans[0].slots[0]).toMatchObject({ share: '0.3-0.5', treeFocus: 'long_range:2', officerSkills: 'ballistic_mastery:2', buildaround: '', note: 'format, note' });
-    expect(slotBuildIds(model.plans[0].slots[0])).toEqual(['ballistic_artillery', 'he_breaker']);
-    expect(model.plans[0].slots[1].buildaround).toBe('safety_overrides_brawler');
-    expect(model.plans[1].slots[0].minSpeed).toBe('130');
     expect(serializeBuildPlansCsv(model)).toBe(SMALL_PLANS_CSV);
     model.plans[0].id = 'hegemony_breacher_gunline';
     expect(serializeBuildPlansCsv(model).split('\n').slice(1, 3).map((line) => line.split(',')[0])).toEqual(['hegemony_breacher_gunline', 'hegemony_breacher_gunline']);
+  });
+
+  it('joins every placement with its slot, keeping the file note off the first slot and marking slots the slot file lacks', () => {
+    const slotsFile = parseSlotsCsv(SMALL_SLOTS_CSV);
+    const plans = joinPlans(parseBuildPlansCsv(SMALL_PLANS_CSV), slotsFile);
+    expect(serializeSlotsCsv(slotsFile)).toBe(SMALL_SLOTS_CSV);
+    expect(plans[0].slots[0]).toMatchObject({ slot: 'line', share: '0.3-0.5', defined: true, treeFocus: 'long_range:2', officerSkills: 'ballistic_mastery:2', note: '' });
+    expect(slotBuildIds(plans[0].slots[0])).toEqual(['ballistic_artillery', 'he_breaker']);
+    expect(plans[0].slots[1]).toMatchObject({ buildaround: 'safety_overrides_brawler', note: 'a quick escort' });
+    expect(plans[1].slots[0]).toMatchObject({ share: 'rest', minSpeed: '130' });
+    expect(plans[1].slots[1]).toMatchObject({ slot: 'ghost', share: '0.1', defined: false, builds: '' });
   });
 
   it('reads weighted lists, keeping entries without a weight', () => {

@@ -246,13 +246,18 @@ function buildaroundNodeProblems(buildaround: Buildaround, context: PlanCheckCon
       return [
         problem(
           'bad buildaround node',
-          `Node "${entry}" is not a node type, or node types joined by |, optionally followed in brackets by hull sizes, if eligible, integrated, optional, arc followed by up to 360 degrees or chance followed by a share from 0 to 1`,
+          `Node "${entry}" is not a node type, or node types joined by |, optionally followed in brackets by hull sizes, if eligible, integrated, optional, arc followed by up to 360 degrees, chance followed by a share from 0 to 1 or if followed by a ship fact`,
         ),
       ];
     }
+    const factProblems =
+      node.shipFact === null || context.npcPlans.shipFacts.includes(node.shipFact)
+        ? []
+        : [problem('unknown ship fact', `Node "${entry}" names ship fact "${node.shipFact}", which is not a fact id of npc_node_tags.csv`)];
     return buildaroundNodeTypeIds(node)
       .filter((typeId) => !context.skillTypeNames.has(typeId))
-      .map((typeId) => problem('unknown buildaround node', `Node "${typeId}" is not a skill tree node type in skill_types.json`));
+      .map((typeId) => problem('unknown buildaround node', `Node "${typeId}" is not a skill tree node type in skill_types.json`))
+      .concat(factProblems);
   });
 }
 
@@ -378,6 +383,7 @@ export function slotIssues(plan: BuildPlan, slotIndex: number, context: PlanChec
   const minSpeed = slotMinSpeed(slot);
   return [
     ...idProblems(plan, slotIndex),
+    ...(slot.defined ? [] : [problem('unknown slot', `Slot "${slot.slot}" is not in npc_slots.csv`)]),
     ...(parseShare(slot.share, npcPlans.restShare) ? [] : [problem('bad share', `Share "${slot.share}" is not min-max, one number or ${npcPlans.restShare}`)]),
     ...slotBuildProblems(slotBuildIds(slot), context),
     ...slotBuildaroundProblems(slot, context),
@@ -422,7 +428,7 @@ function planIdProblems(plan: BuildPlan, plans: readonly BuildPlan[], context: P
   return problems;
 }
 
-function shareProblems(plan: BuildPlan, npcPlans: NpcPlanVocabulary): Problem[] {
+export function shareProblems(plan: BuildPlan, npcPlans: NpcPlanVocabulary): Problem[] {
   const shares = plan.slots.map((slot) => parseShare(slot.share, npcPlans.restShare)).filter((share): share is SlotShare => share !== null);
   const problems: Problem[] = [];
   const restSlots = shares.filter((share) => share.rest).length;

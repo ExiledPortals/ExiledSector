@@ -1,6 +1,7 @@
 import { csvCell, parseCsvRecords, parseCsvTable, serializeCsvRecords, splitList, type CsvColumn, type CsvRecord, type CsvRecords, type CsvTable } from '../../../shared/csv.ts';
 
 export const BUILD_PLANS_RESOURCE = 'npc-build-plans';
+export const SLOTS_RESOURCE = 'npc-slots';
 export const SHIP_BUILDS_RESOURCE = 'npc-ship-builds';
 export const BUILDAROUNDS_RESOURCE = 'npc-buildarounds';
 export const ROLES_RESOURCE = 'npc-roles';
@@ -25,10 +26,7 @@ export const WEAPON_BIAS_TAGS = [
 ];
 const WEIGHT_SEPARATOR = ':';
 
-export interface PlanSlot {
-  cells: string[];
-  slot: string;
-  share: string;
+export interface SlotDefinition extends CsvRecord {
   builds: string;
   treeFocus: string;
   officerSkills: string;
@@ -37,8 +35,16 @@ export interface PlanSlot {
   note: string;
 }
 
-interface PlanRow extends PlanSlot {
-  id: string;
+export interface PlanSlot {
+  slot: string;
+  share: string;
+  defined: boolean;
+  builds: string;
+  treeFocus: string;
+  officerSkills: string;
+  buildaround: string;
+  minSpeed: string;
+  note: string;
 }
 
 export interface BuildPlan {
@@ -46,9 +52,25 @@ export interface BuildPlan {
   slots: PlanSlot[];
 }
 
+export interface SlotPlacement {
+  cells: string[];
+  slot: string;
+  share: string;
+  note: string;
+}
+
+interface PlacementRow extends SlotPlacement {
+  id: string;
+}
+
+export interface PlanPlacements {
+  id: string;
+  placements: SlotPlacement[];
+}
+
 export interface BuildPlansModel {
   table: CsvTable;
-  plans: BuildPlan[];
+  plans: PlanPlacements[];
 }
 
 export interface ShipBuild extends CsvRecord {
@@ -101,10 +123,15 @@ export interface ElitePlan {
 
 type ElitePlanRow = Record<keyof ElitePlan, string> & { note: string };
 
-export const PLAN_COLUMNS: readonly CsvColumn<PlanRow>[] = [
+export const PLAN_COLUMNS: readonly CsvColumn<PlacementRow>[] = [
   { column: 'plan', field: 'id' },
   { column: 'slot', field: 'slot' },
   { column: 'share', field: 'share' },
+  { column: 'note', field: 'note' },
+];
+
+export const SLOT_COLUMNS: readonly CsvColumn<SlotDefinition>[] = [
+  { column: 'slot', field: 'id' },
   { column: 'builds', field: 'builds' },
   { column: 'tree_focus', field: 'treeFocus' },
   { column: 'officer_skills', field: 'officerSkills' },
@@ -149,24 +176,59 @@ export const BUILDAROUND_COLUMNS: readonly CsvColumn<Buildaround>[] = [
 
 export function parseBuildPlansCsv(text: string): BuildPlansModel {
   const table = parseCsvTable(text);
-  const plans: BuildPlan[] = [];
+  const plans: PlanPlacements[] = [];
   for (const cells of table.rows) {
-    const row = Object.fromEntries(PLAN_COLUMNS.map((column) => [column.field, csvCell(table, cells, column.column).trim()])) as unknown as PlanRow;
-    const { id: planId, ...slotFields } = row;
-    const slot: PlanSlot = { ...slotFields, cells };
+    const row = Object.fromEntries(PLAN_COLUMNS.map((column) => [column.field, csvCell(table, cells, column.column).trim()])) as unknown as PlacementRow;
+    const { id: planId, ...placementFields } = row;
+    const placement: SlotPlacement = { ...placementFields, cells };
     const lastPlan = plans[plans.length - 1];
     if (lastPlan && lastPlan.id === planId) {
-      lastPlan.slots.push(slot);
+      lastPlan.placements.push(placement);
     } else {
-      plans.push({ id: planId, slots: [slot] });
+      plans.push({ id: planId, placements: [placement] });
     }
   }
   return { table, plans };
 }
 
 export function serializeBuildPlansCsv(model: BuildPlansModel): string {
-  const rows = model.plans.flatMap((plan) => plan.slots.map((slot): PlanRow => ({ ...slot, id: plan.id })));
+  const rows = model.plans.flatMap((plan) => plan.placements.map((placement): PlacementRow => ({ ...placement, id: plan.id })));
   return serializeCsvRecords(model.table, rows, PLAN_COLUMNS);
+}
+
+export function parseSlotsCsv(text: string): CsvRecords<SlotDefinition> {
+  return parseCsvRecords(text, SLOT_COLUMNS);
+}
+
+export function serializeSlotsCsv(model: CsvRecords<SlotDefinition>): string {
+  return serializeCsvRecords(model.table, model.records, SLOT_COLUMNS);
+}
+
+export function joinPlans(plansFile: BuildPlansModel, slotsFile: CsvRecords<SlotDefinition>): BuildPlan[] {
+  const fileNoteSlot = slotsFile.records[0];
+  const slotsById = new Map<string, SlotDefinition>();
+  for (const definition of slotsFile.records) {
+    if (!slotsById.has(definition.id)) {
+      slotsById.set(definition.id, definition);
+    }
+  }
+  return plansFile.plans.map((plan) => ({
+    id: plan.id,
+    slots: plan.placements.map((placement): PlanSlot => {
+      const definition = slotsById.get(placement.slot);
+      return {
+        slot: placement.slot,
+        share: placement.share,
+        defined: definition !== undefined,
+        builds: definition?.builds ?? '',
+        treeFocus: definition?.treeFocus ?? '',
+        officerSkills: definition?.officerSkills ?? '',
+        buildaround: definition?.buildaround ?? '',
+        minSpeed: definition?.minSpeed ?? '',
+        note: definition === undefined || definition === fileNoteSlot ? '' : definition.note,
+      };
+    }),
+  }));
 }
 
 export function parseShipBuildsCsv(text: string): CsvRecords<ShipBuild> {

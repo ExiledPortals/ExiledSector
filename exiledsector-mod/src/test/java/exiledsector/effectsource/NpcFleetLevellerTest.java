@@ -45,7 +45,7 @@ import exiledsector.skills.SkillTypeEffect;
 import exiledsector.skills.layout.SkillNodeDecoration;
 import exiledsector.skills.npc.faction.NpcVolumeGrants;
 import exiledsector.skills.npc.ship.NpcFreedOp;
-import exiledsector.skills.npc.plan.NpcBuildPlans;
+import exiledsector.skills.npc.plan.NpcPlanRows;
 import exiledsector.skills.npc.plan.NpcBuildarounds;
 import exiledsector.skills.npc.plan.NpcShipBuilds;
 import exiledsector.skills.npc.plan.NpcShipSlot;
@@ -1375,8 +1375,8 @@ class NpcFleetLevellerTest {
                 0f, 0f, SkillNodeDecoration.NONE, List.of()));
         NpcShipBuilds.register(new JSONArray("[{\"build\": \"gunship\", \"main\": \"ballistic\", \"range\": \"mid\"}]"));
         NpcBuildarounds.register(new JSONArray("[{\"buildaround\": \"rifts\", \"nodes\": \"rift (integrated); burn\"}]"));
-        NpcBuildPlans.register(new JSONArray("[{\"plan\": \"rift_line\", \"slot\": \"rifters\", \"share\": \"rest\", \"builds\": \"gunship\","
-                + " \"buildaround\": \"rifts\"}]"));
+        NpcPlanRows.register("[{\"plan\": \"rift_line\", \"slot\": \"rifters\", \"share\": \"rest\", \"builds\": \"gunship\","
+                + " \"buildaround\": \"rifts\"}]");
         ShipVariantAPI variant = statefulVariant(new LinkedHashSet<>(), new ArrayList<>());
         NpcShipSlot.store(variant, "rift_line", "rifters", "gunship");
         FleetMemberAPI officered = member("m1", variant, true);

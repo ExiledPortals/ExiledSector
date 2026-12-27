@@ -33,6 +33,7 @@ import exiledsector.skills.npc.plan.NpcPlanHulls;
 import exiledsector.skills.npc.plan.NpcPlanRange;
 import exiledsector.skills.npc.plan.NpcPlanShare;
 import exiledsector.skills.npc.scoring.NpcNodeTags;
+import exiledsector.skills.npc.ship.NpcRoleFact;
 import exiledsector.skills.npc.elitefleet.NpcEliteFleets;
 import exiledsector.skills.radius.RadiusSize;
 import exiledsector.skills.tags.NodeRequirements;
@@ -134,6 +135,7 @@ public final class EditorVocabulary {
                 .append(", \"hullSizes\": ").append(list(List.copyOf(NpcPlanHulls.HULL_SIZES_BY_ID.keySet())))
                 .append(", \"hullFacts\": ").append(list(Arrays.stream(NpcPlanHullFact.values()).map(NpcPlanHullFact::id).toList()))
                 .append(", \"notFactPrefix\": ").append(quote(NpcPlanHullFact.NOT_PREFIX))
+                .append(", \"shipFacts\": ").append(list(Arrays.stream(NpcRoleFact.values()).map(NpcRoleFact::id).toList()))
                 .append(", \"restShare\": ").append(quote(NpcPlanShare.REST))
                 .append(", \"npcTags\": ").append(list(NpcNodeTags.VOCABULARY))
                 .append(", \"officerSkills\": ").append(list(NpcOfficerSkills.MANAGED_SKILL_IDS))

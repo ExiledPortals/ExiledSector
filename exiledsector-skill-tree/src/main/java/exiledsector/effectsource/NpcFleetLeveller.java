@@ -50,6 +50,7 @@ import exiledsector.skills.npc.build.NpcTreeBuild;
 import exiledsector.skills.npc.level.NpcTreeConfig;
 import exiledsector.skills.npc.record.NpcTreeRecords;
 import exiledsector.skills.npc.record.NpcTreeTag;
+import exiledsector.skills.npc.ship.NpcRoleFact;
 import exiledsector.skills.npc.ship.NpcWeaponShare;
 import exiledsector.skills.npc.weapon.NpcFitFactSurvey;
 import exiledsector.skills.npc.weapon.NpcWeaponProfiles;
@@ -73,6 +74,7 @@ import java.util.Map;
 import java.util.Random;
 import java.util.Set;
 import java.util.function.BooleanSupplier;
+import java.util.function.Predicate;
 
 public final class NpcFleetLeveller {
 
@@ -465,9 +467,10 @@ public final class NpcFleetLeveller {
         if (!fleetFocus.isEmpty()) {
             focusSources.add(fleetFocus);
         }
+        NpcWeaponShare fittedWeaponShare = NpcFitFactSurvey.shareOf(member.getVariant());
         NpcBuildRequest request = new NpcBuildRequest(shipProfile, designType, hullMods, NpcFreedOp.of(member, hullMods, maxNodes), nodeCount,
                 SkillTypeUnlockStatus.lockedFor(null), member.getHullSpec().getHullId(), focusSources, fleetContext.grantedNodeIds())
-                .withFleetBuild(NpcFitFactSurvey.shareOf(member.getVariant()), fleetContext.doctrine().roleBiasFor(member.isFlagship(), random))
+                .withFleetBuild(fittedWeaponShare, fleetContext.doctrine().roleBiasFor(member.isFlagship(), random))
                 .withShipFit(NpcFitRoles.stored(fleetContext.fleetMemory(), member), jobId)
                 .withPersonality(NpcPersonalities.expectedPersonality(member, shipProfile.automated(), fleetContext.factionAggression(), random))
                 .withHullFrame(NpcHullFrame.of(member, shipProfile))
@@ -476,10 +479,11 @@ public final class NpcFleetLeveller {
         if (slotBuild == null) {
             return request;
         }
+        Predicate<NpcRoleFact> shipHolds = fact -> fact.valueFor(shipProfile, fittedWeaponShare) > 0f;
         NpcBuildRequest slotRequest = request.withSlotDecidingSafetyOverrides()
-                .withBuildaroundNeeds(new NpcBuildaroundNeeds(slotBuild.rolledTypeIds(member.getHullSpec(), random),
+                .withBuildaroundNeeds(new NpcBuildaroundNeeds(slotBuild.rolledTypeIds(member.getHullSpec(), shipHolds, random),
                         slotBuild.integratedTypeIds(member.getHullSpec()), slotBuild.affinityTag(), slotBuild.alternativeTypeIdsByTypeId(member.getHullSpec()),
-                        slotBuild.rolledOptionalTypeIds(member.getHullSpec(), random)));
+                        slotBuild.rolledOptionalTypeIds(member.getHullSpec(), shipHolds, random)));
         return slotBuild.personalityId() == null ? slotRequest : slotRequest.withPersonality(slotBuild.personalityId());
     }
 

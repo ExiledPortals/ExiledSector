@@ -9,6 +9,7 @@ import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.campaign.CampaignUIAPI;
 import com.fs.starfarer.api.campaign.CargoAPI;
 import com.fs.starfarer.api.campaign.FleetDataAPI;
+import com.fs.starfarer.api.campaign.GenericPluginManagerAPI;
 import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.campaign.comm.IntelManagerAPI;
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
@@ -130,6 +131,7 @@ public final class TestGame implements BeforeEachCallback, AfterEachCallback, Au
             when(settings.getScriptClassLoader()).thenReturn(TestGame.class.getClassLoader());
             when(settings.getModManager()).thenAnswer(call -> modManager());
             when(settings.getHullModSpec(anyString())).thenAnswer(call -> hullModSpecsById.get(call.<String>getArgument(0)));
+            when(settings.getAllHullModSpecs()).thenAnswer(call -> new ArrayList<>(hullModSpecsById.values()));
             when(settings.getWeaponSpec(anyString())).thenAnswer(call -> weaponSpecsById.get(call.<String>getArgument(0)));
             when(settings.getAllWeaponSpecs()).thenAnswer(call -> new ArrayList<>(weaponSpecsById.values()));
             when(settings.getVariant(anyString())).thenAnswer(call -> variantsById.get(call.<String>getArgument(0)));
@@ -227,6 +229,7 @@ public final class TestGame implements BeforeEachCallback, AfterEachCallback, Au
             sectorMemory = new Memory();
             playerMemory = new Memory();
             when(sector.getPersistentData()).thenReturn(persistentData);
+            when(sector.getGenericPlugins()).thenReturn(TestMocks.mock(GenericPluginManagerAPI.class));
             when(sector.getMemory()).thenReturn(sectorMemory);
             when(sector.getMemoryWithoutUpdate()).thenReturn(sectorMemory);
             when(sector.getPlayerMemoryWithoutUpdate()).thenReturn(playerMemory);

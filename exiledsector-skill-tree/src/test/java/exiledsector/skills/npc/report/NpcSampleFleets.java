@@ -24,6 +24,7 @@ import exiledsector.skills.npc.plan.NpcBuildPlans;
 import exiledsector.skills.npc.plan.NpcPlanHull;
 import exiledsector.skills.npc.plan.NpcPlanSlot;
 import exiledsector.skills.npc.plan.NpcShipBuilds;
+import exiledsector.skills.npc.plan.NpcSlots;
 import exiledsector.skills.npc.plan.NpcSlotBuild;
 import exiledsector.skills.npc.plan.NpcWeightedBuildaround;
 import exiledsector.skills.npc.plan.NpcBuildaround;
@@ -294,6 +295,7 @@ public final class NpcSampleFleets implements AutoCloseable {
         NodeGates.register(request.gatesMet() ? new JSONObject() : ProjectFiles.readJson(ProjectFiles.gameFile(NodeGates.DATA_PATH)));
         NpcShipBuilds.register(ProjectFiles.csvRows(NpcShipBuilds.DATA_PATH));
         NpcBuildarounds.register(ProjectFiles.csvRows(NpcBuildarounds.DATA_PATH));
+        NpcSlots.register(ProjectFiles.csvRows(NpcSlots.DATA_PATH));
         NpcBuildPlans.register(ProjectFiles.csvRows(NpcBuildPlans.DATA_PATH));
         NpcBuildPlan plan = NpcBuildPlans.byId(request.planId());
         if (plan == null) {

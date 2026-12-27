@@ -66,12 +66,12 @@ function useBuildPlanFacts(model: NpcPlansModel, context: PlanCheckContext) {
   const requests = useMemo(
     () =>
       planFactsRequests(
-        model.plansFile.plans,
+        model.plans,
         context.shipBuilds,
         (planId) => factionsOfPlan(context, planId),
         (planId) => weightedWeaponsOfPlan(context, planId),
       ),
-    [model.plansFile.plans, context],
+    [model.plans, context],
   );
   return useQuery({
     queryKey: ['buildPlanFacts', JSON.stringify(requests), codeRevision()],
@@ -97,7 +97,7 @@ function NpcPlansView({ model, vocabulary, reloading, onReload }: NpcPlansViewPr
   const factsResult = factsQuery.data;
   const facts = factsResult && 'facts' in factsResult ? factsResult.facts : null;
   const factsNote = factsResult && 'note' in factsResult ? factsResult.note : null;
-  const plans = model.plansFile.plans;
+  const plans = model.plans;
   const cards: PlanCardView[] = useMemo(
     () =>
       plans
@@ -140,7 +140,6 @@ function NpcPlansView({ model, vocabulary, reloading, onReload }: NpcPlansViewPr
           <PlanDetail
             key={openPlanIndex}
             plan={openPlan}
-            planIndex={openPlanIndex}
             factions={factionsOfPlan(context, openPlan.id)}
             elitePlan={context.elitePlans.get(openPlan.id) ?? null}
             fleetTypes={VANILLA_FLEET_TYPES}

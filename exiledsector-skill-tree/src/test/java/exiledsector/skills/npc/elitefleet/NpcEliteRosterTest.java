@@ -13,7 +13,7 @@ import com.fs.starfarer.api.combat.WeaponAPI.WeaponType;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.fleet.FleetMemberType;
 import com.fs.starfarer.api.util.ListMap;
-import exiledsector.skills.npc.plan.NpcBuildPlans;
+import exiledsector.skills.npc.plan.NpcPlanRows;
 import exiledsector.skills.npc.plan.NpcShipBuilds;
 import exiledsector.testkit.TestFleet;
 import exiledsector.testkit.TestGame;
@@ -51,8 +51,8 @@ class NpcEliteRosterTest {
     void setUp() throws Exception {
         NpcShipBuilds.register(new JSONArray("[{\"build\": \"beamer\", \"main\": \"beam\", \"range\": \"mid\"},"
                 + "{\"build\": \"gunship\", \"main\": \"ballistic\", \"range\": \"mid\"}]"));
-        NpcBuildPlans.register(new JSONArray("[{\"plan\": \"strike\", \"slot\": \"strikers\", \"share\": \"0.35-0.6\", \"builds\": \"beamer\"},"
-                + "{\"plan\": \"strike\", \"slot\": \"line\", \"share\": \"rest\", \"builds\": \"gunship\"}]"));
+        NpcPlanRows.register("[{\"plan\": \"strike\", \"slot\": \"strikers\", \"share\": \"0.35-0.6\", \"builds\": \"beamer\"},"
+                + "{\"plan\": \"strike\", \"slot\": \"line\", \"share\": \"rest\", \"builds\": \"gunship\"}]");
         gunHull = hull(GUN_HULL_ID, HullSize.CRUISER, WeaponType.BALLISTIC);
         beamHull = hull(BEAM_HULL_ID, HullSize.CRUISER, WeaponType.ENERGY);
         when(game.settings().getHullSpec(GUN_HULL_ID)).thenReturn(gunHull);

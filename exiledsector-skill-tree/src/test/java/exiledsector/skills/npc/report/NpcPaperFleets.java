@@ -66,6 +66,7 @@ import exiledsector.skills.npc.plan.NpcFleetPlan;
 import exiledsector.skills.npc.plan.NpcPlanHull;
 import exiledsector.skills.npc.plan.NpcPlanSwaps;
 import exiledsector.skills.npc.plan.NpcShipBuilds;
+import exiledsector.skills.npc.plan.NpcSlots;
 import exiledsector.skills.npc.plan.NpcShipSlot;
 import exiledsector.skills.npc.record.NpcTreeTag;
 import exiledsector.skills.npc.role.NpcRole;
@@ -290,6 +291,7 @@ public final class NpcPaperFleets implements AutoCloseable {
     private static final int PLAYER_LEVEL = 15;
     private static final int FIXED_MIN_PERCENT = 100;
     private static final String SPLASH_PURPOSE = "splash";
+    private static final String D_HULL_SUFFIX = "_default_D";
     private static final String LEVELS_PATH = ExiledSector.configPath("npc_levels.csv");
     private static final String ELITE_COLUMN = "elite";
     private static final String FULL_ELITE_PERCENT = "100";
@@ -374,6 +376,7 @@ public final class NpcPaperFleets implements AutoCloseable {
         NpcConvertedHangar.load();
         NpcShipBuilds.register(ProjectFiles.csvRows(NpcShipBuilds.DATA_PATH));
         NpcBuildarounds.register(ProjectFiles.csvRows(NpcBuildarounds.DATA_PATH));
+        NpcSlots.register(ProjectFiles.csvRows(NpcSlots.DATA_PATH));
         NpcBuildPlans.register(ProjectFiles.csvRows(NpcBuildPlans.DATA_PATH));
         when(game.settings().getFloat("qualityPerDMod")).thenReturn(0.25f);
         for (String settingId : SERVED_GAME_SETTINGS) {
@@ -414,7 +417,7 @@ public final class NpcPaperFleets implements AutoCloseable {
                 fleets.sharedSpecs.add(hullModSpec);
             }
         }
-        when(game.settings().getHullSpec(anyString())).thenAnswer(call -> fleets.hullSpecsById.get(call.<String>getArgument(0)));
+        when(game.settings().getHullSpec(anyString())).thenAnswer(call -> fleets.hullSpecOrItsBase(call.getArgument(0)));
         when(game.settings().getAllShipHullSpecs()).thenReturn(fleets.allCombatHullSpecs);
         for (NpcLevelCategory category : NpcLevelCategory.values()) {
             fleets.defaultCaps.put(category, category.settingCap());
@@ -1176,6 +1179,14 @@ public final class NpcPaperFleets implements AutoCloseable {
 
     public ShipHullSpecAPI hullSpec(String hullId) {
         return hullSpecsById.get(hullId);
+    }
+
+    private ShipHullSpecAPI hullSpecOrItsBase(String hullId) {
+        ShipHullSpecAPI hullSpec = hullSpecsById.get(hullId);
+        if (hullSpec == null && hullId.endsWith(D_HULL_SUFFIX)) {
+            return hullSpecsById.get(hullId.substring(0, hullId.length() - D_HULL_SUFFIX.length()));
+        }
+        return hullSpec;
     }
 
     public Roster rosterOf(String factionId, long seed, int fleetPoints, String fleetType) {

@@ -23,7 +23,7 @@ import exiledsector.skills.npc.faction.TestFactionVolumes;
 import exiledsector.skills.npc.level.TestLevelCaps;
 import exiledsector.skills.npc.plan.NpcBuildaroundFit;
 import exiledsector.skills.npc.plan.NpcBuildarounds;
-import exiledsector.skills.npc.plan.NpcBuildPlans;
+import exiledsector.skills.npc.plan.NpcPlanRows;
 import exiledsector.skills.npc.plan.NpcShipBuilds;
 import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillTree;
@@ -122,8 +122,8 @@ class NpcEliteFleetsTest {
     @Test
     void aPlanRollsOnlyForAFactionThatKnowsAHullForEachSlotWithAMinimumShare() throws Exception {
         NpcShipBuilds.register(new JSONArray("[{\"build\": \"carrier\", \"hulls\": \"bays\", \"main\": \"strikecraft\", \"range\": \"long\"}]"));
-        NpcBuildPlans.register(new JSONArray("[{\"plan\": \"siege\", \"slot\": \"carriers\", \"share\": \"0.2-0.4\", \"builds\": \"carrier\"},"
-                + "{\"plan\": \"siege\", \"slot\": \"escorts\", \"share\": \"0-0.5\", \"builds\": \"carrier\"}]"));
+        NpcPlanRows.register("[{\"plan\": \"siege\", \"slot\": \"carriers\", \"share\": \"0.2-0.4\", \"builds\": \"carrier\"},"
+                + "{\"plan\": \"siege\", \"slot\": \"escorts\", \"share\": \"0-0.5\", \"builds\": \"carrier\"}]");
         NpcElitePlan siege = NpcElitePlans.byId("siege");
         ShipHullSpecAPI carrier = TestHullSpec.hullSpec("heron").fighterBays(2).build();
         ShipHullSpecAPI gunship = TestHullSpec.hullSpec("eagle").build();
@@ -137,8 +137,8 @@ class NpcEliteFleetsTest {
     void aPlanDoesNotRollWhenNoKnownHullCanMeetTheBuildaroundOfASlotWithAMinimumShare() throws Exception {
         NpcShipBuilds.register(new JSONArray("[{\"build\": \"gunship\", \"main\": \"ballistic\", \"range\": \"mid\"}]"));
         NpcBuildarounds.register(new JSONArray("[{\"buildaround\": \"overrides\", \"nodes\": \"safety_overrides\"}]"));
-        NpcBuildPlans.register(new JSONArray("[{\"plan\": \"siege\", \"slot\": \"brawlers\", \"share\": \"0.2-0.4\", \"builds\": \"gunship\","
-                + " \"buildaround\": \"overrides\"}]"));
+        NpcPlanRows.register("[{\"plan\": \"siege\", \"slot\": \"brawlers\", \"share\": \"0.2-0.4\", \"builds\": \"gunship\","
+                + " \"buildaround\": \"overrides\"}]");
         NpcElitePlan siege = NpcElitePlans.byId("siege");
         ShipHullSpecAPI gunship = TestHullSpec.hullSpec("eagle").weaponSlots(TestWeaponSlot.slot("WS1").type(WeaponType.BALLISTIC).build()).build();
 
@@ -154,8 +154,8 @@ class NpcEliteFleetsTest {
                 List.of(REMNANT_GATE), "root_1"));
         NpcShipBuilds.register(new JSONArray("[{\"build\": \"gunship\", \"main\": \"ballistic\", \"range\": \"mid\"}]"));
         NpcBuildarounds.register(new JSONArray("[{\"buildaround\": \"storm\", \"nodes\": \"spill\"}]"));
-        NpcBuildPlans.register(new JSONArray("[{\"plan\": \"siege\", \"slot\": \"stormers\", \"share\": \"0.2-0.4\", \"builds\": \"gunship\","
-                + " \"buildaround\": \"storm\"}]"));
+        NpcPlanRows.register("[{\"plan\": \"siege\", \"slot\": \"stormers\", \"share\": \"0.2-0.4\", \"builds\": \"gunship\","
+                + " \"buildaround\": \"storm\"}]");
         NpcElitePlan siege = NpcElitePlans.byId("siege");
         ShipHullSpecAPI gunship = TestHullSpec.hullSpec("eagle").weaponSlots(TestWeaponSlot.slot("WS1").type(WeaponType.BALLISTIC).build()).build();
         NpcBuildaroundFit.HullCheck hullCheck = NpcBuildaroundFit.forFaction(null);

@@ -3,12 +3,15 @@ import { readRepositoryFile } from '../../../test/testServer.ts';
 import { repositoryVocabulary } from '../../../test/testVocabulary.ts';
 import { slotBuilds, type BuildPlanFacts } from './facts.ts';
 import { slotName } from './planNames.ts';
-import { parseBuildPlansCsv, parseShipBuildsCsv, type BuildPlan, type ShipBuild } from './plans.ts';
+import { joinPlans, parseBuildPlansCsv, parseShipBuildsCsv, parseSlotsCsv, type BuildPlan, type ShipBuild } from './plans.ts';
 import { fitsText, shareText, shipBuildDetails, slotExtraDetails, slotOverview } from './slotText.ts';
 import { blankShipBuild } from './testSlots.ts';
 
 const { npcPlans } = repositoryVocabulary();
-const plans = parseBuildPlansCsv(readRepositoryFile('data/config/exiledSector/npc_build_plans.csv')).plans;
+const plans = joinPlans(
+  parseBuildPlansCsv(readRepositoryFile('data/config/exiledSector/npc_build_plans.csv')),
+  parseSlotsCsv(readRepositoryFile('data/config/exiledSector/npc_slots.csv')),
+);
 const shipBuilds = new Map(parseShipBuildsCsv(readRepositoryFile('data/config/exiledSector/npc_ship_builds.csv')).records.map((build) => [build.id, build]));
 const facts: BuildPlanFacts = {
   factions: [],
@@ -48,7 +51,7 @@ describe('slot text', () => {
       'Beam anchor, 30-50%: cruisers and capitals, long range, beams with missiles.',
       'HIL brawler, 15-30%: destroyers and cruisers, close range, beams with non-beam energy weapons.',
       'Graviton escort, 20-35%: frigates, destroyers and cruisers, mid range, beams with missiles.',
-      'Line holder, the rest: any hull, mid range, ballistics.',
+      'Ballistic line, the rest: any hull, mid range, ballistics.',
     ]);
   });
 

@@ -184,7 +184,8 @@ describe('data files', () => {
 
   it('loads and saves the NPC plan slots, Ship Builds and buildarounds, refusing a file that does not start with its key column', async () => {
     const files = {
-      'npc-build-plans': ['data/config/exiledSector/npc_build_plans.csv', 'plan,slot,share,builds,tree_focus,officer_skills,buildaround,note\r\nsiege,line,rest,gun,,,gaze,\r\n'],
+      'npc-build-plans': ['data/config/exiledSector/npc_build_plans.csv', 'plan,slot,share,note\r\nsiege,line,rest,\r\n'],
+      'npc-slots': ['data/config/exiledSector/npc_slots.csv', 'slot,builds,tree_focus,officer_skills,buildaround,min_speed,note\r\nline,gun,,,gaze,,\r\n'],
       'npc-ship-builds': ['data/config/exiledSector/npc_ship_builds.csv', 'build,hulls,main,complement,range,role,job,pressure,spike,finisher,tree_focus,officer_skills,note\r\ngun,cruiser,ballistic,,mid,bastion,line,ballistic,ballistic,ballistic,,,\r\n'],
       'npc-buildarounds': ['data/config/exiledSector/npc_buildarounds.csv', 'buildaround,nodes,weapons,note\r\ngaze,lions_gaze,beam>=0.5,\r\n'],
     };
@@ -199,6 +200,7 @@ describe('data files', () => {
       app.inject({ method: 'POST', url: '/api/files', headers: EDITOR_HEADERS, payload: { files: { [name]: { content, baseHash: loaded[name].hash } } } });
 
     expect((await save('npc-ship-builds', 'hulls,build\r\n')).json().message).toContain('must start with the build column');
+    expect((await save('npc-slots', 'builds,slot\r\n')).json().message).toContain('must start with the slot column');
     expect((await save('npc-buildarounds', 'nodes,buildaround\r\n')).json().message).toContain('must start with the buildaround column');
     const ranged = files['npc-buildarounds'][1].replace('beam>=0.5', 'beam>=0.6');
     expect((await save('npc-buildarounds', ranged)).statusCode).toBe(200);

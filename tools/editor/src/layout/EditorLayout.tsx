@@ -1,5 +1,5 @@
 import { ActionIcon, AppShell, Group, NavLink, Stack, Text, Tooltip, useMantineColorScheme } from '@mantine/core';
-import { IconBinaryTree, IconCpu, IconLanguage, IconMoon, IconPhoto, IconPlanet, IconSun, IconUsersGroup } from '@tabler/icons-react';
+import { IconBinaryTree, IconCpu, IconLanguage, IconLayoutGrid, IconMoon, IconPhoto, IconPlanet, IconSun, IconUsersGroup } from '@tabler/icons-react';
 import { useEffect, type ComponentType } from 'react';
 import { NavLink as RouterNavLink, Outlet, useBlocker } from 'react-router';
 import { confirmAction } from '../shared/dialogs.tsx';
@@ -21,6 +21,7 @@ const PAGE_LINKS: EditorPageLink[] = [
   { path: '/images', label: 'Images', description: 'Browse, recolour and crop', icon: IconPhoto },
   { path: '/items', label: 'Items', description: 'Hull items, star charts, socketables', icon: IconCpu },
   { path: '/npc-plans', label: 'NPC plans', description: 'Fleet build plans and their slots', icon: IconUsersGroup },
+  { path: '/npc-slots', label: 'NPC slots', description: 'Place slots into archetypes', icon: IconLayoutGrid },
   { path: '/text', label: 'Text', description: 'English wording and tooltips', icon: IconLanguage },
 ];
 

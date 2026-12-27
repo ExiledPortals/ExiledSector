@@ -4,6 +4,7 @@ import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import com.fs.starfarer.api.impl.campaign.ids.Personalities;
 import com.fs.starfarer.api.loading.WingRole;
 import exiledsector.skills.npc.officer.NpcOfficerSkills;
+import exiledsector.skills.npc.ship.NpcRoleFact;
 import exiledsector.skills.tags.RealThemeTags;
 import exiledsector.skills.npc.weapon.NpcWeaponProperty;
 import exiledsector.skills.npc.weapon.NpcWeaponRule;
@@ -118,6 +119,19 @@ class NpcBuildaroundsTest {
         assertEquals(List.of("gunboats wing_role = 'gunboat (needs one of assault, bomber, fighter, interceptor, support)'"), problems);
         assertEquals(WingRole.BOMBER, NpcBuildarounds.byId("bombers").wingRole());
         assertNull(NpcBuildarounds.byId("gunboats").wingRole());
+    }
+
+    @Test
+    void anIfConditionNamesTheShipFactThatDecidesWhetherTheNodeIsTaken() {
+        NpcRequiredNode beamNode = NpcRequiredNode.parse("voltage_regulation_system (if beam_third)");
+
+        assertEquals(NpcRoleFact.BEAM_THIRD, beamNode.shipFact());
+        assertTrue(beamNode.conditional());
+        assertTrue(beamNode.takenBy(fact -> fact == NpcRoleFact.BEAM_THIRD));
+        assertFalse(beamNode.takenBy(fact -> fact == NpcRoleFact.BALLISTIC_HALF));
+        assertTrue(NpcRequiredNode.parse("weapon_inhibitor").takenBy(fact -> false));
+        assertFalse(NpcRequiredNode.parse("militarized_subsystems (if eligible)").conditional());
+        assertNull(NpcRequiredNode.parse("weapon_inhibitor (if made_up_fact)"));
     }
 
     @Test

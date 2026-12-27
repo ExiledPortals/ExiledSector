@@ -14,6 +14,7 @@ import exiledsector.skills.SkillType;
 import exiledsector.skills.SkillTypeEffect;
 import exiledsector.skills.TestTrees;
 import exiledsector.skills.npc.identity.NpcSafetyOverrides;
+import exiledsector.skills.npc.ship.NpcRoleFact;
 import exiledsector.skills.skilleffect.defense.DefenseSkillEffect;
 import exiledsector.skills.skilleffect.shield.ShieldSkillEffect;
 import exiledsector.skills.tags.SkillTags;
@@ -30,6 +31,7 @@ import org.junit.jupiter.api.extension.RegisterExtension;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Random;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -152,6 +154,29 @@ class NpcBuildaroundFitTest {
         assertEquals(List.of(), NpcBuildaroundFit.sometimesNodes(optional, cruiser));
         assertTrue(NpcBuildaroundFit.usable(optional, Set.of()));
         assertTrue(NpcBuildaroundFit.nodesFit(optional, frigate));
+    }
+
+    @Test
+    void aNodeTakenOnAShipFactIsNeverRequiredNorTurnsAHullAwayAndIsOfferedOnlyWhereTheHullCanTakeIt() {
+        ShipHullSpecAPI frigate = TestHullSpec.hullSpec("wolf").hullSize(HullSize.FRIGATE).build();
+        ShipHullSpecAPI cruiser = TestHullSpec.hullSpec("eagle").hullSize(HullSize.CRUISER).build();
+        NpcBuildaround conditional = buildaround(PLAIN, "mid_sizes (if beam_third)", "made_up (if ballistic_half)");
+
+        assertEquals(List.of(PLAIN), NpcBuildaroundFit.requiredTypeIds(conditional, cruiser));
+        assertEquals(List.of(MID_SIZES), NpcBuildaroundFit.conditionalNodes(conditional, cruiser).stream().map(NpcRequiredNode::typeId).toList());
+        assertEquals(List.of(), NpcBuildaroundFit.conditionalNodes(conditional, frigate));
+        assertEquals(List.of(), NpcBuildaroundFit.sometimesNodes(conditional, cruiser));
+        assertTrue(NpcBuildaroundFit.usable(conditional, Set.of()));
+        assertTrue(NpcBuildaroundFit.nodesFit(conditional, frigate));
+    }
+
+    @Test
+    void aShipTakesANodeWithAnIfConditionOnlyWhenItHoldsThatFact() {
+        ShipHullSpecAPI cruiser = TestHullSpec.hullSpec("eagle").hullSize(HullSize.CRUISER).build();
+        NpcSlotBuild slotBuild = new NpcSlotBuild(null, null, buildaround(PLAIN, "mid_sizes (if beam_third)"));
+
+        assertEquals(List.of(PLAIN, MID_SIZES), slotBuild.rolledTypeIds(cruiser, fact -> fact == NpcRoleFact.BEAM_THIRD, new Random(1)));
+        assertEquals(List.of(PLAIN), slotBuild.rolledTypeIds(cruiser, fact -> false, new Random(1)));
     }
 
     @Test

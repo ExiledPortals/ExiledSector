@@ -40,7 +40,7 @@ final class NpcTestPlans {
         NpcRoles.load();
         NpcJobs.load();
         requireNoProblems(NpcShipBuilds.register(new JSONArray(BUILD_ROWS)));
-        requireNoProblems(NpcBuildPlans.register(new JSONArray(PLAN_ROWS)));
+        requireNoProblems(NpcPlanRows.register(PLAN_ROWS));
     }
 
     static NpcShipBuild shipBuild(String buildId, NpcPlanHulls hulls, NpcWeaponFamily mainGroup, Set<NpcWeaponFamily> complementGroups,

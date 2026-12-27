@@ -1,9 +1,9 @@
 import type { Buildaround, PlanSlot, ShipBuild } from './plans.ts';
 
 const BLANK_SLOT: PlanSlot = {
-  cells: [],
   slot: 'test',
   share: '',
+  defined: true,
   builds: '',
   treeFocus: '',
   officerSkills: '',

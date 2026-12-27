@@ -29,7 +29,7 @@ import exiledsector.skills.npc.ship.NpcWeaponShare;
 import exiledsector.skills.npc.ship.NpcWeaponShare.FittedWeapon;
 import exiledsector.skills.npc.elitefleet.NpcElitePlanRecord;
 import exiledsector.skills.npc.elitefleet.NpcElitePlans;
-import exiledsector.skills.npc.plan.NpcBuildPlans;
+import exiledsector.skills.npc.plan.NpcPlanRows;
 import exiledsector.skills.npc.plan.NpcBuildarounds;
 import exiledsector.skills.npc.plan.NpcShipBuilds;
 import exiledsector.skills.npc.plan.NpcShipSlot;
@@ -207,8 +207,8 @@ class NpcOfficersTest {
     void aBuildaroundPersonalityOverridesTheRoleAndTheOfficersOwn() throws Exception {
         NpcShipBuilds.register(new JSONArray("[{\"build\": \"artillery\", \"main\": \"ballistic\", \"range\": \"long\"}]"));
         NpcBuildarounds.register(new JSONArray("[{\"buildaround\": \"martyrs\", \"nodes\": \"safety_overrides\", \"personality\": \"reckless\"}]"));
-        NpcBuildPlans.register(new JSONArray("[{\"plan\": \"martyr_line\", \"slot\": \"martyrs\", \"share\": \"rest\", \"builds\": \"artillery\","
-                + " \"buildaround\": \"martyrs\"}]"));
+        NpcPlanRows.register("[{\"plan\": \"martyr_line\", \"slot\": \"martyrs\", \"share\": \"rest\", \"builds\": \"artillery\","
+                + " \"buildaround\": \"martyrs\"}]");
         FleetMemberAPI captainless = cruiser(TestPerson.defaultCaptain());
         PersonAPI cautious = officer(Personalities.CAUTIOUS);
         FleetMemberAPI officered = cruiser(cautious);

@@ -49,7 +49,7 @@ class NpcBuildPlansTest {
 
     @Test
     void aPlanCarriesItsSlotsInFileOrderWithEveryColumn() throws Exception {
-        assertEquals(List.of(), NpcBuildPlans.register(new JSONArray(GAZE_ROWS)));
+        assertEquals(List.of(), NpcPlanRows.register(GAZE_ROWS));
 
         NpcBuildPlan gaze = NpcBuildPlans.byId("gaze");
         NpcPlanSlot beamAnchor = gaze.slot("beam_anchor");
@@ -69,48 +69,83 @@ class NpcBuildPlansTest {
 
     @Test
     void aSlotMayListSeveralBuildaroundsWithWeights() throws Exception {
-        assertEquals(List.of(), NpcBuildPlans.register(new JSONArray("[{\"plan\": \"line\", \"slot\": \"shield_line\", \"share\": \"rest\","
-                + " \"builds\": \"ballistic_line\", \"buildaround\": \"gaze:1; tank:3\"}]")));
+        assertEquals(List.of(), NpcPlanRows.register("[{\"plan\": \"line\", \"slot\": \"shield_line\", \"share\": \"rest\","
+                + " \"builds\": \"ballistic_line\", \"buildaround\": \"gaze:1; tank:3\"}]"));
 
         assertEquals(List.of(new NpcWeightedBuildaround(NpcBuildarounds.byId("gaze"), 1f), new NpcWeightedBuildaround(NpcBuildarounds.byId("tank"), 3f)),
                 NpcBuildPlans.byId("line").slot("shield_line").buildarounds());
     }
 
     @Test
-    void unknownIdsAndBadValuesAreNamedAndBrokenSlotsSkipped() throws Exception {
-        List<String> problems = NpcBuildPlans.register(new JSONArray("["
-                + "{\"plan\": \"typos\", \"slot\": \"first\", \"share\": \"0.6-0.2\", \"builds\": \"beam_artilery; ballistic_line\","
-                + " \"tree_focus\": \"not_a_tag:1; beam:1\", \"officer_skills\": \"gunery:1\"},"
-                + "{\"plan\": \"typos\", \"slot\": \"first\", \"share\": \"rest\", \"builds\": \"ballistic_line\"},"
-                + "{\"plan\": \"typos\", \"slot\": \"no_builds\", \"builds\": \"railgun_boat\"},"
-                + "{\"plan\": \"typos\", \"slot\": \"no_buildaround\", \"builds\": \"ballistic_line\", \"buildaround\": \"gazing\"},"
-                + "{\"plan\": \"typos\", \"slot\": \"rest_one\", \"share\": \"rest\", \"builds\": \"ballistic_line\"},"
-                + "{\"plan\": \"typos\", \"slot\": \"rest_two\", \"share\": \"rest\", \"builds\": \"ballistic_line\"}]"));
+    void aSlotIsDefinedOnceAndEveryPlanThatPlacesItGetsTheSameSlotWithItsOwnShare() throws Exception {
+        assertEquals(List.of(), NpcSlots.register(new JSONArray("[{\"slot\": \"line\", \"builds\": \"ballistic_line\", \"buildaround\": \"tank\","
+                + " \"min_speed\": \"60\"}]")));
+        assertEquals(List.of(), NpcBuildPlans.register(new JSONArray("[{\"plan\": \"siege\", \"slot\": \"line\", \"share\": \"0.2-0.4\"},"
+                + "{\"plan\": \"picket\", \"slot\": \"line\", \"share\": \"rest\"}]")));
+
+        NpcPlanSlot siegeLine = NpcBuildPlans.byId("siege").slot("line");
+        NpcPlanSlot picketLine = NpcBuildPlans.byId("picket").slot("line");
+
+        assertEquals(new NpcPlanShare(0.2f, 0.4f, false), siegeLine.share());
+        assertEquals(new NpcPlanShare(0f, 1f, true), picketLine.share());
+        assertEquals(siegeLine.shipBuilds(), picketLine.shipBuilds());
+        assertEquals(siegeLine.buildarounds(), picketLine.buildarounds());
+        assertEquals(60f, picketLine.minSpeed());
+    }
+
+    @Test
+    void unknownIdsAndBadValuesInASlotAreNamedAndBrokenSlotsSkipped() throws Exception {
+        List<String> problems = NpcSlots.register(new JSONArray("["
+                + "{\"slot\": \"first\", \"builds\": \"beam_artilery; ballistic_line\", \"tree_focus\": \"not_a_tag:1; beam:1\", \"officer_skills\": \"gunery:1\"},"
+                + "{\"slot\": \"first\", \"builds\": \"beam_artillery\"},"
+                + "{\"slot\": \"no_builds\", \"builds\": \"railgun_boat\"},"
+                + "{\"slot\": \"no_buildaround\", \"builds\": \"ballistic_line\", \"buildaround\": \"gazing\"}]"));
 
         assertEquals(List.of(
-                "typos.first builds = 'beam_artilery (not a Ship Build in " + NpcShipBuilds.DATA_PATH + ")'",
+                "first builds = 'beam_artilery (not a Ship Build in " + NpcShipBuilds.DATA_PATH + ")'",
+                "first tree_focus = 'not_a_tag (not a ship theme tag or NPC tag)'",
+                "first officer_skills = 'gunery:1 (unknown id)'",
+                "first skipped: another row already defines this slot",
+                "no_builds builds = 'railgun_boat (not a Ship Build in " + NpcShipBuilds.DATA_PATH + ")'",
+                "no_builds skipped: it names no known Ship Build from " + NpcShipBuilds.DATA_PATH,
+                "no_buildaround skipped: its buildaround 'gazing' is not in " + NpcBuildarounds.DATA_PATH), problems);
+        assertEquals(List.of(NpcShipBuilds.byId("ballistic_line")), NpcSlots.byId("first").shipBuilds());
+        assertNull(NpcSlots.byId("no_builds"));
+        assertNull(NpcSlots.byId("no_buildaround"));
+    }
+
+    @Test
+    void unknownSlotsBadSharesAndRepeatsInAPlanAreNamedAndSkipped() throws Exception {
+        assertEquals(List.of(), NpcSlots.register(new JSONArray("[{\"slot\": \"first\", \"builds\": \"ballistic_line\"},"
+                + "{\"slot\": \"rest_one\", \"builds\": \"ballistic_line\"}, {\"slot\": \"rest_two\", \"builds\": \"ballistic_line\"}]")));
+
+        List<String> problems = NpcBuildPlans.register(new JSONArray("["
+                + "{\"plan\": \"typos\", \"slot\": \"first\", \"share\": \"0.6-0.2\"},"
+                + "{\"plan\": \"typos\", \"slot\": \"first\", \"share\": \"rest\"},"
+                + "{\"plan\": \"typos\", \"slot\": \"frist\", \"share\": \"0.1\"},"
+                + "{\"plan\": \"typos\", \"share\": \"0.1\"},"
+                + "{\"plan\": \"typos\", \"slot\": \"rest_one\", \"share\": \"rest\"},"
+                + "{\"plan\": \"typos\", \"slot\": \"rest_two\", \"share\": \"rest\"}]"));
+
+        assertEquals(List.of(
                 "typos.first share = '0.6-0.2 (needs min-max from 0 to 1, one number or rest)'",
-                "typos.first tree_focus = 'not_a_tag (not a ship theme tag or NPC tag)'",
-                "typos.first officer_skills = 'gunery:1 (unknown id)'",
-                "typos.first skipped: the plan already has a slot with this id",
-                "typos.no_builds builds = 'railgun_boat (not a Ship Build in " + NpcShipBuilds.DATA_PATH + ")'",
-                "typos.no_builds skipped: it names no known Ship Build from " + NpcShipBuilds.DATA_PATH,
-                "typos.no_buildaround skipped: its buildaround 'gazing' is not in " + NpcBuildarounds.DATA_PATH,
+                "typos.first skipped: the plan already has this slot",
+                "typos.frist skipped: its slot is not in " + NpcSlots.DATA_PATH,
+                "typos skipped: a row has no slot id",
                 "typos.rest_two skipped: the plan already has a slot with the rest share"), problems);
         assertEquals(List.of("first", "rest_one"), NpcBuildPlans.byId("typos").slots().stream().map(NpcPlanSlot::id).toList());
-        assertEquals(List.of(NpcShipBuilds.byId("ballistic_line")), NpcBuildPlans.byId("typos").slot("first").shipBuilds());
     }
 
     @Test
     void aSlotsMinSpeedKeepsSlowerHullsOut() throws Exception {
-        List<String> problems = NpcBuildPlans.register(new JSONArray("["
+        List<String> problems = NpcPlanRows.register("["
                 + "{\"plan\": \"runners\", \"slot\": \"runner\", \"share\": \"0.2\", \"builds\": \"ballistic_line\", \"min_speed\": \"130\"},"
-                + "{\"plan\": \"runners\", \"slot\": \"odd\", \"share\": \"rest\", \"builds\": \"ballistic_line\", \"min_speed\": \"fast\"}]"));
+                + "{\"plan\": \"runners\", \"slot\": \"odd\", \"share\": \"rest\", \"builds\": \"ballistic_line\", \"min_speed\": \"fast\"}]");
         NpcPlanSlot runner = NpcBuildPlans.byId("runners").slot("runner");
         NpcPlanHull wolf = ballisticFrigate(150f);
         NpcPlanHull lasher = ballisticFrigate(120f);
 
-        assertEquals(List.of("runners.odd min_speed = 'fast (needs a top speed of 0 or more)'"), problems);
+        assertEquals(List.of("odd min_speed = 'fast (needs a top speed of 0 or more)'"), problems);
         assertEquals(130f, runner.minSpeed());
         assertEquals(0f, NpcBuildPlans.byId("runners").slot("odd").minSpeed());
         assertTrue(runner.admits(wolf));

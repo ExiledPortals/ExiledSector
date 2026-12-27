@@ -8,26 +8,29 @@ import {
   BUILDAROUNDS_RESOURCE,
   ELITE_PLANS_RESOURCE,
   JOBS_RESOURCE,
+  joinPlans,
   namedFactionIds,
   parseBuildaroundsCsv,
   parseBuildPlansCsv,
   parseElitePlansCsv,
   parseShipBuildsCsv,
+  parseSlotsCsv,
   ROLES_RESOURCE,
   rollsForAnyFaction,
   SHIP_BUILDS_RESOURCE,
+  SLOTS_RESOURCE,
   type Buildaround,
-  type BuildPlansModel,
+  type BuildPlan,
   type ElitePlan,
   type ShipBuild,
 } from './plans.ts';
 
 export const SKILL_TYPES_RESOURCE = 'types';
-export const NPC_PLANS_RESOURCES = [BUILD_PLANS_RESOURCE, SHIP_BUILDS_RESOURCE, BUILDAROUNDS_RESOURCE, ROLES_RESOURCE, JOBS_RESOURCE, ELITE_PLANS_RESOURCE, SKILL_TYPES_RESOURCE];
+export const NPC_PLANS_RESOURCES = [BUILD_PLANS_RESOURCE, SLOTS_RESOURCE, SHIP_BUILDS_RESOURCE, BUILDAROUNDS_RESOURCE, ROLES_RESOURCE, JOBS_RESOURCE, ELITE_PLANS_RESOURCE, SKILL_TYPES_RESOURCE];
 export const VANILLA_FLEET_TYPES = ['patrolSmall', 'patrolMedium', 'patrolLarge', 'taskForce', 'raider', 'inspectionFleet'];
 
 export interface NpcPlansModel {
-  plansFile: BuildPlansModel;
+  plans: BuildPlan[];
   shipBuildsFile: CsvRecords<ShipBuild>;
   buildaroundsFile: CsvRecords<Buildaround>;
   roleIds: string[];
@@ -67,7 +70,7 @@ export function skillTypeIconsOf(typesText: string): Map<string, string> {
 
 export function parseNpcPlansModel(files: DataFiles): NpcPlansModel {
   return {
-    plansFile: parseBuildPlansCsv(files[BUILD_PLANS_RESOURCE].content),
+    plans: joinPlans(parseBuildPlansCsv(files[BUILD_PLANS_RESOURCE].content), parseSlotsCsv(files[SLOTS_RESOURCE].content)),
     shipBuildsFile: parseShipBuildsCsv(files[SHIP_BUILDS_RESOURCE].content),
     buildaroundsFile: parseBuildaroundsCsv(files[BUILDAROUNDS_RESOURCE].content),
     roleIds: idColumn(files[ROLES_RESOURCE].content, 'role'),
@@ -120,9 +123,5 @@ export function weightedWeaponsOfPlan(context: PlanCheckContext, planId: string)
 }
 
 export function planFactionOptions(model: NpcPlansModel, context: PlanCheckContext): string[] {
-  return [...new Set(model.plansFile.plans.flatMap((plan) => factionsOfPlan(context, plan.id)))].sort(compareText);
-}
-
-export function isFileNote(planIndex: number, slotIndex: number): boolean {
-  return planIndex === 0 && slotIndex === 0;
+  return [...new Set(model.plans.flatMap((plan) => factionsOfPlan(context, plan.id)))].sort(compareText);
 }

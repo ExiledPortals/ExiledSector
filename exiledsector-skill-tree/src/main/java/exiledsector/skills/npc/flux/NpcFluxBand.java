@@ -43,6 +43,13 @@ public record NpcFluxBand(float limit, float firingWindowSeconds, float cloakRes
         return new NpcFluxBand(STEADY_LIMIT);
     }
 
+    NpcFluxBand heldAtFluxFloor(float heldFluxLevel, float weaponFluxCostMult) {
+        if (heldFluxLevel <= 0f || !balances()) {
+            return this;
+        }
+        return new NpcFluxBand(Math.min(limit, 1f / Math.max(1f, weaponFluxCostMult)));
+    }
+
     public boolean balances() {
         return Float.isFinite(limit);
     }

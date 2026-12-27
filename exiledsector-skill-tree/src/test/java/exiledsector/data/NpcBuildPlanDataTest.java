@@ -5,6 +5,7 @@ import exiledsector.skills.npc.plan.NpcBuildPlan;
 import exiledsector.skills.npc.plan.NpcBuildPlans;
 import exiledsector.skills.npc.plan.NpcBuildarounds;
 import exiledsector.skills.npc.plan.NpcShipBuilds;
+import exiledsector.skills.npc.plan.NpcSlots;
 import exiledsector.skills.npc.role.NpcRoles;
 import exiledsector.skills.npc.elitefleet.NpcElitePlan;
 import exiledsector.skills.npc.elitefleet.NpcElitePlans;
@@ -42,6 +43,7 @@ class NpcBuildPlanDataTest {
         loadProblems = new ArrayList<>();
         loadProblems.addAll(NpcShipBuilds.register(csvRows(NpcShipBuilds.DATA_PATH)));
         loadProblems.addAll(NpcBuildarounds.register(csvRows(NpcBuildarounds.DATA_PATH)));
+        loadProblems.addAll(NpcSlots.register(csvRows(NpcSlots.DATA_PATH)));
         loadProblems.addAll(NpcBuildPlans.register(csvRows(NpcBuildPlans.DATA_PATH)));
     }
 

@@ -1,10 +1,14 @@
 package exiledsector.skills.npc.inflate;
 
+import com.fs.starfarer.api.combat.ShipAPI.HullSize;
+import com.fs.starfarer.api.combat.ShipHullSpecAPI;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.impl.campaign.DModManager;
+import com.fs.starfarer.api.impl.campaign.ids.Tags;
 import exiledsector.skills.npc.plan.NpcBuildaround;
 import exiledsector.testkit.TestGame;
+import exiledsector.testkit.TestHullSpec;
 import exiledsector.testkit.TestMember;
 import exiledsector.testkit.TestVariant;
 import org.junit.jupiter.api.Test;
@@ -13,14 +17,18 @@ import org.mockito.ArgumentMatchers;
 import org.mockito.MockedStatic;
 import org.mockito.Mockito;
 
+import java.util.List;
 import java.util.Random;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyBoolean;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.when;
 
 class NpcRequiredDModsTest {
 
@@ -46,6 +54,22 @@ class NpcRequiredDModsTest {
             dModManager.verify(() -> DModManager.setDHull(variant));
             dModManager.verify(() -> DModManager.addDMods(member, true, 4, random));
         }
+    }
+
+    @Test
+    void vanillaDModRollingFillsTheCountFromTheDamageDModsWhenNoModReplacesIt() {
+        game.dMods(COMPROMISED_ARMOR, COMPROMISED_HULL, FAULTY_GRID);
+        for (String dModId : List.of(COMPROMISED_ARMOR, COMPROMISED_HULL, FAULTY_GRID)) {
+            when(game.hullMod(dModId).getTags()).thenReturn(Set.of(Tags.HULLMOD_DMOD, Tags.HULLMOD_DAMAGE));
+        }
+        ShipHullSpecAPI cruiser = TestHullSpec.of(HullSize.CRUISER);
+        when(game.settings().getHullSpec(anyString())).thenReturn(cruiser);
+        ShipVariantAPI variant = TestVariant.of(cruiser);
+        FleetMemberAPI member = TestMember.member().variant(variant).build();
+
+        NpcRequiredDMods.install(member, 2, new Random(1L));
+
+        assertEquals(2, DModManager.getNumDMods(variant));
     }
 
     @Test

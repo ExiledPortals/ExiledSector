@@ -5,6 +5,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertSame;
 
 class NpcFluxBandTest {
 
@@ -42,6 +43,28 @@ class NpcFluxBandTest {
 
         assertEquals(NpcFluxBand.STEADY_LIMIT * 100f, band.allowedFlux(100f, 5000f), TOLERANCE);
         assertEquals(NpcFluxBand.GROUP_SHARE * 100f, band.groupBudget(100f, 5000f), TOLERANCE);
+    }
+
+    @Test
+    void aShipHeldAtAFluxFloorMayOnlyFireWhatItsDissipationCoversAtTheFloorsWeaponFluxCost() {
+        NpcFluxBand band = NpcFluxBand.of(Frame.GUNSHIP, null, true, "strike", "brawler").heldAtFluxFloor(0.5f, 1.15f);
+
+        assertEquals(100f / 1.15f, band.allowedFlux(100f, 5000f), TOLERANCE);
+    }
+
+    @Test
+    void aFluxFloorDropsThePhaseBurstAllowance() {
+        NpcFluxBand band = NpcFluxBand.of(Frame.GUNSHIP, CLOAK, false, "line", null).heldAtFluxFloor(0.5f, 1f);
+
+        assertEquals(100f, band.allowedFlux(100f, 5000f), TOLERANCE);
+    }
+
+    @Test
+    void aShipWithNoFluxFloorKeepsItsBand() {
+        NpcFluxBand band = NpcFluxBand.of(Frame.GUNSHIP, null, false, "line", "artillery");
+
+        assertSame(band, band.heldAtFluxFloor(0f, 1.3f));
+        assertFalse(NpcFluxBand.NONE.heldAtFluxFloor(0.5f, 1.15f).balances());
     }
 
     @Test

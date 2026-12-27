@@ -66,18 +66,25 @@ An elite plan never changes which hulls a fleet has. The fleet keeps exactly the
 
 The old `safety_overrides` column is gone: nothing read it once slots took Safety Overrides from their buildaround.
 
-`data/config/exiledSector/npc_build_plans.csv`, one row per slot:
+`data/config/exiledSector/npc_slots.csv`, one row per slot. A slot is defined once, and every plan that places it gets the same slot with its own share:
 
 | Column | Holds |
 |---|---|
-| plan | elite plan id |
-| slot | slot id, unique within the plan |
-| share | DP share range, such as `0.3-0.5`, or `rest` |
+| slot | slot id |
 | builds | the Ship Builds the slot draws from |
 | tree_focus | theme tags and NPC tags with weights, added to the Ship Build's |
 | officer_skills | skills with weights, added to the Ship Build's |
 | buildaround | buildaround ids with weights, blank for none |
 | min_speed | the lowest base top speed a hull needs to join the slot, blank for any |
+| note | free text |
+
+`data/config/exiledSector/npc_build_plans.csv`, one row per slot an elite plan places:
+
+| Column | Holds |
+|---|---|
+| plan | elite plan id |
+| slot | a slot from `npc_slots.csv`, at most once per plan |
+| share | DP share range, such as `0.3-0.5`, or `rest` |
 | note | free text |
 
 `data/config/exiledSector/npc_ship_builds.csv`, one row per Ship Build:
@@ -103,7 +110,7 @@ The old `safety_overrides` column is gone: nothing read it once slots took Safet
 | Column | Holds |
 |---|---|
 | buildaround | buildaround id |
-| nodes | node types every ship takes first, any number of them. Brackets set conditions: hull sizes (`escort_package (destroyer, cruiser)`), `if eligible` (required only on hulls that can take the node, never turning the others away) and `integrated` (the ship also integrates it). Node types joined with `\|` need only one: the ship takes the one nearest its root that its hull can take, and holding any counts. `chance 0.5` makes only that share of ships take the node, rolled per ship, never turning a hull away. `optional` takes the node only once the ship holds every other node of the buildaround, after them, never turning a hull away |
+| nodes | node types every ship takes first, any number of them. Brackets set conditions: hull sizes (`escort_package (destroyer, cruiser)`), `if eligible` (required only on hulls that can take the node, never turning the others away) and `integrated` (the ship also integrates it). Node types joined with `\|` need only one: the ship takes the one nearest its root that its hull can take, and holding any counts. `chance 0.5` makes only that share of ships take the node, rolled per ship, never turning a hull away. `optional` takes the node only once the ship holds every other node of the buildaround, after them, never turning a hull away. `if beam_third` takes the node only on ships holding that ship fact (the fact ids of `npc_node_tags.csv`) once their weapons are fitted, never turning a hull away |
 | wings | fighter wings every ship carries, each in at least one bay |
 | personality | the captain personality of every ship, officers included |
 | weapons | ordnance shares as `property>=share` or `property<=share`; properties joined with `+` must all match and `(a\|b)` needs any one |
@@ -169,7 +176,7 @@ Shares and tags are first guesses for review in the editor.
 | beam_anchor | cruiser, capital with energy slots | 0.3-0.5 | beam; missile spike | long | artillery / anchor | beam, long_range, shield; gunnery_implants, energy_weapon_mastery |
 | hil_brawler | destroyer, cruiser with energy slots | 0.15-0.3 | beam and non-beam energy | close | brawler / strike, Safety Overrides | beam, flux, close_range; energy_weapon_mastery, field_modulation |
 | graviton_escort | frigate, destroyer | 0.2-0.35 | beam for pressure; missile spike | mid | support / escort | beam, missile, shield; missile_specialization, gunnery_implants |
-| line_holder | any hull without energy slots | rest | ballistic; point defense | mid | bastion / line | shield, point_defense, armour; field_modulation |
+| ballistic_line | any hull without energy slots | rest | ballistic; point defense | mid | bastion / line | shield, point_defense, armour; field_modulation |
 
 The Diktat's hull pool carries few energy slots, so the editor's hull check will show how much of a gaze battery can be beam ships at all.
 
@@ -189,7 +196,7 @@ The Diktat's hull pool carries few energy slots, so the editor's hull check will
 | ballistic_anchor | capital, cruiser (Invictus, Dominator, Eradicator) | 0.35-0.55 | ballistic; missile spike | mid | bastion / anchor | armour, hull, ballistic; impact_mitigation, ballistic_mastery |
 | armoured_escort | destroyer, frigate | 0.25-0.45 | ballistic | mid | bastion / line | armour, hull, combat_readiness; damage_control, polarized_armor |
 | missile_support | any with missile slots | 0-0.2 | missile; ballistic | mid | missile / support | missile, ammo; missile_specialization |
-| carrier | bays (Shepherd, Mora) | rest | strikecraft; point defense | long | carrier / pure_carrier | strikecraft, hull; combat_endurance |
+| pd_carrier | bays (Shepherd, Mora) | rest | strikecraft; point defense | long | carrier / pure_carrier | strikecraft, hull; combat_endurance |
 
 ## Plans for the other elite plans
 
@@ -198,7 +205,7 @@ One line per plan: its slots, main group first. Full rows go into the CSV and ge
 - hegemony_siege_line: ballistic artillery anchors (long), HE breaker cruisers (mid, ballistic with missile spike), carrier support, objective runners.
 - hegemony_breacher_gunline: kinetic and HE brawlers on Safety Overrides (close, ballistic), burst skirmisher frigates (close, ballistic with missile spike), armoured anchors.
 - tritachyon_phase_ambush: phase strikers (energy burst, Antimatter Blasters, close), objective runners (frigates of top speed 130 or more), shield line holders.
-- tritachyon_pulse_skirmish: non-beam energy skirmishers on Safety Overrides (close), beam escorts (mid), shield line holders.
+- tritachyon_pulse_skirmish: non-beam energy skirmishers on Safety Overrides (close) or flux scaling, beam escorts (mid), shield line holders.
 - luddic_knight_lance: ballistic lancers (close, mobility, burst), armoured anchors, missile support.
 - path_martyr_host: Safety Overrides ballistic brawlers (close, HE), missile fireships, d-mod tanks.
 - diktat_honor_guard: ballistic and missile support line (long), shield anchors, missile escorts.
@@ -219,18 +226,19 @@ Each buildaround and the slots that follow it. Required nodes in order; a volume
 | lions_gaze_battery | Lion's Gaze, Additional Beam Splits, Advanced Optics, Integrated Targeting Unit | beam at least 50%, beam over 700 range at least 50% | tritachyon_pulse_skirmish.beam_escort, diktat_gaze_battery.beam_anchor and graviton_escort |
 | scatter_overrides | Safety Overrides, High Scatter Amplifier | beam at least 50% | diktat_gaze_battery.hil_brawler |
 | safety_overrides_brawler | Safety Overrides, Hardened Subsystems | close at least 50% | hegemony_breacher_gunline.so_brawler and burst_skirmisher, tritachyon_pulse_skirmish.pulse_skirmisher, pirate_raider_pack.ballistic_brawler |
-| flux_overdrive | Flux Generator, Flux Overdrive | missile at most 20% | remnant_line_ordo.shield_anchor |
+| flux_overdrive | Flux Generator, Flux Overdrive | missile at most 20% | remnant_line_ordo.flux_anchor |
+| fluxer | Flux Generator, Flux Overdrive, Flux Coil Adjunct, Flux Distributor (integrated), Voltage Regulation System if beams are a third, Weapon Inhibitor if ballistics are half | missile at most 20%; aggressive | tritachyon_pulse_skirmish.pulse_skirmisher |
 | converted_hangar | Converted Hangar | | pirate_raider_pack.hangar_raider |
 | league_picket_line | League Picket Targeting, High Resolution Sensors | ballistic or energy at least 60%, missile at most 15% | league_picket_line.sensor_gunline (long-range ballistic and energy gunlines, destroyer to capital) |
 | shunted_armour_brick | Shield Shunt, Heavy Armor, Armored Weapon Mounts | close at least 50% | hegemony_breacher_gunline.armoured_anchor, luddic_knight_lance.armoured_anchor |
 | mobile_slab | Heavy Armor, Auxiliary Thrusters, Nav Relay, Armored Weapon Mounts, Advanced Turret Gyros, Knight's Charge, Litany of the Fallen | | hegemony_breacher_gunline.armoured_anchor, luddic_knight_lance.armoured_anchor |
 | scarred_tank | Perseverance Through Faith, Sanctified Scars integrated, Heavy Armor, Armored Weapon Mounts, then Restriction Breeds Creativity once the others are held | cruiser and capital; 5 d-mods; leans ballistic; prefers hulls with Rugged Construction built in | hegemony_breacher_gunline.armoured_anchor, luddic_knight_lance.armoured_anchor |
-| pd_escort_carrier | Integrated Point Defense AI, Unified Targeting Core if eligible, Escort Package if eligible | Xyphos wing; point defense at least 30% | hegemony_siege_line.carrier_support, luddic_faithful_bulwark.carrier |
-| missile_barrage | Torpedo Spec, Expanded Missile Racks, ECCM Package | missile at least 40% | luddic_knight_lance.missile_support, luddic_faithful_bulwark.missile_support, pirate_raider_pack.missile_raider |
+| pd_escort_carrier | Integrated Point Defense AI, Unified Targeting Core if eligible, Escort Package if eligible | Xyphos wing; point defense at least 30% | hegemony_siege_line.carrier_support, luddic_faithful_bulwark.pd_carrier |
+| missile_barrage | Torpedo Spec, Expanded Missile Racks, ECCM Package | missile at least 40% | luddic_knight_lance.missile_support, luddic_faithful_bulwark.missile_support, pirate_raider_pack.barrage_raider |
 | martyr_fireship | Ludd's Light, Safety Overrides if eligible, Auxiliary Fuel Tanks | reckless; ballistic at least 60%, close at least 50% | path_martyr_host.martyr_fireship (ballistic raiders and heavy brawlers, so cruisers and capitals fill it too) |
 | bolt_coherer_gunline | Modular Bolt Coherer, Particle Accelerator, Refracting Projectiles | non-beam energy at least 60% | tritachyon_phase_ambush.shield_line, tritachyon_pulse_skirmish.shield_line |
-| ion_stormer | Ion Cascade | burst at least 20%, EMP at least 80%; leans to disable weapons | tritachyon_pulse_skirmish.ion_skirmisher, remnant_hunter_fragment.emp_skirmisher |
-| living_storm | Ion Cascade, Ion Spill | burst at least 20%; leans to disable weapons | remnant_hunter_fragment.storm_skirmisher |
+| storm_skirmisher | Ion Cascade, Ion Spill, Modular Bolt Coherer | non-beam energy EMP at least 50%; leans to disable weapons, so EMP missiles such as Sabots | tritachyon_pulse_skirmish.storm_skirmisher, remnant_hunter_fragment.storm_skirmisher |
+| lightning_beamer | Ion Cascade, Ion Spill, Advanced Optics | beam EMP at least 50%; leans to disable weapons, so EMP missiles such as Sabots | tritachyon_pulse_skirmish.storm_skirmisher, remnant_hunter_fragment.storm_skirmisher |
 | shield_ripper | Split Chamber | non-beam kinetic or energy damage at least 60%, missile HE at least 15% | pirate_straggler_hunt.fast_skirmisher (ballistic or energy skirmisher builds) |
 | shield_tank | Hardened Shields, Extended Shields and Shield Arc to a 300 degree arc, Flux Distributor, Stabilized Shields | Field Modulation; high tech affinity | tritachyon_phase_ambush.shield_line, tritachyon_pulse_skirmish.shield_line |
 | steady_runner | Hardened Subsystems | steady; Helmsmanship | tritachyon_phase_ambush.objective_runner, hegemony_siege_line.objective_runner |
@@ -252,7 +260,11 @@ Rules shared by all of them:
 
 ## Editor page
 
-The editor's NPC plans page shows what each elite plan in `npc_elite_plans.csv` and `npc_build_plans.csv` produces, so a plan can be judged by its fleets rather than its numbers. It is read-only: plans are edited by hand in the CSV and the page reloads them.
+The editor's NPC plans page shows what each elite plan in `npc_elite_plans.csv` and `npc_build_plans.csv` produces, so a plan can be judged by its fleets rather than its numbers. It is read-only: plans are edited by hand in the CSV or on the NPC slots page, and the page reloads them.
+
+### NPC slots page
+
+The NPC slots page lists every slot in `npc_slots.csv` on the left, each with its Ship Builds, its buildarounds and the elite plans that place it, and every elite plan on the right as a card of the slots it places. A slot joins a plan by dragging it onto the card or picking it from the card's slot list, and each placed slot's share is set as a minimum and maximum percent or as the rest. Each card shows its share totals and the plan's share warnings. Saving writes only `npc_build_plans.csv` and leaves the slots file as it was.
 
 ### Overview
 

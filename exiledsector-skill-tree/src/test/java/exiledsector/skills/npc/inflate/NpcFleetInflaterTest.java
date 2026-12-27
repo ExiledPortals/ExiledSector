@@ -17,7 +17,7 @@ import exiledsector.skills.SkillTier;
 import exiledsector.skills.TestTrees;
 import exiledsector.skills.npc.identity.NpcSafetyOverrides;
 import exiledsector.skills.npc.plan.NpcBuildarounds;
-import exiledsector.skills.npc.plan.NpcBuildPlans;
+import exiledsector.skills.npc.plan.NpcPlanRows;
 import exiledsector.skills.npc.plan.NpcShipBuilds;
 import exiledsector.skills.npc.plan.NpcShipSlot;
 import exiledsector.skills.npc.role.NpcRoles;
@@ -322,8 +322,8 @@ class NpcFleetInflaterTest {
         NpcShipBuilds.register(new JSONArray("[{\"build\": \"brawler\", \"main\": \"ballistic\", \"range\": \"close\", \"role\": \"brawler\","
                 + " \"job\": \"line\"}]"));
         NpcBuildarounds.register(new JSONArray("[{\"buildaround\": \"overrides\", \"nodes\": \"safety_overrides\"}]"));
-        NpcBuildPlans.register(new JSONArray("[{\"plan\": \"planned_line\", \"slot\": \"brawlers\", \"share\": \"rest\", \"builds\": \"brawler\","
-                + " \"buildaround\": \"overrides\"}]"));
+        NpcPlanRows.register("[{\"plan\": \"planned_line\", \"slot\": \"brawlers\", \"share\": \"rest\", \"builds\": \"brawler\","
+                + " \"buildaround\": \"overrides\"}]");
         ShipHullSpecAPI hull = mirroredHull();
         FleetMemberAPI member = member("m1", template(hull));
         CampaignFleetAPI fleet = TestFleet.fleet().faction("planned").members(member).build();

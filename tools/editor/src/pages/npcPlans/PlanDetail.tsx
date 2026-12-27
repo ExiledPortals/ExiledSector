@@ -27,7 +27,6 @@ import { InlineWarnings, WarningCount } from './Warnings.tsx';
 
 interface PlanDetailProps {
   plan: BuildPlan;
-  planIndex: number;
   factions: readonly string[];
   elitePlan: ElitePlan | null;
   fleetTypes: readonly string[];
@@ -66,7 +65,7 @@ function FleetLine({ planId, generated }: { planId: string; generated: Generated
   );
 }
 
-export function PlanDetail({ plan, planIndex, factions, elitePlan, fleetTypes, issues, context, skillTypeIcons, facts, factsNote, onBack }: PlanDetailProps) {
+export function PlanDetail({ plan, factions, elitePlan, fleetTypes, issues, context, skillTypeIcons, facts, factsNote, onBack }: PlanDetailProps) {
   const [settings, setSettings] = useState<SampleSettings>({
     content: DEFAULT_CONTENT,
     faction: factions[0] ?? '',
@@ -158,7 +157,6 @@ export function PlanDetail({ plan, planIndex, factions, elitePlan, fleetTypes, i
         </Stack>
         <SlotColumns
           plan={plan}
-          planIndex={planIndex}
           issues={issues}
           context={context}
           skillTypeIcons={skillTypeIcons}

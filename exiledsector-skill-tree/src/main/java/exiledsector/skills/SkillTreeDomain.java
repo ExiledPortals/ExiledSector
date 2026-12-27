@@ -114,6 +114,7 @@ import exiledsector.skills.npc.inflate.NpcInflaterPlugin;
 import exiledsector.skills.npc.plan.NpcBuildPlans;
 import exiledsector.skills.npc.plan.NpcBuildarounds;
 import exiledsector.skills.npc.plan.NpcShipBuilds;
+import exiledsector.skills.npc.plan.NpcSlots;
 import exiledsector.skills.npc.scoring.NpcFocus;
 import exiledsector.skills.npc.level.NpcLevelCaps;
 import exiledsector.skills.npc.scoring.NpcNodeTags;
@@ -271,6 +272,7 @@ public final class SkillTreeDomain implements ExiledSectorDomain {
         NpcWeaponOverrides.load();
         NpcShipBuilds.load();
         NpcBuildarounds.load();
+        NpcSlots.load();
         NpcBuildPlans.load();
         NpcSplashes.load();
         NodeReplacements.load();

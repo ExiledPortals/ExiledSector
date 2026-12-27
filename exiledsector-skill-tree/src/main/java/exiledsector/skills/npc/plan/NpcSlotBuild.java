@@ -4,6 +4,7 @@ import com.fs.starfarer.api.combat.ShipHullSpecAPI;
 import com.fs.starfarer.api.loading.WingRole;
 import exiledsector.skills.npc.identity.NpcBuildIdentity;
 import exiledsector.skills.npc.identity.NpcWeaponFamily;
+import exiledsector.skills.npc.ship.NpcRoleFact;
 import exiledsector.skills.npc.weapon.NpcSlotArmament;
 import exiledsector.skills.npc.weapon.NpcWeaponRules;
 
@@ -13,6 +14,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Random;
 import java.util.Set;
+import java.util.function.Predicate;
 
 public record NpcSlotBuild(NpcPlanSlot slot, NpcShipBuild shipBuild, NpcBuildaround buildaround) {
 
@@ -32,7 +34,7 @@ public record NpcSlotBuild(NpcPlanSlot slot, NpcShipBuild shipBuild, NpcBuildaro
         return buildaround == null ? List.of() : NpcBuildaroundFit.requiredTypeIds(buildaround, hullSpec);
     }
 
-    public List<String> rolledTypeIds(ShipHullSpecAPI hullSpec, Random random) {
+    public List<String> rolledTypeIds(ShipHullSpecAPI hullSpec, Predicate<NpcRoleFact> shipHolds, Random random) {
         List<String> typeIds = new ArrayList<>(requiredTypeIds(hullSpec));
         if (buildaround != null) {
             for (NpcRequiredNode node : NpcBuildaroundFit.sometimesNodes(buildaround, hullSpec)) {
@@ -40,15 +42,20 @@ public record NpcSlotBuild(NpcPlanSlot slot, NpcShipBuild shipBuild, NpcBuildaro
                     typeIds.add(node.typeId());
                 }
             }
+            for (NpcRequiredNode node : NpcBuildaroundFit.conditionalNodes(buildaround, hullSpec)) {
+                if (node.takenBy(shipHolds) && (!node.sometimes() || random.nextFloat() < node.chance())) {
+                    typeIds.add(node.typeId());
+                }
+            }
         }
         return typeIds;
     }
 
-    public List<String> rolledOptionalTypeIds(ShipHullSpecAPI hullSpec, Random random) {
+    public List<String> rolledOptionalTypeIds(ShipHullSpecAPI hullSpec, Predicate<NpcRoleFact> shipHolds, Random random) {
         List<String> typeIds = new ArrayList<>();
         if (buildaround != null) {
             for (NpcRequiredNode node : NpcBuildaroundFit.optionalNodes(buildaround, hullSpec)) {
-                if (!node.sometimes() || random.nextFloat() < node.chance()) {
+                if (node.takenBy(shipHolds) && (!node.sometimes() || random.nextFloat() < node.chance())) {
                     typeIds.add(node.typeId());
                 }
             }

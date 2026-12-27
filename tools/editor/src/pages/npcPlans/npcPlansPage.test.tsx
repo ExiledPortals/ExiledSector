@@ -11,6 +11,7 @@ const LOAD_TIMEOUT = { timeout: 30000 };
 const PROJECT_FILES = [
   'tools/editor_vocabulary.json',
   'data/config/exiledSector/npc_build_plans.csv',
+  'data/config/exiledSector/npc_slots.csv',
   'data/config/exiledSector/npc_ship_builds.csv',
   'data/config/exiledSector/npc_buildarounds.csv',
   'data/config/exiledSector/npc_roles.csv',
@@ -178,7 +179,7 @@ const UNSLOTTED_SHIP: SampleShip = {
   job: null,
   unslottedReasons: [
     { slot: 'beam_anchor', reason: "mounts can't hold beam ≥ 50% (best 10%)" },
-    { slot: 'line_holder', reason: 'no room left' },
+    { slot: 'ballistic_line', reason: 'no room left' },
   ],
 };
 
@@ -187,7 +188,7 @@ const FLEET_RESULT: Omit<SampleFleetResult, 'content'> = {
   fleet: sampleFleet([
     sampleShip('eagle#0', 'Eagle', 'beam_anchor', 'beam', true),
     sampleShip('executor#1', 'Executor', 'beam_anchor', 'non_beam_energy', false, BUILDAROUND_NOT_MET),
-    { ...sampleShip('brawler#2', 'Brawler', 'line_holder', 'ballistic', true, null), build: 'ballistic_line' },
+    { ...sampleShip('brawler#2', 'Brawler', 'ballistic_line', 'ballistic', true, null), build: 'ballistic_line' },
     UNSLOTTED_SHIP,
   ]),
   millis: 2400,
@@ -218,7 +219,7 @@ function slotHullsResult(gates: unknown): Omit<SlotHullsResult, 'content'> {
           },
         ],
       },
-      { slot: 'line_holder', admitted: 2, qualifying: [{ id: 'eagle', name: 'Eagle' }, { id: 'falcon', name: 'Falcon' }], failing: [], buildarounds: [] },
+      { slot: 'ballistic_line', admitted: 2, qualifying: [{ id: 'eagle', name: 'Eagle' }, { id: 'falcon', name: 'Falcon' }], failing: [], buildarounds: [] },
     ],
     millis: 300,
   };
@@ -380,13 +381,13 @@ describe('NPC plans page', () => {
     expect(getLabelled(`${GAZE_BATTERY} beam_anchor bar text`).textContent).toBe(
       'Beam anchor, 30-50%: cruisers and capitals, long range, beams with missiles. Buildaround Lions gaze battery. Fits Champion, Conquest, Odyssey +2',
     );
-    expect(getLabelled(`${GAZE_BATTERY} line_holder bar text`).textContent).toBe(
-      'Line holder, the rest: any hull, mid range, ballistics. Fits Champion, Conquest, Odyssey +2',
+    expect(getLabelled(`${GAZE_BATTERY} ballistic_line bar text`).textContent).toBe(
+      'Ballistic line, the rest: any hull, mid range, ballistics. Fits Champion, Conquest, Odyssey +2',
     );
     expect(width(`${GAZE_BATTERY} beam_anchor smallest share`)).toBe('30%');
     expect(width(`${GAZE_BATTERY} beam_anchor largest share`)).toBe('50%');
-    expect(width(`${GAZE_BATTERY} line_holder smallest share`)).toBe('0%');
-    expect(width(`${GAZE_BATTERY} line_holder largest share`)).toBe('35%');
+    expect(width(`${GAZE_BATTERY} ballistic_line smallest share`)).toBe('0%');
+    expect(width(`${GAZE_BATTERY} ballistic_line largest share`)).toBe('35%');
     expect(within(getLabelled(`Plan ${SIEGE_LINE}`)).getByText('Hegemony, any faction')).toBeTruthy();
     expect(screen.queryByText('Save to project')).toBeNull();
     expect(screen.queryByText('Add plan')).toBeNull();
@@ -460,7 +461,7 @@ describe('NPC plans page', () => {
     expect(queryLabelled('beam_anchor buildaround locked', buildaround)).toBeNull();
     expect(getLabelled('graviton_escort slot additions', detail).textContent).toBe('Slot adds tree focus: MissilesSlot adds officer skills: Missile Specialization');
     expect(getLabelled('hil_brawler buildaround', detail).textContent).toContain('Safety Overrides');
-    expect(queryLabelled('line_holder buildaround', detail)).toBeNull();
+    expect(queryLabelled('ballistic_line buildaround', detail)).toBeNull();
 
     const siegeLine = await openPlanFromCards(SIEGE_LINE);
     const carrier = getLabelled('carrier_support pd_escort_carrier weight', siegeLine).closest<HTMLElement>('[aria-label="carrier_support buildaround"]');
@@ -477,7 +478,7 @@ describe('NPC plans page', () => {
     await waitFor(() => expect(getLabelled('beam_anchor hulls', detail).textContent).toBe('2 of 3 hulls qualify'));
     const hulls = getLabelled('beam_anchor hulls', detail);
     expect(slotHullsRequests.at(-1)).toEqual({ content: 'vanilla', plan: GAZE_BATTERY, faction: 'sindrian_diktat', gates: 'met' });
-    expect(getLabelled('line_holder hulls', detail).textContent).toBe('2 of 2 hulls qualify');
+    expect(getLabelled('ballistic_line hulls', detail).textContent).toBe('2 of 2 hulls qualify');
     fireEvent.mouseEnter(hulls);
     expect(await screen.findByText("Falcon: mounts can't hold beam ≥ 50% (best 32%)")).toBeTruthy();
     expect(screen.getByText('Eagle, Executor')).toBeTruthy();
@@ -545,7 +546,7 @@ describe('NPC plans page', () => {
 
     await findLabelled('Ship eagle#0', detail);
     expect(shipNames(getLabelled('Slot beam_anchor', detail))).toEqual(['eagle#0', 'executor#1']);
-    expect(shipNames(getLabelled('Slot line_holder', detail))).toEqual(['brawler#2']);
+    expect(shipNames(getLabelled('Slot ballistic_line', detail))).toEqual(['brawler#2']);
     expect(shipNames(getLabelled('Slot hil_brawler', detail))).toEqual([]);
     expect(shipNames(getLabelled('Slot unslotted', detail))).toEqual(['kite#3']);
     expect(getLabelled('beam_anchor actual share', detail).textContent).toBe('got 50%');
@@ -590,7 +591,7 @@ describe('NPC plans page', () => {
 
     const kite = getLabelled('Ship kite#3', detail);
     expect(getLabelled('kite#3 officer', kite).textContent).toBe('No officer, reckless');
-    expect(getLabelled('Why no slot', kite).textContent).toBe("Fits no slot:Beam anchor: mounts can't hold beam ≥ 50% (best 10%)Line holder: no room left");
+    expect(getLabelled('Why no slot', kite).textContent).toBe("Fits no slot:Beam anchor: mounts can't hold beam ≥ 50% (best 10%)Ballistic line: no room left");
   }, 90000);
 
   it('appends another fleet with the next seed to the same columns and counts every shown ship in the shares', async () => {
