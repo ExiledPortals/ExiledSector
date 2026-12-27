@@ -4,16 +4,19 @@ import com.fs.starfarer.api.SettingsAPI;
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.campaign.FactionAPI;
 import com.fs.starfarer.api.campaign.FleetDataAPI;
+import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import com.fs.starfarer.api.combat.ShipHullSpecAPI;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.impl.campaign.ids.Factions;
 import exiledsector.testkit.TestFleet;
+import exiledsector.testkit.TestGame;
 import exiledsector.testkit.TestHullSpec;
 import exiledsector.testkit.TestMember;
 import exiledsector.testkit.TestVariant;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -33,6 +36,9 @@ import static org.mockito.Mockito.when;
 class SleeperShipsTest {
 
     private static final SleeperShips.Shares ALL_THREE = new SleeperShips.Shares(30f, 30f, 30f);
+
+    @RegisterExtension
+    final TestGame game = TestGame.inCampaign();
 
     @Test
     void theThreeSharesSplitOneRollSoTheyNeverClaimTheSameShip() {
@@ -135,6 +141,29 @@ class SleeperShipsTest {
         }
         long kept = fleet.getFleetData().getMembersListCopy().stream().filter(member -> member.getId().startsWith("old_")).count();
         assertEquals(50 - replaced.size(), kept);
+    }
+
+    @Test
+    void sleepersTakeTheirOwnFactionsShipNames() {
+        CampaignFleetAPI fleet = fleetOf(List.of(member("old", hull(HullSize.CRUISER, 20f))));
+        FactionAPI dwellers = mock(FactionAPI.class);
+        when(dwellers.pickRandomShipName(any(Random.class))).thenReturn("Nameless");
+        SectorAPI sector = game.sector();
+        when(sector.getFaction(Factions.DWELLER)).thenReturn(dwellers);
+
+        Map<FleetMemberAPI, String> replaced = SleeperShips.replace(fleet, new SleeperShips.Shares(0f, 0f, 100f), new Random(1L),
+                factionId -> List.of(new SleeperShips.Candidate("dweller_cruiser", HullSize.CRUISER, 20f)));
+
+        assertEquals(1, replaced.size());
+        assertEquals("Nameless", replaced.keySet().iterator().next().getShipName());
+    }
+
+    @Test
+    void onlyShroudedAndThreatSleepersGoWithoutACoreCaptain() {
+        assertFalse(SleeperShips.crewedByCore(Factions.DWELLER));
+        assertFalse(SleeperShips.crewedByCore(Factions.THREAT));
+        assertTrue(SleeperShips.crewedByCore(Factions.REMNANTS));
+        assertTrue(SleeperShips.crewedByCore(null));
     }
 
     @Test

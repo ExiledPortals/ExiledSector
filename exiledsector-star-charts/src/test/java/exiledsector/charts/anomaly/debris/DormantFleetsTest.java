@@ -13,6 +13,7 @@ import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.combat.StatBonus;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
+import com.fs.starfarer.api.fleet.RepairTrackerAPI;
 import com.fs.starfarer.api.impl.campaign.FleetInteractionDialogPluginImpl.FIDConfig;
 import com.fs.starfarer.api.impl.campaign.ids.MemFlags;
 import com.fs.starfarer.api.impl.campaign.ids.Tags;
@@ -23,6 +24,7 @@ import exiledsector.charts.effect.ChartModifier;
 import exiledsector.charts.generation.ChartGenContext;
 import exiledsector.loot.DropType;
 import exiledsector.testkit.TestGame;
+import exiledsector.testkit.TestMember;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
@@ -30,15 +32,18 @@ import org.lwjgl.util.vector.Vector2f;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Random;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyFloat;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -90,6 +95,22 @@ class DormantFleetsTest {
         verify(member).setVariant(own, false, false);
         verify(original, never()).addTag(anyString());
         assertTrue(DormantFleets.WITHHELD_DROPS.contains(DropType.AI_CORE));
+    }
+
+    @Test
+    void aShipCrewedWithoutACoreGetsNoCaptainButFullReadiness() {
+        game.settings();
+        FleetMemberAPI sleeper = TestMember.member("sleeper").build();
+        RepairTrackerAPI repairTracker = sleeper.getRepairTracker();
+        when(repairTracker.getMaxCR()).thenReturn(0.7f);
+        List<Float> setReadiness = new ArrayList<>();
+        doAnswer(call -> setReadiness.add(call.getArgument(0))).when(repairTracker).setCR(anyFloat());
+
+        DormantFleets.crew(sleeper, false, 3, 0, 0f, new Random(1L));
+
+        assertNull(sleeper.getCaptain());
+        assertEquals(List.of(0.7f), setReadiness);
+        assertTrue(sleeper.getVariant().hasTag(Tags.VARIANT_DO_NOT_DROP_AI_CORE_FROM_CAPTAIN));
     }
 
     @Test

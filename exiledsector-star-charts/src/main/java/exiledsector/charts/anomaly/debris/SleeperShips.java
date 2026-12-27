@@ -24,6 +24,7 @@ import java.util.function.Function;
 public final class SleeperShips {
 
     static final float WHOLE_SHARE = 100f;
+    static final Set<String> CORELESS_FACTION_IDS = Set.of(Factions.THREAT, Factions.DWELLER);
 
     public record Shares(float remnantPercent, float threatPercent, float dwellerPercent) {
 
@@ -71,10 +72,22 @@ public final class SleeperShips {
             FleetMemberAPI replacement = pick == null ? null : fleet.getFleetData().addFleetMember(pick.variantId());
             if (replacement != null) {
                 fleet.getFleetData().removeFleetMember(member);
+                nameAfterFaction(replacement, factionId, random);
                 replaced.put(replacement, factionId);
             }
         }
         return replaced;
+    }
+
+    private static void nameAfterFaction(FleetMemberAPI sleeper, String factionId, Random random) {
+        FactionAPI faction = Global.getSector().getFaction(factionId);
+        if (faction != null) {
+            sleeper.setShipName(faction.pickRandomShipName(random));
+        }
+    }
+
+    static boolean crewedByCore(String sleeperFactionId) {
+        return sleeperFactionId == null || !CORELESS_FACTION_IDS.contains(sleeperFactionId);
     }
 
     static Candidate equivalent(List<Candidate> candidates, HullSize hullSize, float deploymentPoints, Random random) {

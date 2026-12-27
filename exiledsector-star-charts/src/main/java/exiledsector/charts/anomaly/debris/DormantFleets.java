@@ -150,13 +150,13 @@ public final class DormantFleets {
         }
         Map<FleetMemberAPI, String> replaced = SleeperShips.replace(fleet, tuning.sleeperShares(), random);
         for (FleetMemberAPI member : fleet.getFleetData().getMembersListCopy()) {
-            crew(member, tier, corruptions, averageDMods, random);
+            crew(member, SleeperShips.crewedByCore(replaced.get(member)), tier, corruptions, averageDMods, random);
         }
         FleetFactions.recordMemberFactions(fleet, replaced);
         fleet.getFleetData().sort();
         fleet.getFleetData().ensureHasFlagship();
         FleetMemberAPI flagship = fleet.getFlagship();
-        if (flagship != null && flagship.getCaptain() != null) {
+        if (flagship != null && flagship.getCaptain() != null && !flagship.getCaptain().isDefault()) {
             fleet.setCommander(flagship.getCaptain());
         }
         fleet.getFleetData().setSyncNeeded();
@@ -187,13 +187,17 @@ public final class DormantFleets {
         return smallest.getFleetPointCost();
     }
 
-    private static void crew(FleetMemberAPI member, int tier, int corruptions, float averageDMods, Random random) {
+    static void crew(FleetMemberAPI member, boolean withCore, int tier, int corruptions, float averageDMods, Random random) {
         ShipVariantAPI variant = ownCorelessVariant(member);
         int dMods = DefaultFleetInflater.getNumDModsToAdd(variant, averageDMods, random);
         if (dMods > 0) {
             DModManager.addDMods(member, false, dMods, random);
         }
-        crewWithCore(member, tier, corruptions, FACTION_ID, random);
+        if (withCore) {
+            crewWithCore(member, tier, corruptions, FACTION_ID, random);
+        } else {
+            member.getRepairTracker().setCR(member.getRepairTracker().getMaxCR());
+        }
     }
 
     public static void crewWithCore(FleetMemberAPI member, int tier, int corruptions, String factionId, Random random) {
