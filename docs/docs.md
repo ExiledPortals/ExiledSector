@@ -165,7 +165,8 @@ The Wormhole Tech Blueprint is in the Mothballed Equipment Cache in Limbo. If th
 the blueprint goes straight to your cargo once you have the Janus Device. Right-click it to learn the Wormhole Gateway,
 which you build on a colony, and every chart tier opens.
 
-With Vaults of Knowledge, the blueprint is the cost of the gateway research instead. The gateway opens tiers up to 5,
+With Vaults of Knowledge, the blueprint is instead the cost of the gateway research, which has its own Exiled Sector
+tab on the research screen. The gateway opens tiers up to 5,
 the Gateway Array research upgrades it to tier 10 and the Gateway Nexus to every tier, and your first tier 5 and tier
 10 clears each give the next upgrade item. With the No Colony Requirement setting, using the blueprint gives you an
 ability that opens wormholes anywhere outside a chart, with every tier open.

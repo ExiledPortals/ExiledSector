@@ -1,5 +1,6 @@
 package exiledsector.compat;
 
+import exiledsector.ExiledSector;
 import exiledsector.charts.phasing.DisplacementTheorem;
 import exiledsector.charts.phasing.PhaseDisplacementGate;
 import exiledsector.items.starchart.WormholeTechItems;
@@ -61,7 +62,6 @@ class VaultsOfKnowledgeTechRowsTest {
             assertTrue(costs.get(DATABANK) > 0, researchId);
             assertEquals(1, costs.get(ownItem), researchId);
             assertTrue(specialItems.contains(ownItem), ownItem + " is not a special item");
-            assertEquals(VaultsOfKnowledgeCompat.MOD_ID, row.optString("modId"), researchId);
         });
         assertEquals("none", techs.get(VaultsOfKnowledgeCompat.GATEWAY_RESEARCH_ID).getString("reqToResearchFirst"));
         assertTrue(techs.get(VaultsOfKnowledgeCompat.GATEWAY_ARRAY_RESEARCH_ID).getString("reqToResearchFirst")
@@ -93,6 +93,38 @@ class VaultsOfKnowledgeTechRowsTest {
             String iconId = row.getString("iconId");
             assertTrue(techIcons.has(iconId), row.getString("id") + " has no ui_icons_tech_tree entry " + iconId);
             assertTrue(Files.isRegularFile(gameFile(techIcons.getString(iconId))), iconId + " points at a missing file");
+        }
+    }
+
+    @Test
+    void everyResearchRowSitsInOurOwnResearchTab() throws Exception {
+        JSONArray techRows = csvRows("data/campaign/aotd_tech_options.csv");
+        for (int index = 0; index < techRows.length(); index++) {
+            JSONObject row = techRows.getJSONObject(index);
+            assertEquals(ExiledSector.MOD_ID, row.getString("modId"), row.getString("id"));
+        }
+    }
+
+    @Test
+    void everyPrerequisiteInOurTabSitsBeforeTheResearchItUnlocks() throws Exception {
+        Map<String, JSONObject> techs = new HashMap<>();
+        JSONArray techRows = csvRows("data/campaign/aotd_tech_options.csv");
+        for (int index = 0; index < techRows.length(); index++) {
+            JSONObject row = techRows.getJSONObject(index);
+            techs.put(row.getString("id"), row);
+        }
+        for (JSONObject row : techs.values()) {
+            for (String prerequisiteId : row.getString("reqToResearchFirst").split(",")) {
+                JSONObject prerequisite = techs.get(prerequisiteId);
+                if (prerequisite == null) {
+                    continue;
+                }
+                int tier = row.getInt("tier");
+                int prerequisiteTier = prerequisite.getInt("tier");
+                boolean later = tier > prerequisiteTier
+                        || tier == prerequisiteTier && row.getInt("columnNumber") > prerequisite.getInt("columnNumber");
+                assertTrue(later, row.getString("id") + " does not sit after " + prerequisiteId);
+            }
         }
     }
 
