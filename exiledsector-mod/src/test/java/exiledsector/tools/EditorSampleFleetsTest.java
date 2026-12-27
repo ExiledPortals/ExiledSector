@@ -25,7 +25,7 @@ import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 class EditorSampleFleetsTest {
 
-    private static final Set<String> GAZE_SLOTS = Set.of("beam_anchor", "hil_brawler", "graviton_escort", "ballistic_line");
+    private static final Set<String> GAZE_SLOTS = Set.of("beam_anchor", "hil_brawler", "graviton_escort", "objective_runner");
     private static final Set<String> SIEGE_LINE_SLOTS = Set.of("artillery_anchor", "he_breaker", "carrier_support", "objective_runner");
     private static final String GAZE_REQUEST = "{\"plan\": \"diktat_gaze_battery\", \"faction\": \"sindrian_diktat\", \"fleetType\": \"patrolLarge\","
             + " \"fleetPoints\": 150, \"seed\": 1}";
@@ -100,8 +100,8 @@ class EditorSampleFleetsTest {
             JSONObject gazeRules = beamAnchor.getJSONArray("buildarounds").getJSONObject(0);
             assertTrue(gazeRules.getBoolean("usable"));
             assertEquals("lions_gaze", gazeRules.getJSONArray("nodes").getJSONObject(0).getString("id"));
-            assertEquals(0, slotOf(gaze, "ballistic_line").getJSONArray("buildarounds").length());
-            assertEquals(0, slotOf(gaze, "ballistic_line").getJSONArray("failing").length());
+            assertEquals(3, slotOf(gaze, "objective_runner").getJSONArray("buildarounds").length());
+            assertEquals(0, slotOf(gaze, "objective_runner").getJSONArray("failing").length());
 
             JSONObject lockedRules = slotOf(riftUnmet, "rift_beamer").getJSONArray("buildarounds").getJSONObject(0);
             JSONObject openRules = slotOf(riftMet, "rift_beamer").getJSONArray("buildarounds").getJSONObject(0);

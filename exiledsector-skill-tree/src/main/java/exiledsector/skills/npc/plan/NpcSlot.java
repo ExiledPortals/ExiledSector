@@ -4,7 +4,7 @@ import java.util.List;
 import java.util.Map;
 
 public record NpcSlot(String id, List<NpcShipBuild> shipBuilds, Map<String, Float> treeFocus, Map<String, Float> officerSkills,
-                      List<NpcWeightedBuildaround> buildarounds, float minSpeed) {
+                      List<NpcWeightedBuildaround> buildarounds, boolean prefersSpeed) {
 
     public NpcSlot {
         shipBuilds = List.copyOf(shipBuilds);
@@ -14,6 +14,6 @@ public record NpcSlot(String id, List<NpcShipBuild> shipBuilds, Map<String, Floa
     }
 
     public NpcPlanSlot withShare(NpcPlanShare share) {
-        return new NpcPlanSlot(id, share, shipBuilds, treeFocus, officerSkills, buildarounds, minSpeed);
+        return new NpcPlanSlot(id, share, shipBuilds, treeFocus, officerSkills, buildarounds, prefersSpeed);
     }
 }

@@ -313,13 +313,13 @@ describe('build plan checks', () => {
     ]);
   });
 
-  it("keeps only hulls as fast as the slot's min speed and flags a min speed that is not a top speed", () => {
+  it('keeps slow hulls in a slot that prefers speed and flags a prefers speed that is not yes or no', () => {
     const plan: BuildPlan = {
       id: 'hegemony_siege_line',
       slots: [
-        slot({ slot: 'runner', share: '0.2', builds: 'line', minSpeed: '130' }),
-        slot({ slot: 'sprinter', share: '0.2', builds: 'line', minSpeed: '200' }),
-        slot({ slot: 'odd', builds: 'line', minSpeed: 'fast' }),
+        slot({ slot: 'runner', share: '0.2', builds: 'line', prefersSpeed: 'yes' }),
+        slot({ slot: 'sprinter', share: '0.2', builds: 'line', prefersSpeed: 'no' }),
+        slot({ slot: 'odd', builds: 'line', prefersSpeed: 'fast' }),
       ],
     };
     const facts: BuildPlanFacts = {
@@ -336,8 +336,8 @@ describe('build plan checks', () => {
         },
       },
     };
-    expect(slotHullIds(facts, plan.id, SHIP_BUILDS.filter((build) => build.id === 'line'), 130)).toEqual(['wolf']);
-    expect(messages(plan, facts)).toEqual(['1: No Hegemony hull fits', '2: Min speed "fast" is not a top speed of 0 or more']);
+    expect(slotHullIds(facts, plan.id, SHIP_BUILDS.filter((build) => build.id === 'line'))).toEqual(['wolf', 'onslaught']);
+    expect(messages(plan, facts)).toEqual(['2: Prefers speed "fast" is not yes or no']);
   });
 });
 

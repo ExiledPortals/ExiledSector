@@ -29,10 +29,10 @@ const SMALL_PLANS_CSV =
   'pirate_raider_pack,raider,rest,\n' +
   'pirate_raider_pack,ghost,0.1,\n';
 const SMALL_SLOTS_CSV =
-  'slot,builds,tree_focus,officer_skills,buildaround,min_speed,note\n' +
+  'slot,builds,tree_focus,officer_skills,buildaround,prefers_speed,note\n' +
   'line,ballistic_artillery; he_breaker,long_range:2,ballistic_mastery:2,,,"format, note"\n' +
   'escort,armoured_escort,,,safety_overrides_brawler,,a quick escort\n' +
-  'raider,ballistic_raider,,,,130,\n';
+  'raider,ballistic_raider,,,,yes,\n';
 const SMALL_SHIP_BUILDS_CSV =
   'build,hulls,main,complement,range,role,job,pressure,spike,finisher,tree_focus,officer_skills,note\r\n' +
   'beam_artillery,cruiser; capital,beam,missile,long,artillery,anchor,beam,missile,missile,beam:2,gunnery_implants:2,"a note, quoted"\r\n' +
@@ -69,7 +69,7 @@ describe('npc_build_plans.csv and npc_slots.csv', () => {
     expect(plans[0].slots[0]).toMatchObject({ slot: 'line', share: '0.3-0.5', defined: true, treeFocus: 'long_range:2', officerSkills: 'ballistic_mastery:2', note: '' });
     expect(slotBuildIds(plans[0].slots[0])).toEqual(['ballistic_artillery', 'he_breaker']);
     expect(plans[0].slots[1]).toMatchObject({ buildaround: 'safety_overrides_brawler', note: 'a quick escort' });
-    expect(plans[1].slots[0]).toMatchObject({ share: 'rest', minSpeed: '130' });
+    expect(plans[1].slots[0]).toMatchObject({ share: 'rest', prefersSpeed: 'yes' });
     expect(plans[1].slots[1]).toMatchObject({ slot: 'ghost', share: '0.1', defined: false, builds: '' });
   });
 

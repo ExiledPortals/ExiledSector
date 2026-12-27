@@ -75,7 +75,7 @@ The old `safety_overrides` column is gone: nothing read it once slots took Safet
 | tree_focus | theme tags and NPC tags with weights, added to the Ship Build's |
 | officer_skills | skills with weights, added to the Ship Build's |
 | buildaround | buildaround ids with weights, blank for none |
-| min_speed | the lowest base top speed a hull needs to join the slot, blank for any |
+| prefers_speed | yes makes the slot favour faster hulls: each hull's score is multiplied by its base top speed over 100, so the fastest hulls a faction has fill it first and slower ones still qualify; blank or no for none |
 | note | free text |
 
 `data/config/exiledSector/npc_build_plans.csv`, one row per slot an elite plan places:
@@ -204,7 +204,7 @@ One line per plan: its slots, main group first. Full rows go into the CSV and ge
 
 - hegemony_siege_line: ballistic artillery anchors (long), HE breaker cruisers (mid, ballistic with missile spike), carrier support, objective runners.
 - hegemony_breacher_gunline: kinetic and HE brawlers on Safety Overrides (close, ballistic), burst skirmisher frigates (close, ballistic with missile spike), armoured anchors.
-- tritachyon_phase_ambush: phase strikers (energy burst, Antimatter Blasters, close), objective runners (frigates of top speed 130 or more), shield line holders.
+- tritachyon_phase_ambush: phase strikers (energy burst, Antimatter Blasters, close), objective runners (frigates, phase hulls included, fastest first), shield line holders.
 - tritachyon_pulse_skirmish: non-beam energy skirmishers on Safety Overrides (close) or flux scaling, beam escorts (mid), shield line holders.
 - luddic_knight_lance: ballistic lancers (close, mobility, burst), armoured anchors, missile support.
 - path_martyr_host: Safety Overrides ballistic brawlers (close, HE), missile fireships, d-mod tanks.

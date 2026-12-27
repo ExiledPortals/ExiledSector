@@ -24,7 +24,7 @@ import {
   parseWeights,
   slotBuildarounds,
   slotBuildIds,
-  slotMinSpeed,
+  slotPrefersSpeed,
   WEAPON_BIAS_TAGS,
   type Buildaround,
   type BuildPlan,
@@ -323,8 +323,8 @@ export function buildaroundIssues(buildaround: Buildaround, context: PlanCheckCo
   return problems.map((found) => buildaroundProblem(buildaround, found));
 }
 
-function factProblems(plan: BuildPlan, builds: readonly ShipBuild[], minSpeed: number, facts: BuildPlanFacts | null, factionIds: readonly string[]): Problem[] {
-  const hullIds = slotHullIds(facts, plan.id, builds, minSpeed);
+function factProblems(plan: BuildPlan, builds: readonly ShipBuild[], facts: BuildPlanFacts | null, factionIds: readonly string[]): Problem[] {
+  const hullIds = slotHullIds(facts, plan.id, builds);
   if (!facts || !hullIds || factionIds.length === 0) {
     return [];
   }
@@ -384,18 +384,17 @@ export function slotIssues(plan: BuildPlan, slotIndex: number, context: PlanChec
   const { npcPlans } = context;
   const builds = slotBuilds(slot, context.shipBuilds);
   const mounted = builds.flatMap(mountedGroups);
-  const minSpeed = slotMinSpeed(slot);
   return [
     ...idProblems(plan, slotIndex),
     ...(slot.defined ? [] : [problem('unknown slot', `Slot "${slot.slot}" is not in npc_slots.csv`)]),
     ...(parseShare(slot.share, npcPlans) ? [] : [problem('bad share', `Slot has ${badShareMessage(slot.share, npcPlans)}`)]),
     ...slotBuildProblems(slotBuildIds(slot), context),
     ...slotBuildaroundProblems(slot, context),
-    ...(minSpeed === null ? [problem('bad min speed', `Min speed "${slot.minSpeed}" is not a top speed of 0 or more`)] : []),
+    ...(slotPrefersSpeed(slot) === null ? [problem('bad prefers speed', `Prefers speed "${slot.prefersSpeed}" is not yes or no`)] : []),
     ...focusAndSkillProblems(slot.treeFocus, slot.officerSkills, context),
     ...(builds.length > 0 ? unmountedFocusProblems(slot.treeFocus, mounted, npcPlans.groups, "the slot's Ship Builds don't mount") : []),
     ...builds.flatMap((build) => shipBuildIssues(build, context).map((found) => shipBuildProblem(build, found))),
-    ...factProblems(plan, builds, minSpeed ?? 0, facts, planFactionsOf(plan, context)),
+    ...factProblems(plan, builds, facts, planFactionsOf(plan, context)),
   ];
 }
 

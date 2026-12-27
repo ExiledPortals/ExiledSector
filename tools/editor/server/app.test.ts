@@ -185,7 +185,7 @@ describe('data files', () => {
   it('loads and saves the NPC plan slots, Ship Builds and buildarounds, refusing a file that does not start with its key column', async () => {
     const files = {
       'npc-build-plans': ['data/config/exiledSector/npc_build_plans.csv', 'plan,slot,share,note\r\nsiege,line,rest,\r\n'],
-      'npc-slots': ['data/config/exiledSector/npc_slots.csv', 'slot,builds,tree_focus,officer_skills,buildaround,min_speed,note\r\nline,gun,,,gaze,,\r\n'],
+      'npc-slots': ['data/config/exiledSector/npc_slots.csv', 'slot,builds,tree_focus,officer_skills,buildaround,prefers_speed,note\r\nline,gun,,,gaze,,\r\n'],
       'npc-ship-builds': ['data/config/exiledSector/npc_ship_builds.csv', 'build,hulls,main,complement,range,role,job,pressure,spike,finisher,tree_focus,officer_skills,note\r\ngun,cruiser,ballistic,,mid,bastion,line,ballistic,ballistic,ballistic,,,\r\n'],
       'npc-buildarounds': ['data/config/exiledSector/npc_buildarounds.csv', 'buildaround,nodes,weapons,note\r\ngaze,lions_gaze,beam>=0.5,\r\n'],
     };

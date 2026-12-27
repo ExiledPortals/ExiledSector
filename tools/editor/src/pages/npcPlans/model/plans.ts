@@ -31,7 +31,7 @@ export interface SlotDefinition extends CsvRecord {
   treeFocus: string;
   officerSkills: string;
   buildaround: string;
-  minSpeed: string;
+  prefersSpeed: string;
   note: string;
 }
 
@@ -43,7 +43,7 @@ export interface PlanSlot {
   treeFocus: string;
   officerSkills: string;
   buildaround: string;
-  minSpeed: string;
+  prefersSpeed: string;
   note: string;
 }
 
@@ -136,7 +136,7 @@ export const SLOT_COLUMNS: readonly CsvColumn<SlotDefinition>[] = [
   { column: 'tree_focus', field: 'treeFocus' },
   { column: 'officer_skills', field: 'officerSkills' },
   { column: 'buildaround', field: 'buildaround' },
-  { column: 'min_speed', field: 'minSpeed' },
+  { column: 'prefers_speed', field: 'prefersSpeed' },
   { column: 'note', field: 'note' },
 ];
 
@@ -224,7 +224,7 @@ export function joinPlans(plansFile: BuildPlansModel, slotsFile: CsvRecords<Slot
         treeFocus: definition?.treeFocus ?? '',
         officerSkills: definition?.officerSkills ?? '',
         buildaround: definition?.buildaround ?? '',
-        minSpeed: definition?.minSpeed ?? '',
+        prefersSpeed: definition?.prefersSpeed ?? '',
         note: definition === undefined || definition === fileNoteSlot ? '' : definition.note,
       };
     }),
@@ -255,12 +255,15 @@ export function slotBuildarounds(slot: PlanSlot): WeightedEntry[] {
   return parseWeights(slot.buildaround);
 }
 
-export function slotMinSpeed(slot: PlanSlot): number | null {
-  if (slot.minSpeed === '') {
-    return 0;
+const YES = ['yes', 'true', 'y', '1'];
+const NO = ['no', 'false', 'n', '0'];
+
+export function slotPrefersSpeed(slot: PlanSlot): boolean | null {
+  const flag = slot.prefersSpeed.trim().toLowerCase();
+  if (flag === '' || NO.includes(flag)) {
+    return false;
   }
-  const minSpeed = Number(slot.minSpeed);
-  return Number.isFinite(minSpeed) && minSpeed >= 0 ? minSpeed : null;
+  return YES.includes(flag) ? true : null;
 }
 
 export function parseWeights(text: string): WeightedEntry[] {

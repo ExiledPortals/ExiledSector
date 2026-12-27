@@ -79,7 +79,7 @@ class NpcBuildPlansTest {
     @Test
     void aSlotIsDefinedOnceAndEveryPlanThatPlacesItGetsTheSameSlotWithItsOwnShare() throws Exception {
         assertEquals(List.of(), NpcSlots.register(new JSONArray("[{\"slot\": \"line\", \"builds\": \"ballistic_line\", \"buildaround\": \"tank\","
-                + " \"min_speed\": \"60\"}]")));
+                + " \"prefers_speed\": \"yes\"}]")));
         assertEquals(List.of(), NpcBuildPlans.register(new JSONArray("[{\"plan\": \"siege\", \"slot\": \"line\", \"share\": \"0.2 optional\"},"
                 + "{\"plan\": \"picket\", \"slot\": \"line\", \"share\": \"rest\"}]")));
 
@@ -90,7 +90,7 @@ class NpcBuildPlansTest {
         assertEquals(new NpcPlanShare(0f, false, true), picketLine.share());
         assertEquals(siegeLine.shipBuilds(), picketLine.shipBuilds());
         assertEquals(siegeLine.buildarounds(), picketLine.buildarounds());
-        assertEquals(60f, picketLine.minSpeed());
+        assertTrue(picketLine.prefersSpeed());
     }
 
     @Test
@@ -137,23 +137,23 @@ class NpcBuildPlansTest {
     }
 
     @Test
-    void aSlotsMinSpeedKeepsSlowerHullsOut() throws Exception {
+    void aSlotThatPrefersSpeedScoresFasterHullsHigherWithoutTurningSlowerOnesAway() throws Exception {
         List<String> problems = NpcPlanRows.register("["
-                + "{\"plan\": \"runners\", \"slot\": \"runner\", \"share\": \"0.2\", \"builds\": \"ballistic_line\", \"min_speed\": \"130\"},"
-                + "{\"plan\": \"runners\", \"slot\": \"odd\", \"share\": \"rest\", \"builds\": \"ballistic_line\", \"min_speed\": \"fast\"}]");
+                + "{\"plan\": \"runners\", \"slot\": \"runner\", \"share\": \"0.2\", \"builds\": \"ballistic_line\", \"prefers_speed\": \"yes\"},"
+                + "{\"plan\": \"runners\", \"slot\": \"odd\", \"share\": \"rest\", \"builds\": \"ballistic_line\", \"prefers_speed\": \"fast\"}]");
         NpcPlanSlot runner = NpcBuildPlans.byId("runners").slot("runner");
+        NpcPlanSlot odd = NpcBuildPlans.byId("runners").slot("odd");
         NpcPlanHull wolf = ballisticFrigate(150f);
         NpcPlanHull lasher = ballisticFrigate(120f);
 
-        assertEquals(List.of("odd min_speed = 'fast (needs a top speed of 0 or more)'"), problems);
-        assertEquals(130f, runner.minSpeed());
-        assertEquals(0f, NpcBuildPlans.byId("runners").slot("odd").minSpeed());
-        assertTrue(runner.admits(wolf));
-        assertTrue(runner.allowsHull(wolf));
-        assertFalse(runner.admits(lasher));
-        assertFalse(runner.allowsHull(lasher));
-        assertEquals(0f, runner.score(lasher));
-        assertTrue(runner.score(wolf) > 0f);
+        assertEquals(List.of("odd prefers_speed = 'fast'"), problems);
+        assertTrue(runner.prefersSpeed());
+        assertFalse(odd.prefersSpeed());
+        assertTrue(runner.admits(lasher));
+        assertTrue(runner.allowsHull(lasher));
+        assertEquals(runner.score(wolf) / 150f, runner.score(lasher) / 120f, 1e-6f);
+        assertTrue(runner.score(wolf) > runner.score(lasher));
+        assertEquals(odd.score(wolf), odd.score(lasher), 1e-6f);
     }
 
     private static NpcPlanHull ballisticFrigate(float maxSpeed) {

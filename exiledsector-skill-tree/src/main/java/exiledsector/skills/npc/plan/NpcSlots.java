@@ -22,7 +22,7 @@ public final class NpcSlots {
     static final String TREE_FOCUS_COLUMN = "tree_focus";
     static final String OFFICER_SKILLS_COLUMN = "officer_skills";
     static final String BUILDAROUND_COLUMN = "buildaround";
-    static final String MIN_SPEED_COLUMN = "min_speed";
+    static final String PREFERS_SPEED_COLUMN = "prefers_speed";
     private static final Logger LOG = Logger.getLogger(NpcSlots.class);
     private static final CsvTable<Map<String, NpcSlot>> SLOTS = new CsvTable<>(DATA_PATH, SLOT_COLUMN, LOG, Map.of(), NpcSlots::parseTable);
 
@@ -72,7 +72,7 @@ public final class NpcSlots {
             buildarounds.add(new NpcWeightedBuildaround(buildaround, weightedId.getValue()));
         }
         return new NpcSlot(slotId, shipBuilds, NpcShipBuilds.treeFocus(csv, row, slotId, TREE_FOCUS_COLUMN),
-                NpcShipBuilds.officerSkills(csv, row, slotId, OFFICER_SKILLS_COLUMN), buildarounds, minSpeed(csv, slotId, ModCsv.text(row, MIN_SPEED_COLUMN)));
+                NpcShipBuilds.officerSkills(csv, row, slotId, OFFICER_SKILLS_COLUMN), buildarounds, csv.flag(row, PREFERS_SPEED_COLUMN, false, slotId));
     }
 
     private static List<NpcShipBuild> shipBuilds(CsvRows csv, String slotId, String buildsText) {
@@ -86,17 +86,5 @@ public final class NpcSlots {
             }
         }
         return shipBuilds;
-    }
-
-    private static float minSpeed(CsvRows csv, String slotId, String minSpeedText) {
-        if (minSpeedText.isBlank()) {
-            return 0f;
-        }
-        float minSpeed = CsvRows.numberOrNaN(minSpeedText.trim());
-        if (Float.isNaN(minSpeed) || minSpeed < 0f) {
-            csv.problem(slotId, MIN_SPEED_COLUMN, minSpeedText + " (needs a top speed of 0 or more)");
-            return 0f;
-        }
-        return minSpeed;
     }
 }

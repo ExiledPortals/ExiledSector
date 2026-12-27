@@ -102,13 +102,12 @@ export function buildFacts(facts: BuildPlanFacts | null, planId: string, buildId
   return facts?.plans[planId]?.builds[buildId] ?? null;
 }
 
-export function slotHullIds(facts: BuildPlanFacts | null, planId: string, builds: readonly ShipBuild[], minSpeed: number): string[] | null {
+export function slotHullIds(facts: BuildPlanFacts | null, planId: string, builds: readonly ShipBuild[]): string[] | null {
   const known = builds.map((build) => buildFacts(facts, planId, build.id)).filter((found): found is BuildFacts => found !== null);
   if (known.length === 0) {
     return null;
   }
-  const hullIds = [...new Set(known.flatMap((found) => found.hulls))];
-  return hullIds.filter((hullId) => (facts?.hulls[hullId]?.speed ?? 0) >= minSpeed);
+  return [...new Set(known.flatMap((found) => found.hulls))];
 }
 
 export async function fetchBuildPlanFacts(plans: readonly PlanFactsRequest[]): Promise<BuildPlanFactsResult> {

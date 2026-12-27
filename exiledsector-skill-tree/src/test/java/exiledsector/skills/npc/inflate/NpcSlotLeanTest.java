@@ -33,7 +33,7 @@ class NpcSlotLeanTest {
             NpcWeaponFamily.BEAM, Set.of(NpcWeaponFamily.MISSILE), NpcPlanRange.LONG, null, null, Set.of(NpcWeaponFamily.BEAM), Set.of(), Set.of(),
             Map.of(), Map.of());
     private static final NpcSlotBuild BEAM_ANCHOR = new NpcPlanSlot("beam_anchor", new NpcPlanShare(0.3f, false, false), List.of(BEAM_ARTILLERY),
-            Map.of(), Map.of(), List.of(), 0f).with(BEAM_ARTILLERY);
+            Map.of(), Map.of(), List.of(), false).with(BEAM_ARTILLERY);
 
     @RegisterExtension
     final TestGame game = new TestGame();

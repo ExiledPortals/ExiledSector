@@ -8,7 +8,7 @@ const BLANK_SLOT: PlanSlot = {
   treeFocus: '',
   officerSkills: '',
   buildaround: '',
-  minSpeed: '',
+  prefersSpeed: '',
   note: '',
 };
 

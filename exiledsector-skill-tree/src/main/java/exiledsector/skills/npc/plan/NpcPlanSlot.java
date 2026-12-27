@@ -7,9 +7,10 @@ import java.util.Random;
 import java.util.function.Predicate;
 
 public record NpcPlanSlot(String id, NpcPlanShare share, List<NpcShipBuild> shipBuilds, Map<String, Float> treeFocus, Map<String, Float> officerSkills,
-                          List<NpcWeightedBuildaround> buildarounds, float minSpeed) {
+                          List<NpcWeightedBuildaround> buildarounds, boolean prefersSpeed) {
 
     static final float PREFERRED_HULL_MULT = 1.5f;
+    static final float SPEED_SCORE_SCALE = 100f;
 
     public NpcPlanSlot {
         shipBuilds = List.copyOf(shipBuilds);
@@ -20,26 +21,23 @@ public record NpcPlanSlot(String id, NpcPlanShare share, List<NpcShipBuild> ship
 
     public NpcPlanSlot(String id, NpcPlanShare share, List<NpcShipBuild> shipBuilds, Map<String, Float> treeFocus, Map<String, Float> officerSkills,
                        NpcBuildaround buildaround) {
-        this(id, share, shipBuilds, treeFocus, officerSkills, buildaround == null ? List.of() : List.of(new NpcWeightedBuildaround(buildaround, 1f)), 0f);
+        this(id, share, shipBuilds, treeFocus, officerSkills, buildaround == null ? List.of() : List.of(new NpcWeightedBuildaround(buildaround, 1f)), false);
     }
 
     public boolean admits(NpcPlanHull hull) {
-        return fastEnough(hull) && shipBuilds.stream().anyMatch(shipBuild -> shipBuild.admits(hull));
+        return shipBuilds.stream().anyMatch(shipBuild -> shipBuild.admits(hull));
     }
 
     public boolean allowsHull(NpcPlanHull hull) {
-        return fastEnough(hull) && shipBuilds.stream().anyMatch(shipBuild -> shipBuild.allowsHull(hull));
+        return shipBuilds.stream().anyMatch(shipBuild -> shipBuild.allowsHull(hull));
     }
 
     public float score(NpcPlanHull hull) {
-        if (!fastEnough(hull)) {
-            return 0f;
-        }
         float bestScore = 0f;
         for (NpcShipBuild shipBuild : shipBuilds) {
             bestScore = Math.max(bestScore, shipBuild.score(hull));
         }
-        return bestScore;
+        return prefersSpeed ? bestScore * hull.maxSpeed() / SPEED_SCORE_SCALE : bestScore;
     }
 
     public float preferenceMult(NpcPlanHull hull, Predicate<NpcBuildaround> meetsBuildaround) {
@@ -47,9 +45,6 @@ public record NpcPlanSlot(String id, NpcPlanShare share, List<NpcShipBuild> ship
                 && meetsBuildaround.test(weighted.buildaround())) ? PREFERRED_HULL_MULT : 1f;
     }
 
-    public boolean fastEnough(NpcPlanHull hull) {
-        return hull.maxSpeed() >= minSpeed;
-    }
 
     public NpcShipBuild shipBuildFor(NpcPlanHull hull) {
         NpcShipBuild bestBuild = shipBuilds.stream().filter(shipBuild -> shipBuild.allowsHull(hull)).findFirst().orElse(shipBuilds.get(0));

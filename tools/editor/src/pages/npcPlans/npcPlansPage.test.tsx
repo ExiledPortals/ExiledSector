@@ -22,6 +22,8 @@ const PROJECT_FILES = [
   'data/skilltrees/skill_types.json',
 ];
 const UNFIT_SLOT = 'objective_runner';
+const UNFIT_PLAN = 'tritachyon_phase_ambush';
+const UNFIT_BUILDS = ['ballistic_runner', 'energy_runner'];
 const GAZE_BATTERY = 'diktat_gaze_battery';
 const GAZE_BATTERY_HULLS = ['onslaught', 'champion', 'conquest', 'odyssey', 'paragon'];
 const SIEGE_LINE = 'hegemony_siege_line';
@@ -79,7 +81,7 @@ function stubFacts(plans: PlanFactsRequest[]): BuildPlanFacts {
             plan.builds.map((build) => [
               build.id,
               {
-                hulls: plan.id === GAZE_BATTERY ? GAZE_BATTERY_HULLS : ['onslaught'],
+                hulls: buildHulls(plan.id, build.id),
                 groups: Object.fromEntries(
                   [build.main, ...build.complement.split(';').map((group) => group.trim())].filter((group) => group !== '').map((group) => [group, groupIds(group)]),
                 ),
@@ -90,6 +92,13 @@ function stubFacts(plans: PlanFactsRequest[]): BuildPlanFacts {
       ]),
     ),
   };
+}
+
+function buildHulls(planId: string, buildId: string): string[] {
+  if (planId === GAZE_BATTERY) {
+    return GAZE_BATTERY_HULLS;
+  }
+  return planId === UNFIT_PLAN && UNFIT_BUILDS.includes(buildId) ? [] : ['onslaught'];
 }
 
 const BUILDAROUND_MET: SampleBuildaround = {
@@ -181,7 +190,7 @@ const UNSLOTTED_SHIP: SampleShip = {
   job: null,
   unslottedReasons: [
     { slot: 'beam_anchor', reason: "mounts can't hold beam ≥ 50% (best 10%)" },
-    { slot: 'ballistic_line', reason: 'no room left' },
+    { slot: 'objective_runner', reason: 'no room left' },
   ],
 };
 
@@ -190,7 +199,7 @@ const FLEET_RESULT: Omit<SampleFleetResult, 'content'> = {
   fleet: sampleFleet([
     sampleShip('eagle#0', 'Eagle', 'beam_anchor', 'beam', true),
     sampleShip('executor#1', 'Executor', 'beam_anchor', 'non_beam_energy', false, BUILDAROUND_NOT_MET),
-    { ...sampleShip('brawler#2', 'Brawler', 'ballistic_line', 'ballistic', true, null), build: 'ballistic_line' },
+    { ...sampleShip('brawler#2', 'Brawler', 'objective_runner', 'ballistic', true, null), build: 'ballistic_runner' },
     UNSLOTTED_SHIP,
   ]),
   millis: 2400,
@@ -221,7 +230,7 @@ function slotHullsResult(gates: unknown): Omit<SlotHullsResult, 'content'> {
           },
         ],
       },
-      { slot: 'ballistic_line', admitted: 2, qualifying: [{ id: 'eagle', name: 'Eagle' }, { id: 'falcon', name: 'Falcon' }], failing: [], buildarounds: [] },
+      { slot: 'objective_runner', admitted: 2, qualifying: [{ id: 'eagle', name: 'Eagle' }, { id: 'falcon', name: 'Falcon' }], failing: [], buildarounds: [] },
     ],
     millis: 300,
   };
@@ -383,7 +392,7 @@ describe('NPC plans page', () => {
 
     expect(planIds(cards)).toHaveLength(17);
     const gazeBatteryFacts = factsRequest.find((plan) => plan.id === GAZE_BATTERY);
-    expect(gazeBatteryFacts?.builds.map((build) => build.id)).toEqual(['beam_artillery', 'beam_brawler', 'beam_escort', 'ballistic_line']);
+    expect(gazeBatteryFacts?.builds.map((build) => build.id)).toEqual(['beam_artillery', 'beam_brawler', 'beam_escort', 'ballistic_runner', 'energy_runner']);
     expect(gazeBatteryFacts?.builds[0]).toEqual({ id: 'beam_artillery', hulls: 'cruiser; capital', main: 'beam', complement: 'missile' });
     expect(factsRequest.find((plan) => plan.id === 'derelict_mothership_swarm')?.builds.map((build) => build.id)).toEqual(['fleet_carrier', 'pd_line']);
     const gazeBattery = getLabelled(`Plan ${GAZE_BATTERY}`);
@@ -392,11 +401,11 @@ describe('NPC plans page', () => {
     expect(getLabelled(`${GAZE_BATTERY} beam_anchor bar text`).textContent).toBe('Beam anchor');
     expect(getLabelled(`${GAZE_BATTERY} beam_anchor target share`)).toHaveProperty('value', '40%');
     expect(getLabelled(`${GAZE_BATTERY} beam_anchor optional`)).toHaveProperty('checked', false);
-    expect(getLabelled(`${GAZE_BATTERY} ballistic_line bar text`).textContent).toBe('Ballistic line');
-    expect(getLabelled(`${GAZE_BATTERY} ballistic_line rest`)).toHaveProperty('checked', true);
-    expect(queryLabelled(`${GAZE_BATTERY} ballistic_line target share`)).toBeNull();
+    expect(getLabelled(`${GAZE_BATTERY} objective_runner bar text`).textContent).toBe('Objective runner');
+    expect(getLabelled(`${GAZE_BATTERY} objective_runner rest`)).toHaveProperty('checked', true);
+    expect(queryLabelled(`${GAZE_BATTERY} objective_runner target share`)).toBeNull();
     expect(width(`${GAZE_BATTERY} beam_anchor target fill`)).toBe('40%');
-    expect(width(`${GAZE_BATTERY} ballistic_line target fill`)).toBe('9%');
+    expect(width(`${GAZE_BATTERY} objective_runner target fill`)).toBe('20%');
     expect(within(getLabelled(`Plan ${SIEGE_LINE}`)).getByText('Hegemony, any faction')).toBeTruthy();
     expect(screen.queryByText('Add plan')).toBeNull();
     expect(queryLabelled(`Copy ${GAZE_BATTERY}`)).toBeNull();
@@ -408,8 +417,8 @@ describe('NPC plans page', () => {
   it('puts a slot warning on its bar in short words with the full sentence on hover', async () => {
     await openPage();
 
-    expect(getLabelled('tritachyon_phase_ambush warnings').textContent).toBe('1 warning');
-    const barWarnings = getLabelled(`tritachyon_phase_ambush ${UNFIT_SLOT} warnings`);
+    expect(getLabelled(`${UNFIT_PLAN} warnings`).textContent).toBe('1 warning');
+    const barWarnings = getLabelled(`${UNFIT_PLAN} ${UNFIT_SLOT} warnings`);
     expect(barWarnings.textContent).toBe('no hull fits');
     fireEvent.mouseEnter(barWarnings);
     expect(await screen.findByText('No Tri-Tachyon hull fits')).toBeTruthy();
@@ -433,7 +442,7 @@ describe('NPC plans page', () => {
   it('places a slot into an archetype card with its share, removes another and saves only the placements', async () => {
     await openPage();
     expect(getLabelled('picket archetypes').textContent).not.toBe('In no archetype');
-    expect(getLabelled(`${SIEGE_LINE} share total`).textContent).toBe('Targets add up to 94%');
+    expect(getLabelled(`${SIEGE_LINE} share total`).textContent).toBe('Targets add up to 85% plus the rest');
 
     await pick(`Add slot to ${SIEGE_LINE}`, 'Picket');
     fireEvent.change(await findLabelled(`${SIEGE_LINE} picket target share`), { target: { value: '10' } });
@@ -441,7 +450,7 @@ describe('NPC plans page', () => {
     fireEvent.click(getLabelled(`Remove he_breaker from ${SIEGE_LINE}`));
 
     expect(queryLabelled(`Placement ${SIEGE_LINE} he_breaker`)).toBeNull();
-    expect(getLabelled(`${SIEGE_LINE} share total`).textContent).toBe('Targets add up to 81%');
+    expect(getLabelled(`${SIEGE_LINE} share total`).textContent).toBe('Targets add up to 70% plus the rest');
     await saveAnyway();
 
     const savedPlans = server?.readProjectFile(PLANS_FILE) ?? '';
@@ -454,7 +463,7 @@ describe('NPC plans page', () => {
     await openPage();
     fireEvent.click(getLabelled(`${GAZE_BATTERY} beam_anchor rest`));
     expect(await screen.findByText(/Beam anchor takes what the other slots leave and loses its 40% target\./)).toBeTruthy();
-    expect(screen.getByText(/Ballistic line stops taking the rest and gets the 40% target instead\./)).toBeTruthy();
+    expect(screen.getByText(/Objective runner stops taking the rest and gets the 40% target instead\./)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
     await waitFor(() => expect(getLabelled(`${GAZE_BATTERY} beam_anchor rest`)).toHaveProperty('checked', false));
 
@@ -462,8 +471,8 @@ describe('NPC plans page', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Make it the rest slot' }));
 
     await waitFor(() => expect(getLabelled(`${GAZE_BATTERY} beam_anchor rest`)).toHaveProperty('checked', true));
-    expect(getLabelled(`${GAZE_BATTERY} ballistic_line rest`)).toHaveProperty('checked', false);
-    expect(getLabelled(`${GAZE_BATTERY} ballistic_line target share`)).toHaveProperty('value', '40%');
+    expect(getLabelled(`${GAZE_BATTERY} objective_runner rest`)).toHaveProperty('checked', false);
+    expect(getLabelled(`${GAZE_BATTERY} objective_runner target share`)).toHaveProperty('value', '40%');
   }, 90000);
 
   it('edits a share and removes a slot on the plan detail columns, naming the other archetypes that place the slot', async () => {
@@ -522,7 +531,7 @@ describe('NPC plans page', () => {
     expect(queryLabelled('beam_anchor buildaround locked', buildaround)).toBeNull();
     expect(getLabelled('graviton_escort slot additions', detail).textContent).toBe('Slot adds tree focus: MissilesSlot adds officer skills: Missile Specialization');
     expect(getLabelled('hil_brawler buildaround', detail).textContent).toContain('Safety Overrides');
-    expect(queryLabelled('ballistic_line buildaround', detail)).toBeNull();
+    expect(queryLabelled('beam_anchor buildaround locked', detail)).toBeNull();
 
     const siegeLine = await openPlanFromCards(SIEGE_LINE);
     const carrier = getLabelled('carrier_support pd_escort_carrier weight', siegeLine).closest<HTMLElement>('[aria-label="carrier_support buildaround"]');
@@ -539,7 +548,7 @@ describe('NPC plans page', () => {
     await waitFor(() => expect(getLabelled('beam_anchor hulls', detail).textContent).toBe('2 of 3 hulls qualify'));
     const hulls = getLabelled('beam_anchor hulls', detail);
     expect(slotHullsRequests.at(-1)).toEqual({ content: 'vanilla', plan: GAZE_BATTERY, faction: 'sindrian_diktat', gates: 'met' });
-    expect(getLabelled('ballistic_line hulls', detail).textContent).toBe('2 of 2 hulls qualify');
+    expect(getLabelled('objective_runner hulls', detail).textContent).toBe('2 of 2 hulls qualify');
     fireEvent.mouseEnter(hulls);
     expect(await screen.findByText("Falcon: mounts can't hold beam ≥ 50% (best 32%)")).toBeTruthy();
     expect(screen.getByText('Eagle, Executor')).toBeTruthy();
@@ -607,7 +616,7 @@ describe('NPC plans page', () => {
 
     await findLabelled('Ship eagle#0', detail);
     expect(shipNames(getLabelled('Slot beam_anchor', detail))).toEqual(['eagle#0', 'executor#1']);
-    expect(shipNames(getLabelled('Slot ballistic_line', detail))).toEqual(['brawler#2']);
+    expect(shipNames(getLabelled('Slot objective_runner', detail))).toEqual(['brawler#2']);
     expect(shipNames(getLabelled('Slot hil_brawler', detail))).toEqual([]);
     expect(shipNames(getLabelled('Slot unslotted', detail))).toEqual(['kite#3']);
     expect(getLabelled('beam_anchor actual share', detail).textContent).toBe('got 50%');
@@ -652,7 +661,7 @@ describe('NPC plans page', () => {
 
     const kite = getLabelled('Ship kite#3', detail);
     expect(getLabelled('kite#3 officer', kite).textContent).toBe('No officer, reckless');
-    expect(getLabelled('Why no slot', kite).textContent).toBe("Fits no slot:Beam anchor: mounts can't hold beam ≥ 50% (best 10%)Ballistic line: no room left");
+    expect(getLabelled('Why no slot', kite).textContent).toBe("Fits no slot:Beam anchor: mounts can't hold beam ≥ 50% (best 10%)Objective runner: no room left");
   }, 90000);
 
   it('appends another fleet with the next seed to the same columns and counts every shown ship in the shares', async () => {

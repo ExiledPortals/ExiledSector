@@ -51,7 +51,7 @@ describe('slot text', () => {
       'Beam anchor: cruisers and capitals, long range, beams with missiles.',
       'HIL brawler: destroyers and cruisers, close range, beams with non-beam energy weapons.',
       'Graviton escort: frigates, destroyers and cruisers, mid range, beams with missiles.',
-      'Ballistic line: any hull, mid range, ballistics.',
+      'Objective runner: frigates, mid range, ballistics with missiles; or frigates, mid range, non-beam energy weapons with missiles.',
     ]);
   });
 

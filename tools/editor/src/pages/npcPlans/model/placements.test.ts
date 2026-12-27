@@ -24,7 +24,7 @@ import {
 
 const { npcPlans } = repositoryVocabulary();
 const PLANS_CSV = 'plan,slot,share,note\n' + 'siege,line,0.4,"file, note"\n' + 'siege,escort,rest,\n' + 'siege,picket,0.1 optional,\n' + 'raid,line,rest,\n';
-const SLOTS_CSV = 'slot,builds,tree_focus,officer_skills,buildaround,min_speed,note\n' + 'line,ballistic_line,,,,,\n' + 'escort,armoured_escort,,,,,\n' + 'picket,picket,,,,,\n';
+const SLOTS_CSV = 'slot,builds,tree_focus,officer_skills,buildaround,prefers_speed,note\n' + 'line,ballistic_line,,,,,\n' + 'escort,armoured_escort,,,,,\n' + 'picket,picket,,,,,\n';
 
 const ELITE_PLAN_IDS = ['siege', 'raid', 'carriers'];
 
