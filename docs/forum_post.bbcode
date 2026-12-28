@@ -132,17 +132,17 @@ It should be safe to add to an existing save.
 
 Nodes that copy a vanilla hullmod also put the real hullmod on the ship as a phantom. It costs no OP and does nothing by itself, but other mods that look for that hullmod will find it, so most mods should work with the tree without needing special support.
 
-I have done specific compatibility checks for multiple mods at this stage, but with the ever-changing nature of the mod scene there may be incompatibilities. If you hit one, [tt]starsector.log[/tt] will hopefully say so at startup, or by crashing you to desktop. Please send me that log if it does.
+I have done specific compatibility checks for multiple mods at this stage, but with the ever-changing nature of the mod scene there may be incompatibilities. If you hit one, [font=courier]starsector.log[/font] will hopefully say so at startup, or by crashing you to desktop. Please send me that log if it does.
 
 Some modded weapons break (often hilariously) when their beams get split, their shots chain or their shells pierce. Those weapons are listed in:
 [list]
-[li][tt]data/config/exiledSector/split_beam_effect_blocklist.csv[/tt][/li]
-[li][tt]data/config/exiledSector/energy_chain_blocklist.csv[/tt][/li]
-[li][tt]data/config/exiledSector/ballistic_pierce_blocklist.csv[/tt][/li]
+[li][font=courier]data/config/exiledSector/split_beam_effect_blocklist.csv[/font][/li]
+[li][font=courier]data/config/exiledSector/energy_chain_blocklist.csv[/font][/li]
+[li][font=courier]data/config/exiledSector/ballistic_pierce_blocklist.csv[/font][/li]
 [/list]
 All three files merge across mods, so other mods can add their own weapons to them (and you can take weapons back out, at your own risk).
 
-For mod authors: many nodes put a vanilla hull mod on the ship, such as Shield Conversion - Omni or Integrated Targeting Unit. If a hull mod in your mod removes or blocks vanilla hull mods, add it to [tt]data/config/exiledSector/hullmod_conflicts.csv[/tt] in your mod. Put your hull mod id in the [tt]hullmod[/tt] column, the vanilla ids it conflicts with in [tt]conflicts[/tt] (separated by [tt];[/tt]), and whatever you like in [tt]notes[/tt]. Ships with your hull mod will then never get those nodes, NPC ships included, and the node tooltips will show the conflict. The file merges across mods by the [tt]hullmod[/tt] column, so your row replaces any row Exiled Sector has for the same hull mod.
+For mod authors: many nodes put a vanilla hull mod on the ship, such as Shield Conversion - Omni or Integrated Targeting Unit. If a hull mod in your mod removes or blocks vanilla hull mods, add it to [font=courier]data/config/exiledSector/hullmod_conflicts.csv[/font] in your mod. Put your hull mod id in the [font=courier]hullmod[/font] column, the vanilla ids it conflicts with in [font=courier]conflicts[/font] (separated by [font=courier];[/font]), and whatever you like in [font=courier]notes[/font]. Ships with your hull mod will then never get those nodes, NPC ships included, and the node tooltips will show the conflict. The file merges across mods by the [font=courier]hullmod[/font] column, so your row replaces any row Exiled Sector has for the same hull mod.
 [code]hullmod,conflicts,notes
 my_frontal_emitter,frontemitter; adaptiveshields; extendedshieldemitter,My Mod[/code]
 [/spoiler]
