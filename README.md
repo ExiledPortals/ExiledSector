@@ -86,7 +86,7 @@ Hull items come in common, rare and unique, and roll prefixes and suffixes the w
 
 </details>
 
-Bad rolls? Take the item to the crafting bench and use nanoswarms on it to add, remove, reroll, reshape or freeze its modifiers. You can find nanoswarms or grow them from Nanite Feedstock. You can also corrupt an item and see what happens. Results may vary. Results will vary.
+Bad rolls? Take the item to the crafting bench and use nanoswarms on it to add, remove, reroll, reshape or freeze its modifiers. You can find nanoswarms or synthesise them from Nanite Feedstock. You can also corrupt an item and see what happens. Results may vary. Results will vary.
 
 <details>
 <summary>Nanoswarm types</summary>
