@@ -26,6 +26,7 @@ public final class GameContent {
     public static final String SOURCE_KEY = "\u0000source";
     public static final String FACTION_EXTENSION = ".faction";
     private static final String ID_COLUMN = "id";
+    private static final String GAME_DATA_PREFIX = "data/";
     private static final String COMMENT_PREFIX = "#";
     private static Path vanillaDataFolder = VanillaWeaponData.GAME_DATA_FOLDER;
     private static GameContent current = vanilla();
@@ -94,6 +95,10 @@ public final class GameContent {
     }
 
     public List<Map<String, String>> csvRows(String relativePath) {
+        return csvRows(relativePath, ID_COLUMN);
+    }
+
+    public List<Map<String, String>> csvRows(String relativePath, String idColumn) {
         Map<String, Map<String, String>> rowsById = new LinkedHashMap<>();
         for (Source source : sources) {
             Path csvFile = source.dataFolder().resolve(relativePath);
@@ -107,12 +112,12 @@ public final class GameContent {
                 skip(source.modId(), relativePath, e.getClass().getSimpleName());
                 continue;
             }
-            if (!rows.isEmpty() && rows.stream().noneMatch(row -> row.containsKey(ID_COLUMN))) {
+            if (!rows.isEmpty() && rows.stream().noneMatch(row -> row.containsKey(idColumn))) {
                 skip(source.modId(), relativePath, "no id column");
                 continue;
             }
             for (Map<String, String> row : rows) {
-                String rowId = row.getOrDefault(ID_COLUMN, "").trim();
+                String rowId = row.getOrDefault(idColumn, "").trim();
                 if (!rowId.isEmpty() && !rowId.startsWith(COMMENT_PREFIX)) {
                     row.put(SOURCE_KEY, source.modId());
                     rowsById.put(rowId, row);
@@ -120,6 +125,10 @@ public final class GameContent {
             }
         }
         return new ArrayList<>(rowsById.values());
+    }
+
+    public static String dataRelative(String gamePath) {
+        return gamePath.startsWith(GAME_DATA_PREFIX) ? gamePath.substring(GAME_DATA_PREFIX.length()) : gamePath;
     }
 
     public static String sourceOf(Map<String, String> row) {
@@ -196,6 +205,27 @@ public final class GameContent {
         }
     }
 
+    public JSONObject mergedJsonFile(String relativePath) {
+        JSONObject merged = null;
+        for (Source source : sources) {
+            Path file = source.dataFolder().resolve(relativePath);
+            JSONObject overlay = Files.isRegularFile(file) ? json(file) : null;
+            if (overlay == null) {
+                continue;
+            }
+            try {
+                if (merged == null) {
+                    merged = overlay;
+                } else {
+                    merge(merged, overlay);
+                }
+            } catch (JSONException e) {
+                skip(source.modId(), relativePath, "cannot merge: " + e.getMessage());
+            }
+        }
+        return merged;
+    }
+
     public List<JSONObject> factions() {
         List<JSONObject> factions = new ArrayList<>();
         Map<String, String> modIdsByFileName = new LinkedHashMap<>();
@@ -207,6 +237,18 @@ public final class GameContent {
             }
         });
         return factions;
+    }
+
+    public Map<String, String> modIdsByFaction() {
+        Map<String, String> modIdsByFileName = new LinkedHashMap<>();
+        Map<String, String> modIdsByFaction = new LinkedHashMap<>();
+        mergedJson(VanillaWeaponData.FACTIONS_PATH, FACTION_EXTENSION, modIdsByFileName).forEach((fileName, faction) -> {
+            String factionId = faction.optString(ID_COLUMN).trim();
+            if (!factionId.isEmpty()) {
+                modIdsByFaction.putIfAbsent(factionId, modIdsByFileName.get(fileName));
+            }
+        });
+        return modIdsByFaction;
     }
 
     public List<JSONObject> mergedJson(String relativeFolder, String extension) {

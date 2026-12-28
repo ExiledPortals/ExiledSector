@@ -1,5 +1,6 @@
 package exiledsector.tools;
 
+import exiledsector.skills.npc.elitefleet.NpcElitePlan;
 import exiledsector.skills.npc.report.NpcSampleFleets;
 import exiledsector.skills.npc.modpool.EnabledModList;
 import exiledsector.skills.npc.modpool.GameContent;
@@ -14,7 +15,9 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -25,6 +28,7 @@ import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 class EditorSampleFleetsTest {
 
+    private static final double TOLERANCE = 0.01d;
     private static final Set<String> GAZE_SLOTS = Set.of("beam_anchor", "hil_brawler", "graviton_escort", "objective_runner");
     private static final Set<String> SIEGE_LINE_SLOTS = Set.of("artillery_anchor", "he_breaker", "carrier_support", "objective_runner");
     private static final String GAZE_REQUEST = "{\"plan\": \"diktat_gaze_battery\", \"faction\": \"sindrian_diktat\", \"fleetType\": \"patrolLarge\","
@@ -74,14 +78,43 @@ class EditorSampleFleetsTest {
     }
 
     @Test
+    void factionTechPlacesEveryFactionOnTheTechLineWithSkinsCountingAsTheirBaseHullsAndAutomatedFactionsIncluded() throws Exception {
+        assumeTrue(NpcSampleFleets.available());
+
+        try (EditorSampleFleets sampleFleets = new EditorSampleFleets()) {
+            JSONObject answer = sampleFleets.factionTech(new JSONObject("{\"content\": \"vanilla\"}"));
+
+            assertFalse(answer.has("error"), answer.optString("error"));
+            Map<String, JSONObject> factionsById = new HashMap<>();
+            JSONArray factions = answer.getJSONArray("factions");
+            for (int index = 0; index < factions.length(); index++) {
+                factionsById.put(factions.getJSONObject(index).getString("id"), factions.getJSONObject(index));
+            }
+            String derived = factionsById.values().stream().map(faction -> faction.optString("id") + "=" + faction.opt("derived") + " "
+                    + faction.optJSONObject("shares")).sorted().reduce("", (all, line) -> all + "\n" + line);
+            assertEquals(NpcElitePlan.TECH_REACH, answer.getDouble("reach"), TOLERANCE);
+            assertTrue(factionsById.get("hegemony").getDouble("derived") < 25d, derived);
+            assertTrue(factionsById.get("tritachyon").getDouble("derived") > 85d, derived);
+            assertEquals(50d, factionsById.get("persean").getDouble("derived"), TOLERANCE, derived);
+            assertEquals(50d, factionsById.get("lions_guard").getDouble("derived"), TOLERANCE, derived);
+            assertEquals(0d, factionsById.get("luddic_church").getDouble("derived"), TOLERANCE, derived);
+            assertTrue(factionsById.get("remnant").getBoolean("automated"), derived);
+            assertTrue(factionsById.get("remnant").getInt("hulls") > 0, derived);
+            assertTrue(factionsById.get("hegemony").getInt("hulls") > 0);
+            assertFalse(factionsById.get("hegemony").has("mod"));
+            assertFalse(factionsById.get("hegemony").getBoolean("nexerelin"));
+        }
+    }
+
+    @Test
     void slotHullsListTheHullsEachSlotTakesWithTheReasonTheBuildaroundTurnsTheRestAwayAndLockNodesBehindUnmetGates() throws Exception {
         assumeTrue(NpcSampleFleets.available());
 
         try (EditorSampleFleets sampleFleets = new EditorSampleFleets()) {
             JSONObject gaze = sampleFleets.slotHulls(new JSONObject("{\"plan\": \"diktat_gaze_battery\", \"faction\": \"sindrian_diktat\"}"));
-            String riftRequest = "{\"plan\": \"omega_rift_incursion\", \"faction\": \"omega\", \"gates\": \"%s\"}";
-            JSONObject riftUnmet = sampleFleets.slotHulls(new JSONObject(riftRequest.formatted(EditorSampleFleets.GATES_UNMET)));
-            JSONObject riftMet = sampleFleets.slotHulls(new JSONObject(riftRequest.formatted("met")));
+            String stormRequest = "{\"plan\": \"tritachyon_pulse_skirmish\", \"faction\": \"tritachyon\", \"gates\": \"%s\"}";
+            JSONObject stormUnmet = sampleFleets.slotHulls(new JSONObject(stormRequest.formatted(EditorSampleFleets.GATES_UNMET)));
+            JSONObject stormMet = sampleFleets.slotHulls(new JSONObject(stormRequest.formatted("met")));
 
             assertFalse(gaze.has("error"), gaze.optString("error"));
             JSONObject beamAnchor = slotOf(gaze, "beam_anchor");
@@ -103,13 +136,12 @@ class EditorSampleFleetsTest {
             assertEquals(3, slotOf(gaze, "objective_runner").getJSONArray("buildarounds").length());
             assertEquals(0, slotOf(gaze, "objective_runner").getJSONArray("failing").length());
 
-            JSONObject lockedRules = slotOf(riftUnmet, "rift_beamer").getJSONArray("buildarounds").getJSONObject(0);
-            JSONObject openRules = slotOf(riftMet, "rift_beamer").getJSONArray("buildarounds").getJSONObject(0);
+            JSONObject lockedRules = slotOf(stormUnmet, "storm_skirmisher").getJSONArray("buildarounds").getJSONObject(0);
+            JSONObject openRules = slotOf(stormMet, "storm_skirmisher").getJSONArray("buildarounds").getJSONObject(0);
             assertFalse(lockedRules.getBoolean("usable"), lockedRules.toString());
             assertFalse(lockedRules.isNull("unusableReason"));
-            assertTrue(gatedNodes(lockedRules).contains("rift_harmonics"), lockedRules.toString());
+            assertTrue(gatedNodes(lockedRules).contains("ion_spill"), lockedRules.toString());
             assertTrue(gatedNodes(openRules).isEmpty(), openRules.toString());
-            assertFalse(openRules.getJSONArray("nodes").getJSONObject(1).isNull("volume"), openRules.toString());
         }
     }
 

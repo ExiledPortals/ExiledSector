@@ -5,7 +5,7 @@ import java.util.Random;
 public record NpcLevelLimit(int cap, int flagshipCap, int flagshipLevels, int fixedMin) {
 
     public static final int FOLLOWS_PLAYER = -1;
-    public static final NpcLevelLimit UNCAPPED = of(NpcLevelCaps.UNCAPPED);
+    public static final NpcLevelLimit UNCAPPED = of(Integer.MAX_VALUE);
 
     public NpcLevelLimit(int cap, int flagshipCap, int flagshipLevels) {
         this(cap, flagshipCap, flagshipLevels, FOLLOWS_PLAYER);

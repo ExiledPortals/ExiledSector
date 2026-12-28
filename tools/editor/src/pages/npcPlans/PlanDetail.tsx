@@ -1,6 +1,7 @@
 import { Box, Button, Group, Loader, Stack, Text, Title } from '@mantine/core';
 import { IconArrowLeft } from '@tabler/icons-react';
 import { useState } from 'react';
+import { ArchetypeSettings, type ArchetypeEdits } from './ArchetypeSettings.tsx';
 import { ElitePlanWeapons } from './ElitePlanWeapons.tsx';
 import type { BuildPlanFacts } from './model/facts.ts';
 import type { PlacementEdit, PlacementsModel } from './model/placements.ts';
@@ -22,7 +23,6 @@ import {
 } from './model/sampleFleets.ts';
 import { PlanToolbar, type FactionOption } from './PlanToolbar.tsx';
 import { SlotColumns } from './SlotColumns.tsx';
-import { SplashChanceInput } from './SplashChanceInput.tsx';
 import { useGeneratedFleets, useSlotHulls } from './usePlanSamples.ts';
 import { useModdedContent } from './useModdedContent.ts';
 import { InlineWarnings, WarningCount } from './Warnings.tsx';
@@ -39,7 +39,8 @@ interface PlanDetailProps {
   factsNote: string | null;
   model: PlacementsModel;
   onEdit: PlacementEdit;
-  onSplashChance: (splashChance: string) => void;
+  archetypeEdits: ArchetypeEdits;
+
   unsaved: boolean;
   onSave: () => Promise<boolean>;
   onBack: () => void;
@@ -73,7 +74,8 @@ function FleetLine({ planId, generated }: { planId: string; generated: Generated
 }
 
 export function PlanDetail(props: PlanDetailProps) {
-  const { plan, factions, elitePlan, fleetTypes, issues, context, skillTypeIcons, facts, factsNote, model, onEdit, onSplashChance, unsaved, onSave, onBack } = props;
+  const { plan, factions, elitePlan, fleetTypes, issues, context, skillTypeIcons, facts, factsNote, model, onEdit, archetypeEdits, unsaved, onSave, onBack } =
+    props;
   const [settings, setSettings] = useState<SampleSettings>({
     content: DEFAULT_CONTENT,
     faction: factions[0] ?? '',
@@ -117,6 +119,7 @@ export function PlanDetail(props: PlanDetailProps) {
             <Title order={4} title={plan.id}>
               {planName(plan.id, context.npcPlans)}
             </Title>
+            {elitePlan ? <ArchetypeSettings elitePlan={elitePlan} edits={archetypeEdits} /> : null}
             <Text size="sm" c="dimmed">
               {planFactionsText(facts, factions, elitePlan !== null && rollsForAnyFaction(elitePlan))}
             </Text>
@@ -150,10 +153,7 @@ export function PlanDetail(props: PlanDetailProps) {
                 onContent={switchContent}
               />
             )}
-            <Group gap="md" align="flex-start" wrap="nowrap">
-              {elitePlan ? <SplashChanceInput planId={plan.id} splashChance={elitePlan.splashChance} onChange={onSplashChance} /> : null}
-              <ElitePlanWeapons elitePlan={elitePlan} unknownWeapons={facts?.plans[plan.id]?.unknownWeapons ?? []} facts={facts} />
-            </Group>
+            <ElitePlanWeapons elitePlan={elitePlan} unknownWeapons={facts?.plans[plan.id]?.unknownWeapons ?? []} facts={facts} />
           </Group>
           {generatedFleets.loading ? (
             <Group gap="xs">

@@ -22,11 +22,16 @@ import {
   rollsForAnyFactionOf,
   serializeNpcPlansModel,
   setSplashChance,
+  setTechPosition,
   VANILLA_FLEET_TYPES,
   weightedWeaponsOfPlan,
   type NpcPlansModel,
 } from './model/workspace.ts';
 import { PlanCards, type PlanCardView } from './PlanCards.tsx';
+import type { ArchetypeEdits } from './ArchetypeSettings.tsx';
+import { DEFAULT_CONTENT } from './model/sampleFleets.ts';
+import { techRows } from '../factionTech/model/factionTech.ts';
+import { useFactionTech, useTechOverrides } from '../factionTech/useFactionTech.ts';
 import { PlanDetail } from './PlanDetail.tsx';
 import { SlotLibrary } from './SlotLibrary.tsx';
 
@@ -113,7 +118,17 @@ function NpcPlansView({ model, vocabulary, document }: NpcPlansViewProps) {
   const facts = factsResult && 'facts' in factsResult ? factsResult.facts : null;
   const factsNote = factsResult && 'note' in factsResult ? factsResult.note : null;
   const onEdit: PlacementEdit = (recipe) => document.update((draft) => recipe(draft as NpcPlansModel));
-  const onSplashChance = (planId: string, splashChance: string) => document.update((draft) => setSplashChance(draft as NpcPlansModel, planId, splashChance));
+  const factionTech = useFactionTech(DEFAULT_CONTENT);
+  const techOverrides = useTechOverrides();
+  const techFactionRows = useMemo(
+    () => (factionTech.factions && techOverrides ? techRows(factionTech.factions, techOverrides) : null),
+    [factionTech.factions, techOverrides],
+  );
+  const archetypeEdits: ArchetypeEdits = {
+    techPlacement: { rows: techFactionRows, reach: factionTech.reach },
+    onTech: (planId, position) => document.update((draft) => setTechPosition(draft as NpcPlansModel, planId, position)),
+    onSplashChance: (planId, splashChance) => document.update((draft) => setSplashChance(draft as NpcPlansModel, planId, splashChance)),
+  };
   const cards: PlanCardView[] = useMemo(
     () =>
       planIds
@@ -177,7 +192,7 @@ function NpcPlansView({ model, vocabulary, document }: NpcPlansViewProps) {
             factsNote={factsNote}
             model={model}
             onEdit={onEdit}
-            onSplashChance={(splashChance) => onSplashChance(openPlan.id, splashChance)}
+            archetypeEdits={archetypeEdits}
             unsaved={document.dirty}
             onSave={document.save}
             onBack={() => setOpenPlanId(null)}
@@ -191,7 +206,7 @@ function NpcPlansView({ model, vocabulary, document }: NpcPlansViewProps) {
               </>
             ) : null}
             <Box style={{ flex: 1, minWidth: 0 }}>
-              <PlanCards cards={cards} context={context} facts={facts} model={model} onEdit={onEdit} onOpen={setOpenPlanId} />
+              <PlanCards cards={cards} context={context} facts={facts} model={model} onEdit={onEdit} archetypeEdits={archetypeEdits} onOpen={setOpenPlanId} />
             </Box>
           </Group>
         )}

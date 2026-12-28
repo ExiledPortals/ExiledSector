@@ -3,7 +3,6 @@ package exiledsector.charts.generation;
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import exiledsector.charts.ChartIds;
 import exiledsector.charts.ChartTables;
-import exiledsector.skills.npc.level.NpcLevelCategory;
 import exiledsector.skills.npc.level.NpcNodeRange;
 import exiledsector.skills.progression.ShipLevelConfig;
 import exiledsector.testkit.TestGame;
@@ -50,14 +49,13 @@ class ChartTierLevelsTest {
     }
 
     @Test
-    void tierOneStartsAboveTheFactionCapAndTierFifteenReachesTheMaxLevel() {
+    void tierOneTakesItsTableLevelsAndTierFifteenReachesTheMaxLevel() {
         NpcNodeRange tierOne = range(chartFleet(1, null, false));
         NpcNodeRange tierFifteen = range(chartFleet(15, null, false));
 
         ChartTier first = ChartTiers.forTier(1);
         ChartTier fifteenth = ChartTiers.forTier(15);
         assertEquals(new NpcNodeRange(first.levelMin(), first.levelMax()), tierOne);
-        assertTrue(tierOne.min() > NpcLevelCategory.FACTION.defaultCap());
         assertEquals(new NpcNodeRange(fifteenth.levelMin(), Math.min(fifteenth.levelMax(), ShipLevelConfig.DEFAULT_MAX_LEVEL)), tierFifteen);
     }
 

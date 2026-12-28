@@ -6,7 +6,6 @@ import exiledsector.charts.generation.ChartTier;
 import exiledsector.charts.generation.ChartTiers;
 import exiledsector.charts.effect.ChartEffects;
 import exiledsector.charts.effect.ChartFactionEffect;
-import exiledsector.skills.npc.level.NpcLevelCategory;
 import exiledsector.skills.progression.ShipLevelConfig;
 import org.json.JSONArray;
 import org.junit.jupiter.api.Test;
@@ -96,7 +95,6 @@ class ChartContentDataTest {
             assertTrue(fallback.fleetsMax() >= fallback.fleetsMin());
             assertTrue(fallback.levelMin() <= fallback.levelMax());
         }
-        assertTrue(ChartTiers.forTier(ChartTiers.LOWEST_TIER).levelMin() > NpcLevelCategory.FACTION.defaultCap());
         assertEquals(ShipLevelConfig.DEFAULT_MAX_LEVEL, ChartTiers.forTier(ChartTiers.HIGHEST_DROP_TIER).levelMax());
     }
 

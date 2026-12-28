@@ -18,7 +18,7 @@ import exiledsector.skills.npc.audit.NpcFleetAudit;
 import exiledsector.skills.npc.inflate.NpcFleetInflater;
 import exiledsector.skills.npc.inflate.NpcInflaterAdoption;
 import exiledsector.skills.npc.level.NpcBuildQuality;
-import exiledsector.skills.npc.level.NpcLevelCaps;
+import exiledsector.skills.npc.level.NpcFleetRules;
 import exiledsector.skills.npc.level.NpcTreeConfig;
 import exiledsector.skills.npc.record.NpcTreeRecords;
 import exiledsector.skills.npc.record.NpcTreeTag;
@@ -214,7 +214,7 @@ final class PipelineFleetStep extends CampaignStep {
             fleetMemory.set(NpcBuildQuality.MEMORY_KEY, options.quality().name());
         }
         if (!options.vanilla() && options.level() != null) {
-            NpcLevelCaps.fixLevel(createdFleet, options.level());
+            NpcFleetRules.fixLevel(createdFleet, options.level());
         }
         return createdFleet;
     }

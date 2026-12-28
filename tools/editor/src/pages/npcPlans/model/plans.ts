@@ -8,6 +8,7 @@ export const ROLES_RESOURCE = 'npc-roles';
 export const JOBS_RESOURCE = 'npc-jobs';
 export const ELITE_PLANS_RESOURCE = 'npc-elite-plans';
 export const ANY_FACTION = 'any';
+
 export const WEAPON_BIAS_TAGS = [
   'long_range',
   'short_range',
@@ -114,6 +115,7 @@ export interface ElitePlan {
   id: string;
   factions: WeightedEntry[];
   volumes: WeightedEntry[];
+  tech: string;
   weaponWeights: WeightedEntry[];
   roles: WeightedEntry[];
   weaponBias: WeightedEntry[];
@@ -125,6 +127,7 @@ export interface ElitePlan {
 export interface ElitePlanRecord extends CsvRecord {
   factions: string;
   volumes: string;
+  tech: string;
   weaponWeights: string;
   roles: string;
   weaponBias: string;
@@ -288,6 +291,7 @@ export const ELITE_PLAN_COLUMNS: readonly CsvColumn<ElitePlanRecord>[] = [
   { column: 'plan', field: 'id' },
   { column: 'factions', field: 'factions' },
   { column: 'volumes', field: 'volumes' },
+  { column: 'tech', field: 'tech' },
   { column: 'weapon_weights', field: 'weaponWeights' },
   { column: 'roles', field: 'roles' },
   { column: 'weapon_bias', field: 'weaponBias' },
@@ -312,6 +316,7 @@ export function elitePlansOf(file: CsvRecords<ElitePlanRecord>): ElitePlan[] {
       id: record.id.trim(),
       factions: parseWeights(record.factions),
       volumes: parseWeights(record.volumes),
+      tech: record.tech.trim(),
       weaponWeights: parseWeights(record.weaponWeights),
       roles: parseWeights(record.roles),
       weaponBias: parseWeights(record.weaponBias),
@@ -335,6 +340,7 @@ export function splashChancePercent(splashChance: string): number | null {
 export function splashChanceFromPercent(percent: number | null): string {
   return percent === null ? '' : String(percent / PERCENT);
 }
+
 
 export function namedFactionIds(plan: ElitePlan): string[] {
   return plan.factions.map((entry) => entry.id).filter((factionId) => factionId !== ANY_FACTION);

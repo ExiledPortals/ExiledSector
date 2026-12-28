@@ -10,9 +10,6 @@ import exiledsector.skills.link.TreeLinks;
 import exiledsector.skills.shiptree.ShipSkillData;
 import exiledsector.skills.shiptree.ShipTrees;
 import exiledsector.skills.shiptree.StartingRoots;
-import exiledsector.skills.npc.level.NpcLevelCaps;
-import exiledsector.skills.npc.level.NpcLevelCategory;
-import exiledsector.skills.npc.level.NpcTreeConfig;
 import exiledsector.skills.npc.level.NpcTreeSize;
 import exiledsector.skills.progression.SkillNodeOpCost;
 import org.apache.log4j.Logger;
@@ -62,17 +59,7 @@ public final class PlayerTreePower {
         int fewestNodes = NpcTreeSize.nodesFor(shipPowers.get(0), percentRange.min());
         int mostNodes = NpcTreeSize.nodesFor(shipPowers.get(shipPowers.size() - 1), percentRange.max());
         LOG.info(ExiledSector.LOG_PREFIX + "Your combat ships' tree power is " + shipPowers + ", so new NPC trees get " + fewestNodes + " to " + mostNodes
-                + " nodes (" + percentRange.min() + " to " + percentRange.max() + " percent of a random ship's tree power), "
-                + (NpcTreeConfig.levelCaps() ? "capped at " + categoryCaps() : "with level caps off") + ".");
-    }
-
-    private static String categoryCaps() {
-        List<String> capEntries = new ArrayList<>();
-        for (NpcLevelCategory category : NpcLevelCategory.values()) {
-            int levelCap = NpcLevelCaps.capOf(category);
-            capEntries.add(category.csvId() + " " + levelCap + " (bonuses x" + NpcBonusScale.current(levelCap) + ")");
-        }
-        return String.join(", ", capEntries);
+                + " nodes (" + percentRange.min() + " to " + percentRange.max() + " percent of a random ship's tree power).");
     }
 
     static List<Integer> of(List<FleetMemberAPI> members, int levelFloor) {

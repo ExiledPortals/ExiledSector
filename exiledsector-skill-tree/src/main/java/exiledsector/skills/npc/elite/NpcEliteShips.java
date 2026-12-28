@@ -18,7 +18,7 @@ import exiledsector.skills.npc.identity.NpcBuildIdentity;
 import exiledsector.skills.npc.identity.NpcSafetyOverrides;
 import exiledsector.skills.npc.inflate.NpcShipJobs;
 import exiledsector.skills.npc.level.NpcBuildQuality;
-import exiledsector.skills.npc.level.NpcLevelCaps;
+import exiledsector.skills.npc.level.NpcFleetRules;
 import exiledsector.skills.npc.level.NpcShipSelector;
 import exiledsector.skills.npc.level.NpcTreeConfig;
 import exiledsector.skills.npc.record.NpcTreeRecords;
@@ -100,7 +100,7 @@ public final class NpcEliteShips {
     }
 
     private static boolean settledWithoutPicks(CampaignFleetAPI fleet, MemoryAPI fleetMemory) {
-        if (NpcLevelCaps.isChartFleet(fleet) || !NpcTreeRecords.peek(fleetMemory).isEmpty()) {
+        if (NpcFleetRules.isChartFleet(fleet) || !NpcTreeRecords.peek(fleetMemory).isEmpty()) {
             fleetMemory.set(PICKED_MEMORY_KEY, true);
             return true;
         }

@@ -53,9 +53,10 @@ import exiledsector.skills.npc.identity.NpcConvertedHangar;
 import exiledsector.skills.npc.inflate.NpcFleetInflater;
 import exiledsector.skills.npc.inflate.VanillaShipData;
 import exiledsector.skills.npc.level.NpcBuildQuality;
-import exiledsector.skills.npc.level.NpcLevelCategory;
+import exiledsector.skills.npc.level.NpcFleetCategory;
+import exiledsector.skills.npc.level.NpcFleetRules;
 import exiledsector.skills.npc.level.NpcTreeConfig;
-import exiledsector.skills.npc.level.TestLevelCaps;
+import exiledsector.skills.npc.level.TestFleetRules;
 import exiledsector.skills.npc.modpool.GameContent;
 import exiledsector.skills.npc.officer.NpcOfficerSkills;
 import exiledsector.skills.npc.plan.NpcBuildPlan;
@@ -106,7 +107,6 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Comparator;
-import java.util.EnumMap;
 import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -289,15 +289,17 @@ public final class NpcPaperFleets implements AutoCloseable {
     private static final float ELITE_SKILL_LEVEL = 2f;
     private static final float PLAIN_SKILL_LEVEL = 1f;
     private static final int PLAYER_LEVEL = 15;
-    private static final int FIXED_MIN_PERCENT = 100;
+    private static final Map<NpcFleetCategory, Integer> LEVEL_BY_CATEGORY = Map.of(NpcFleetCategory.PIRATE, 15, NpcFleetCategory.FACTION, 25,
+            NpcFleetCategory.AI, 35);
     private static final String SPLASH_PURPOSE = "splash";
     private static final String D_HULL_SUFFIX = "_default_D";
-    private static final String LEVELS_PATH = ExiledSector.configPath("npc_levels.csv");
+    private static final String LEVELS_PATH = ExiledSector.configPath("npc_fleet_rules.csv");
     private static final String ELITE_COLUMN = "elite";
     private static final String FULL_ELITE_PERCENT = "100";
     private static final Set<HullSize> FLAGSHIP_SIZES = EnumSet.of(HullSize.CRUISER, HullSize.CAPITAL_SHIP);
     private static final Set<HullSize> OTHER_SIZES = EnumSet.of(HullSize.FRIGATE, HullSize.DESTROYER, HullSize.CRUISER);
     private static final Set<String> SKIPPED_HINTS = Set.of("CIVILIAN", "STATION", "MODULE", "HIDE_IN_CODEX", "UNBOARDABLE");
+    private static final Set<String> NON_COMBAT_HINTS = Set.of("CIVILIAN", "STATION", "MODULE");
     private static final List<String> SKIPPED_HULL_MOD_IDS = List.of(SkillTreeHullMod.ID);
     private static final List<String> SERVED_GAME_SETTINGS = List.of("dissipationPerVent", "fluxPerCapacitor");
     private static final Path OLD_BASELINE_FOLDER = Path.of("exiledsector-skill-tree/src/test/resources/npc/old_baseline");
@@ -315,9 +317,10 @@ public final class NpcPaperFleets implements AutoCloseable {
     private final List<Object> sharedSpecs = new ArrayList<>();
     private final Map<String, ShipHullSpecAPI> hullSpecsById = new HashMap<>();
     private final List<ShipHullSpecAPI> allCombatHullSpecs = new ArrayList<>();
+    private final Map<String, ShipHullSpecAPI> techHullSpecsById = new HashMap<>();
     private final Set<String> registeredStockVariantIds = new HashSet<>();
     private final Map<String, Map<String, JSONObject>> oldFleetsByFile = new HashMap<>();
-    private final Map<NpcLevelCategory, Integer> defaultCaps = new EnumMap<>(NpcLevelCategory.class);
+    private Integer servedNodeCount;
     private int defaultMaxLevel;
     private int defaultMaxAllocatedNodes;
     private final JSONArray splashRates;
@@ -365,7 +368,7 @@ public final class NpcPaperFleets implements AutoCloseable {
                 NpcCohesionData.rows("data/config/exiledSector/npc_ship_system_focus.csv"));
         TestCsv.serve(game.settings(), "personality", NpcFocus.PERSONALITY_PATH, NpcCohesionData.rows(NpcFocus.PERSONALITY_PATH));
         NpcFocus.load();
-        TestLevelCaps.load(game.settings(), ProjectFiles.csvRows(LEVELS_PATH));
+        TestFleetRules.load(game.settings(), ProjectFiles.csvRows(LEVELS_PATH));
         TestFactionVolumes.load(game.settings(), NpcCohesionData.rows("data/config/exiledSector/npc_faction_volumes.csv"));
         TestCsv.serve(game.settings(), NpcEliteAuraTable.SOURCE_COLUMN, NpcEliteAuraTable.DATA_PATH, NpcCohesionData.rows(NpcEliteAuraTable.DATA_PATH));
         NpcEliteAuraTable.load();
@@ -391,8 +394,7 @@ public final class NpcPaperFleets implements AutoCloseable {
         when(game.sector().getPlayerStats()).thenReturn(playerStats);
         when(game.sector().getSeedString()).thenReturn("PAPER-COMBAT");
         game.luna().set(NpcTreeConfig.OTHER_SHIP_CHANCE_FIELD_ID, 100);
-        game.luna().set(NpcTreeConfig.LEVEL_MODE_FIELD_ID, NpcTreeConfig.FIXED_RANGE);
-        game.luna().set(NpcTreeConfig.FIXED_MIN_PERCENT_FIELD_ID, FIXED_MIN_PERCENT);
+
         VanillaCombatData data = VanillaCombatData.load();
         VanillaHullModEffects hullModEffects = VanillaHullModEffects.load(data);
         installHullMods(game, data, hullModEffects);
@@ -419,9 +421,6 @@ public final class NpcPaperFleets implements AutoCloseable {
         }
         when(game.settings().getHullSpec(anyString())).thenAnswer(call -> fleets.hullSpecOrItsBase(call.getArgument(0)));
         when(game.settings().getAllShipHullSpecs()).thenReturn(fleets.allCombatHullSpecs);
-        for (NpcLevelCategory category : NpcLevelCategory.values()) {
-            fleets.defaultCaps.put(category, category.settingCap());
-        }
         fleets.defaultMaxLevel = ShipLevelConfig.maxLevel();
         fleets.defaultMaxAllocatedNodes = ShipLevelConfig.maxAllocatedNodes();
         return fleets;
@@ -479,14 +478,19 @@ public final class NpcPaperFleets implements AutoCloseable {
             }
         }
         for (VanillaShipData.Hull hull : ships.hullsById().values()) {
-            if (!skipped(hull) && data.hull(hull.hullId()) != null) {
-                if (!hullSpecsById.containsKey(hull.hullId())) {
-                    describeHull(hull.spec(), data.hull(hull.hullId()));
-                    sharedSpecs.add(hull.spec());
-                }
+            if (data.hull(hull.hullId()) == null || !Collections.disjoint(hull.hints(), NON_COMBAT_HINTS)) {
+                continue;
+            }
+            if (!hullSpecsById.containsKey(hull.hullId())) {
+                describeHull(hull.spec(), data.hull(hull.hullId()));
+                sharedSpecs.add(hull.spec());
+            }
+            techHullSpecsById.put(hull.hullId(), hull.spec());
+            if (!skipped(hull)) {
                 allCombatHullSpecs.add(hull.spec());
             }
         }
+        linkSkinsToBaseHulls(ships);
         Map<String, Set<String>> knownHulls = ships.knownHullIdsByFaction();
         Map<String, Set<String>> knownWeapons = weapons.knownWeaponIdsByFaction();
         List<String> candidateFactionIds = new ArrayList<>(FACTIONS);
@@ -511,6 +515,17 @@ public final class NpcPaperFleets implements AutoCloseable {
                         && !paletteByFaction.get(factionId).isEmpty())
                 .sorted(Comparator.comparingInt((String factionId) -> -candidatesByFaction.get(factionId).size()).thenComparing(factionId -> factionId))
                 .limit(MAX_MOD_FACTIONS).forEach(factionIds::add);
+    }
+
+    private void linkSkinsToBaseHulls(VanillaShipData ships) {
+        for (VanillaShipData.Hull hull : ships.hullsById().values()) {
+            VanillaCombatData.HullRow row = data.hull(hull.hullId());
+            VanillaShipData.Hull baseHull = row == null || row.baseHullId() == null ? null : ships.hullsById().get(row.baseHullId());
+            if (baseHull != null && baseHull != hull) {
+                when(hull.spec().getBaseHull()).thenReturn(baseHull.spec());
+                when(hull.spec().getBaseHullId()).thenReturn(baseHull.hullId());
+            }
+        }
     }
 
     private Candidate candidate(VanillaShipData.StockVariant stock, VanillaShipData.Hull hull, VanillaShipData ships,
@@ -694,6 +709,10 @@ public final class NpcPaperFleets implements AutoCloseable {
         return plans;
     }
 
+    public List<ShipHullSpecAPI> knownTechHulls(String factionId) {
+        return new TreeSet<>(knownHullsByFaction.getOrDefault(factionId, Set.of())).stream().map(techHullSpecsById::get).filter(Objects::nonNull).toList();
+    }
+
     public List<ShipHullSpecAPI> knownCombatHulls(String factionId) {
         return new TreeSet<>(knownHullsByFaction.getOrDefault(factionId, Set.of())).stream().map(hullSpecsById::get).filter(Objects::nonNull)
                 .filter(allCombatHullSpecs::contains).toList();
@@ -720,7 +739,7 @@ public final class NpcPaperFleets implements AutoCloseable {
             if (eliteFactionId != null && !listed) {
                 levelRows.put(new JSONObject().put("id", eliteFactionId).put(ELITE_COLUMN, FULL_ELITE_PERCENT));
             }
-            TestLevelCaps.load(game.settings(), levelRows);
+            TestFleetRules.load(game.settings(), levelRows);
         } catch (IOException | JSONException e) {
             throw new IllegalStateException(e);
         }
@@ -935,9 +954,7 @@ public final class NpcPaperFleets implements AutoCloseable {
     }
 
     private void serveNodeCount(Integer nodeCount) {
-        for (NpcLevelCategory category : NpcLevelCategory.values()) {
-            game.luna().set(category.capFieldId(), nodeCount == null ? defaultCaps.get(category) : nodeCount);
-        }
+        servedNodeCount = nodeCount;
         game.luna().set(ShipLevelConfig.MAX_LEVEL_FIELD_ID, nodeCount == null ? defaultMaxLevel : Math.max(defaultMaxLevel, nodeCount));
         game.luna().set(ShipLevelConfig.MAX_ALLOCATED_NODES_FIELD_ID,
                 nodeCount == null ? defaultMaxAllocatedNodes : Math.max(defaultMaxAllocatedNodes, nodeCount + 1));
@@ -1321,6 +1338,7 @@ public final class NpcPaperFleets implements AutoCloseable {
         PersonAPI commander = members.get(0).getCaptain();
         when(fleet.getCommander()).thenReturn(commander);
         fleet.getMemoryWithoutUpdate().set(NpcElitePlanRecord.SEED_MEMORY_KEY, fleetId);
+        NpcFleetRules.fixLevel(fleet, servedNodeCount != null ? servedNodeCount : LEVEL_BY_CATEGORY.get(NpcFleetRules.categoryOf(fleet)));
         return fleet;
     }
 

@@ -7,6 +7,7 @@ import exiledsector.i18n.I18n;
 import exiledsector.i18n.LocaleChain;
 import exiledsector.i18n.RealCatalogue;
 import exiledsector.skills.npc.build.NpcCohesionData;
+import exiledsector.skills.npc.faction.NpcFactionTech;
 import exiledsector.skills.npc.faction.NpcFactionVolumes;
 import exiledsector.skills.npc.faction.TestFactionVolumes;
 import exiledsector.skills.npc.elitefleet.NpcElitePlan;
@@ -30,9 +31,11 @@ import java.util.TreeSet;
 
 import static exiledsector.ProjectFiles.csvRows;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 
 class NpcElitePlanDataTest {
 
+    private static final Set<String> AUTOMATED_VOLUMES = Set.of("REDACTED", "omega", "domain_drones");
     private static final String LIONS_GUARD = "lions_guard";
     private static final String LIONS_GUARD_NAME = "Lion's Guard";
     private static final String NAME_KEY_PREFIX = NpcEliteFleets.NAME_KEY_PREFIX;
@@ -51,6 +54,17 @@ class NpcElitePlanDataTest {
         NpcCohesionData.load();
         TestFactionVolumes.load(csvRows(NPC_FACTION_VOLUMES_PATH));
         TestCsv.load(NpcElitePlans.PLAN_COLUMN, NpcElitePlans.DATA_PATH, csvRows(NpcElitePlans.DATA_PATH), NpcElitePlans::load);
+    }
+
+    @Test
+    void theFactionTableMarksEveryVanillaMarketFactionAndTheMercenariesAsMarketFactions() throws Exception {
+        TestCsv.load(NpcFactionTech.FACTION_COLUMN, NpcFactionTech.DATA_PATH, csvRows(NpcFactionTech.DATA_PATH), NpcFactionTech::load);
+
+        List<String> marketFactions = List.of("hegemony", "tritachyon", "persean", "sindrian_diktat", "luddic_church", "luddic_path", "pirates",
+                "independent", "mercenary").stream().filter(NpcFactionTech::isMarketFaction).toList();
+
+        assertEquals(9, marketFactions.size(), marketFactions.toString());
+        assertFalse(NpcFactionTech.isMarketFaction(LIONS_GUARD));
     }
 
     @Test
@@ -76,6 +90,10 @@ class NpcElitePlanDataTest {
             if (plan.factionWeights().isEmpty()) {
                 violations.add(planId + " names no faction");
             }
+            String techText = ModCsv.text(row, "tech");
+            if (!techText.isEmpty() && plan.techPosition() == null) {
+                violations.add(planId + " has the tech '" + techText + "', which is not a number from 0 to 100");
+            }
             String splashChanceText = ModCsv.text(row, "splash_chance");
             if (!splashChanceText.isEmpty() && plan.splashChance() == null) {
                 violations.add(planId + " has the splash_chance '" + splashChanceText + "', which is not a number from 0 to 1");
@@ -89,7 +107,7 @@ class NpcElitePlanDataTest {
     }
 
     @Test
-    void everyPlanFactionHasAFactionVolumeAndEveryVolumeHasAPlan() {
+    void everyPlanFactionHasAFactionVolumeAndEveryCrewedVolumeHasAPlan() {
         List<String> violations = new ArrayList<>();
         Set<String> volumesWithPlans = new TreeSet<>();
         for (NpcElitePlan plan : NpcElitePlans.all()) {
@@ -106,7 +124,7 @@ class NpcElitePlanDataTest {
             }
         }
         for (String volume : SkillTags.FACTION_VOLUMES) {
-            if (!volumesWithPlans.contains(volume)) {
+            if (!AUTOMATED_VOLUMES.contains(volume) && !volumesWithPlans.contains(volume)) {
                 violations.add("No plan rolls for the " + volume + " volume");
             }
         }

@@ -1,5 +1,6 @@
 import type { NpcPlanVocabulary } from '../../../api/vocabulary.ts';
 import { splitList } from '../../../shared/csv.ts';
+import { parseTechPosition } from '../../../shared/techLine.ts';
 import {
   AFFINITY_TAGS,
   D_MOD_COUNTS,
@@ -26,6 +27,7 @@ import {
   slotBuildIds,
   slotPrefersSpeed,
   splashChancePercent,
+
   WEAPON_BIAS_TAGS,
   type Buildaround,
   type BuildPlan,
@@ -425,6 +427,9 @@ function planIdProblems(plan: BuildPlan, plans: readonly BuildPlan[], context: P
     problems.push(problem('unused plan', `${plan.id} is not an elite plan in npc_elite_plans.csv, so no fleet uses it`));
   } else {
     problems.push(...weaponWeightProblems(elitePlan, facts));
+    if (elitePlan.tech !== '' && parseTechPosition(elitePlan.tech) === null) {
+      problems.push(problem('bad tech', `Tech "${elitePlan.tech}" is not a number from 0 to 100, so the archetype rolls by name and volume alone`));
+    }
     if (elitePlan.splashChance !== '' && splashChancePercent(elitePlan.splashChance) === null) {
       problems.push(problem('bad splash chance', `Splash chance "${elitePlan.splashChance}" is not a number from 0 to 1, so the game uses the fleet's splash rates`));
     }

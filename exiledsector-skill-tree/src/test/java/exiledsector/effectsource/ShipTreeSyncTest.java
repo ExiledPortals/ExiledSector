@@ -26,7 +26,7 @@ import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillTree;
 import exiledsector.skills.SkillTreeSetting;
 import exiledsector.skills.TestTrees;
-import exiledsector.skills.npc.level.NpcLevelCaps;
+import exiledsector.skills.npc.level.NpcFleetRules;
 import exiledsector.skills.npc.level.NpcTreeConfig;
 import exiledsector.skills.npc.record.NpcTreeTag;
 import exiledsector.skills.progression.ShipLevelConfig;
@@ -264,8 +264,8 @@ class ShipTreeSyncTest {
     void aCapturedShipFromAFactionThatWipesTreesStartsBlankAndLosesItsNpcTags() {
         registerNpcTreeNodes();
         Set<String> hullMods = new HashSet<>(Set.of(SkillTreeHullMod.ID));
-        List<String> tags = new ArrayList<>(List.of("exiledSector_npcTree|generated|1|root_1,a_1", NpcLevelCaps.TAG_PREFIX + "15",
-                NpcLevelCaps.RECOVERY_TAG_PREFIX + "wipe"));
+        List<String> tags = new ArrayList<>(List.of("exiledSector_npcTree|generated|1|root_1,a_1", NpcFleetRules.OLD_LEVEL_CAP_TAG_PREFIX + "15",
+                NpcFleetRules.RECOVERY_TAG_PREFIX + "wipe"));
         FleetMemberAPI member = recoveredNpc("captured", hullMods, tags);
         when(fleetData.getMembersListCopy()).thenReturn(List.of(member));
 
@@ -282,7 +282,7 @@ class ShipTreeSyncTest {
         FleetMemberAPI untagged = recoveredNpc("untagged", new HashSet<>(Set.of(SkillTreeHullMod.ID)),
                 new ArrayList<>(List.of("exiledSector_npcTree|generated|1|root_1,a_1")));
         FleetMemberAPI kept = recoveredNpc("kept", new HashSet<>(Set.of(SkillTreeHullMod.ID)),
-                new ArrayList<>(List.of("exiledSector_npcTree|generated|1|root_1,a_1", NpcLevelCaps.RECOVERY_TAG_PREFIX + "keep")));
+                new ArrayList<>(List.of("exiledSector_npcTree|generated|1|root_1,a_1", NpcFleetRules.RECOVERY_TAG_PREFIX + "keep")));
         when(fleetData.getMembersListCopy()).thenReturn(List.of(untagged, kept));
 
         ShipTreeSync.fleetChanged(playerFleet());

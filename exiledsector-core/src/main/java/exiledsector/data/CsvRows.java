@@ -151,9 +151,14 @@ public final class CsvRows {
     }
 
     public boolean flag(JSONObject row, String column, boolean fallback, String rowLabel) {
+        Boolean value = optionalFlag(row, column, rowLabel);
+        return value == null ? fallback : value;
+    }
+
+    public Boolean optionalFlag(JSONObject row, String column, String rowLabel) {
         String text = ModCsv.text(row, column).toLowerCase(Locale.ROOT);
         if (text.isEmpty()) {
-            return fallback;
+            return null;
         }
         if (YES.contains(text)) {
             return true;
@@ -162,7 +167,7 @@ public final class CsvRows {
             return false;
         }
         problem(rowLabel, column, text);
-        return fallback;
+        return null;
     }
 
     public Color colour(JSONObject row, String column, Color fallback, String rowLabel) {

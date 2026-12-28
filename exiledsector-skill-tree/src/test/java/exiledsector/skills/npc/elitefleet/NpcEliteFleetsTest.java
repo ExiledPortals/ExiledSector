@@ -17,10 +17,12 @@ import com.fs.starfarer.api.impl.campaign.intel.group.PerseanLeagueBlockade;
 import com.fs.starfarer.api.impl.campaign.missions.hub.MissionFleetAutoDespawn;
 import com.fs.starfarer.api.combat.WeaponAPI.WeaponType;
 import exiledsector.testkit.TestWeaponSlot;
+import exiledsector.TestCsv;
 import exiledsector.i18n.Catalogue;
 import exiledsector.i18n.I18n;
+import exiledsector.skills.npc.faction.NpcFactionTech;
 import exiledsector.skills.npc.faction.TestFactionVolumes;
-import exiledsector.skills.npc.level.TestLevelCaps;
+import exiledsector.skills.npc.level.TestFleetRules;
 import exiledsector.skills.npc.plan.NpcBuildaroundFit;
 import exiledsector.skills.npc.plan.NpcBuildarounds;
 import exiledsector.skills.npc.plan.NpcPlanRows;
@@ -81,9 +83,12 @@ class NpcEliteFleetsTest {
     @BeforeEach
     void setUp() throws Exception {
         TestElitePlans.loadSiegeAndRaiders(game.settings());
-        TestLevelCaps.load(game.settings(), new JSONArray(LEVEL_ROWS));
+        TestFleetRules.load(game.settings(), new JSONArray(LEVEL_ROWS));
         TestFactionVolumes.load(game.settings(), new JSONArray("[{\"faction\": \"hegemony\", \"volume\": \"hegemony\"},"
                 + "{\"faction\": \"modded_navy\", \"volume\": \"hegemony\"}]"));
+        TestCsv.serve(game.settings(), NpcFactionTech.FACTION_COLUMN, NpcFactionTech.DATA_PATH, new JSONArray("[{\"faction\": \"hegemony\", \"market\": \"yes\"},"
+                + "{\"faction\": \"independent\", \"market\": \"yes\"}, {\"faction\": \"modded_navy\", \"market\": \"yes\"}]"));
+        NpcFactionTech.load();
         Catalogue names = new Catalogue("en", Map.of("npcElitePlan.name.siege", SIEGE_NAME, "npcElitePlan.name.raiders.pirates", PIRATE_RAIDER_NAME));
         I18n.install(names, names);
     }
@@ -100,7 +105,7 @@ class NpcEliteFleetsTest {
     }
 
     @Test
-    void plansAreWeightedByFactionVolumeAndAnyButNeverForAutomatedFactionsTheyDoNotName() {
+    void plansAreWeightedByFactionVolumeAndAnyCoversOnlyMarketFactions() {
         Map<String, Integer> hegemony = pickCounts("hegemony");
         Map<String, Integer> moddedNavy = pickCounts("modded_navy");
 
@@ -109,6 +114,7 @@ class NpcEliteFleetsTest {
         assertTrue(moddedNavy.get("siege") > 0 && moddedNavy.get("raiders") > 0);
         assertEquals(Map.of("raiders", ROLLS), pickCounts("independent"));
         assertEquals(Map.of("none", ROLLS), pickCounts("modded_drones"));
+        assertEquals(Map.of("none", ROLLS), pickCounts("lions_guard"));
     }
 
     @Test

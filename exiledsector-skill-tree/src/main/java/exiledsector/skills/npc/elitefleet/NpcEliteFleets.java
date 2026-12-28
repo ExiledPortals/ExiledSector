@@ -14,8 +14,9 @@ import exiledsector.Seeds;
 import exiledsector.data.WeightedPick;
 import exiledsector.i18n.I18n;
 import exiledsector.i18n.Translation;
+import exiledsector.skills.npc.faction.NpcFactionTech;
 import exiledsector.skills.npc.faction.NpcFactionVolumes;
-import exiledsector.skills.npc.level.NpcLevelCaps;
+import exiledsector.skills.npc.level.NpcFleetRules;
 import exiledsector.skills.npc.plan.NpcBuildPlan;
 import exiledsector.skills.npc.plan.NpcBuildPlans;
 import exiledsector.skills.npc.plan.NpcBuildaroundFit;
@@ -44,7 +45,7 @@ public final class NpcEliteFleets {
             return;
         }
         MemoryAPI memory = fleet.getMemoryWithoutUpdate();
-        boolean elite = NpcLevelCaps.isElite(fleet);
+        boolean elite = NpcFleetRules.isElite(fleet);
         boolean ordinary = NpcFleetIdentity.hasVanillaName(fleet, memory) && !NpcFleetIdentity.hasOwnIdentity(fleet, memory);
         if (!elite && !ordinary) {
             return;
@@ -91,12 +92,13 @@ public final class NpcEliteFleets {
             return null;
         }
         String factionVolume = NpcFactionVolumes.volumeFor(factionId);
-        boolean automated = NpcLevelCaps.isAutomatedFaction(factionId);
+        boolean marketFaction = NpcFactionTech.isMarketFaction(factionId);
         List<ShipHullSpecAPI> knownHulls = knownCombatHulls(faction);
+        Float factionTechPosition = NpcFactionTech.positionOf(factionId, knownHulls);
         NpcBuildaroundFit.HullCheck hullCheck = NpcBuildaroundFit.forFaction(faction);
         Map<NpcElitePlan, Float> weightByPlan = new LinkedHashMap<>();
         for (NpcElitePlan plan : NpcElitePlans.all()) {
-            float weight = plan.weightFor(factionId, factionVolume, automated);
+            float weight = plan.weightFor(factionId, factionVolume, marketFaction, factionTechPosition);
             if (weight > 0f && knowsHullsFor(plan, knownHulls, hullCheck)) {
                 weightByPlan.put(plan, weight);
             }

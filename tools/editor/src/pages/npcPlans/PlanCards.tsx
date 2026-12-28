@@ -5,7 +5,7 @@ import { placementsOf, placeSlot, shareTotals, shareTotalsText, type PlacementEd
 import { issuesOf, type PlanCheckContext, type PlanIssue } from './model/planChecks.ts';
 import { humanise, planFactionsText, planName } from './model/planNames.ts';
 import type { BuildPlan } from './model/plans.ts';
-
+import { ArchetypeSettings, type ArchetypeEdits } from './ArchetypeSettings.tsx';
 import { SlotBars } from './SlotBars.tsx';
 import { slotDropHandlers } from './slotDrop.ts';
 import { InlineWarnings, WarningCount } from './Warnings.tsx';
@@ -45,27 +45,31 @@ export function AddSlotSelect({ planId, model, onEdit }: AddSlotProps) {
   );
 }
 
+
 interface PlanCardProps {
   card: PlanCardView;
   context: PlanCheckContext;
   facts: BuildPlanFacts | null;
   model: PlacementsModel;
   onEdit: PlacementEdit;
+  archetypeEdits: ArchetypeEdits;
   onOpen: (planId: string) => void;
 }
 
-function PlanCard({ card, context, facts, model, onEdit, onOpen }: PlanCardProps) {
+function PlanCard({ card, context, facts, model, onEdit, archetypeEdits, onOpen }: PlanCardProps) {
   const [dropping, setDropping] = useState(false);
   const { plan, factions, anyFaction, issues } = card;
+  const elitePlan = context.elitePlans.get(plan.id);
 
   const placements = placementsOf(model, plan.id)?.placements ?? [];
   return (
     <Paper withBorder p="sm" aria-label={`Plan ${plan.id}`} style={dropping ? DROP_OUTLINE : undefined} {...slotDropHandlers(plan.id, onEdit, setDropping)}>
       <Stack gap="xs">
-        <Group gap="xs" align="baseline">
+        <Group gap="xs" align="center">
           <Anchor component="button" fw={700} title={plan.id} aria-label={`Open ${plan.id}`} onClick={() => onOpen(plan.id)}>
             {planName(plan.id, context.npcPlans)}
           </Anchor>
+          {elitePlan ? <ArchetypeSettings elitePlan={elitePlan} edits={archetypeEdits} /> : null}
           <Text size="sm" c="dimmed">
             {planFactionsText(facts, factions, anyFaction)}
           </Text>
@@ -90,6 +94,7 @@ interface PlanCardsProps {
   facts: BuildPlanFacts | null;
   model: PlacementsModel;
   onEdit: PlacementEdit;
+  archetypeEdits: ArchetypeEdits;
   onOpen: (planId: string) => void;
 }
 

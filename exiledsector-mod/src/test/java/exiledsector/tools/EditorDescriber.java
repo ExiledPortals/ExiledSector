@@ -50,7 +50,7 @@ import java.util.Map;
 public final class EditorDescriber {
 
     static final String UNKNOWN_REQUEST = "Unknown request: press Refresh tooltip code";
-    static final String SAMPLES_ONLY = "The modded helper only builds sample fleets";
+    static final String SAMPLES_ONLY = "The modded helper does not know this request: press Refresh tooltip code";
     private static final String MODIFIER_LINES_KEY = "modifierLines";
     private static final String ATLAS_TYPES_KEY = "atlasTypes";
     private static final String TYPES_KEY = "types";
@@ -101,6 +101,10 @@ public final class EditorDescriber {
         JSONObject sampleContentRequest = request.optJSONObject(EditorSampleFleets.CONTENT_REQUEST_KEY);
         if (sampleContentRequest != null) {
             return afterSkillDataReload(sampleFleets.content(sampleContentRequest));
+        }
+        JSONObject techRequest = request.optJSONObject(EditorSampleFleets.FACTION_TECH_REQUEST_KEY);
+        if (techRequest != null) {
+            return afterSkillDataReload(sampleFleets.factionTech(techRequest));
         }
         if (sampleFleets.servedContent() != SampleContent.VANILLA) {
             return new JSONObject().put("error", SAMPLES_ONLY);

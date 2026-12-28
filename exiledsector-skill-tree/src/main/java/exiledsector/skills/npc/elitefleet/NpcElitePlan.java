@@ -3,17 +3,21 @@ package exiledsector.skills.npc.elitefleet;
 import java.util.List;
 import java.util.Map;
 
-public record NpcElitePlan(String id, Map<String, Float> factionWeights, Map<String, Float> volumeWeights, Map<String, Float> weaponWeights,
+public record NpcElitePlan(String id, Map<String, Float> factionWeights, Map<String, Float> volumeWeights, Float techPosition,
+                           Map<String, Float> weaponWeights,
                            Map<String, Float> roleWeights,
                            Map<String, Float> weaponBias, Map<String, Float> treeFocus, Map<String, Float> officerSkills, Float splashChance) {
 
     public static final String ANY_FACTION = "any";
+    public static final float TECH_WEIGHT = 1f;
+    public static final float TECH_REACH = 20f;
     public static final List<String> WEAPON_BIAS_TAGS = List.of("long_range", "short_range", "point_defense", "anti_fighter", "strike", "burst",
             "sustain", "shield_pressure", "armour_cracking", "disable", "ballistic", "energy", "beam", "missile");
 
     public NpcElitePlan {
         factionWeights = Map.copyOf(factionWeights);
         volumeWeights = Map.copyOf(volumeWeights);
+
         weaponWeights = Map.copyOf(weaponWeights);
         roleWeights = Map.copyOf(roleWeights);
         weaponBias = Map.copyOf(weaponBias);
@@ -21,7 +25,7 @@ public record NpcElitePlan(String id, Map<String, Float> factionWeights, Map<Str
         officerSkills = Map.copyOf(officerSkills);
     }
 
-    public float weightFor(String factionId, String factionVolume, boolean automatedFaction) {
+    public float weightFor(String factionId, String factionVolume, boolean marketFaction, Float factionTechPosition) {
         if (factionId == null) {
             return 0f;
         }
@@ -33,7 +37,15 @@ public record NpcElitePlan(String id, Map<String, Float> factionWeights, Map<Str
         if (volumeWeight != null) {
             return volumeWeight;
         }
-        return automatedFaction ? 0f : factionWeights.getOrDefault(ANY_FACTION, 0f);
+        if (!marketFaction) {
+            return 0f;
+        }
+        float anyWeight = factionWeights.getOrDefault(ANY_FACTION, 0f);
+        return reaches(factionTechPosition) ? Math.max(TECH_WEIGHT, anyWeight) : anyWeight;
+    }
+
+    public boolean reaches(Float factionTechPosition) {
+        return techPosition != null && factionTechPosition != null && Math.abs(techPosition - factionTechPosition) <= TECH_REACH;
     }
 
     public boolean rollsForAnyFaction() {

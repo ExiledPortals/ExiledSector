@@ -13,7 +13,6 @@ import exiledsector.skills.integration.IntegrationCostSetting;
 import exiledsector.skills.integration.IntegrationHoldSetting;
 import exiledsector.skills.SkillTreeSetting;
 import exiledsector.skills.npc.level.NpcElite;
-import exiledsector.skills.npc.level.NpcLevelCategory;
 import exiledsector.skills.npc.level.NpcTreeConfig;
 import exiledsector.skills.npc.level.NpcTreeSize;
 import exiledsector.skills.progression.ShipLevelConfig;
@@ -165,20 +164,8 @@ public final class SkillTreeSettings {
                 NpcTreeSize.DEFAULT_MIN_PERCENT, NpcTreeSize.LOWEST_PERCENT, NpcTreeSize.HIGHEST_PERCENT);
         npcPage.intSetting(NpcTreeSize.MAX_PERCENT_FIELD_ID, untipped("settings.npcTreeSize.max.name"),
                 NpcTreeSize.DEFAULT_MAX_PERCENT, NpcTreeSize.LOWEST_PERCENT, NpcTreeSize.HIGHEST_PERCENT);
-        npcPage.radioSetting(NpcTreeConfig.LEVEL_MODE_FIELD_ID, "settings.npcTreeSize.mode", NpcTreeConfig.YOUR_SHIPS,
-                NpcTreeConfig.LEVEL_MODE_OPTIONS);
-        npcPage.intSetting(NpcTreeConfig.FIXED_MIN_PERCENT_FIELD_ID, "settings.npcTreeSize.fixedMin",
-                NpcTreeConfig.DEFAULT_FIXED_MIN_PERCENT, 0, 100);
         npcPage.booleanSetting(NpcTreeConfig.RECOVERED_START_BLANK_FIELD_ID, "settings.npcTreeSize.startBlank",
                 NpcTreeConfig.DEFAULT_RECOVERED_START_BLANK);
-
-        npcPage.header("exiledSector_npcLevelCapsHeader", "settings.npcLevelCaps.header");
-        npcPage.text("exiledSector_npcLevelCapsAbout", "settings.npcLevelCaps.about");
-        npcPage.booleanSetting(NpcTreeConfig.LEVEL_CAPS_FIELD_ID, untipped("settings.npcLevelCaps.enabled.name"), NpcTreeConfig.DEFAULT_LEVEL_CAPS);
-        for (NpcLevelCategory category : NpcLevelCategory.values()) {
-            npcPage.intSetting(category.capFieldId(), untipped("settings.npcLevelCaps." + category.csvId() + ".name"),
-                    category.defaultCap(), 0, 200);
-        }
 
         npcPage.header("exiledSector_npcBonusScaleHeader", "settings.npcBonusScale.header");
         npcPage.text("exiledSector_npcBonusScaleAbout", "settings.npcBonusScale.about");

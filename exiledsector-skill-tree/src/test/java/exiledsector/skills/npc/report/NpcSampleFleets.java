@@ -35,6 +35,10 @@ import exiledsector.skills.npc.plan.NpcBuildarounds;
 import exiledsector.skills.npc.weapon.NpcWeaponRule;
 import exiledsector.skills.npc.plan.NpcPlanSlotAssignment;
 import exiledsector.skills.npc.elitefleet.NpcElitePlan;
+import exiledsector.skills.npc.faction.NexerelinMarketFactions;
+import exiledsector.skills.npc.faction.NpcFactionTech;
+import exiledsector.skills.npc.faction.NpcTechLevel;
+import exiledsector.skills.npc.level.NpcFleetRules;
 import exiledsector.skills.unlock.NodeGates;
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -121,6 +125,44 @@ public final class NpcSampleFleets implements AutoCloseable {
             factions.put(new JSONObject().put("id", factionId).put("name", factionName(factionId)));
         }
         return factions;
+    }
+
+    public JSONArray factionTech() throws JSONException {
+        Map<String, String> modIdsByFaction = GameContent.current().modIdsByFaction();
+        List<String> factionIds = modIdsByFaction.keySet().stream().sorted(Comparator.comparing(this::factionName, String.CASE_INSENSITIVE_ORDER)).toList();
+        Set<String> nexerelinMarketFactions = nexerelinMarketFactions();
+        JSONArray factions = new JSONArray();
+        for (String factionId : factionIds) {
+            List<ShipHullSpecAPI> knownHulls = fleets.knownTechHulls(factionId);
+            NpcFactionTech.Reading reading = NpcFactionTech.read(knownHulls);
+            JSONObject shares = new JSONObject();
+            for (Map.Entry<NpcTechLevel, Float> share : reading.shares().entrySet()) {
+                shares.put(share.getKey().name().toLowerCase(Locale.ROOT), rounded(share.getValue()));
+            }
+            JSONObject faction = new JSONObject().put("id", factionId).put("name", factionName(factionId)).put("hulls", knownHulls.size())
+                    .put("shares", shares).put("derived", reading.position() == null ? JSONObject.NULL : rounded(reading.position()))
+                    .put("automated", NpcFleetRules.isAutomatedFaction(factionId)).put("nexerelin", nexerelinMarketFactions.contains(factionId));
+            String modId = modIdsByFaction.get(factionId);
+            if (!GameContent.VANILLA_SOURCE_ID.equals(modId)) {
+                putModName(faction, modId);
+            }
+            factions.put(faction);
+        }
+        return factions;
+    }
+
+    private static Set<String> nexerelinMarketFactions() {
+        GameContent content = GameContent.current();
+        Set<String> marketFactions = new HashSet<>();
+        String listPath = GameContent.dataRelative(NexerelinMarketFactions.FACTION_LIST_PATH);
+        for (Map<String, String> row : content.csvRows(listPath, NexerelinMarketFactions.FACTION_COLUMN)) {
+            String factionId = row.get(NexerelinMarketFactions.FACTION_COLUMN).trim();
+            JSONObject nexerelinConfig = content.mergedJsonFile(GameContent.dataRelative(NexerelinMarketFactions.configPath(factionId)));
+            if (NexerelinMarketFactions.isPlayable(nexerelinConfig)) {
+                marketFactions.add(factionId);
+            }
+        }
+        return marketFactions;
     }
 
     private String factionName(String factionId) {

@@ -3,7 +3,7 @@ package exiledsector.effectsource;
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import exiledsector.skills.npc.level.NpcBuildQuality;
 import exiledsector.skills.npc.level.NpcLevelLimit;
-import exiledsector.skills.npc.level.TestLevelCaps;
+import exiledsector.skills.npc.level.TestFleetRules;
 import exiledsector.skills.npc.role.NpcFleetDoctrine;
 import exiledsector.skills.npc.elitefleet.NpcElitePlanRecord;
 import exiledsector.skills.npc.elitefleet.TestElitePlans;
@@ -34,7 +34,7 @@ class NpcFleetLevellerQualityTest {
     }
 
     private void hegemonyEliteSharePercent(int elitePercent) throws Exception {
-        TestLevelCaps.load(game.settings(), new JSONArray("[{\"id\": \"hegemony\", \"category\": \"faction\", \"cap\": \"\", \"elite\": \""
+        TestFleetRules.load(game.settings(), new JSONArray("[{\"id\": \"hegemony\", \"category\": \"faction\", \"cap\": \"\", \"elite\": \""
                 + elitePercent + "\"}]"));
     }
 

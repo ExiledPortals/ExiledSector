@@ -39,6 +39,7 @@ class ModEditorDataTest {
     private static final String WORMHOLE_ANCHORS_MODEL = "pages/items/model/anchors.ts";
     private static final String DOCTRINE_ARCHIVES_MODEL = "pages/items/model/doctrines.ts";
     private static final String NPC_BUILD_PLANS_MODEL = "pages/npcPlans/model/plans.ts";
+    private static final String FACTION_TECH_MODEL = "pages/factionTech/model/factionTech.ts";
 
     private static final String TYPE_LOADER = "exiledsector/skills/loader/SkillTypeLoader.java";
     private static final String TREE_LOADER = "exiledsector/skills/loader/SkillTreeLoader.java";
@@ -65,11 +66,12 @@ class ModEditorDataTest {
     private static final String NPC_ELITE_PLANS = "exiledsector/skills/npc/elitefleet/NpcElitePlans.java";
     private static final String NPC_SHIP_BUILDS = "exiledsector/skills/npc/plan/NpcShipBuilds.java";
     private static final String NPC_BUILDAROUNDS = "exiledsector/skills/npc/plan/NpcBuildarounds.java";
+    private static final String NPC_FACTION_TECH = "exiledsector/skills/npc/faction/NpcFactionTech.java";
 
     private static final List<String> LOADERS = List.of(TYPE_LOADER, TREE_LOADER, TREE_LAYOUT_READER, DECORATION_LOADER, ATLAS_TREE_DATA, ITEM_DEFINITIONS, ITEM_DEFINITION, SUBROUTINE_DEFINITIONS,
             SECTION_ITEM, HULL_ITEM_IMPLICITS, ITEM_MODIFIERS, STAR_CHART_DEFINITIONS, STAR_CHART_IMPLICITS, STAR_CHART_ITEMS,
             WORMHOLE_ANCHOR_DEFINITIONS, DOCTRINE_ARCHIVES, MODSPEC_CACHES, UNIQUE_SUBROUTINE_RADII, SUBROUTINE_IMPLICITS,
-            CORRUPTION_IMPLICIT_POOL, NPC_BUILD_PLANS, NPC_SLOTS, NPC_ELITE_PLANS, NPC_SHIP_BUILDS, NPC_BUILDAROUNDS);
+            CORRUPTION_IMPLICIT_POOL, NPC_BUILD_PLANS, NPC_SLOTS, NPC_ELITE_PLANS, NPC_SHIP_BUILDS, NPC_BUILDAROUNDS, NPC_FACTION_TECH);
 
     private static final List<String> EDITED_DATA_PATHS = List.of("data/skilltrees/skill_types.json", "data/skilltrees/ship_skill_tree.json", "data/skilltrees/atlas_tree",
             "data/config/exiledSector/item_modifiers", "data/config/exiledSector/hull_item", "data/config/exiledSector/subroutines",
@@ -181,16 +183,18 @@ class ModEditorDataTest {
                     List.of(new EditorSource(NPC_BUILD_PLANS_MODEL, "PLAN_COLUMNS")), true),
             new Pin("npc_slots.csv columns", NPC_SLOTS, List.of("parseSlot"),
                     List.of(new EditorSource(NPC_BUILD_PLANS_MODEL, "SLOT_COLUMNS")), true),
-            new Pin("npc_elite_plans.csv columns", NPC_ELITE_PLANS, List.of("parseTable", "weaponWeights", "splashChance", "treeFocus"),
+            new Pin("npc_elite_plans.csv columns", NPC_ELITE_PLANS, List.of("parseTable", "techPosition", "weaponWeights", "splashChance", "treeFocus"),
                     List.of(new EditorSource(NPC_BUILD_PLANS_MODEL, "ELITE_PLAN_COLUMNS")), true),
             new Pin("npc_ship_builds.csv columns", NPC_SHIP_BUILDS, List.of("parseBuild"),
                     List.of(new EditorSource(NPC_BUILD_PLANS_MODEL, "SHIP_BUILD_COLUMNS")), true),
             new Pin("npc_buildarounds.csv columns", NPC_BUILDAROUNDS, List.of("parseBuildaround", "officerSkillIds", "affinityTag", "hullSizes", "rootTag", "wingRole",
                     "dModCount"),
-                    List.of(new EditorSource(NPC_BUILD_PLANS_MODEL, "BUILDAROUND_COLUMNS")), true));
+                    List.of(new EditorSource(NPC_BUILD_PLANS_MODEL, "BUILDAROUND_COLUMNS")), true),
+            new Pin("npc_faction_tech.csv columns", NPC_FACTION_TECH, List.of("parseTable"),
+                    List.of(new EditorSource(FACTION_TECH_MODEL, "OVERRIDE_COLUMNS")), true));
 
     private static final String JAVA_KEY_READ_PREFIX = "(?:\\.\\s*(?:opt|get|has|isNull)[A-Za-z]*\\s*\\(\\s*"
-            + "|\\bModCsv\\.(?:text|isTrue)\\s*\\([^,()\"]*,\\s*|\\bModCsv\\.(?:load|rows(?:OrEmpty)?)\\s*\\(\\s*|\\bcsv\\.(?:integer|number|flag|fraction|weights)\\s*\\([^,()\"]*,\\s*"
+            + "|\\bModCsv\\.(?:text|isTrue)\\s*\\([^,()\"]*,\\s*|\\bModCsv\\.(?:load|rows(?:OrEmpty)?)\\s*\\(\\s*|\\bcsv\\.(?:integer|number|flag|optionalFlag|fraction|weights)\\s*\\([^,()\"]*,\\s*"
             + "|\\bTreeJson\\.(?:floatOf|floatOr)\\s*\\([^,()\"]*,\\s*)";
     private static final Pattern JAVA_KEY_READ = Pattern.compile(JAVA_KEY_READ_PREFIX + "\"([^\"\\\\]*)\"");
     private static final Pattern JAVA_CONSTANT_KEY_READ = Pattern.compile(JAVA_KEY_READ_PREFIX + "([A-Z][A-Z0-9_]*)\\s*[,)]");

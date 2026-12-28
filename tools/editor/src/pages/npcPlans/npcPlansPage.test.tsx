@@ -22,13 +22,26 @@ const PROJECT_FILES = [
   'data/config/exiledSector/npc_jobs.csv',
   ELITE_PLANS_FILE,
   'data/skilltrees/skill_types.json',
+  'data/config/exiledSector/npc_faction_tech.csv',
 ];
+const TECH_FACTIONS = {
+  content: 'modded',
+  reach: 20,
+  factions: [
+    { id: 'hegemony', name: 'Hegemony', hulls: 30, shares: {}, derived: 15, automated: false, nexerelin: false },
+    { id: 'pirates', name: 'Pirates', hulls: 25, shares: {}, derived: 17, automated: false, nexerelin: false },
+    { id: 'sindrian_diktat', name: 'Sindrian Diktat', hulls: 20, shares: {}, derived: 50, automated: false, nexerelin: false },
+    { id: 'tritachyon', name: 'Tri-Tachyon', hulls: 25, shares: {}, derived: 96, automated: false, nexerelin: false },
+    { id: 'remnant', name: 'Remnants', hulls: 8, shares: {}, derived: 22, automated: true, nexerelin: false },
+  ],
+};
 const UNFIT_SLOT = 'objective_runner';
 const UNFIT_PLAN = 'tritachyon_phase_ambush';
 const UNFIT_BUILDS = ['ballistic_runner', 'energy_runner'];
 const GAZE_BATTERY = 'diktat_gaze_battery';
 const GAZE_BATTERY_HULLS = ['onslaught', 'champion', 'conquest', 'odyssey', 'paragon'];
 const SIEGE_LINE = 'hegemony_siege_line';
+const KNIGHT_LANCE = 'luddic_knight_lance';
 const KNOWN_WEAPON = 'hellbore';
 
 let server: TestServer | undefined;
@@ -267,6 +280,7 @@ interface SampleRequest {
   sampleFleet?: Record<string, unknown>;
   slotHulls?: Record<string, unknown>;
   sampleContent?: Record<string, unknown>;
+  factionTech?: Record<string, unknown>;
 }
 
 const sampleRequests: SampleRequest[] = [];
@@ -295,6 +309,9 @@ beforeEach(() => {
     if (request.buildPlanFacts) {
       factsRequest = request.buildPlanFacts.plans;
       return jsonResponse(stubFacts(request.buildPlanFacts.plans));
+    }
+    if (request.factionTech) {
+      return jsonResponse(TECH_FACTIONS);
     }
     if (request.slotHulls) {
       slotHullsRequests.push(request.slotHulls);
@@ -392,11 +409,11 @@ describe('NPC plans page', () => {
   it('shows each plan as coloured slot bars whose length is the share, each with the slot name and its share fields, and narrows the cards to one faction', async () => {
     const cards = await openPage();
 
-    expect(planIds(cards)).toHaveLength(17);
+    expect(planIds(cards)).toHaveLength(13);
     const gazeBatteryFacts = factsRequest.find((plan) => plan.id === GAZE_BATTERY);
     expect(gazeBatteryFacts?.builds.map((build) => build.id)).toEqual(['beam_artillery', 'beam_brawler', 'beam_escort', 'ballistic_runner', 'energy_runner']);
     expect(gazeBatteryFacts?.builds[0]).toEqual({ id: 'beam_artillery', hulls: 'cruiser; capital', main: 'beam', complement: 'missile' });
-    expect(factsRequest.find((plan) => plan.id === 'derelict_mothership_swarm')?.builds.map((build) => build.id)).toEqual(['fleet_carrier', 'pd_line']);
+    expect(factsRequest.find((plan) => plan.id === 'league_coalition_carriers')?.builds.map((build) => build.id)).toEqual(['fleet_carrier', 'strike_carrier', 'shield_line', 'picket']);
     const gazeBattery = getLabelled(`Plan ${GAZE_BATTERY}`);
     expect(within(gazeBattery).getByText('Gaze Battery')).toBeTruthy();
     expect(within(gazeBattery).getByText("Sindrian Diktat, Lion's Guard")).toBeTruthy();
@@ -462,6 +479,27 @@ describe('NPC plans page', () => {
     expect(server?.readProjectFile(ELITE_PLANS_FILE)).toBe(readRepositoryFile(ELITE_PLANS_FILE));
   }, 90000);
 
+  it('places an archetype on the tech line beside its title, counts the factions within reach and saves it into the elite plans', async () => {
+    await openPage();
+    expect(getLabelled(`${SIEGE_LINE} tech`)).toHaveProperty('value', '15');
+    await waitFor(() => expect(getLabelled(`${SIEGE_LINE} reached factions`).textContent).toBe('2 factions'), LOAD_TIMEOUT);
+    expect(getLabelled(`${KNIGHT_LANCE} rolls by tech`)).toHaveProperty('checked', false);
+    expect(queryLabelled(`${KNIGHT_LANCE} tech`)).toBeNull();
+
+    fireEvent.change(getLabelled(`${SIEGE_LINE} tech`), { target: { value: '40' } });
+    await waitFor(() => expect(getLabelled(`${SIEGE_LINE} reached factions`).textContent).toBe('1 faction'));
+    fireEvent.click(getLabelled(`${KNIGHT_LANCE} rolls by tech`));
+    expect(await findLabelled(`${KNIGHT_LANCE} tech`)).toHaveProperty('value', '50');
+    fireEvent.click(getLabelled(`${GAZE_BATTERY} rolls by tech`));
+    await saveAnyway();
+
+    const savedElitePlans = parseElitePlansCsv(server?.readProjectFile(ELITE_PLANS_FILE) ?? '');
+    expect(savedElitePlans.find((plan) => plan.id === SIEGE_LINE)?.tech).toBe('40');
+    expect(savedElitePlans.find((plan) => plan.id === KNIGHT_LANCE)?.tech).toBe('50');
+    expect(savedElitePlans.find((plan) => plan.id === GAZE_BATTERY)?.tech).toBe('');
+    expect(savedElitePlans.find((plan) => plan.id === UNFIT_PLAN)?.tech).toBe('90');
+  }, 90000);
+
   it('sets the splash chance of an archetype on its plan detail and saves it into the elite plans', async () => {
     const detail = await openPlan(GAZE_BATTERY);
     const splashChance = getLabelled(`${GAZE_BATTERY} splash chance`, detail);
@@ -524,7 +562,6 @@ describe('NPC plans page', () => {
     expect(await screen.findByText("Weight 2. The plan's factions know it, and elite fleets favour it.")).toBeTruthy();
     fireEvent.mouseEnter(getLabelled('Weapon weight gauss', weights));
     expect(await screen.findByText("Weight 1. The plan's factions do not know it, so elite fleets add it to what they can fit.")).toBeTruthy();
-    expect(queryLabelled('Weapon weights', await openPlanFromCards('remnant_line_ordo'))).toBeNull();
   }, 90000);
 
   it('heads each slot column with its Ship Builds and its buildaround in full: node icons, conditions, anchors, weapon rules, wings and focus', async () => {

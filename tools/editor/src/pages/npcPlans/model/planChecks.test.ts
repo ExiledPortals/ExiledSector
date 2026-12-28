@@ -70,6 +70,7 @@ const context: PlanCheckContext = {
       ]),
     ],
     ['odd_splash', { ...elitePlan('odd_splash', []), splashChance: '1.5' }],
+    ['odd_tech', { ...elitePlan('odd_tech', []), tech: '140' }],
     ['set_splash', { ...elitePlan('set_splash', []), splashChance: '0.3' }],
   ]),
   shipBuilds: new Map(SHIP_BUILDS.map((shipBuild) => [shipBuild.id, shipBuild])),
@@ -90,6 +91,7 @@ function elitePlan(id: string, weaponWeights: WeightedEntry[]): ElitePlan {
     id,
     factions: [{ id: 'hegemony', weight: '1' }],
     volumes: [],
+    tech: '',
     weaponWeights,
     roles: [],
     weaponBias: [],
@@ -314,6 +316,10 @@ describe('build plan checks', () => {
       'Weapon weight "gauss:1.5" is not a whole number, so the game skips it',
       'Weapon weight names not_a_gun, which is not a vanilla weapon',
     ]);
+  });
+
+  it('flags a tech that is not a number from 0 to 100', () => {
+    expect(messages({ id: 'odd_tech', slots: [slot({})] })).toEqual(['Tech "140" is not a number from 0 to 100, so the archetype rolls by name and volume alone']);
   });
 
   it('flags a splash chance that is not a number from 0 to 1', () => {

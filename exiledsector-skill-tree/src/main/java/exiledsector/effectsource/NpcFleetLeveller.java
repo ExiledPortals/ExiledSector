@@ -40,7 +40,7 @@ import exiledsector.skills.npc.ship.NpcHullFrame;
 import exiledsector.skills.npc.ship.NpcHullMods;
 import exiledsector.skills.npc.level.NpcBuildQuality;
 import exiledsector.skills.npc.level.NpcElite;
-import exiledsector.skills.npc.level.NpcLevelCaps;
+import exiledsector.skills.npc.level.NpcFleetRules;
 import exiledsector.skills.npc.level.NpcLevelLimit;
 import exiledsector.skills.npc.level.NpcShipSelector;
 import exiledsector.skills.npc.record.NpcAiSubsystem;
@@ -234,10 +234,8 @@ public final class NpcFleetLeveller {
             String appliedRecord = levelled ? apply(npcFleet.getMemoryWithoutUpdate(), member, memberRecord) : memberRecord;
             if (levelled) {
                 NpcOfficers.refresh(npcFleet, member);
-                if (!NpcLevelCaps.hasTag(member.getVariant())) {
-                    NpcLevelCaps.tag(member.getVariant(), levelLimit().capFor(member.isFlagship()));
-                    NpcLevelCaps.tagRecovery(member.getVariant(), NpcLevelCaps.keepTreeSetting(npcFleet));
-                    NpcLevelCaps.tagElite(member.getVariant(), NpcLevelCaps.eliteShare(npcFleet));
+                if (!NpcFleetRules.isTagged(member.getVariant())) {
+                    NpcFleetRules.tag(member.getVariant(), NpcFleetRules.keepTreeSetting(npcFleet), NpcFleetRules.eliteShare(npcFleet));
                 }
             }
             if (fluxSettling != null) {
@@ -285,7 +283,7 @@ public final class NpcFleetLeveller {
 
         private NpcLevelLimit levelLimit() {
             if (levelLimit == null) {
-                levelLimit = NpcLevelCaps.limitFor(npcFleet);
+                levelLimit = NpcFleetRules.limitFor(npcFleet);
             }
             return levelLimit;
         }

@@ -7,7 +7,7 @@ import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import exiledsector.Easing;
 import exiledsector.ModSettings;
 import exiledsector.skills.npc.level.NpcElite;
-import exiledsector.skills.npc.level.NpcLevelCaps;
+import exiledsector.skills.npc.level.NpcFleetRules;
 
 import java.util.concurrent.atomic.AtomicReference;
 
@@ -50,17 +50,11 @@ public final class NpcBonusScale {
         if (snapshot == null) {
             return 1f;
         }
-        return eliteMultiplier(cappedMultiplier(snapshot.averageTreePower(), NpcLevelCaps.capFor(member, variant), snapshot.config()),
-                NpcLevelCaps.eliteShareOf(variant), snapshot.config());
+        return eliteMultiplier(rounded(multiplier(snapshot.averageTreePower(), snapshot.config())), NpcFleetRules.eliteShareOf(variant), snapshot.config());
     }
 
     static float eliteMultiplier(float scaledMultiplier, float eliteShare, Config config) {
         return rounded(scaledMultiplier * NpcElite.bonusMultiplier(eliteShare, config.eliteMultiplier()));
-    }
-
-    public static float current(int levelCap) {
-        Snapshot snapshot = snapshot();
-        return snapshot == null ? 1f : cappedMultiplier(snapshot.averageTreePower(), levelCap, snapshot.config());
     }
 
     private static Snapshot snapshot() {
@@ -74,10 +68,6 @@ public final class NpcBonusScale {
             SNAPSHOT.set(snapshot);
         }
         return snapshot;
-    }
-
-    static float cappedMultiplier(float averageTreePower, int levelCap, Config config) {
-        return rounded(multiplier(Math.min(averageTreePower, levelCap), config));
     }
 
     public static void invalidate() {

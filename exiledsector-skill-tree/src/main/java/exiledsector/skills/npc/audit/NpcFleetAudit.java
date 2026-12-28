@@ -13,7 +13,7 @@ import exiledsector.skills.npc.inflate.NpcFleetInflater;
 import exiledsector.skills.npc.inflate.NpcShipJobs;
 import exiledsector.skills.npc.inflate.NpcTemplateHullMods;
 import exiledsector.skills.npc.level.NpcBuildQuality;
-import exiledsector.skills.npc.level.NpcLevelCaps;
+import exiledsector.skills.npc.level.NpcFleetRules;
 import exiledsector.skills.npc.officer.NpcOfficers;
 import exiledsector.skills.npc.plan.NpcShipSlot;
 import exiledsector.skills.npc.record.NpcTreeRecords;
@@ -115,7 +115,7 @@ public final class NpcFleetAudit {
     }
 
     private static boolean isAuditable(CampaignFleetAPI fleet, NpcFleetInflater inflater, NpcBuildQuality quality) {
-        if (maxRepairsFor(quality) <= 0 || NpcLevelCaps.isChartFleet(fleet) || NpcFleetInflater.everyShipAutomated(fleet)) {
+        if (maxRepairsFor(quality) <= 0 || NpcFleetRules.isChartFleet(fleet) || NpcFleetInflater.everyShipAutomated(fleet)) {
             return false;
         }
         return snapshot(fleet, inflater).ships().size() >= MIN_AUDITED_SHIPS;

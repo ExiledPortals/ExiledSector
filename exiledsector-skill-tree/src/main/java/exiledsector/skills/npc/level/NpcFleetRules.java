@@ -1,0 +1,308 @@
+package exiledsector.skills.npc.level;
+
+import com.fs.starfarer.api.campaign.CampaignFleetAPI;
+import com.fs.starfarer.api.campaign.FactionAPI;
+import com.fs.starfarer.api.campaign.rules.MemoryAPI;
+import com.fs.starfarer.api.characters.PersonAPI;
+import com.fs.starfarer.api.combat.ShipVariantAPI;
+import com.fs.starfarer.api.impl.campaign.ids.Factions;
+import exiledsector.Easing;
+import exiledsector.ExiledSector;
+import exiledsector.ModCsv;
+import exiledsector.VariantTags;
+import exiledsector.data.CsvRows;
+import exiledsector.data.CsvTable;
+import exiledsector.fleet.FleetDifficulties;
+import exiledsector.skills.progression.ShipLevelConfig;
+import org.apache.log4j.Logger;
+import org.json.JSONArray;
+import org.json.JSONException;
+
+import java.util.EnumMap;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.function.Function;
+
+public final class NpcFleetRules {
+
+    public static final int BOUNTY_FLAGSHIP_LEVELS = 3;
+    public static final String LEVELLED_TAG = "exiledSector_npcLevelled";
+    public static final String OLD_LEVEL_CAP_TAG_PREFIX = "exiledSector_npcLevelCap|";
+    public static final String RECOVERY_TAG_PREFIX = "exiledSector_npcTreeRecovery|";
+    public static final String ELITE_TAG_PREFIX = "exiledSector_npcElite|";
+    public static final String FIXED_LEVEL_MEMORY_KEY = "$exiledSector_npcFixedLevel";
+    static final String DATA_PATH = ExiledSector.configPath("npc_fleet_rules.csv");
+    private static final String ID_COLUMN = "id";
+    private static final String CATEGORY_COLUMN = "category";
+    private static final String KEEP_TREE_COLUMN = "keep_tree";
+    private static final String ELITE_COLUMN = "elite";
+    private static final int FULL_ELITE_PERCENT = 100;
+    private static final String KEEP = "keep";
+    private static final String WIPE = "wipe";
+    private static final Logger LOG = Logger.getLogger(NpcFleetRules.class);
+    private static final CsvTable<RuleData> RULE_DATA = new CsvTable<>(DATA_PATH, ID_COLUMN, LOG, RuleData.defaults(), NpcFleetRules::parseTable);
+
+    private record FleetRule(Boolean keepTree, Integer elitePercent) {
+
+        static final FleetRule EMPTY = new FleetRule(null, null);
+
+        boolean isEmpty() {
+            return equals(EMPTY);
+        }
+
+        FleetRule over(FleetRule base) {
+            return new FleetRule(keepTree != null ? keepTree : base.keepTree(), elitePercent != null ? elitePercent : base.elitePercent());
+        }
+    }
+
+    private record FactionOverride(NpcFleetCategory category, FleetRule rule) {
+    }
+
+    private record RuleData(Map<NpcFleetCategory, FleetRule> ruleByCategory, Map<String, FactionOverride> overrideByFaction) {
+
+        static RuleData defaults() {
+            Map<NpcFleetCategory, FleetRule> ruleByCategory = new EnumMap<>(NpcFleetCategory.class);
+            for (NpcFleetCategory category : NpcFleetCategory.values()) {
+                ruleByCategory.put(category, FleetRule.EMPTY);
+            }
+            return new RuleData(ruleByCategory, Map.of());
+        }
+    }
+
+    private NpcFleetRules() {
+    }
+
+    public static void load() {
+        RULE_DATA.load();
+    }
+
+    private static RuleData parseTable(CsvRows csv, JSONArray rows) throws JSONException {
+        Map<NpcFleetCategory, FleetRule> ruleByCategory = new EnumMap<>(RuleData.defaults().ruleByCategory());
+        Map<String, FactionOverride> overrideByFaction = new HashMap<>();
+        CsvRows.forEachIdRow(rows, ID_COLUMN, (rowId, row) -> {
+            String categoryText = ModCsv.text(row, CATEGORY_COLUMN);
+            NpcFleetCategory category = NpcFleetCategory.fromCsvId(categoryText);
+            if (!categoryText.isEmpty() && category == null) {
+                csv.skipRow(rowId, "'" + categoryText + "' is not pirate, faction or ai");
+                return;
+            }
+            FleetRule rule;
+            try {
+                rule = new FleetRule(parseChoice(ModCsv.text(row, KEEP_TREE_COLUMN), KEEP_TREE_COLUMN, KEEP, WIPE),
+                        parseElitePercent(ModCsv.text(row, ELITE_COLUMN)));
+            } catch (IllegalArgumentException e) {
+                csv.skipRow(rowId, e.getMessage());
+                return;
+            }
+            if (category != null && rowId.equals(category.csvId())) {
+                ruleByCategory.put(category, rule.over(ruleByCategory.get(category)));
+                return;
+            }
+            if (category == null && rule.isEmpty()) {
+                csv.skipRow(rowId, "it sets no category, keep_tree or elite");
+                return;
+            }
+            overrideByFaction.put(rowId, new FactionOverride(category, rule));
+        });
+        return new RuleData(ruleByCategory, Map.copyOf(overrideByFaction));
+    }
+
+    private static Integer parseElitePercent(String text) {
+        if (text.isEmpty()) {
+            return null;
+        }
+        try {
+            return Math.min(Math.max(0, Integer.parseInt(text)), FULL_ELITE_PERCENT);
+        } catch (NumberFormatException e) {
+            throw new IllegalArgumentException(ELITE_COLUMN + " '" + text + "' is not a whole number", e);
+        }
+    }
+
+    private static Boolean parseChoice(String text, String column, String yes, String no) {
+        if (text.isEmpty()) {
+            return null;
+        }
+        if (yes.equalsIgnoreCase(text)) {
+            return true;
+        }
+        if (no.equalsIgnoreCase(text)) {
+            return false;
+        }
+        throw new IllegalArgumentException(column + " '" + text + "' is not " + yes + " or " + no);
+    }
+
+    public static NpcLevelLimit limitFor(CampaignFleetAPI fleet) {
+        if (fleet == null) {
+            return eliteLimit(0, 0f);
+        }
+        MemoryAPI fleetMemory = fleet.getMemoryWithoutUpdate();
+        Integer fixedLevel = fixedLevelOf(fleetMemory);
+        if (fixedLevel != null) {
+            int clampedLevel = Math.min(fixedLevel, highestLevel());
+            return NpcLevelLimit.of(clampedLevel).fixedFrom(clampedLevel);
+        }
+        if (isChartFleet(fleetMemory)) {
+            return NpcLevelLimit.UNCAPPED;
+        }
+        NpcBounties.Bounty bounty = NpcBounties.find(fleet);
+        return eliteLimit(bounty == null ? 0 : BOUNTY_FLAGSHIP_LEVELS, eliteShare(factionIdOf(fleet), categoryFor(fleet, bounty), bounty));
+    }
+
+    private static NpcLevelLimit eliteLimit(int flagshipLevels, float eliteShare) {
+        int levelCap = NpcElite.nodeCap(highestLevel(), eliteShare);
+        return new NpcLevelLimit(levelCap, levelCap, flagshipLevels);
+    }
+
+    public static void fixLevel(CampaignFleetAPI fleet, int level) {
+        fleet.getMemoryWithoutUpdate().set(FIXED_LEVEL_MEMORY_KEY, Math.max(0, level));
+    }
+
+    private static Integer fixedLevelOf(MemoryAPI fleetMemory) {
+        Object stored = fleetMemory == null ? null : fleetMemory.get(FIXED_LEVEL_MEMORY_KEY);
+        return stored instanceof Number storedLevel ? Math.max(0, storedLevel.intValue()) : null;
+    }
+
+    private static String factionIdOf(CampaignFleetAPI fleet) {
+        FactionAPI faction = fleet.getFaction();
+        return faction == null ? null : faction.getId();
+    }
+
+    private static NpcFleetCategory categoryFor(CampaignFleetAPI fleet, NpcBounties.Bounty bounty) {
+        FactionAPI faction = fleet.getFaction();
+        PersonAPI commander = fleet.getCommander();
+        return categoryFor(factionIdOf(fleet),
+                (bounty != null && bounty.personBounty()) || (faction != null && faction.getCustomBoolean(Factions.CUSTOM_PIRATE_BEHAVIOR)),
+                commander != null && commander.isAICore());
+    }
+
+    public static Boolean keepTreeSetting(CampaignFleetAPI fleet) {
+        if (fleet == null) {
+            return null;
+        }
+        return resolve(factionIdOf(fleet), categoryFor(fleet, NpcBounties.find(fleet)), FleetRule::keepTree);
+    }
+
+    public static float eliteShare(CampaignFleetAPI fleet) {
+        if (fleet == null) {
+            return 0f;
+        }
+        MemoryAPI fleetMemory = fleet.getMemoryWithoutUpdate();
+        if (isChartFleet(fleetMemory)) {
+            return FleetDifficulties.bossFleet(fleetMemory) ? 1f : 0f;
+        }
+        NpcBounties.Bounty bounty = NpcBounties.find(fleet);
+        return eliteShare(factionIdOf(fleet), categoryFor(fleet, bounty), bounty);
+    }
+
+    private static float eliteShare(String factionId, NpcFleetCategory category, NpcBounties.Bounty bounty) {
+        Integer elitePercent = resolve(factionId, category, FleetRule::elitePercent);
+        float factionShare = elitePercent == null ? 0f : elitePercent / (float) FULL_ELITE_PERCENT;
+        return Math.max(factionShare, bounty == null ? 0f : bounty.difficulty());
+    }
+
+    public static boolean isElite(CampaignFleetAPI fleet) {
+        return eliteShare(fleet) > 0f;
+    }
+
+    public static boolean isAutomatedFaction(String factionId) {
+        return categoryFor(factionId, false, false) == NpcFleetCategory.AI;
+    }
+
+    public static boolean isChartFleet(CampaignFleetAPI fleet) {
+        return fleet != null && isChartFleet(fleet.getMemoryWithoutUpdate());
+    }
+
+    public static boolean isPirateFleet(CampaignFleetAPI fleet) {
+        return fleet != null && !isChartFleet(fleet) && categoryOf(fleet) == NpcFleetCategory.PIRATE;
+    }
+
+    public static NpcFleetCategory categoryOf(CampaignFleetAPI fleet) {
+        return categoryFor(fleet, NpcBounties.find(fleet));
+    }
+
+    public static void tag(ShipVariantAPI variant, Boolean keepTree, float eliteShare) {
+        if (!variant.hasTag(LEVELLED_TAG)) {
+            variant.addTag(LEVELLED_TAG);
+        }
+        tagRecovery(variant, keepTree);
+        tagElite(variant, eliteShare);
+    }
+
+    public static boolean isTagged(ShipVariantAPI variant) {
+        return variant.hasTag(LEVELLED_TAG) || VariantTags.first(variant, OLD_LEVEL_CAP_TAG_PREFIX) != null;
+    }
+
+    public static void tagRecovery(ShipVariantAPI variant, Boolean keepTree) {
+        replaceTag(variant, RECOVERY_TAG_PREFIX, keepTree == null ? null : RECOVERY_TAG_PREFIX + (keepTree ? KEEP : WIPE));
+    }
+
+    public static boolean keepsTreeOnRecovery(ShipVariantAPI variant) {
+        String recoveryTag = VariantTags.first(variant, RECOVERY_TAG_PREFIX);
+        if (recoveryTag == null) {
+            return !NpcTreeConfig.recoveredShipsStartBlank();
+        }
+        return !WIPE.equals(recoveryTag.substring(RECOVERY_TAG_PREFIX.length()));
+    }
+
+    public static void tagElite(ShipVariantAPI variant, float eliteShare) {
+        int elitePercent = Math.round(Easing.unit(eliteShare) * FULL_ELITE_PERCENT);
+        replaceTag(variant, ELITE_TAG_PREFIX, elitePercent <= 0 ? null : ELITE_TAG_PREFIX + elitePercent);
+    }
+
+    public static float eliteShareOf(ShipVariantAPI variant) {
+        String eliteTag = VariantTags.first(variant, ELITE_TAG_PREFIX);
+        if (eliteTag == null) {
+            return 0f;
+        }
+        try {
+            return Easing.unit(Integer.parseInt(eliteTag.substring(ELITE_TAG_PREFIX.length())) / (float) FULL_ELITE_PERCENT);
+        } catch (NumberFormatException e) {
+            LOG.warn(ExiledSector.LOG_PREFIX + "Ignoring malformed elite tag " + eliteTag);
+            return 0f;
+        }
+    }
+
+    public static void removeTag(ShipVariantAPI variant) {
+        variant.removeTag(LEVELLED_TAG);
+        VariantTags.removeStartingWith(variant, OLD_LEVEL_CAP_TAG_PREFIX, RECOVERY_TAG_PREFIX, ELITE_TAG_PREFIX);
+    }
+
+    private static void replaceTag(ShipVariantAPI variant, String prefix, String wantedTag) {
+        if (wantedTag != null && wantedTag.equals(VariantTags.first(variant, prefix))) {
+            return;
+        }
+        VariantTags.removeStartingWith(variant, prefix);
+        if (wantedTag != null) {
+            variant.addTag(wantedTag);
+        }
+    }
+
+    public static NpcFleetCategory categoryFor(String factionId, boolean pirateBehavior, boolean aiCommander) {
+        FactionOverride override = overrideFor(factionId);
+        if (override != null && override.category() != null) {
+            return override.category();
+        }
+        if (aiCommander) {
+            return NpcFleetCategory.AI;
+        }
+        return pirateBehavior ? NpcFleetCategory.PIRATE : NpcFleetCategory.FACTION;
+    }
+
+    private static <T> T resolve(String factionId, NpcFleetCategory category, Function<FleetRule, T> field) {
+        FactionOverride override = overrideFor(factionId);
+        T factionValue = override == null ? null : field.apply(override.rule());
+        return factionValue != null ? factionValue : field.apply(RULE_DATA.get().ruleByCategory().get(category));
+    }
+
+    private static FactionOverride overrideFor(String factionId) {
+        return factionId == null ? null : RULE_DATA.get().overrideByFaction().get(factionId);
+    }
+
+    private static int highestLevel() {
+        return Math.min(ShipLevelConfig.maxLevel(), ShipLevelConfig.maxAllocatedNodesBesidesRoot());
+    }
+
+    private static boolean isChartFleet(MemoryAPI fleetMemory) {
+        return FleetDifficulties.levelRange(fleetMemory) != null;
+    }
+}

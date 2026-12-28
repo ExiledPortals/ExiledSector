@@ -38,7 +38,7 @@ public final class VanillaCombatData {
                           String shieldType, float shieldArc, float shieldUpkeep, float shieldEfficiency, float phaseCost, float phaseUpkeep,
                           float deploymentPoints, int fighterBays, float spriteWidth, float spriteHeight, float centerX, float centerY,
                           List<String> builtInMods, Map<String, String> builtInWeapons, List<String> builtInWings, String manufacturer,
-                          String systemId, String defenseId, float suppliesPerMonth, int fleetPoints, String largestBallisticSlot) {
+                          String systemId, String defenseId, float suppliesPerMonth, int fleetPoints, String largestBallisticSlot, String baseHullId) {
 
         public boolean phase() {
             return "PHASE".equals(shieldType) && PHASE_CLOAK_DEFENSE.equals(defenseId);
@@ -47,7 +47,7 @@ public final class VanillaCombatData {
         HullRow withBuiltInMods(List<String> keptBuiltInMods) {
             return new HullRow(hullId, size, hitpoints, armour, maxFlux, dissipation, maxSpeed, shieldType, shieldArc, shieldUpkeep, shieldEfficiency,
                     phaseCost, phaseUpkeep, deploymentPoints, fighterBays, spriteWidth, spriteHeight, centerX, centerY, keptBuiltInMods, builtInWeapons,
-                    builtInWings, manufacturer, systemId, defenseId, suppliesPerMonth, fleetPoints, largestBallisticSlot);
+                    builtInWings, manufacturer, systemId, defenseId, suppliesPerMonth, fleetPoints, largestBallisticSlot, baseHullId);
         }
 
         public boolean shielded() {
@@ -260,7 +260,7 @@ public final class VanillaCombatData {
                         base.shieldEfficiency(), base.phaseCost(), base.phaseUpkeep(), base.deploymentPoints(), base.fighterBays(), base.spriteWidth(),
                         base.spriteHeight(), base.centerX(), base.centerY(), builtInMods, builtInWeapons, base.builtInWings(),
                         skin.optString("tech", base.manufacturer()), skin.optString("systemId", base.systemId()), base.defenseId(),
-                        base.suppliesPerMonth(), base.fleetPoints(), base.largestBallisticSlot()));
+                        base.suppliesPerMonth(), base.fleetPoints(), base.largestBallisticSlot(), base.hullId()));
             }
         }
         return hullsById;
@@ -276,7 +276,7 @@ public final class VanillaCombatData {
                 center == null ? 0f : (float) center.optDouble(0, 0d), center == null ? 0f : (float) center.optDouble(1, 0d),
                 VanillaWeaponData.strings(ship.optJSONArray("builtInMods")), stringMap(ship.optJSONObject("builtInWeapons")),
                 VanillaWeaponData.strings(ship.optJSONArray("builtInWings")), text(row, "tech/manufacturer"), text(row, "system id"),
-                text(row, "defense id"), number(row, "supplies/mo"), Math.round(number(row, "fleet pts")), largestBallisticSlot(ship));
+                text(row, "defense id"), number(row, "supplies/mo"), Math.round(number(row, "fleet pts")), largestBallisticSlot(ship), null);
     }
 
     private static String largestBallisticSlot(JSONObject ship) {

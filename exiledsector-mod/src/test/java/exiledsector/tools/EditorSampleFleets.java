@@ -1,5 +1,6 @@
 package exiledsector.tools;
 
+import exiledsector.skills.npc.elitefleet.NpcElitePlan;
 import exiledsector.skills.npc.report.NpcSampleFleets;
 import exiledsector.skills.npc.modpool.EnabledModList;
 import exiledsector.skills.npc.modpool.GameContent;
@@ -22,6 +23,7 @@ final class EditorSampleFleets implements AutoCloseable {
     static final String FLEET_REQUEST_KEY = "sampleFleet";
     static final String SLOT_HULLS_REQUEST_KEY = "slotHulls";
     static final String CONTENT_REQUEST_KEY = "sampleContent";
+    static final String FACTION_TECH_REQUEST_KEY = "factionTech";
     static final int DEFAULT_FLEET_POINTS = 150;
     static final String GATES_UNMET = "unmet";
     private static final long DEFAULT_SEED = 1L;
@@ -67,6 +69,11 @@ final class EditorSampleFleets implements AutoCloseable {
 
     JSONObject content(JSONObject request) throws JSONException {
         return onWorker(request, this::contentJson);
+    }
+
+    JSONObject factionTech(JSONObject request) throws JSONException {
+        return onWorker(request, () -> new JSONObject().put("content", servedContent.id()).put("reach", NpcElitePlan.TECH_REACH)
+                .put("factions", sampleFleets().factionTech()));
     }
 
     static NpcSampleFleets.Request sampleRequestOf(JSONObject request) throws JSONException {

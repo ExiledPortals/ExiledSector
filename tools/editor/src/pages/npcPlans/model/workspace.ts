@@ -2,6 +2,7 @@ import type { DataFiles } from '../../../api/client.ts';
 import type { Vocabulary } from '../../../api/vocabulary.ts';
 import { compareText } from '../../../shared/arrays.ts';
 import { csvCell, parseCsvTable, type CsvRecords } from '../../../shared/csv.ts';
+import { techCell } from '../../../shared/techLine.ts';
 import type { PlacementsModel } from './placements.ts';
 import type { PlanCheckContext } from './planChecks.ts';
 import {
@@ -22,6 +23,7 @@ import {
   serializeElitePlansFile,
   SHIP_BUILDS_RESOURCE,
   SLOTS_RESOURCE,
+
   type Buildaround,
   type ElitePlanRecord,
   type ShipBuild,
@@ -91,10 +93,21 @@ export function elitePlanIds(model: NpcPlansModel): string[] {
   return elitePlansOf(model.elitePlansFile).map((plan) => plan.id);
 }
 
+function elitePlanRecord(model: NpcPlansModel, planId: string): ElitePlanRecord | undefined {
+  return model.elitePlansFile.records.find((candidate) => candidate.id.trim() === planId);
+}
+
 export function setSplashChance(model: NpcPlansModel, planId: string, splashChance: string): void {
-  const record = model.elitePlansFile.records.find((candidate) => candidate.id.trim() === planId);
+  const record = elitePlanRecord(model, planId);
   if (record) {
     record.splashChance = splashChance;
+  }
+}
+
+export function setTechPosition(model: NpcPlansModel, planId: string, position: number | null): void {
+  const record = elitePlanRecord(model, planId);
+  if (record) {
+    record.tech = techCell(position);
   }
 }
 

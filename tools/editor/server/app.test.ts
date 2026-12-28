@@ -612,6 +612,7 @@ describe('describe', () => {
 
     expect(requestTimeoutMs('{"sampleFleet":{"plan":"a"}}')).toBeGreaterThan(tooltipTimeout);
     expect(requestTimeoutMs('{"slotHulls":{"plan":"a"}}')).toBeGreaterThan(tooltipTimeout);
+    expect(requestTimeoutMs('{"factionTech":{"content":"vanilla"}}')).toBeGreaterThan(tooltipTimeout);
     expect(requestTimeoutMs('not json')).toBe(tooltipTimeout);
   });
 
@@ -622,6 +623,7 @@ describe('describe', () => {
     expect(requestContent(moddedFleet)).toBe('modded');
     expect(requestContent('{"slotHulls":{"plan":"a","content":"modded"}}')).toBe('modded');
     expect(requestContent('{"sampleContent":{"content":"modded"}}')).toBe('modded');
+    expect(requestContent('{"factionTech":{"content":"modded"}}')).toBe('modded');
     expect(requestContent(vanillaFleet)).toBe('vanilla');
     expect(requestContent('{"sampleFleet":{"plan":"a"}}')).toBe('vanilla');
     expect(requestContent('{"typeId":"a","content":"modded"}')).toBe('vanilla');

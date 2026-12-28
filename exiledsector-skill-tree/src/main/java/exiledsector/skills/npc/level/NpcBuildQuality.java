@@ -27,7 +27,7 @@ public enum NpcBuildQuality {
         if (fleet == null) {
             return FACTION;
         }
-        if (NpcLevelCaps.isChartFleet(fleet)) {
+        if (NpcFleetRules.isChartFleet(fleet)) {
             return UNCAPPED;
         }
         MemoryAPI fleetMemory = fleet.getMemoryWithoutUpdate();
@@ -46,10 +46,10 @@ public enum NpcBuildQuality {
         if (fleet == null) {
             return FACTION;
         }
-        if (NpcLevelCaps.isChartFleet(fleet) || NpcLevelCaps.isElite(fleet)) {
+        if (NpcFleetRules.isChartFleet(fleet) || NpcFleetRules.isElite(fleet)) {
             return UNCAPPED;
         }
-        return NpcLevelCaps.isLowLevel(fleet) ? LOW : FACTION;
+        return NpcFleetRules.isPirateFleet(fleet) ? LOW : FACTION;
     }
 
     public static NpcBuildQuality named(String qualityName) {

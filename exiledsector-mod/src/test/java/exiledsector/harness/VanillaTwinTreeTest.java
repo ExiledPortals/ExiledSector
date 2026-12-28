@@ -70,7 +70,6 @@ class VanillaTwinTreeTest {
         playerFleet = game.playerFleet();
         when(playerFleet.getContainingLocation()).thenReturn(location);
         when(playerFleet.getLocation()).thenReturn(new Vector2f(0f, 0f));
-        game.luna().set(NpcTreeConfig.LEVEL_CAPS_FIELD_ID, true);
     }
 
     private static FleetMemberAPI officeredMember(String id) {

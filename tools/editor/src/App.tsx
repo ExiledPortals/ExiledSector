@@ -5,6 +5,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { createBrowserRouter, Navigate, RouterProvider } from 'react-router';
 import { EditorLayout } from './layout/EditorLayout.tsx';
 import { AtlasTreePage } from './pages/atlasTree/AtlasTreePage.tsx';
+import { FactionTechPage } from './pages/factionTech/FactionTechPage.tsx';
 import { ImagesPage } from './pages/images/ImagesPage.tsx';
 import { ItemsPage } from './pages/items/ItemsPage.tsx';
 import { NpcPlansPage } from './pages/npcPlans/NpcPlansPage.tsx';
@@ -27,6 +28,7 @@ const router = createBrowserRouter([
       { path: '/items', element: <ItemsPage /> },
       { path: '/hull-items', element: <Navigate to="/items" replace /> },
       { path: '/npc-plans', element: <NpcPlansPage /> },
+      { path: '/faction-tech', element: <FactionTechPage /> },
       { path: '/text', element: <TextPage /> },
       { path: '*', element: <Navigate to="/tree" replace /> },
     ],

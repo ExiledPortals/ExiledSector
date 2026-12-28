@@ -25,7 +25,7 @@ import exiledsector.skills.shiptree.SkillDataResolver;
 import exiledsector.skills.SkillTree;
 import exiledsector.skills.SkillTreeSetting;
 import exiledsector.skills.link.TreeLinks;
-import exiledsector.skills.npc.level.NpcLevelCaps;
+import exiledsector.skills.npc.level.NpcFleetRules;
 import exiledsector.skills.npc.officer.NpcOfficers;
 import exiledsector.skills.npc.record.NpcTreeTag;
 import exiledsector.skills.tags.SkillTags;
@@ -300,7 +300,7 @@ public final class ShipTreeSync {
 
         NpcOfficers.forgetPersonality(member);
         ShipSkillData npcTree = NpcTreeTag.decode(npcTreeTag);
-        if (npcTree != null && ShipSkillDataManager.get(member.getId()).isBlank() && NpcLevelCaps.keepsTreeOnRecovery(member.getVariant())) {
+        if (npcTree != null && ShipSkillDataManager.get(member.getId()).isBlank() && NpcFleetRules.keepsTreeOnRecovery(member.getVariant())) {
             npcTree.clearNpcBuild();
             npcTree.clearIntegrations();
             ShipTrees.dropFleetGrants(npcTree);
@@ -336,7 +336,7 @@ public final class ShipTreeSync {
 
     private static void clearNpcTree(ShipVariantAPI variant) {
         NpcTreeTag.removeAll(variant);
-        NpcLevelCaps.removeTag(variant);
+        NpcFleetRules.removeTag(variant);
         if (variant.hasHullMod(SkillTreeHullMod.ID) && !variant.getPermaMods().contains(SkillTreeHullMod.ID)) {
             variant.removeMod(SkillTreeHullMod.ID);
         }

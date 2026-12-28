@@ -11,7 +11,7 @@ import exiledsector.data.CsvRows;
 import exiledsector.skills.npc.grant.NpcGrants;
 import exiledsector.skills.npc.inflate.NpcShipJobs;
 import exiledsector.skills.npc.level.NpcBuildQuality;
-import exiledsector.skills.npc.level.TestLevelCaps;
+import exiledsector.skills.npc.level.TestFleetRules;
 import exiledsector.skills.npc.record.NpcTreeRecords;
 import exiledsector.skills.npc.elitefleet.NpcElitePlanRecord;
 import exiledsector.skills.npc.elitefleet.TestElitePlans;
@@ -64,7 +64,7 @@ class NpcEliteShipsTest {
     @BeforeEach
     void setUp() throws Exception {
         TestElitePlans.load(game.settings(), new JSONArray());
-        TestLevelCaps.load(game.settings(), ProjectFiles.csvRows(ExiledSector.configPath("npc_levels.csv")));
+        TestFleetRules.load(game.settings(), ProjectFiles.csvRows(ExiledSector.configPath("npc_fleet_rules.csv")));
         TestCsv.serve(game.settings(), NpcEliteAuraTable.SOURCE_COLUMN, NpcEliteAuraTable.DATA_PATH, new JSONArray(
                 "[{\"source\": \"default\", \"auras\": \"unique_discipline:1; unique_clarity:1; unique_haste:1; unique_missing:5\"}]"));
         NpcEliteAuraTable.load();

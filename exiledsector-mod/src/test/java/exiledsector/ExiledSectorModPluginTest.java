@@ -32,8 +32,8 @@ import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTree;
 import exiledsector.skills.npc.faction.NpcFactionVolumes;
 import exiledsector.skills.npc.scoring.NpcFocus;
-import exiledsector.skills.npc.level.NpcLevelCaps;
-import exiledsector.skills.npc.level.NpcLevelCategory;
+import exiledsector.skills.npc.level.NpcFleetRules;
+import exiledsector.skills.npc.level.NpcFleetCategory;
 import exiledsector.skills.tags.RealThemeTags;
 import exiledsector.skills.tags.ThemeTags;
 import exiledsector.skills.unlock.GateBattleListener;
@@ -129,7 +129,7 @@ class ExiledSectorModPluginTest {
                 .thenReturn(new JSONArray("[{\"faction\": \"hegemony\", \"focus\": \"armour:2\"}]"));
         when(settings.getMergedSpreadsheetDataForMod("system", "data/config/exiledSector/npc_ship_system_focus.csv", "exiledSector"))
                 .thenReturn(new JSONArray("[{\"system\": \"damper\", \"focus\": \"armour:2\"}]"));
-        when(settings.getMergedSpreadsheetDataForMod("id", "data/config/exiledSector/npc_levels.csv", "exiledSector"))
+        when(settings.getMergedSpreadsheetDataForMod("id", "data/config/exiledSector/npc_fleet_rules.csv", "exiledSector"))
                 .thenReturn(new JSONArray("[{\"id\": \"remnant\", \"category\": \"ai\", \"cap\": \"\"}]"));
         when(settings.getMergedSpreadsheetDataForMod("id", "data/config/exiledSector/subroutines.csv", "exiledSector"))
                 .thenReturn(new JSONArray("[{\"id\": \"chip\", \"kind\": \"MODSPEC_CACHE\"}]"));
@@ -362,7 +362,7 @@ class ExiledSectorModPluginTest {
                 Arguments.of("subroutine kinds", (Supplier<Object>) () -> SubroutineKind.of(ItemDefinitions.get("chip")), SubroutineKind.MODSPEC_CACHE),
                 Arguments.of("NPC faction volumes", (Supplier<Object>) () -> NpcFactionVolumes.volumeFor("hegemony"), "hegemony"),
                 Arguments.of("NPC focus", (Supplier<Object>) () -> NpcFocus.of("hegemony", "damper"), List.of(Map.of("armour", 2f), Map.of("armour", 2f))),
-                Arguments.of("NPC level caps", (Supplier<Object>) () -> NpcLevelCaps.categoryFor("remnant", false, false), NpcLevelCategory.AI),
+                Arguments.of("NPC fleet rules", (Supplier<Object>) () -> NpcFleetRules.categoryFor("remnant", false, false), NpcFleetCategory.AI),
                 Arguments.of("aura reservations", (Supplier<Object>) () -> AuraReservations.percentOf(Aura.GRAVITY_DRAG), 12f));
     }
 

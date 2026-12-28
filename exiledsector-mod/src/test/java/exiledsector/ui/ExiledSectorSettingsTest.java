@@ -111,8 +111,6 @@ class ExiledSectorSettingsTest {
                 Arguments.of(NpcTreeConfig.FLAGSHIP_FIELD_ID, NpcTreeConfig.DEFAULT_FLAGSHIP, NPC_TAB),
                 Arguments.of(NpcTreeConfig.OTHER_SHIP_CHANCE_FIELD_ID, NpcTreeConfig.DEFAULT_OTHER_SHIP_CHANCE_PERCENT, NPC_TAB),
                 Arguments.of(NpcTreeConfig.STATIONS_FIELD_ID, NpcTreeConfig.DEFAULT_STATIONS, NPC_TAB),
-                Arguments.of(NpcTreeConfig.LEVEL_MODE_FIELD_ID, NpcTreeConfig.YOUR_SHIPS, NPC_TAB),
-                Arguments.of(NpcTreeConfig.FIXED_MIN_PERCENT_FIELD_ID, NpcTreeConfig.DEFAULT_FIXED_MIN_PERCENT, NPC_TAB),
                 Arguments.of(NpcTreeConfig.RECOVERED_START_BLANK_FIELD_ID, NpcTreeConfig.DEFAULT_RECOVERED_START_BLANK, NPC_TAB),
                 Arguments.of(NpcInspectConfig.KEYBIND_FIELD_ID, NpcInspectConfig.DEFAULT_KEY, NPC_TAB),
                 Arguments.of(ShipLevelConfig.XP_DIFFICULTY_STRENGTH_FIELD_ID, (double) ShipLevelConfig.DEFAULT_XP_DIFFICULTY_STRENGTH, SKILL_TREE_TAB),
@@ -189,8 +187,7 @@ class ExiledSectorSettingsTest {
             boolean untranslated = text.isEmpty() || text.startsWith("exiledSector") || text.equals(options)
                     || LanguageSetting.OPTIONS.contains(text) || text.equals(areaOptions) || text.equals(String.join(",", VolumeToggles.REQUIRED_MOD_OPTIONS))
                     || VolumeToggles.OPTIONS.contains(text) || ItemAnimationSetting.OPTIONS.contains(text)
-                    || text.equals(String.join(",", ItemAnimationSetting.OPTIONS)) || NpcTreeConfig.LEVEL_MODE_OPTIONS.contains(text)
-                    || text.equals(String.join(",", NpcTreeConfig.LEVEL_MODE_OPTIONS))
+                    || text.equals(String.join(",", ItemAnimationSetting.OPTIONS))
                     || IntegrationCostSetting.OPTIONS.contains(text) || text.equals(String.join(",", IntegrationCostSetting.OPTIONS))
                     || PickerFilterSettings.SEARCH_MODES.contains(text) || text.equals(String.join(",", PickerFilterSettings.SEARCH_MODES));
             assertFalse(!untranslated && PseudoLeaks.hasLeak(text), () -> "Hardcoded settings text: " + text);

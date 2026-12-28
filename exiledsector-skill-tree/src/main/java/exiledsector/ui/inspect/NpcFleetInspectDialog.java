@@ -19,7 +19,7 @@ import exiledsector.i18n.Style;
 import exiledsector.i18n.StyledText;
 import exiledsector.i18n.Translation;
 import exiledsector.skills.npc.elitefleet.NpcEliteFleets;
-import exiledsector.skills.npc.level.NpcLevelCaps;
+import exiledsector.skills.npc.level.NpcFleetRules;
 import exiledsector.skills.progression.ShipLevelConfig;
 import exiledsector.skills.tags.ThemeTags;
 import exiledsector.ui.ShipCardClickTarget;
@@ -102,7 +102,7 @@ public class NpcFleetInspectDialog implements CustomVisualDialogDelegate {
             }
         }
         contentElement.addSectionHeading(fleet.getFullName(), Alignment.MID, PAD);
-        addElite(contentElement, NpcFleetOverview.elitePercent(NpcLevelCaps.eliteShare(fleet)), NpcEliteFleets.planNameOf(fleet));
+        addElite(contentElement, NpcFleetOverview.elitePercent(NpcFleetRules.eliteShare(fleet)), NpcEliteFleets.planNameOf(fleet));
         NpcFleetOverview overview = NpcFleetOverview.of(fleetShips(shipEntries));
         if (overview != null) {
             addOverview(contentElement, overview, playerAverageLevel);

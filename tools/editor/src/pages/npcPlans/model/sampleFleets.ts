@@ -234,7 +234,7 @@ function requestOf(planId: string, settings: SampleSettings) {
   };
 }
 
-async function describeRequest<TResult>(body: unknown, isResult: (answer: Record<string, unknown>) => boolean): Promise<SampleAnswer<TResult>> {
+export async function describeRequest<TResult>(body: unknown, isResult: (answer: Record<string, unknown>) => boolean): Promise<SampleAnswer<TResult>> {
   try {
     const response = await fetch('/api/describe', {
       method: 'POST',

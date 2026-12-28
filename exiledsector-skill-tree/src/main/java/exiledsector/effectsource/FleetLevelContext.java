@@ -15,7 +15,7 @@ import exiledsector.skills.npc.faction.NpcPersonalities;
 import exiledsector.skills.npc.faction.NpcVolumeGrants;
 import exiledsector.skills.npc.fleet.NpcFleetSeeds;
 import exiledsector.skills.npc.level.NpcBuildQuality;
-import exiledsector.skills.npc.level.NpcLevelCaps;
+import exiledsector.skills.npc.level.NpcFleetRules;
 import exiledsector.skills.npc.level.NpcLevelLimit;
 import exiledsector.skills.npc.level.NpcNodeRange;
 import exiledsector.skills.npc.record.NpcIntegratedNodes;
@@ -47,7 +47,7 @@ record FleetLevelContext(MemoryAPI fleetMemory, NpcFleetSeeds seeds, List<Intege
                 NpcVolumeGrants.volumeOf(fleetFactionId), FleetDifficulties.grantedNodeIds(fleetMemory),
                 NpcIntegratedNodes.rolledAverageSMods(npcFleet), chartFocus,
                 NpcFleetLeveller.storedDoctrine(npcFleet, fleetMemory, seeds, fleetFactionId, chartFocus, factionAggression), factionAggression,
-                NpcLevelCaps.eliteShare(npcFleet), buildQuality);
+                NpcFleetRules.eliteShare(npcFleet), buildQuality);
     }
 
     float levelShareFor(FleetMemberAPI member, NpcNodeRange memberChartLevels) {

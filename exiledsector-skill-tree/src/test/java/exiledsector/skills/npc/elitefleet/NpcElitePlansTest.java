@@ -47,20 +47,38 @@ class NpcElitePlansTest {
     }
 
     @Test
-    void aListedFactionUsesItsOwnWeightOthersTheirVolumeWeightAndAnyCoversTheRestButAutomatedFactions() throws Exception {
+    void aListedFactionUsesItsOwnWeightOthersTheirVolumeWeightAndAnyCoversTheOtherMarketFactions() throws Exception {
         TestElitePlans.loadSiegeAndRaiders();
         NpcElitePlan siege = NpcElitePlans.byId("siege");
         NpcElitePlan raiders = NpcElitePlans.byId("raiders");
 
-        assertEquals(3f, siege.weightFor("hegemony", "hegemony", false));
-        assertEquals(1f, siege.weightFor("modded_navy", "hegemony", false));
-        assertEquals(0f, siege.weightFor("modded_navy", "pirate", false));
-        assertEquals(0f, siege.weightFor(null, "hegemony", false));
-        assertEquals(1f, raiders.weightFor("pirates", "pirate", false));
-        assertEquals(0.5f, raiders.weightFor("modded_navy", null, false));
-        assertEquals(0f, raiders.weightFor("modded_drones", null, true));
+        assertEquals(3f, siege.weightFor("hegemony", "hegemony", false, null));
+        assertEquals(1f, siege.weightFor("modded_navy", "hegemony", false, null));
+        assertEquals(0f, siege.weightFor("modded_navy", "pirate", true, null));
+        assertEquals(0f, siege.weightFor(null, "hegemony", true, null));
+        assertEquals(1f, raiders.weightFor("pirates", "pirate", true, null));
+        assertEquals(0.5f, raiders.weightFor("modded_navy", null, true, null));
+        assertEquals(0f, raiders.weightFor("modded_drones", null, false, null));
         assertTrue(raiders.rollsForAnyFaction());
         assertFalse(siege.rollsForAnyFaction());
+    }
+
+    @Test
+    void aPlanRollsForEveryMarketFactionWithinReachOfItsTechWhileListedFactionsKeepTheirWeight() throws Exception {
+        TestElitePlans.load(new JSONArray("["
+                + "{\"plan\": \"lines\", \"factions\": \"hegemony:3; any:0.25\", \"tech\": \"30\"},"
+                + "{\"plan\": \"odd\", \"factions\": \"any:0.5\", \"tech\": \"future\"}]"));
+        NpcElitePlan lines = NpcElitePlans.byId("lines");
+        float reachEdge = 30f + NpcElitePlan.TECH_REACH;
+
+        assertEquals(30f, lines.techPosition());
+        assertEquals(3f, lines.weightFor("hegemony", null, false, 90f));
+        assertEquals(NpcElitePlan.TECH_WEIGHT, lines.weightFor("luddic_church", null, true, 15f));
+        assertEquals(NpcElitePlan.TECH_WEIGHT, lines.weightFor("persean", null, true, reachEdge));
+        assertEquals(0.25f, lines.weightFor("tritachyon", null, true, reachEdge + 1f));
+        assertEquals(0.25f, lines.weightFor("unknown_navy", null, true, null));
+        assertEquals(0f, lines.weightFor("modded_drones", null, false, 30f));
+        assertNull(NpcElitePlans.byId("odd").techPosition());
     }
 
     @Test
