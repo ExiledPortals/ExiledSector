@@ -98,7 +98,7 @@ describe('npc_build_plans.csv and npc_slots.csv', () => {
     expect(siegeLine && 'safetyOverrides' in siegeLine).toBe(false);
     expect(siegeLine?.splashChance).toBe('0.3');
     expect(siegeLine?.tech).toBe('15');
-    expect(elitePlans.find((plan) => plan.id === 'luddic_knight_lance')?.tech).toBe('');
+    expect(elitePlans.find((plan) => plan.id === 'path_martyr_host')?.tech).toBe('');
     expect(parseElitePlansCsv('plan,factions,weapon_weights\n,hegemony:1,\nkeepers,any:1,lightmg:0\n')).toMatchObject([
       { id: 'keepers', weaponWeights: [{ id: 'lightmg', weight: '0' }] },
     ]);

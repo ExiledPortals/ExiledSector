@@ -41,7 +41,7 @@ const UNFIT_BUILDS = ['ballistic_runner', 'energy_runner'];
 const GAZE_BATTERY = 'diktat_gaze_battery';
 const GAZE_BATTERY_HULLS = ['onslaught', 'champion', 'conquest', 'odyssey', 'paragon'];
 const SIEGE_LINE = 'hegemony_siege_line';
-const KNIGHT_LANCE = 'luddic_knight_lance';
+const MARTYR_HOST = 'path_martyr_host';
 const KNOWN_WEAPON = 'hellbore';
 
 let server: TestServer | undefined;
@@ -120,8 +120,8 @@ const BUILDAROUND_MET: SampleBuildaround = {
   id: 'lions_gaze_battery',
   met: true,
   nodes: [
-    { id: 'lions_gaze', name: "Lion's Gaze", applies: true, taken: true, ifEligible: false, integrated: false, integratedOnShip: true, needed: 1, takenCount: 1, arcTarget: null, chance: null },
-    { id: 'additional_beam_splits', name: 'Additional Beam Splits', applies: true, taken: true, ifEligible: false, integrated: false, integratedOnShip: false, needed: 1, takenCount: 1, arcTarget: null, chance: null },
+    { id: 'lions_gaze', name: "Lion's Gaze", applies: true, taken: true, ifEligible: false, integrated: false, integratedOnShip: true, needed: 1, takenCount: 1, arcTarget: null, chance: null, optional: false },
+    { id: 'additional_beam_splits', name: 'Additional Beam Splits', applies: true, taken: true, ifEligible: false, integrated: false, integratedOnShip: false, needed: 1, takenCount: 1, arcTarget: null, chance: null, optional: false },
   ],
   wings: [],
   weaponRules: [{ rule: 'beam>=0.5', share: 0.62, met: true }],
@@ -134,8 +134,9 @@ const BUILDAROUND_NOT_MET: SampleBuildaround = {
   id: 'lions_gaze_battery',
   met: false,
   nodes: [
-    { id: 'lions_gaze', name: "Lion's Gaze", applies: true, taken: false, ifEligible: false, integrated: false, integratedOnShip: false, needed: 1, takenCount: 0, arcTarget: null, chance: null },
-    { id: 'escort_package', name: 'Escort Package', applies: false, taken: false, ifEligible: true, integrated: false, integratedOnShip: false, needed: 0, takenCount: 0, arcTarget: null, chance: null },
+    { id: 'lions_gaze', name: "Lion's Gaze", applies: true, taken: false, ifEligible: false, integrated: false, integratedOnShip: false, needed: 1, takenCount: 0, arcTarget: null, chance: null, optional: false },
+    { id: 'escort_package', name: 'Escort Package', applies: false, taken: false, ifEligible: true, integrated: false, integratedOnShip: false, needed: 0, takenCount: 0, arcTarget: null, chance: null, optional: false },
+    { id: 'shield_arc', name: 'Shield Arc', applies: true, taken: false, ifEligible: false, integrated: false, integratedOnShip: false, needed: 4, takenCount: 1, arcTarget: 300, chance: null, optional: true },
   ],
   wings: [{ id: 'xyphos_wing', name: 'Xyphos', present: false }],
   weaponRules: [
@@ -483,19 +484,19 @@ describe('NPC plans page', () => {
     await openPage();
     expect(getLabelled(`${SIEGE_LINE} tech`)).toHaveProperty('value', '15');
     await waitFor(() => expect(getLabelled(`${SIEGE_LINE} reached factions`).textContent).toBe('2 factions'), LOAD_TIMEOUT);
-    expect(getLabelled(`${KNIGHT_LANCE} rolls by tech`)).toHaveProperty('checked', false);
-    expect(queryLabelled(`${KNIGHT_LANCE} tech`)).toBeNull();
+    expect(getLabelled(`${MARTYR_HOST} rolls by tech`)).toHaveProperty('checked', false);
+    expect(queryLabelled(`${MARTYR_HOST} tech`)).toBeNull();
 
     fireEvent.change(getLabelled(`${SIEGE_LINE} tech`), { target: { value: '40' } });
     await waitFor(() => expect(getLabelled(`${SIEGE_LINE} reached factions`).textContent).toBe('1 faction'));
-    fireEvent.click(getLabelled(`${KNIGHT_LANCE} rolls by tech`));
-    expect(await findLabelled(`${KNIGHT_LANCE} tech`)).toHaveProperty('value', '50');
+    fireEvent.click(getLabelled(`${MARTYR_HOST} rolls by tech`));
+    expect(await findLabelled(`${MARTYR_HOST} tech`)).toHaveProperty('value', '50');
     fireEvent.click(getLabelled(`${GAZE_BATTERY} rolls by tech`));
     await saveAnyway();
 
     const savedElitePlans = parseElitePlansCsv(server?.readProjectFile(ELITE_PLANS_FILE) ?? '');
     expect(savedElitePlans.find((plan) => plan.id === SIEGE_LINE)?.tech).toBe('40');
-    expect(savedElitePlans.find((plan) => plan.id === KNIGHT_LANCE)?.tech).toBe('50');
+    expect(savedElitePlans.find((plan) => plan.id === MARTYR_HOST)?.tech).toBe('50');
     expect(savedElitePlans.find((plan) => plan.id === GAZE_BATTERY)?.tech).toBe('');
     expect(savedElitePlans.find((plan) => plan.id === UNFIT_PLAN)?.tech).toBe('90');
   }, 90000);
@@ -697,6 +698,7 @@ describe('NPC plans page', () => {
     expect(within(executor).getByText('not met')).toBeTruthy();
     expect(getLabelled("Lion's Gaze missed", executor)).toBeTruthy();
     expect(getLabelled('Escort Package, does not apply not applying', executor)).toBeTruthy();
+    expect(getLabelled('Shield Arc, 1 of 4, optional not applying', executor)).toBeTruthy();
     expect(getLabelled('beam 32% ≥ 50% missed', executor)).toBeTruthy();
     expect(getLabelled('non-beam + (kinetic or energy damage) 10% ≤ 20% met', executor)).toBeTruthy();
     expect(getLabelled('Xyphos missing missed', executor)).toBeTruthy();

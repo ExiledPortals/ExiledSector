@@ -1,10 +1,13 @@
 package exiledsector.skills.npc.build;
 
+import exiledsector.skills.npc.identity.NpcDefenceLayer;
+
 import java.util.List;
 import java.util.Map;
 
 public record NpcBuildaroundNeeds(List<String> requiredTypeIds, List<String> integratedTypeIds, String affinityTag,
-                                  Map<String, List<String>> alternativeTypeIdsByTypeId, List<String> optionalTypeIds) {
+                                  Map<String, List<String>> alternativeTypeIdsByTypeId, List<String> optionalTypeIds,
+                                  NpcDefenceLayer followedLayer) {
 
     public static final NpcBuildaroundNeeds NONE = new NpcBuildaroundNeeds(List.of(), List.of(), null);
 
@@ -13,6 +16,11 @@ public record NpcBuildaroundNeeds(List<String> requiredTypeIds, List<String> int
         integratedTypeIds = integratedTypeIds == null ? List.of() : List.copyOf(integratedTypeIds);
         alternativeTypeIdsByTypeId = alternativeTypeIdsByTypeId == null ? Map.of() : Map.copyOf(alternativeTypeIdsByTypeId);
         optionalTypeIds = optionalTypeIds == null ? List.of() : List.copyOf(optionalTypeIds);
+    }
+
+    public NpcBuildaroundNeeds(List<String> requiredTypeIds, List<String> integratedTypeIds, String affinityTag,
+                               Map<String, List<String>> alternativeTypeIdsByTypeId, List<String> optionalTypeIds) {
+        this(requiredTypeIds, integratedTypeIds, affinityTag, alternativeTypeIdsByTypeId, optionalTypeIds, null);
     }
 
     public NpcBuildaroundNeeds(List<String> requiredTypeIds, List<String> integratedTypeIds, String affinityTag,

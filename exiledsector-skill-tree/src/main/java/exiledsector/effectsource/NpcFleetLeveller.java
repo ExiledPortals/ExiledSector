@@ -481,7 +481,7 @@ public final class NpcFleetLeveller {
         NpcBuildRequest slotRequest = request.withSlotDecidingSafetyOverrides()
                 .withBuildaroundNeeds(new NpcBuildaroundNeeds(slotBuild.rolledTypeIds(member.getHullSpec(), shipHolds, random),
                         slotBuild.integratedTypeIds(member.getHullSpec()), slotBuild.affinityTag(), slotBuild.alternativeTypeIdsByTypeId(member.getHullSpec()),
-                        slotBuild.rolledOptionalTypeIds(member.getHullSpec(), shipHolds, random)));
+                        slotBuild.rolledOptionalTypeIds(member.getHullSpec(), shipHolds, random), slotBuild.followedLayer(member.getHullSpec())));
         return slotBuild.personalityId() == null ? slotRequest : slotRequest.withPersonality(slotBuild.personalityId());
     }
 

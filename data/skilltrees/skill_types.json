@@ -2864,7 +2864,7 @@
 		},
 		{
 			"id": "nskr_criticalArmor",
-			"name": "Critical Point Refit",
+			"name": "Critical Point Protection",
 			"icon": "graphics/exiledSector/tree/kesteven/nskr_criticalArmor.png",
 			"tier": "NOTABLE",
 			"effects": [

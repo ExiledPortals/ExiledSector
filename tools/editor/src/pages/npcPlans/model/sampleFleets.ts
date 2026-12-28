@@ -53,6 +53,7 @@ export interface SampleChecklistNode {
   takenCount: number;
   arcTarget: number | null;
   chance: number | null;
+  optional: boolean;
 }
 
 export interface SampleChecklistWing {

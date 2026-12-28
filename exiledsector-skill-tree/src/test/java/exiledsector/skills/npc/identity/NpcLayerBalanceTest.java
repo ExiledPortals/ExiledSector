@@ -105,6 +105,28 @@ class NpcLayerBalanceTest {
     }
 
     @Test
+    void aHullsMainLayerIsItsPhaseCloakOrWhicheverOfArmourAndShieldBeatsItsSizesMedianByMore() {
+        ShipHullSpecAPI brick = cruiser("brick", MEDIAN_ARMOUR * 1.5f, ShieldType.FRONT, MEDIAN_SHIELD_EFFICIENCY, 180f);
+        ShipHullSpecAPI fortress = cruiser("fortress", MEDIAN_ARMOUR * 1.5f, ShieldType.FRONT, MEDIAN_SHIELD_EFFICIENCY * 0.5f, 180f);
+        ShipHullSpecAPI middling = cruiser("middling", MEDIAN_ARMOUR, ShieldType.FRONT, MEDIAN_SHIELD_EFFICIENCY, 180f);
+        ShipHullSpecAPI shieldless = cruiser("shieldless", MEDIAN_ARMOUR * 0.5f, ShieldType.NONE, 0f, 0f);
+        ShipHullSpecAPI narrow = cruiser("narrow", MEDIAN_ARMOUR * 0.8f, ShieldType.FRONT, MEDIAN_SHIELD_EFFICIENCY, 60f);
+        ShipHullSpecAPI phase = cruiser("phase", MEDIAN_ARMOUR, ShieldType.PHASE, 0f, 0f);
+        when(phase.isPhase()).thenReturn(true);
+        ShipHullSpecAPI otherDefence = cruiser("other_defence", MEDIAN_ARMOUR, ShieldType.PHASE, 0f, 0f);
+        when(otherDefence.isPhase()).thenReturn(false);
+        loadHulls();
+
+        assertEquals(NpcDefenceLayer.ARMOUR, NpcLayerBalance.mainLayer(brick));
+        assertEquals(NpcDefenceLayer.SHIELD, NpcLayerBalance.mainLayer(fortress));
+        assertEquals(NpcDefenceLayer.SHIELD, NpcLayerBalance.mainLayer(middling));
+        assertEquals(NpcDefenceLayer.ARMOUR, NpcLayerBalance.mainLayer(shieldless));
+        assertEquals(NpcDefenceLayer.SHIELD, NpcLayerBalance.mainLayer(narrow), "the arc does not count");
+        assertEquals(NpcDefenceLayer.PHASE, NpcLayerBalance.mainLayer(phase));
+        assertEquals(NpcDefenceLayer.ARMOUR, NpcLayerBalance.mainLayer(otherDefence));
+    }
+
+    @Test
     void aShieldlessHullIsNeverBalanced() {
         ShipHullSpecAPI shieldless = cruiser("shieldless", MEDIAN_ARMOUR, ShieldType.NONE, 0f, 0f);
         loadHulls(shieldless);

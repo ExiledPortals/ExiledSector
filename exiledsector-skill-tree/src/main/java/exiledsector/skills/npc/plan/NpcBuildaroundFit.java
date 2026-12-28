@@ -28,6 +28,9 @@ import exiledsector.skills.SkillTypeEffect;
 import exiledsector.skills.TreeSearch;
 import exiledsector.skills.npc.build.NpcTreeRoots;
 import exiledsector.skills.npc.identity.NpcConvertedHangar;
+import exiledsector.skills.npc.identity.NpcCriticalPointArmor;
+import exiledsector.skills.npc.identity.NpcDefenceLayer;
+import exiledsector.skills.npc.identity.NpcLayerBalance;
 import exiledsector.skills.npc.identity.NpcSafetyOverrides;
 import exiledsector.skills.npc.ship.NpcWeaponShare;
 import exiledsector.skills.npc.splash.NpcSplashStops;
@@ -60,6 +63,7 @@ public final class NpcBuildaroundFit {
     private static final float FULL_COVERAGE = 360f;
     private static final Map<String, Integer> NODES_NEEDED_BY_HULL = new ConcurrentHashMap<>();
     private static final Map<String, String> CHOSEN_TYPE_BY_HULL = new ConcurrentHashMap<>();
+    private static final Map<String, NpcDefenceLayer> MAIN_LAYER_BY_HULL = new ConcurrentHashMap<>();
     private static SkillTreeTopology cachedTopology;
 
     @FunctionalInterface
@@ -129,7 +133,8 @@ public final class NpcBuildaroundFit {
 
     public static NpcBuildaroundShortfall usableShortfall(NpcBuildaround buildaround, Set<String> knownWingIds) {
         for (NpcRequiredNode node : buildaround.nodes()) {
-            NpcBuildaroundShortfall shortfall = node.ifEligible() || node.sometimes() || node.optional() || node.conditional() ? null : nodeShortfall(node);
+            boolean neverTurnsHullsAway = node.ifEligible() || node.sometimes() || node.optional() || node.conditional() || node.onlyOnSomeHullLayer();
+            NpcBuildaroundShortfall shortfall = neverTurnsHullsAway ? null : nodeShortfall(node);
             if (shortfall != null) {
                 return shortfall;
             }
@@ -194,8 +199,8 @@ public final class NpcBuildaroundFit {
         float shieldArc = frontShieldArc(hullSpec);
         for (NpcRequiredNode listedNode : buildaround.nodes()) {
             NpcRequiredNode node = resolved(listedNode, buildaround, hullSpec);
-            if (node.sometimes() || node.optional() || node.conditional() || !node.appliesTo(hullSpec.getHullSize())
-                    || node.ifEligible() && !hullTakes(node, hullSpec)) {
+            if (node.sometimes() || node.optional() || node.conditional() || !appliesTo(node, hullSpec)
+                    || (node.ifEligible() || node.onlyOnSomeHullLayer()) && !hullTakes(node, hullSpec)) {
                 continue;
             }
             if (!node.hasArcTarget()) {
@@ -216,7 +221,7 @@ public final class NpcBuildaroundFit {
         List<NpcRequiredNode> sometimesNodes = new ArrayList<>();
         for (NpcRequiredNode listedNode : buildaround.nodes()) {
             NpcRequiredNode node = resolved(listedNode, buildaround, hullSpec);
-            if (node.sometimes() && !node.optional() && !node.conditional() && node.appliesTo(hullSpec.getHullSize()) && hullTakes(node, hullSpec)) {
+            if (node.sometimes() && !node.optional() && !node.conditional() && appliesTo(node, hullSpec) && hullTakes(node, hullSpec)) {
                 sometimesNodes.add(node);
             }
         }
@@ -227,7 +232,7 @@ public final class NpcBuildaroundFit {
         List<NpcRequiredNode> conditionalNodes = new ArrayList<>();
         for (NpcRequiredNode listedNode : buildaround.nodes()) {
             NpcRequiredNode node = resolved(listedNode, buildaround, hullSpec);
-            if (node.conditional() && !node.optional() && node.appliesTo(hullSpec.getHullSize()) && hullTakes(node, hullSpec)) {
+            if (node.conditional() && !node.optional() && appliesTo(node, hullSpec) && hullTakes(node, hullSpec)) {
                 conditionalNodes.add(node);
             }
         }
@@ -238,11 +243,24 @@ public final class NpcBuildaroundFit {
         List<NpcRequiredNode> optionalNodes = new ArrayList<>();
         for (NpcRequiredNode listedNode : buildaround.nodes()) {
             NpcRequiredNode node = resolved(listedNode, buildaround, hullSpec);
-            if (node.optional() && node.appliesTo(hullSpec.getHullSize()) && hullTakes(node, hullSpec)) {
+            if (node.optional() && appliesTo(node, hullSpec) && hullTakes(node, hullSpec)) {
                 optionalNodes.add(node);
             }
         }
         return optionalNodes;
+    }
+
+    private static boolean appliesTo(NpcRequiredNode node, ShipHullSpecAPI hullSpec) {
+        return node.appliesTo(hullSpec.getHullSize()) && (!node.onlyOnSomeHullLayer() || node.hullLayer() == mainLayer(hullSpec));
+    }
+
+    public static NpcDefenceLayer followedLayer(NpcBuildaround buildaround, ShipHullSpecAPI hullSpec) {
+        return buildaround.nodes().stream().anyMatch(NpcRequiredNode::onlyOnSomeHullLayer) ? mainLayer(hullSpec) : null;
+    }
+
+    private static NpcDefenceLayer mainLayer(ShipHullSpecAPI hullSpec) {
+        currentTopology();
+        return MAIN_LAYER_BY_HULL.computeIfAbsent(hullSpec.getHullId(), unused -> NpcLayerBalance.mainLayer(hullSpec));
     }
 
     private static NpcRequiredNode resolved(NpcRequiredNode node, NpcBuildaround buildaround, ShipHullSpecAPI hullSpec) {
@@ -406,6 +424,7 @@ public final class NpcBuildaroundFit {
         if (topology != cachedTopology) {
             NODES_NEEDED_BY_HULL.clear();
             CHOSEN_TYPE_BY_HULL.clear();
+            MAIN_LAYER_BY_HULL.clear();
             cachedTopology = topology;
         }
         return topology;
@@ -463,6 +482,9 @@ public final class NpcBuildaroundFit {
                 return NpcBuildaroundShortfall.CAPITAL;
             }
             return hullSpec.getFighterBays() > 0 ? NpcBuildaroundShortfall.CARRIER : null;
+        }
+        if (NpcCriticalPointArmor.TYPE_ID.equals(typeId)) {
+            return NpcCriticalPointArmor.beatsHeavyArmor(hullSpec) ? null : NpcBuildaroundShortfall.HEAVY_ARMOR_AS_GOOD;
         }
         return NpcConvertedHangar.TYPE_ID.equals(typeId) && !NpcConvertedHangar.possibleOnHull(hullSpec) ? NpcBuildaroundShortfall.NO_HANGAR_CONVERSION : null;
     }

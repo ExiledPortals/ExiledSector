@@ -8,12 +8,15 @@ import com.fs.starfarer.api.loading.WingRole;
 import exiledsector.items.anchor.AnchorRows;
 import exiledsector.items.anchor.WormholeAnchorDefinitions;
 import exiledsector.skills.integration.IntegratedEffects;
+import exiledsector.skills.HullSizeSkillEffect;
 import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillTree;
 import exiledsector.skills.SkillType;
 import exiledsector.skills.SkillTypeEffect;
 import exiledsector.skills.TestTrees;
+import exiledsector.skills.npc.identity.NpcCriticalPointArmor;
 import exiledsector.skills.npc.identity.NpcSafetyOverrides;
+import exiledsector.skills.npc.identity.NpcDefenceLayer;
 import exiledsector.skills.npc.ship.NpcRoleFact;
 import exiledsector.skills.skilleffect.defense.DefenseSkillEffect;
 import exiledsector.skills.skilleffect.shield.ShieldSkillEffect;
@@ -38,6 +41,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.when;
 
 class NpcBuildaroundFitTest {
 
@@ -180,6 +184,30 @@ class NpcBuildaroundFitTest {
     }
 
     @Test
+    void aNodeForOneKindOfHullIsRequiredOnlyOnHullsWhoseMainDefenceItIsAndTheTreeFollowsThatLayer() {
+        TestTrees.node("arc_1", TestTrees.registered(TestTrees.typeWithEffect("arc", "Arc", SkillTier.SMALL, ShieldSkillEffect.SHIELD_ARC_FLAT, 15f)), "root_1");
+        NpcBuildaround barrage = buildaround(PLAIN, "integrable (if shield_hull, integrated)", "arc (if shield_hull, arc 300)", "mid_sizes (if armour_hull)",
+                "burn_a (if phase_hull)", "made_up (if armour_hull)");
+        ShipHullSpecAPI shieldHull = TestHullSpec.hullSpec("aurora").hullSize(HullSize.CRUISER).frontShield(200f).build();
+        ShipHullSpecAPI shieldlessHull = TestHullSpec.hullSpec("brick").hullSize(HullSize.CRUISER).shieldType(ShieldType.NONE).build();
+        ShipHullSpecAPI shieldlessCapital = TestHullSpec.hullSpec("slab").hullSize(HullSize.CAPITAL_SHIP).shieldType(ShieldType.NONE).build();
+        ShipHullSpecAPI phaseHull = TestHullSpec.hullSpec("doom").hullSize(HullSize.CRUISER).phase().build();
+        when(shieldHull.getShieldSpec().getType()).thenReturn(ShieldType.FRONT);
+        when(shieldHull.getShieldSpec().getFluxPerDamageAbsorbed()).thenReturn(1f);
+        when(game.settings().getAllShipHullSpecs()).thenReturn(List.of(shieldHull));
+
+        assertEquals(List.of(PLAIN, INTEGRABLE, "arc"), NpcBuildaroundFit.requiredTypeIds(barrage, shieldHull));
+        assertEquals(List.of(INTEGRABLE), NpcBuildaroundFit.integratedTypeIds(barrage, shieldHull));
+        assertEquals(List.of(PLAIN, MID_SIZES), NpcBuildaroundFit.requiredTypeIds(barrage, shieldlessHull));
+        assertEquals(List.of(PLAIN), NpcBuildaroundFit.requiredTypeIds(barrage, shieldlessCapital));
+        assertEquals(List.of(PLAIN, "burn_a"), NpcBuildaroundFit.requiredTypeIds(barrage, phaseHull));
+        assertTrue(NpcBuildaroundFit.usable(barrage, Set.of()));
+        assertTrue(NpcBuildaroundFit.nodesFit(barrage, shieldlessCapital));
+        assertEquals(NpcDefenceLayer.ARMOUR, NpcBuildaroundFit.followedLayer(barrage, shieldlessHull));
+        assertNull(NpcBuildaroundFit.followedLayer(buildaround(PLAIN), shieldlessHull));
+    }
+
+    @Test
     void aWingRoleNeedsTheFactionToKnowAWingOfThatRoleAndTheHullAFreeBay() {
         game.fighterWings(TestWingSpec.wing("piranha_wing").role(WingRole.BOMBER).build(),
                 TestWingSpec.wing("talon_wing").role(WingRole.INTERCEPTOR).build());
@@ -286,6 +314,27 @@ class NpcBuildaroundFitTest {
         assertEquals(NpcBuildaroundShortfall.Reason.NODE_NOT_ALLOWED, wrongSize.reason());
         assertTrue(wrongSize.detail().startsWith("WRONG_HULL_SIZE"), wrongSize.detail());
         assertNull(NpcBuildaroundFit.shortfall(buildaround(PLAIN, NpcSafetyOverrides.TYPE_ID), frigate, List.of(), Set.of()));
+    }
+
+    private static ShipHullSpecAPI frigateWithArmor(float baseArmor) {
+        ShipHullSpecAPI frigate = TestHullSpec.hullSpec("frigate_" + Math.round(baseArmor)).hullSize(HullSize.FRIGATE).build();
+        when(frigate.getArmorRating()).thenReturn(baseArmor);
+        return frigate;
+    }
+
+    @Test
+    void criticalPointArmorIsRequiredOnlyOnHullsItGivesMoreArmorThanHeavyArmor() {
+        TestTrees.registered(TestTrees.type(NpcCriticalPointArmor.HEAVY_ARMOR_TYPE_ID, SkillTier.NOTABLE)
+                .hullSizeEffects(List.of(new HullSizeSkillEffect(DefenseSkillEffect.ARMOR_FLAT, 150f, 300f, 400f, 500f))).build());
+        TestTrees.node("critical_1", TestTrees.registered(TestTrees.typeWithEffect(NpcCriticalPointArmor.TYPE_ID, "Critical", SkillTier.NOTABLE,
+                DefenseSkillEffect.ARMOR_FLAT_FOR_LOW_BASE_ARMOR, 1f)), "root_1");
+        NpcBuildaround runner = buildaround(NpcCriticalPointArmor.TYPE_ID);
+        NpcBuildaroundShortfall heavyArmorAsGood = NpcBuildaroundShortfall.of(NpcBuildaroundShortfall.Reason.NODE_NOT_ALLOWED,
+                NpcCriticalPointArmor.TYPE_ID, NpcBuildaroundShortfall.HEAVY_ARMOR_AS_GOOD);
+
+        assertNull(NpcBuildaroundFit.nodesShortfall(runner, frigateWithArmor(300f)));
+        assertEquals(heavyArmorAsGood, NpcBuildaroundFit.nodesShortfall(runner, frigateWithArmor(400f)));
+        assertEquals(heavyArmorAsGood, NpcBuildaroundFit.nodesShortfall(runner, frigateWithArmor(500f)));
     }
 
     @Test

@@ -3,6 +3,7 @@ package exiledsector.skills.npc.plan;
 import com.fs.starfarer.api.combat.ShipHullSpecAPI;
 import com.fs.starfarer.api.loading.WingRole;
 import exiledsector.skills.npc.identity.NpcBuildIdentity;
+import exiledsector.skills.npc.identity.NpcDefenceLayer;
 import exiledsector.skills.npc.identity.NpcWeaponFamily;
 import exiledsector.skills.npc.ship.NpcRoleFact;
 import exiledsector.skills.npc.weapon.NpcSlotArmament;
@@ -85,6 +86,10 @@ public record NpcSlotBuild(NpcPlanSlot slot, NpcShipBuild shipBuild, NpcBuildaro
 
     public List<String> integratedTypeIds(ShipHullSpecAPI hullSpec) {
         return buildaround == null ? List.of() : NpcBuildaroundFit.integratedTypeIds(buildaround, hullSpec);
+    }
+
+    public NpcDefenceLayer followedLayer(ShipHullSpecAPI hullSpec) {
+        return buildaround == null ? null : NpcBuildaroundFit.followedLayer(buildaround, hullSpec);
     }
 
     public List<String> officerSkillIds() {

@@ -2,6 +2,7 @@ package exiledsector.skills.npc.build;
 
 import exiledsector.skills.shiptree.ShipSkillData;
 import exiledsector.skills.npc.identity.NpcBuildIdentity;
+import exiledsector.skills.npc.identity.NpcDefenceLayer;
 import exiledsector.skills.npc.identity.NpcLayerBalance;
 import exiledsector.skills.npc.identity.NpcSupplements;
 import exiledsector.skills.npc.role.NpcRole;
@@ -26,6 +27,7 @@ final class NpcTreeGeneration {
     private final NpcShieldLayerFirst shieldLayerFirst;
     private final NpcBuildaroundNodes buildaroundNodes;
     private final boolean balancedLayer;
+    private final NpcDefenceLayer buildaroundLayer;
     private final NpcReservationFirst reservationFirst;
     private final NpcSupplements.Source supplementSource;
     private NpcHullModConversion hullModConversion;
@@ -47,6 +49,7 @@ final class NpcTreeGeneration {
         this.buildaroundNodes = new NpcBuildaroundNodes(context, budget, pathfinder, allocator, request.buildaroundNeeds());
         this.reservationFirst = new NpcReservationFirst(context, budget, pathfinder, allocator, request.buildQuality());
         this.balancedLayer = NpcLayerBalance.balanced(request.hullId());
+        this.buildaroundLayer = request.buildaroundNeeds().followedLayer();
         this.supplementSource = new NpcFittedSupplements(request.fittedWeaponIds(), request.buildQuality(), request.jobId());
     }
 
@@ -75,7 +78,7 @@ final class NpcTreeGeneration {
                 boolean safetyOverrides = targetingCore.decideSafetyOverrides(primaryRole);
                 roleChoice.chooseSecondary(safetyOverrides);
                 NpcBuildIdentity identity = context.identity().withRole(primaryRole, context.profile(), safetyOverrides, context.random(),
-                        supplementSource, balancedLayer);
+                        supplementSource, balancedLayer).withMainLayer(buildaroundLayer);
                 context.installIdentity(identity);
                 context.log(context.rootId(), NpcBuildStep.IDENTITY_CHOSEN + identity.describe());
                 roleChoice.focusScoring(identity.band());

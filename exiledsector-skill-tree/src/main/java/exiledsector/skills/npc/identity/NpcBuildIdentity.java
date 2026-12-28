@@ -95,6 +95,13 @@ public final class NpcBuildIdentity {
                 fittedSupplements);
     }
 
+    public NpcBuildIdentity withMainLayer(NpcDefenceLayer mainLayer) {
+        if (mainLayer == null || mainLayer == NpcDefenceLayer.PHASE) {
+            return this;
+        }
+        return new NpcBuildIdentity(frame, focusFamilies, Map.of(mainLayer, 1f), band, safetyOverrides, convertedHangar, supplements);
+    }
+
     private static NpcWeaponFamily focusGunFamily(NpcWeaponShare weaponShare, NpcHullFrame hullFrame) {
         NpcWeaponFamily heaviest = null;
         NpcWeaponShare.MountWeights heaviestMounts = NpcWeaponShare.MountWeights.NONE;

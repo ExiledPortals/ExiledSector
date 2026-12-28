@@ -41,6 +41,13 @@ public final class NpcLayerBalance {
         return armourScore(hullSpec) >= STRONG_ARMOUR_SCORE && shieldScore >= MINIMUM_SHIELD_SCORE && shieldScore <= AVERAGE_SHIELD_SCORE;
     }
 
+    public static NpcDefenceLayer mainLayer(ShipHullSpecAPI hullSpec) {
+        if (hullSpec.isPhase()) {
+            return NpcDefenceLayer.PHASE;
+        }
+        return shielded(hullSpec) && shieldEfficiencyScore(hullSpec) >= armourScore(hullSpec) ? NpcDefenceLayer.SHIELD : NpcDefenceLayer.ARMOUR;
+    }
+
     public static float armourScore(ShipHullSpecAPI hullSpec) {
         Float medianArmour = hullSpec == null ? null : medians().armour().get(hullSpec.getHullSize());
         return medianArmour == null || medianArmour <= 0f ? 0f : hullSpec.getArmorRating() / medianArmour;
@@ -50,13 +57,14 @@ public final class NpcLayerBalance {
         if (!shielded(hullSpec)) {
             return 0f;
         }
-        Float medianEfficiency = medians().shieldEfficiency().get(hullSpec.getHullSize());
-        if (medianEfficiency == null) {
-            return 0f;
-        }
         ShipHullSpecAPI.ShieldSpecAPI shieldSpec = hullSpec.getShieldSpec();
         float fullArc = shieldSpec.getType() == ShieldType.OMNI ? OMNI_SHIELD_FULL_ARC : FRONT_SHIELD_FULL_ARC;
-        return medianEfficiency / shieldSpec.getFluxPerDamageAbsorbed() * Math.min(1f, shieldSpec.getArc() / fullArc);
+        return shieldEfficiencyScore(hullSpec) * Math.min(1f, shieldSpec.getArc() / fullArc);
+    }
+
+    private static float shieldEfficiencyScore(ShipHullSpecAPI hullSpec) {
+        Float medianEfficiency = medians().shieldEfficiency().get(hullSpec.getHullSize());
+        return medianEfficiency == null ? 0f : medianEfficiency / hullSpec.getShieldSpec().getFluxPerDamageAbsorbed();
     }
 
     private static boolean shielded(ShipHullSpecAPI hullSpec) {

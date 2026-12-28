@@ -3,6 +3,8 @@ package exiledsector.skills.npc.build;
 import com.fs.starfarer.api.combat.ShieldAPI.ShieldType;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import exiledsector.skills.LogisticsNodes;
+import exiledsector.skills.npc.ship.NpcFreedOp;
+import exiledsector.skills.npc.ship.NpcHullMods;
 import exiledsector.skills.shiptree.ShipSkillData;
 import exiledsector.skills.SkillTier;
 import exiledsector.skills.TestTrees;
@@ -92,6 +94,25 @@ class NpcBuildaroundBuildTest {
         assertTrue(complete.steps().contains(new NpcBuildStep("extra_1", NpcBuildStep.BUILDAROUND)));
         assertTrue(missed.steps().contains(new NpcBuildStep("root", NpcBuildStep.BUILDAROUND_MISSED + "missing")));
         assertFalse(missed.steps().contains(new NpcBuildStep("extra_1", NpcBuildStep.BUILDAROUND)));
+    }
+
+    @Test
+    void aCarriedHullModThatExcludesARequiredNodeIsRemovedInsteadOfConvertedUnlessItCountsAsTheRequiredNode() {
+        TestTrees.node("heavy_armor_1", registered(type("heavy_armor", SkillTier.NOTABLE).exclusiveHullModIds(List.of("heavyarmor"))
+                .exclusiveSkillTypeIds(List.of("critical_armor")).build()), "lead_1");
+        notable("critical_armor", List.of());
+        NpcBuildRequest request = NpcBuildRequestFixture.of(BALLISTIC_CRUISER, 12).hullMods(new NpcHullMods(Set.of("heavyarmor"), Set.of()))
+                .freedOp(new NpcFreedOp(1, Map.of("heavyarmor", 3), 60)).build();
+
+        NpcTreeBuild critical = NpcSkillTreeBuilder.generate(request.withBuildaroundNeeds(new NpcBuildaroundNeeds(List.of("critical_armor"),
+                List.of(), null)), new Random(1L));
+        NpcTreeBuild either = NpcSkillTreeBuilder.generate(request.withBuildaroundNeeds(new NpcBuildaroundNeeds(List.of("critical_armor"),
+                List.of(), null, Map.of("critical_armor", List.of("heavy_armor")))), new Random(1L));
+
+        assertTrue(critical.shipData().isAllocated("critical_armor_1"));
+        assertFalse(critical.shipData().isAllocated("heavy_armor_1"));
+        assertTrue(critical.steps().contains(new NpcBuildStep("heavy_armor_1", NpcBuildStep.HULLMOD_REMOVED + "heavyarmor")));
+        assertTrue(either.shipData().isAllocated("heavy_armor_1"));
     }
 
     @Test

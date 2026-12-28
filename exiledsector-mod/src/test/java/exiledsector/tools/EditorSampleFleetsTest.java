@@ -133,7 +133,7 @@ class EditorSampleFleetsTest {
             JSONObject gazeRules = beamAnchor.getJSONArray("buildarounds").getJSONObject(0);
             assertTrue(gazeRules.getBoolean("usable"));
             assertEquals("lions_gaze", gazeRules.getJSONArray("nodes").getJSONObject(0).getString("id"));
-            assertEquals(3, slotOf(gaze, "objective_runner").getJSONArray("buildarounds").length());
+            assertEquals(4, slotOf(gaze, "objective_runner").getJSONArray("buildarounds").length());
             assertEquals(0, slotOf(gaze, "objective_runner").getJSONArray("failing").length());
 
             JSONObject lockedRules = slotOf(stormUnmet, "storm_skirmisher").getJSONArray("buildarounds").getJSONObject(0);

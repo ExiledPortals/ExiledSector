@@ -305,6 +305,7 @@ public final class NpcSampleFleets implements AutoCloseable {
             case NpcBuildaroundShortfall.CAPITAL -> nodeName + " not allowed on capitals";
             case NpcBuildaroundShortfall.CARRIER -> nodeName + " not allowed on carriers";
             case NpcBuildaroundShortfall.NO_HANGAR_CONVERSION -> nodeName + " not possible on this hull";
+            case NpcBuildaroundShortfall.HEAVY_ARMOR_AS_GOOD -> nodeName + " gives no more armor than Heavy Armor here";
             case NpcBuildaroundShortfall.AI_SUBSYSTEM -> nodeName + " is an AI subsystem";
             default -> nodeName + " not allowed: " + detail;
         };
@@ -505,20 +506,21 @@ public final class NpcSampleFleets implements AutoCloseable {
         }
         List<NpcRequiredNode> applyingNodes = NpcBuildaroundFit.requiredNodes(buildaround, hullSpec);
         List<NpcRequiredNode> sometimesNodes = NpcBuildaroundFit.sometimesNodes(buildaround, hullSpec);
+        List<NpcRequiredNode> optionalNodes = NpcBuildaroundFit.optionalNodes(buildaround, hullSpec);
         boolean met = true;
         JSONArray nodes = new JSONArray();
         for (NpcRequiredNode node : buildaround.nodes()) {
-            List<NpcRequiredNode> applying = (node.sometimes() ? sometimesNodes : applyingNodes).stream()
+            List<NpcRequiredNode> applying = (node.optional() ? optionalNodes : node.sometimes() ? sometimesNodes : applyingNodes).stream()
                     .filter(applyingNode -> node.typeIds().contains(applyingNode.typeId())).toList();
             int needed = applying.size();
             String typeId = applying.isEmpty() ? node.typeId() : applying.get(0).typeId();
             int takenCount = node.typeIds().stream().mapToInt(listedTypeId -> takenCountByTypeId.getOrDefault(listedTypeId, 0)).sum();
             boolean taken = takenCount >= Math.max(1, needed);
-            met &= node.sometimes() || needed == 0 || taken;
+            met &= node.sometimes() || node.optional() || needed == 0 || taken;
             nodes.put(new JSONObject().put("id", typeId).put("name", needed > 0 ? typeName(typeId) : typeNames(node)).put("applies", needed > 0)
                     .put("taken", taken)
                     .put("needed", needed).put("takenCount", takenCount).put("arcTarget", node.hasArcTarget() ? node.arcTarget() : JSONObject.NULL)
-                    .put("chance", node.sometimes() ? node.chance() : JSONObject.NULL)
+                    .put("chance", node.sometimes() ? node.chance() : JSONObject.NULL).put("optional", node.optional())
                     .put("ifEligible", node.ifEligible()).put("integrated", node.integrated())
                     .put("integratedOnShip", node.typeIds().stream().anyMatch(integratedTypeIds::contains)));
         }

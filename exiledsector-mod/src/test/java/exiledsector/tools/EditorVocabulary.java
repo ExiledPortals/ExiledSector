@@ -26,6 +26,7 @@ import exiledsector.items.drop.UniqueSource;
 import exiledsector.items.modifier.TierGroup;
 import exiledsector.items.modifier.TierRange;
 import exiledsector.skills.SkillTier;
+import exiledsector.skills.npc.identity.NpcDefenceLayer;
 import exiledsector.skills.npc.identity.NpcWeaponFamily;
 import exiledsector.skills.npc.officer.NpcOfficerSkills;
 import exiledsector.skills.npc.plan.NpcPlanHullFact;
@@ -135,7 +136,8 @@ public final class EditorVocabulary {
                 .append(", \"hullSizes\": ").append(list(List.copyOf(NpcPlanHulls.HULL_SIZES_BY_ID.keySet())))
                 .append(", \"hullFacts\": ").append(list(Arrays.stream(NpcPlanHullFact.values()).map(NpcPlanHullFact::id).toList()))
                 .append(", \"notFactPrefix\": ").append(quote(NpcPlanHullFact.NOT_PREFIX))
-                .append(", \"shipFacts\": ").append(list(Arrays.stream(NpcRoleFact.values()).map(NpcRoleFact::id).toList()))
+                .append(", \"shipFacts\": ").append(list(Stream.concat(Arrays.stream(NpcRoleFact.values()).map(NpcRoleFact::id),
+                        Arrays.stream(NpcDefenceLayer.values()).map(NpcDefenceLayer::hullConditionId)).toList()))
                 .append(", \"restShare\": ").append(quote(NpcPlanShare.REST))
                 .append(", \"optionalShare\": ").append(quote(NpcPlanShare.OPTIONAL))
                 .append(", \"npcTags\": ").append(list(NpcNodeTags.VOCABULARY))

@@ -1,6 +1,7 @@
 package exiledsector.skills.npc.plan;
 
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
+import exiledsector.skills.npc.identity.NpcDefenceLayer;
 import exiledsector.skills.npc.ship.NpcRoleFact;
 
 import java.util.ArrayList;
@@ -13,7 +14,8 @@ import java.util.function.Predicate;
 import java.util.regex.Pattern;
 
 public record NpcRequiredNode(String typeId, Set<HullSize> hullSizes, boolean integrated, boolean ifEligible, int arcTarget,
-                              List<String> alternativeTypeIds, float chance, boolean optional, NpcRoleFact shipFact) {
+                              List<String> alternativeTypeIds, float chance, boolean optional, NpcRoleFact shipFact,
+                              NpcDefenceLayer hullLayer) {
 
     public static final String INTEGRATED = "integrated";
     public static final String IF_ELIGIBLE = "if eligible";
@@ -35,7 +37,7 @@ public record NpcRequiredNode(String typeId, Set<HullSize> hullSizes, boolean in
 
     public NpcRequiredNode(String typeId, Set<HullSize> hullSizes, boolean integrated, boolean ifEligible, int arcTarget,
                            List<String> alternativeTypeIds, float chance, boolean optional) {
-        this(typeId, hullSizes, integrated, ifEligible, arcTarget, alternativeTypeIds, chance, optional, null);
+        this(typeId, hullSizes, integrated, ifEligible, arcTarget, alternativeTypeIds, chance, optional, null, null);
     }
 
     public NpcRequiredNode(String typeId, Set<HullSize> hullSizes, boolean integrated, boolean ifEligible, int arcTarget,
@@ -63,7 +65,7 @@ public record NpcRequiredNode(String typeId, Set<HullSize> hullSizes, boolean in
     public static NpcRequiredNode parse(String entry) {
         int openIndex = entry.indexOf(CONDITIONS_OPEN);
         if (openIndex < 0) {
-            return withTypeIds(entry, Set.of(), false, false, NO_ARC_TARGET, ALWAYS, false, null);
+            return withTypeIds(entry, Set.of(), false, false, NO_ARC_TARGET, ALWAYS, false, null, null);
         }
         if (!entry.trim().endsWith(CONDITIONS_CLOSE)) {
             return null;
@@ -76,6 +78,7 @@ public record NpcRequiredNode(String typeId, Set<HullSize> hullSizes, boolean in
         float chance = ALWAYS;
         boolean optional = false;
         NpcRoleFact shipFact = null;
+        NpcDefenceLayer hullLayer = null;
         for (String condition : conditionList.split(",")) {
             String conditionId = condition.trim().replaceAll("\\s+", " ").toLowerCase(Locale.ROOT);
             HullSize hullSize = NpcPlanHulls.HULL_SIZES_BY_ID.get(conditionId);
@@ -88,10 +91,14 @@ public record NpcRequiredNode(String typeId, Set<HullSize> hullSizes, boolean in
             } else if (hullSize != null) {
                 hullSizes.add(hullSize);
             } else if (conditionId.startsWith(IF_PREFIX)) {
-                shipFact = NpcRoleFact.byId(conditionId.substring(IF_PREFIX.length()).trim());
-                if (shipFact == null) {
+                String factId = conditionId.substring(IF_PREFIX.length()).trim();
+                NpcDefenceLayer namedLayer = NpcDefenceLayer.byHullConditionId(factId);
+                NpcRoleFact namedFact = NpcRoleFact.byId(factId);
+                if (namedLayer == null && namedFact == null) {
                     return null;
                 }
+                hullLayer = namedLayer == null ? hullLayer : namedLayer;
+                shipFact = namedFact == null ? shipFact : namedFact;
             } else if (conditionId.startsWith(CHANCE_PREFIX)) {
                 chance = chanceOf(conditionId.substring(CHANCE_PREFIX.length()));
                 if (Float.isNaN(chance)) {
@@ -106,11 +113,12 @@ public record NpcRequiredNode(String typeId, Set<HullSize> hullSizes, boolean in
                 return null;
             }
         }
-        return withTypeIds(entry.substring(0, openIndex), hullSizes, integrated, ifEligible, arcTarget, chance, optional, shipFact);
+        return withTypeIds(entry.substring(0, openIndex), hullSizes, integrated, ifEligible, arcTarget, chance, optional, shipFact,
+                hullLayer);
     }
 
     private static NpcRequiredNode withTypeIds(String typeIdText, Set<HullSize> hullSizes, boolean integrated, boolean ifEligible, int arcTarget,
-                                               float chance, boolean optional, NpcRoleFact shipFact) {
+                                               float chance, boolean optional, NpcRoleFact shipFact, NpcDefenceLayer hullLayer) {
         List<String> typeIds = new ArrayList<>();
         for (String typeId : typeIdText.split(Pattern.quote(ALTERNATIVE_SEPARATOR), -1)) {
             if (typeId.isBlank()) {
@@ -121,7 +129,7 @@ public record NpcRequiredNode(String typeId, Set<HullSize> hullSizes, boolean in
             }
         }
         return new NpcRequiredNode(typeIds.get(0), hullSizes, integrated, ifEligible, arcTarget, typeIds.subList(1, typeIds.size()), chance,
-                optional, shipFact);
+                optional, shipFact, hullLayer);
     }
 
     public List<String> typeIds() {
@@ -132,11 +140,15 @@ public record NpcRequiredNode(String typeId, Set<HullSize> hullSizes, boolean in
     }
 
     public NpcRequiredNode resolvedTo(String chosenTypeId) {
-        return new NpcRequiredNode(chosenTypeId, hullSizes, integrated, ifEligible, arcTarget, List.of(), chance, optional, shipFact);
+        return new NpcRequiredNode(chosenTypeId, hullSizes, integrated, ifEligible, arcTarget, List.of(), chance, optional, shipFact, hullLayer);
     }
 
     public boolean conditional() {
         return shipFact != null;
+    }
+
+    public boolean onlyOnSomeHullLayer() {
+        return hullLayer != null;
     }
 
     public boolean takenBy(Predicate<NpcRoleFact> shipHolds) {

@@ -10,7 +10,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.ToDoubleFunction;
 
-final class LowBaseArmorBonus {
+public final class LowBaseArmorBonus {
 
     private record Scale(float bonusWithNoArmor, float bonusAtCutoff, float cutoff) {
     }
@@ -27,7 +27,7 @@ final class LowBaseArmorBonus {
     private LowBaseArmorBonus() {
     }
 
-    static float bonus(HullSize hullSize, float baseArmor) {
+    public static float bonus(HullSize hullSize, float baseArmor) {
         Scale scale = SCALES.get(hullSize);
         if (scale == null || baseArmor > scale.cutoff()) {
             return 0f;

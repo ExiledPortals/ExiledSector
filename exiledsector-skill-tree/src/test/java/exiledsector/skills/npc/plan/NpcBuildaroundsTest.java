@@ -4,6 +4,7 @@ import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import com.fs.starfarer.api.impl.campaign.ids.Personalities;
 import com.fs.starfarer.api.loading.WingRole;
 import exiledsector.skills.npc.officer.NpcOfficerSkills;
+import exiledsector.skills.npc.identity.NpcDefenceLayer;
 import exiledsector.skills.npc.ship.NpcRoleFact;
 import exiledsector.skills.tags.RealThemeTags;
 import exiledsector.skills.npc.weapon.NpcWeaponProperty;
@@ -132,6 +133,19 @@ class NpcBuildaroundsTest {
         assertTrue(NpcRequiredNode.parse("weapon_inhibitor").takenBy(fact -> false));
         assertFalse(NpcRequiredNode.parse("militarized_subsystems (if eligible)").conditional());
         assertNull(NpcRequiredNode.parse("weapon_inhibitor (if made_up_fact)"));
+    }
+
+    @Test
+    void anIfConditionOnAKindOfHullIsReadAsItsDefenceLayerAndJoinsOtherConditions() {
+        NpcRequiredNode arcNode = NpcRequiredNode.parse("shield_arc (if shield_hull, arc 300)");
+
+        assertEquals(NpcDefenceLayer.SHIELD, arcNode.hullLayer());
+        assertEquals(300, arcNode.arcTarget());
+        assertTrue(arcNode.onlyOnSomeHullLayer());
+        assertFalse(arcNode.conditional());
+        assertEquals(NpcDefenceLayer.ARMOUR, NpcRequiredNode.parse("heavy_armor (if armour_hull)").hullLayer());
+        assertEquals(NpcDefenceLayer.PHASE, NpcRequiredNode.parse("adaptive_phase_coils (if phase_hull)").hullLayer());
+        assertNull(NpcRequiredNode.parse("fuel_additive (if phase)").hullLayer());
     }
 
     @Test

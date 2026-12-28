@@ -1,5 +1,7 @@
 package exiledsector.skills.npc.identity;
 
+import exiledsector.data.EnumKeys;
+
 import java.util.Collection;
 import java.util.EnumSet;
 import java.util.Set;
@@ -9,10 +11,19 @@ public enum NpcDefenceLayer {
     ARMOUR(Set.of("armour", "shieldless")),
     PHASE(Set.of("phase"));
 
-    private final Set<String> tags;
+    private static final String HULL_CONDITION_SUFFIX = "_hull";
 
+    private final Set<String> tags;
     NpcDefenceLayer(Set<String> tags) {
         this.tags = tags;
+    }
+
+    public String hullConditionId() {
+        return EnumKeys.key(this) + HULL_CONDITION_SUFFIX;
+    }
+
+    public static NpcDefenceLayer byHullConditionId(String conditionId) {
+        return EnumKeys.byId(values(), NpcDefenceLayer::hullConditionId, conditionId);
     }
 
     public static Set<NpcDefenceLayer> servedBy(Collection<String> nodeKeys) {

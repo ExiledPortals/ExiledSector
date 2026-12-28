@@ -193,7 +193,7 @@ describe('build plan checks', () => {
       '0: Buildaround odd_rules: Node "made_up_node" is not a skill tree node type in skill_types.json',
       '0: Buildaround odd_rules: Node "made_up_alternative" is not a skill tree node type in skill_types.json',
       '0: Buildaround odd_rules: Node "escort_package" is not a skill tree node type in skill_types.json',
-      '0: Buildaround odd_rules: Node "escort_package (if eligble)" names ship fact "eligble", which is not a fact id of npc_node_tags.csv',
+      '0: Buildaround odd_rules: Node "escort_package (if eligble)" names ship fact "eligble", which is neither a fact id of npc_node_tags.csv nor shield_hull, armour_hull or phase_hull',
       '0: Buildaround odd_rules: Node "heavy_armor (destroyer" is not a node type, or node types joined by |, optionally followed in brackets by hull sizes, if eligible, integrated, optional, arc followed by up to 360 degrees, chance followed by a share from 0 to 1 or if followed by a ship fact',
       '0: Buildaround odd_rules: Node "safety_overrides (arc 400)" is not a node type, or node types joined by |, optionally followed in brackets by hull sizes, if eligible, integrated, optional, arc followed by up to 360 degrees, chance followed by a share from 0 to 1 or if followed by a ship fact',
       '0: Buildaround odd_rules: Node "safety_overrides (chance 2)" is not a node type, or node types joined by |, optionally followed in brackets by hull sizes, if eligible, integrated, optional, arc followed by up to 360 degrees, chance followed by a share from 0 to 1 or if followed by a ship fact',

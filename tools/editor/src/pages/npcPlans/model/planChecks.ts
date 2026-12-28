@@ -260,7 +260,7 @@ function buildaroundNodeProblems(buildaround: Buildaround, context: PlanCheckCon
     const factProblems =
       node.shipFact === null || context.npcPlans.shipFacts.includes(node.shipFact)
         ? []
-        : [problem('unknown ship fact', `Node "${entry}" names ship fact "${node.shipFact}", which is not a fact id of npc_node_tags.csv`)];
+        : [problem('unknown ship fact', `Node "${entry}" names ship fact "${node.shipFact}", which is neither a fact id of npc_node_tags.csv nor shield_hull, armour_hull or phase_hull`)];
     return buildaroundNodeTypeIds(node)
       .filter((typeId) => !context.skillTypeNames.has(typeId))
       .map((typeId) => problem('unknown buildaround node', `Node "${typeId}" is not a skill tree node type in skill_types.json`))

@@ -10,6 +10,7 @@ public record NpcBuildaroundShortfall(Reason reason, String subjectId, String de
     public static final String CAPITAL = "capital";
     public static final String CARRIER = "carrier";
     public static final String NO_HANGAR_CONVERSION = "no_hangar_conversion";
+    public static final String HEAVY_ARMOR_AS_GOOD = "heavy_armor_as_good";
     public static final String AI_SUBSYSTEM = "ai_subsystem";
 
     static NpcBuildaroundShortfall of(Reason reason, String subjectId) {

@@ -2,6 +2,8 @@ package exiledsector.skills.npc.build;
 
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
+import exiledsector.skills.SkillTree;
+import exiledsector.skills.SkillType;
 import exiledsector.skills.npc.identity.NpcSafetyOverrides;
 
 import java.util.ArrayList;
@@ -45,6 +47,7 @@ final class NpcHullModConversion {
         this.pendingHullModIds = new TreeSet<>(equivalentsByHullMod.keySet());
         pendingHullModIds.removeAll(fit.stripped());
         removeImpossibleSafetyOverrides();
+        removeHullModsBlockingTheBuildaround();
     }
 
     private void removeImpossibleSafetyOverrides() {
@@ -53,12 +56,40 @@ final class NpcHullModConversion {
         }
         for (String hullModId : List.copyOf(pendingHullModIds)) {
             if (NpcSafetyOverrides.isSafetyOverridesHullMod(hullModId)) {
-                convertedOp += fit.opCost(hullModId);
-                fit.strip(hullModId);
-                pendingHullModIds.remove(hullModId);
-                context.log(equivalentsByHullMod.get(hullModId).get(0).getId(), NpcBuildStep.HULLMOD_REMOVED + hullModId);
+                removeWithoutConverting(hullModId);
             }
         }
+    }
+
+    private void removeHullModsBlockingTheBuildaround() {
+        for (String hullModId : List.copyOf(pendingHullModIds)) {
+            if (blocksTheBuildaround(equivalentsByHullMod.get(hullModId))) {
+                removeWithoutConverting(hullModId);
+            }
+        }
+    }
+
+    private boolean blocksTheBuildaround(List<SkillNode> equivalentNodes) {
+        NpcBuildaroundNeeds needs = context.buildaroundNeeds();
+        boolean blocks = false;
+        for (String requiredTypeId : needs.requiredTypeIds()) {
+            SkillType requiredType = SkillTree.getType(requiredTypeId);
+            for (SkillNode node : equivalentNodes) {
+                String equivalentTypeId = node.getType().getId();
+                if (equivalentTypeId.equals(requiredTypeId) || needs.alternativesTo(requiredTypeId).contains(equivalentTypeId)) {
+                    return false;
+                }
+                blocks |= requiredType != null && requiredType.isExclusiveWith(node.getType());
+            }
+        }
+        return blocks;
+    }
+
+    private void removeWithoutConverting(String hullModId) {
+        convertedOp += fit.opCost(hullModId);
+        fit.strip(hullModId);
+        pendingHullModIds.remove(hullModId);
+        context.log(equivalentsByHullMod.get(hullModId).get(0).getId(), NpcBuildStep.HULLMOD_REMOVED + hullModId);
     }
 
     private Map<String, List<SkillNode>> equivalentNodesByHullMod(Set<String> removableHullModIds) {

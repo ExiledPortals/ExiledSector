@@ -139,6 +139,14 @@ function BuildaroundChecklist({ buildaround, hasOfficer }: { buildaround: Sample
             </CheckRow>
           );
         }
+        const progress = node.needed > 1 ? `${node.name}, ${Math.min(node.takenCount, node.needed)} of ${node.needed}` : node.name;
+        if (node.optional && !node.taken) {
+          return (
+            <CheckRow key={node.id} state="not applying">
+              {`${progress}, optional`}
+            </CheckRow>
+          );
+        }
         const integratedNote = node.integratedOnShip ? (
           <Badge size="xs" variant="light" color="grape" tt="none">
             integrated
@@ -150,7 +158,7 @@ function BuildaroundChecklist({ buildaround, hasOfficer }: { buildaround: Sample
         ) : null;
         return (
           <CheckRow key={node.id} state={node.taken ? 'met' : 'missed'} note={integratedNote}>
-            {node.needed > 1 ? `${node.name}, ${Math.min(node.takenCount, node.needed)} of ${node.needed}` : node.name}
+            {progress}
           </CheckRow>
         );
       })}

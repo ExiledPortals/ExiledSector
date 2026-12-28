@@ -49,6 +49,7 @@ final class NpcBuildContext {
     private final Set<String> rejectedNodeIds = new HashSet<>();
     private final Map<SkillType, Boolean> neverTakenByType = new IdentityHashMap<>();
     private final Set<String> requiredTypeIds;
+    private final NpcBuildaroundNeeds buildaroundNeeds;
     private final Set<String> integratedTypeIds;
     private final String affinityTag;
     private final Set<String> openedVolumes = new HashSet<>();
@@ -68,11 +69,12 @@ final class NpcBuildContext {
         this.profile = request.profile();
         this.weaponShare = request.weaponShare();
         this.lockedTypes = request.lockedTypes();
-        Set<String> buildaroundTypeIds = new LinkedHashSet<>(request.buildaroundNeeds().requiredTypeIds());
-        buildaroundTypeIds.addAll(request.buildaroundNeeds().optionalTypeIds());
+        this.buildaroundNeeds = request.buildaroundNeeds();
+        Set<String> buildaroundTypeIds = new LinkedHashSet<>(buildaroundNeeds.requiredTypeIds());
+        buildaroundTypeIds.addAll(buildaroundNeeds.optionalTypeIds());
         this.requiredTypeIds = Collections.unmodifiableSet(buildaroundTypeIds);
-        this.integratedTypeIds = Set.copyOf(request.buildaroundNeeds().integratedTypeIds());
-        this.affinityTag = request.buildaroundNeeds().affinityTag();
+        this.integratedTypeIds = Set.copyOf(buildaroundNeeds.integratedTypeIds());
+        this.affinityTag = buildaroundNeeds.affinityTag();
         this.random = random;
         this.momentum = NpcMomentum.over(topology);
         this.affinityValue = new NpcAffinityValue(profile.hullSize());
@@ -236,6 +238,10 @@ final class NpcBuildContext {
 
     void decideSafetyOverrides(boolean safetyOverrides) {
         safetyOverridesDecision = safetyOverrides;
+    }
+
+    NpcBuildaroundNeeds buildaroundNeeds() {
+        return buildaroundNeeds;
     }
 
     Set<String> requiredTypeIds() {

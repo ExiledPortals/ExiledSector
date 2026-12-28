@@ -263,6 +263,16 @@ class NpcBuildIdentityTest {
         assertEquals(Set.of(NpcDefenceLayer.ARMOUR), shieldlessBalanced.layers());
     }
 
+    @Test
+    void aBuildaroundsLayerReplacesTheRolledOneAndPhaseShipsKeepTheirSplit() {
+        ShipProfile phaseCruiser = ShipProfileFixture.of(HullSize.CRUISER, ShieldType.PHASE).build();
+        NpcBuildIdentity phaseIdentity = withLayers(phaseCruiser, BASTION, 1L);
+
+        assertEquals(Set.of(NpcDefenceLayer.ARMOUR), withLayers(SHIELDED_CRUISER, BASTION, 1L).withMainLayer(NpcDefenceLayer.ARMOUR).layers());
+        assertEquals(phaseIdentity.layerShares(), phaseIdentity.withMainLayer(NpcDefenceLayer.PHASE).layerShares());
+        assertEquals(Set.of(NpcDefenceLayer.SHIELD), withLayers(SHIELDED_CRUISER, BASTION, 1L).withMainLayer(null).layers());
+    }
+
     private static NpcBuildIdentity withLayers(ShipProfile profile, NpcRole role, long seed) {
         return NpcBuildIdentity.focusOf(weapons(2, 0, 0), frame(false, false, 0)).withRole(role, profile, false, new Random(seed),
                 NpcSupplements.Source.NO_GAPS);
