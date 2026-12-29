@@ -73,11 +73,7 @@ class NpcBuildaroundQualificationTest {
                 continue;
             }
             Map<String, Float> targetBySlot = NpcPlanSlotAssignment.targetsOf(buildPlan);
-            for (String factionId : elitePlan.factionWeights().keySet().stream().sorted().toList()) {
-                if (NpcElitePlan.ANY_FACTION.equals(factionId) || fleets.knownCombatHulls(factionId).isEmpty()) {
-                    report.append(elitePlan.id()).append(" / ").append(factionId).append(": not a faction the paper fleets know\n");
-                    continue;
-                }
+            for (String factionId : fleets.factionIds().stream().filter(factionId -> fleets.isWithinReach(elitePlan, factionId)).sorted().toList()) {
                 List<ShipHullSpecAPI> knownHulls = fleets.knownCombatHulls(factionId);
                 NpcBuildaroundFit.HullCheck hullCheck = fleets.buildaroundCheck(factionId);
                 boolean rolls = NpcEliteFleets.knowsHullsFor(elitePlan, knownHulls, hullCheck);

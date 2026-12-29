@@ -91,6 +91,7 @@ import exiledsector.testkit.TestMember;
 import exiledsector.testkit.TestPerson;
 import exiledsector.testkit.TestStats;
 import exiledsector.testkit.TestVariant;
+import exiledsector.skills.npc.faction.NpcFactionTech;
 import exiledsector.skills.npc.faction.NpcPersonalities;
 import exiledsector.skills.npc.ship.NpcFastHulls;
 import exiledsector.skills.npc.fleet.NpcFleetSeeds;
@@ -124,6 +125,7 @@ import java.util.TreeSet;
 import java.util.concurrent.atomic.AtomicReference;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
@@ -370,6 +372,8 @@ public final class NpcPaperFleets implements AutoCloseable {
         NpcFocus.load();
         TestFleetRules.load(game.settings(), ProjectFiles.csvRows(LEVELS_PATH));
         TestFactionVolumes.load(game.settings(), NpcCohesionData.rows("data/config/exiledSector/npc_faction_volumes.csv"));
+        TestCsv.serve(game.settings(), NpcFactionTech.FACTION_COLUMN, NpcFactionTech.DATA_PATH, NpcCohesionData.rows(NpcFactionTech.DATA_PATH));
+        NpcFactionTech.load();
         TestCsv.serve(game.settings(), NpcEliteAuraTable.SOURCE_COLUMN, NpcEliteAuraTable.DATA_PATH, NpcCohesionData.rows(NpcEliteAuraTable.DATA_PATH));
         NpcEliteAuraTable.load();
         TestEliteAuras.register();
@@ -591,6 +595,8 @@ public final class NpcPaperFleets implements AutoCloseable {
         when(spec.getSuppliesPerMonth()).thenReturn(row.suppliesPerMonth());
         when(spec.getFleetPoints()).thenReturn(row.fleetPoints());
         when(spec.getBuiltInMods()).thenReturn(new ArrayList<>(row.builtInMods()));
+        when(spec.getBuiltInWings()).thenReturn(new ArrayList<>(row.builtInWings()));
+        when(spec.isBuiltInWing(anyInt())).thenAnswer(call -> call.<Integer>getArgument(0) < row.builtInWings().size());
     }
 
     public Set<String> failedEffects() {
@@ -697,9 +703,13 @@ public final class NpcPaperFleets implements AutoCloseable {
 
     public List<NpcElitePlan> elitePlansFor(String factionId) {
         serveElitePlans(true);
-        List<NpcElitePlan> plans = NpcElitePlans.all().stream().filter(plan -> plan.factionWeights().containsKey(factionId)).toList();
+        List<NpcElitePlan> plans = NpcElitePlans.all().stream().filter(plan -> isWithinReach(plan, factionId)).toList();
         serveElitePlans(false);
         return plans;
+    }
+
+    public boolean isWithinReach(NpcElitePlan plan, String factionId) {
+        return NpcFactionTech.isMarketFaction(factionId) && plan.reaches(NpcFactionTech.positionOf(factionId, knownCombatHulls(factionId)));
     }
 
     public List<NpcElitePlan> elitePlans() {

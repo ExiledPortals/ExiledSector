@@ -57,17 +57,17 @@ class NpcFleetGrantTest {
         root();
         small("sensor_strength", ROOT);
         small("other", ROOT);
-        SkillTree.register(TestTrees.unregistered("picket", registerType(type("league_picket_targeting", SkillTier.NOTABLE)), List.of("persean_league")));
-        TestCsv.load("from", NpcSynergies.DATA_PATH, new JSONArray("[{\"from\": \"league_picket_targeting\", \"to\": \"sensor_strength_type\","
+        SkillTree.register(TestTrees.unregistered("sniper", registerType(type("league_sniper_training", SkillTier.NOTABLE)), List.of("persean_league")));
+        TestCsv.load("from", NpcSynergies.DATA_PATH, new JSONArray("[{\"from\": \"league_sniper_training\", \"to\": \"sensor_strength_type\","
                 + " \"weight\": \"3\"}]"), NpcSynergies::load);
         int sensorsWithGrant = 0;
         int sensorsWithout = 0;
 
         for (long seed = 0; seed < SYNERGY_SEEDS; seed++) {
-            NpcTreeBuild granted = NpcSkillTreeBuilder.generate(NpcBuildRequestFixture.of(BALLISTIC_FRIGATE, 1).grantedNodeIds(List.of("picket")).build(),
+            NpcTreeBuild granted = NpcSkillTreeBuilder.generate(NpcBuildRequestFixture.of(BALLISTIC_FRIGATE, 1).grantedNodeIds(List.of("sniper")).build(),
                     new Random(seed));
             NpcTreeBuild ungranted = NpcSkillTreeBuilder.generate(NpcBuildRequestFixture.of(BALLISTIC_FRIGATE, 1).build(), new Random(seed));
-            assertTrue(granted.steps().contains(new NpcBuildStep("picket", NpcBuildStep.GRANTED)));
+            assertTrue(granted.steps().contains(new NpcBuildStep("sniper", NpcBuildStep.GRANTED)));
             sensorsWithGrant += granted.shipData().isAllocated("sensor_strength") ? 1 : 0;
             sensorsWithout += ungranted.shipData().isAllocated("sensor_strength") ? 1 : 0;
         }

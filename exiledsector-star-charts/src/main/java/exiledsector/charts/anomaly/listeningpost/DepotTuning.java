@@ -5,8 +5,8 @@ import exiledsector.charts.generation.ChartGenContext;
 import exiledsector.charts.run.ChartRun;
 import exiledsector.charts.run.ChartRunEffects;
 
-record DepotTuning(boolean garrisonPickets, boolean instantAlarm, int unseenPrototypes, boolean raidOnly, int extraPrototypes, boolean huntingPickets,
-                   boolean picketPrototypes, boolean armedPost, boolean purgeHeld, int ledgerRewards, int maxStolenCharts) {
+record DepotTuning(boolean garrisonLookouts, boolean instantAlarm, int unseenPrototypes, boolean raidOnly, int extraPrototypes, boolean huntingLookouts,
+                   boolean lookoutPrototypes, boolean armedPost, boolean purgeHeld, int ledgerRewards, int maxStolenCharts) {
 
     static final DepotTuning NONE = new DepotTuning(false, false, 0, false, 0, false, false, false, false, 0, 0);
 

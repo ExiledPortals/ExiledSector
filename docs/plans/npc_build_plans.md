@@ -12,24 +12,23 @@ The last cohesion report (`cohesion_report.txt`, regenerated with ships followin
 
 | Plan | Fleet DP on ships whose largest group the plan names | With line holders | Twin | Twin with line holders |
 |---|---|---|---|---|
-| hegemony_siege_line | 48% | 85% | 63% | 92% |
-| hegemony_breacher_gunline | 41% | 41% | 63% | 63% |
-| tritachyon_phase_ambush | 94% | 94% | 52% | 52% |
-| tritachyon_pulse_skirmish | 64% | 64% | 52% | 52% |
-| luddic_knight_lance | 45% | 45% | 45% | 45% |
-| luddic_faithful_bulwark | 0% | 90% | 0% | 64% |
-| diktat_honor_guard | 66% | 88% | 88% | 88% |
-| diktat_gaze_battery | 22% | 22% | 12% | 12% |
-| league_coalition_carriers | 34% | 34% | 34% | 41% |
-| league_picket_line | 6% | 50% | 14% | 36% |
-| pirate_raider_pack | 0% | 0% | 0% | 0% |
-| pirate_straggler_hunt | 16% | 16% | 44% | 44% |
+| siege_line | 48% | 85% | 63% | 92% |
+| breaching_squadron | 41% | 41% | 63% | 63% |
+| black_ops_detachment | 94% | 94% | 52% | 52% |
+| experimental_research_flotilla | 64% | 64% | 52% | 52% |
+| hammerfall_group | 45% | 45% | 45% | 45% |
+| stonewall | 0% | 90% | 0% | 64% |
+| gaze_battery | 22% | 22% | 12% | 12% |
+| fighter_swarm | 34% | 34% | 34% | 41% |
+| sniper_squadron | 6% | 50% | 14% | 36% |
+| raider_pack | 0% | 0% | 0% | 0% |
+| bloodhounds | 16% | 16% | 44% | 44% |
 
 Per ship, dedication to one weapon group is 67 to 97% against the twin's 67 to 81%, and fleet concentration 45 to 88% against 43 to 88%. What still holds the plans back:
 
 - A slot could only pick weapons its faction knows, so a faction with few hulls or weapons for the slot's group (the Diktat's beams) filled the slot's mounts with what it had. Elite plans' weapon weights now add missing weapons, which the last report predates.
-- Some plans name no weapon group (luddic_faithful_bulwark, pirate_raider_pack), so only their line holder roles count.
-- Missile racks make many small hulls missile-led, which pulls pirate_straggler_hunt's realisation under the twin's.
+- Some plans name no weapon group (stonewall, raider_pack), so only their line holder roles count.
+- Missile racks make many small hulls missile-led, which pulls bloodhounds's realisation under the twin's.
 
 ## Elite plans, slots, Ship Builds and buildarounds
 
@@ -46,7 +45,7 @@ A buildaround is a named rule set, shared by any number of slots: the tree nodes
 
 The weapon groups are the cohesion report's: beam, non-beam energy, ballistic, missile, strikecraft. A Ship Build's complement is what it may mount beside its main group, such as missiles for spike on a beam ship.
 
-An elite plan never changes which hulls a fleet has. The fleet keeps exactly the hulls its faction rolled, and the plan only hands them out to its slots. An elite fleet's identity and power come from its weapons, its trees, its officers, its elite ships and the uncapped build quality.
+An elite plan only uses hulls its faction knows. It hands the hulls the faction rolled out to its slots and swaps ships for other hulls of that faction where a slot is short of its target share or a ship fits no slot. An elite fleet's identity and power come from its weapons, its trees, its officers, its elite ships and the uncapped build quality.
 
 ### Data
 
@@ -55,9 +54,7 @@ An elite plan never changes which hulls a fleet has. The fleet keeps exactly the
 | Column | Holds |
 |---|---|
 | plan | plan id, which also names its slots in `npc_build_plans.csv` and its fleet name (`npcElitePlan.name.<plan>`) |
-| factions | factions with weights; `any` with a weight rolls the plan for every faction not listed, automated (AI) factions only when listed by name |
-| volumes | faction volumes with weights, used when the faction isn't listed |
-| tech | the plan's place on the tech line, 0 (low tech) to 100 (high tech): every market faction within reach rolls the plan at weight 1 or its `any` weight if higher; blank rolls by name, volume and `any` alone |
+| tech | the plan's place on the tech line, 0 (low tech) to 100 (high tech): every market faction within 20 of it can roll the plan, all of a faction's plans equally often. Every plan needs one: a plan without a valid tech is skipped |
 | weapon_weights | weapons with weights: the plan's weapons lean by weight, a weapon its faction doesn't know joins what the fleet can fit, and a weight of 0 keeps a weapon out |
 | roles | role weights for ships without a slot |
 | weapon_bias | weapon tags the palette leans to for ships without a slot |
@@ -94,7 +91,7 @@ The old `safety_overrides` column is gone: nothing read it once slots took Safet
 | Column | Holds |
 |---|---|
 | build | Ship Build id |
-| hulls | hull sizes, and needs such as `bays`, `shield`, `phase`, `energy_slots` or `ballistic_slots`, each ruled out with `no_` |
+| hulls | hull sizes, and needs such as `bays`, `carrier` (the game's own carrier hint: a Condor or a Legion, but not a one-bay Anubis), `shield`, `phase`, `energy_slots` or `ballistic_slots`, each ruled out with `no_` |
 | main | main weapon group |
 | complement | complement groups |
 | range | close, mid or long |
@@ -113,7 +110,7 @@ The old `safety_overrides` column is gone: nothing read it once slots took Safet
 |---|---|
 | buildaround | buildaround id |
 | nodes | node types every ship takes first, any number of them. Brackets set conditions: hull sizes (`escort_package (destroyer, cruiser)`), `if eligible` (required only on hulls that can take the node, never turning the others away) and `integrated` (the ship also integrates it). Node types joined with `\|` need only one: the ship takes the one nearest its root that its hull can take, and holding any counts. `chance 0.5` makes only that share of ships take the node, rolled per ship, never turning a hull away. `optional` takes the node only once the ship holds every other node of the buildaround, after them, never turning a hull away. `if beam_third` takes the node only on ships holding that ship fact (the fact ids of `npc_node_tags.csv`) once their weapons are fitted, never turning a hull away. `if shield_hull`, `if armour_hull` and `if phase_hull` go by the hull: phase hulls, then hulls without a shield or whose armour beats their shield efficiency, both against the median of their size and whatever the shield arc (`NpcLayerBalance.mainLayer`), then the rest. These nodes count towards the node budget, and the ship's tree takes that layer as its defence layer |
-| wings | fighter wings every ship carries, each in at least one bay |
+| wings | fighter wings every ship carries, each in at least one bay. One of them may be marked `(every bay)`, as in `dagger_wing (every bay)`: it fills every bay that isn't built in, apart from one for each other listed wing, and `wing_role` stays blank |
 | personality | the captain personality of every ship, officers included |
 | weapons | ordnance shares as `property>=share` or `property<=share`; properties joined with `+` must all match and `(a\|b)` needs any one |
 | lean | weapon_bias tags with weights the palette leans to, without a share |
@@ -139,7 +136,7 @@ Weapon weights may add weapons a faction doesn't know, but never Superweapons Ar
 
 This is an interim rule for the sector. How elite fleets should spawn in the regular sector, beyond bounties and elite factions, is still open.
 
-An elite fleet gets the old Elite NPC Fleets boosts at its elite share (bigger trees, more ships with trees, stronger node bonuses), the uncapped build quality, and an elite plan. Its plan is rolled once from its seed among the plans whose weight for its faction is above 0 and whose slots with a target share that isn't optional have a hull the faction knows. An ordinary fleet takes the plan's fleet name; a fleet with its own identity (a boss, a bounty, a named fleet) keeps its name. Saved fleets keep the plan, seed and quality they already have.
+An elite fleet gets the old Elite NPC Fleets boosts at its elite share (bigger trees, more ships with trees, stronger node bonuses), the uncapped build quality, and an elite plan. Its plan is rolled once from its seed among the plans whose tech is within reach of its faction's and whose slots with a target share that isn't optional have a hull the faction knows. An ordinary fleet takes the plan's fleet name; a fleet with its own identity (a boss, a bounty, a named fleet) keeps its name. Saved fleets keep the plan, seed and quality they already have.
 
 ## Non-elite fleets follow the faction's vanilla data
 
@@ -171,7 +168,7 @@ Everything below reads the ship's Ship Build within its slot.
 
 Shares and tags are first guesses for review in the editor.
 
-### diktat_gaze_battery
+### gaze_battery
 
 | Slot | Hulls | Share | Weapons | Range | Role / job | Tree and officers |
 |---|---|---|---|---|---|---|
@@ -182,16 +179,16 @@ Shares and tags are first guesses for review in the editor.
 
 The Diktat's hull pool carries few energy slots, so the editor's hull check will show how much of a gaze battery can be beam ships at all.
 
-### league_coalition_carriers
+### fighter_swarm
 
 | Slot | Hulls | Share | Weapons | Range | Role / job | Tree and officers |
 |---|---|---|---|---|---|---|
 | carrier | bays | 0.35-0.55 | strikecraft (bombers and fighters); point defense | long | carrier / pure_carrier | strikecraft, fleet_support; helmsmanship, combat_endurance |
 | strike_carrier | bays and missile slots | 0.1-0.25 | strikecraft; Pilum and other missile spike | long | missile / support | strikecraft, missile; missile_specialization |
 | line_holder | shield, cruiser or destroyer (Monitor, Eagle, Champion) | 0.2-0.35 | ballistic; point defense | mid | bastion / line | shield, point_defense; field_modulation, point_defense |
-| picket | frigate | rest | ballistic or energy; missile | mid | skirmisher / escort | mobility, point_defense; helmsmanship |
+| frigate_escort | frigate | rest | ballistic or energy; missile | mid | skirmisher / escort | mobility, point_defense; helmsmanship |
 
-### luddic_faithful_bulwark
+### stonewall
 
 | Slot | Hulls | Share | Weapons | Range | Role / job | Tree and officers |
 |---|---|---|---|---|---|---|
@@ -204,16 +201,15 @@ The Diktat's hull pool carries few energy slots, so the editor's hull check will
 
 One line per plan: its slots, main group first. Full rows go into the CSV and get reviewed in the editor.
 
-- hegemony_siege_line: ballistic artillery anchors (long), HE breaker cruisers (mid, ballistic with missile spike), carrier support, objective runners.
-- hegemony_breacher_gunline: kinetic and HE brawlers on Safety Overrides (close, ballistic), burst skirmisher frigates (close, ballistic with missile spike), armoured anchors.
-- tritachyon_phase_ambush: phase strikers (energy burst, Antimatter Blasters, close), objective runners (frigates, phase hulls included, fastest first), shield line holders.
-- tritachyon_pulse_skirmish: non-beam energy skirmishers on Safety Overrides (close) or flux scaling, beam escorts (mid), shield line holders.
-- luddic_knight_lance: ballistic lancers (close, mobility, burst), armoured anchors, missile support.
-- path_martyr_host: Safety Overrides ballistic brawlers (close, HE), missile fireships, d-mod tanks.
-- diktat_honor_guard: ballistic and missile support line (long), shield anchors, missile escorts.
-- pirate_raider_pack: ballistic brawlers (close, burst), missile raiders (spike), carrier support.
-- pirate_straggler_hunt: missile hunters (strike), fast ballistic skirmishers, a mobile anchor.
-- league_picket_line: sensor gunlines on League Picket Targeting (long, ballistic and energy), long-range ballistic artillery, shield line holders.
+- siege_line: ballistic artillery anchors (long), HE breaker cruisers (mid, ballistic with missile spike), carrier support, objective runners.
+- breaching_squadron: kinetic and HE brawlers on Safety Overrides (close, ballistic), burst skirmisher frigates (close, ballistic with missile spike), armoured anchors.
+- black_ops_detachment: phase strikers (energy burst, Antimatter Blasters, close), objective runners (frigates, phase hulls included, fastest first), shield line holders.
+- experimental_research_flotilla: non-beam energy skirmishers on Safety Overrides (close) or flux scaling, beam escorts (mid), shield line holders.
+- hammerfall_group: ballistic lancers (close, mobility, burst), armoured anchors, missile support.
+- raider_pack: ballistic brawlers (close, burst), missile raiders (spike), carrier support.
+- bloodhounds: missile hunters (strike), fast ballistic skirmishers, a mobile anchor.
+- sniper_squadron: sensor gunlines on League Sniper Training (long, ballistic and energy), long-range ballistic artillery, shield line holders.
+- daggerstorm: carrier hulls with Daggers in every bay (0.6), a frontline of ballistic and energy destroyers to capitals that aren't carriers (rest, about 0.3), objective runners (0.1).
 
 ## Buildarounds
 
@@ -221,31 +217,33 @@ Each buildaround and the slots that follow it. Required nodes in order; a volume
 
 | Buildaround | Nodes | Other rules | Slots |
 |---|---|---|---|
-| lions_gaze_battery | Lion's Gaze, Advanced Optics, Integrated Targeting Unit | beam at least 50%, beam over 700 range at least 50% | tritachyon_pulse_skirmish.beam_escort, diktat_gaze_battery.beam_anchor and graviton_escort |
-| scatter_overrides | Safety Overrides, High Scatter Amplifier | beam at least 50% | diktat_gaze_battery.hil_brawler |
-| safety_overrides_brawler | Safety Overrides, Hardened Subsystems | close at least 50% | hegemony_breacher_gunline.so_brawler and burst_skirmisher, tritachyon_pulse_skirmish.pulse_skirmisher, pirate_raider_pack.ballistic_brawler |
-| fluxer | Flux Generator, Flux Overdrive, Flux Coil Adjunct, Flux Distributor (integrated), Voltage Regulation System if beams are a third, Weapon Inhibitor if ballistics are half | missile at most 20%; aggressive | tritachyon_pulse_skirmish.pulse_skirmisher |
-| converted_hangar | Converted Hangar | | pirate_raider_pack.hangar_raider |
-| league_picket_line | League Picket Targeting, High Resolution Sensors | ballistic or energy at least 60%, missile at most 15% | league_picket_line.sensor_gunline (long-range ballistic and energy gunlines, destroyer to capital) |
-| shunted_armour_brick | Shield Shunt, Heavy Armor, Armored Weapon Mounts | close at least 50% | hegemony_breacher_gunline.armoured_anchor, luddic_knight_lance.armoured_anchor |
-| mobile_slab | Heavy Armor, Auxiliary Thrusters, Nav Relay, Armored Weapon Mounts, Advanced Turret Gyros, Knight's Charge, Litany of the Fallen | | hegemony_breacher_gunline.armoured_anchor, luddic_knight_lance.armoured_anchor |
-| scarred_tank | Perseverance Through Faith, Sanctified Scars integrated, Heavy Armor, Armored Weapon Mounts, then Restriction Breeds Creativity once the others are held | cruiser and capital; 5 d-mods; leans ballistic; prefers hulls with Rugged Construction built in | hegemony_breacher_gunline.armoured_anchor, luddic_knight_lance.armoured_anchor |
-| pd_escort_carrier | Integrated Point Defense AI, Unified Targeting Core if eligible, Escort Package if eligible | Xyphos wing; point defense at least 30% | hegemony_siege_line.carrier_support, luddic_faithful_bulwark.pd_carrier |
-| missile_barrage | Torpedo Spec, Expanded Missile Racks, ECCM Package | missile at least 40% | luddic_knight_lance.missile_support, luddic_faithful_bulwark.missile_support, pirate_raider_pack.barrage_raider |
-| telemetry_barrage | Torpedo Spec, Expanded Missile Racks, ECCM Package, Telemetry Uplink; on shield hulls Hardened Shields; on armour hulls Heavy Armor, Armored Weapon Mounts; on phase hulls Adaptive Phase Coils | cruiser and capital; missile at least 40% | luddic_knight_lance.missile_support, luddic_faithful_bulwark.missile_support |
-| martyr_fireship | Ludd's Light, Safety Overrides if eligible, Auxiliary Fuel Tanks | reckless; ballistic at least 60%, close at least 50% | path_martyr_host.martyr_fireship (ballistic raiders and heavy brawlers, so cruisers and capitals fill it too) |
-| bolt_coherer_gunline | Modular Bolt Coherer, Particle Accelerator, Refracting Projectiles | non-beam energy at least 60% | tritachyon_phase_ambush.shield_line, tritachyon_pulse_skirmish.shield_line |
-| storm_skirmisher | Ion Cascade, Ion Spill, Modular Bolt Coherer | non-beam energy EMP at least 50%; leans to disable weapons, so EMP missiles such as Sabots | tritachyon_pulse_skirmish.storm_skirmisher |
-| lightning_beamer | Ion Cascade, Ion Spill, Advanced Optics | beam EMP at least 50%; leans to disable weapons, so EMP missiles such as Sabots | tritachyon_pulse_skirmish.storm_skirmisher |
-| shield_ripper | Split Chamber | non-beam kinetic or energy damage at least 60%, missile HE at least 15% | pirate_straggler_hunt.fast_skirmisher (ballistic or energy skirmisher builds) |
-| shield_tank | Hardened Shields, Extended Shields and Shield Arc to a 300 degree arc, Flux Distributor, Stabilized Shields | Field Modulation; high tech affinity | tritachyon_phase_ambush.shield_line, tritachyon_pulse_skirmish.shield_line |
-| steady_runner | Hardened Subsystems | steady; Helmsmanship | tritachyon_phase_ambush.objective_runner, hegemony_siege_line.objective_runner |
-| overrides_runner | Safety Overrides, Hardened Subsystems | aggressive; Helmsmanship; close at least 50% | tritachyon_phase_ambush.objective_runner, hegemony_siege_line.objective_runner |
-| tripad_runner | TriPad Backdoor, Hardened Subsystems | steady; Helmsmanship | tritachyon_phase_ambush.objective_runner, hegemony_siege_line.objective_runner |
-| critical_point_unstable_runner | Critical Point Protection, Unstable Injector | steady; Helmsmanship; only unphased hulls that Critical Point Protection gives more armor than Heavy Armor would (frigates below 400 base armor) | tritachyon_phase_ambush.objective_runner, hegemony_siege_line.objective_runner, hegemony_breacher_gunline.objective_runner, diktat_gaze_battery.objective_runner |
-| navy_heartbeat | Navy Heartbeat, Augmented Drive Field, Fuel Additive, Militarized Subsystems if eligible, Adaptive Drive Field if eligible | ballistic at least 70%; tree focus ballistic and damage | hegemony_siege_line.artillery_anchor, luddic_knight_lance.ballistic_lancer |
-| bulwark_capital | Auxiliary Screen, Hold the Line, Domain-Pattern Laminate, Heavy Armor, Integrated Targeting Unit or Dedicated Targeting Core | capitals only; midline root; tree focus midline | hegemony_siege_line.artillery_anchor |
-| bomber_carrier | Modular Fleet Override, Expanded Deck Crew, Joint Strike Package; Recovery Shuttles, Nav Relay and Hardened or Stabilized Shields each on half the ships | bomber wings in every bay | hegemony_siege_line.carrier_support |
+| lions_gaze_battery | Lion's Gaze, Advanced Optics, Integrated Targeting Unit | beam at least 50%, beam over 700 range at least 50% | experimental_research_flotilla.beam_escort, gaze_battery.beam_anchor and graviton_escort |
+| scatter_overrides | Safety Overrides, High Scatter Amplifier | beam at least 50% | gaze_battery.hil_brawler |
+| safety_overrides_brawler | Safety Overrides, Hardened Subsystems | close at least 50% | breaching_squadron.so_brawler and burst_skirmisher, experimental_research_flotilla.pulse_skirmisher, raider_pack.ballistic_brawler |
+| fluxer | Flux Generator, Flux Overdrive, Flux Coil Adjunct, Flux Distributor (integrated), Voltage Regulation System if beams are a third, Weapon Inhibitor if ballistics are half | missile at most 20%; aggressive | experimental_research_flotilla.pulse_skirmisher |
+| converted_hangar | Converted Hangar | | raider_pack.hangar_raider |
+| sensor_snipers | League Sniper Training, High Resolution Sensors | ballistic or energy at least 60%, missile at most 15% | sniper_squadron.sensor_gunline (long-range ballistic and energy gunlines, destroyer to capital) |
+| shunted_armour_brick | Shield Shunt, Heavy Armor, Armored Weapon Mounts | close at least 50% | breaching_squadron.armoured_anchor, hammerfall_group.armoured_anchor |
+| mobile_slab | Heavy Armor, Auxiliary Thrusters, Nav Relay, Armored Weapon Mounts, Advanced Turret Gyros, Knight's Charge, Litany of the Fallen | | breaching_squadron.armoured_anchor, hammerfall_group.armoured_anchor |
+| scarred_tank | Perseverance Through Faith, Sanctified Scars integrated, Heavy Armor, Armored Weapon Mounts, then Restriction Breeds Creativity once the others are held | cruiser and capital; 5 d-mods; leans ballistic; prefers hulls with Rugged Construction built in | breaching_squadron.armoured_anchor, hammerfall_group.armoured_anchor |
+| pd_escort_carrier | Integrated Point Defense AI, Unified Targeting Core if eligible, Escort Package if eligible | Xyphos wing; point defense at least 30% | siege_line.carrier_support, stonewall.pd_carrier |
+| missile_barrage | Torpedo Spec, Expanded Missile Racks, ECCM Package | missile at least 40% | hammerfall_group.missile_support, stonewall.missile_support, raider_pack.barrage_raider |
+| telemetry_barrage | Torpedo Spec, Expanded Missile Racks, ECCM Package, Telemetry Uplink; on shield hulls Hardened Shields; on armour hulls Heavy Armor, Armored Weapon Mounts; on phase hulls Adaptive Phase Coils | cruiser and capital; missile at least 40% | hammerfall_group.missile_support, stonewall.missile_support |
+| martyr_fireship | Ludd's Light, Safety Overrides if eligible, Auxiliary Fuel Tanks | reckless; ballistic at least 60%, close at least 50% | none since the Martyr Host archetype was deleted |
+| bolt_coherer_gunline | Modular Bolt Coherer, Particle Accelerator, Refracting Projectiles | non-beam energy at least 60% | black_ops_detachment.shield_line, experimental_research_flotilla.shield_line |
+| storm_skirmisher | Ion Cascade, Ion Spill, Modular Bolt Coherer | non-beam energy EMP at least 50%; leans to disable weapons, so EMP missiles such as Sabots | experimental_research_flotilla.storm_skirmisher |
+| lightning_beamer | Ion Cascade, Ion Spill, Advanced Optics | beam EMP at least 50%; leans to disable weapons, so EMP missiles such as Sabots | experimental_research_flotilla.storm_skirmisher |
+| shield_ripper | Split Chamber | non-beam kinetic or energy damage at least 60%, missile HE at least 15% | bloodhounds.fast_skirmisher (ballistic or energy skirmisher builds) |
+| shield_tank | Hardened Shields, Extended Shields and Shield Arc to a 300 degree arc, Flux Distributor, Stabilized Shields | Field Modulation; high tech affinity | black_ops_detachment.shield_line, experimental_research_flotilla.shield_line |
+| steady_runner | Hardened Subsystems | steady; Helmsmanship | black_ops_detachment.objective_runner, siege_line.objective_runner |
+| overrides_runner | Safety Overrides, Hardened Subsystems | aggressive; Helmsmanship; close at least 50% | black_ops_detachment.objective_runner, siege_line.objective_runner |
+| tripad_runner | TriPad Backdoor, Hardened Subsystems | steady; Helmsmanship | black_ops_detachment.objective_runner, siege_line.objective_runner |
+| critical_point_unstable_runner | Critical Point Protection, Unstable Injector | steady; Helmsmanship; only unphased hulls that Critical Point Protection gives more armor than Heavy Armor would (frigates below 400 base armor) | black_ops_detachment.objective_runner, siege_line.objective_runner, breaching_squadron.objective_runner, gaze_battery.objective_runner |
+| navy_heartbeat | Navy Heartbeat, Augmented Drive Field, Fuel Additive, Militarized Subsystems if eligible, Adaptive Drive Field if eligible | ballistic at least 70%; tree focus ballistic and damage | siege_line.artillery_anchor, hammerfall_group.ballistic_lancer |
+| bulwark_capital | Auxiliary Screen, Hold the Line, Domain-Pattern Laminate, Heavy Armor, Integrated Targeting Unit or Dedicated Targeting Core | capitals only; midline root; tree focus midline | siege_line.artillery_anchor |
+| dagger_storm | Expanded Deck Crew, Modular Fleet Override, Martyr's Payload | Daggers in every bay | daggerstorm.dagger_carrier |
+| frontline_bulwark | on shield hulls Hardened Shields, Stabilized Shields, Flux Distributor; on armour hulls Heavy Armor, Armored Weapon Mounts, Reinforced Bulkheads | the tree and the officer follow the same defence | daggerstorm.frontline |
+| bomber_carrier | Modular Fleet Override, Expanded Deck Crew, Joint Strike Package; Recovery Shuttles, Nav Relay and Hardened or Stabilized Shields each on half the ships | bomber wings in every bay | siege_line.carrier_support |
 
 Rules shared by all of them:
 
@@ -262,7 +260,7 @@ The editor's NPC plans page shows what each elite plan in `npc_elite_plans.csv` 
 
 ### Overview
 
-One card per plan, named as the game names the fleet (the elite plan's fleet name), with its tech slider (ticked when the plan sits on the tech line, with its reach shaded and the count of factions in reach, named on hover) and its splash chance beside the name, its factions ("any faction" for plans that roll for every faction) and warning count, and a faction filter above the cards. The plan detail has the same two controls beside its name. Each slot is one full-width bar coloured by its main group, filled up to its target share of the fleet's DP (lighter when optional), with the rest slot taking what the others leave. The bar holds only the slot's name, its warnings in short words with the full sentences on hover, its target percent with an Optional tick, a Rest tick and a button that takes the slot out of the plan. Only one slot per plan takes the rest: ticking Rest asks first, then the slot gives up its target and the former rest slot takes that target. Unticking Rest gives the slot what the other targets leave. Under the bars the card picks a slot to add and shows its target total.
+One card per plan, named as the game names the fleet (the elite plan's fleet name), with its tech slider (its reach shaded and the count of factions in reach, named on hover) and its splash chance beside the name, the factions its tech reaches and warning count, and a faction filter above the cards. The plan detail has the same two controls beside its name. Each slot is one full-width bar coloured by its main group, filled up to its target share of the fleet's DP (lighter when optional), with the rest slot taking what the others leave. The bar holds only the slot's name, its warnings in short words with the full sentences on hover, its target percent with an Optional tick, a Rest tick and a button that takes the slot out of the plan. Only one slot per plan takes the rest: ticking Rest asks first, then the slot gives up its target and the former rest slot takes that target. Unticking Rest gives the slot what the other targets leave. Under the bars the card picks a slot to add and shows its target total.
 
 A foldable slot library beside the cards lists every slot in `npc_slots.csv` with its Ship Builds, its buildarounds and the plans that place it; a slot joins a plan by dragging it onto the card.
 
@@ -284,7 +282,7 @@ Left for later: a slot takes every hull another slot needs; the weapons a slot's
 
 ### Sample fleet
 
-Generate builds an elite fleet by the real pipeline for the chosen faction, vanilla fleet type, fleet points, level, seed and Gates setting, and replaces the fleets shown; Generate more adds another with the next seed. The elite fleet builds at the uncapped quality with the elite boosts, so there is no quality choice. Under Modded, plans that roll for any faction can be built for the modded factions too. Per fleet: plan realisation, concentration and the DP split by weapon group. Each ship is a card under the column of the slot the pipeline stored on it: its picture, hull and DP, officer level and personality, Ship Build, role and job, whether it fights with the slot's main group, and its buildaround checklist: each required node ticked or crossed, integrated ones marked and if-eligible nodes that didn't apply shown as not applying, each weapon rule with the ship's share ("beam 64% ≥ 60%"), and each required wing present or missing. Then its weapons with ranges, point defence, wings, the notables and keystones it took with its small nodes counted by tag (the full list one click away), officer skills, and dedication, amplification, spill, range fit and officer fit. A card in the Unslotted column says for each slot why the ship can't join it.
+Generate builds an elite fleet by the real pipeline for the chosen faction, vanilla fleet type, fleet points, level, seed and Gates setting, and replaces the fleets shown; Generate more adds another with the next seed. The elite fleet builds at the uncapped quality with the elite boosts, so there is no quality choice. Under Modded, plans can be built for the modded factions too. Per fleet: plan realisation, concentration and the DP split by weapon group. Each ship is a card under the column of the slot the pipeline stored on it: its picture, hull and DP, officer level and personality, Ship Build, role and job, whether it fights with the slot's main group, and its buildaround checklist: each required node ticked or crossed, integrated ones marked and if-eligible nodes that didn't apply shown as not applying, each weapon rule with the ship's share ("beam 64% ≥ 60%"), and each required wing present or missing. Then its weapons with ranges, point defence, wings, the notables and keystones it took with its small nodes counted by tag (the full list one click away), officer skills, and dedication, amplification, spill, range fit and officer fit. A card in the Unslotted column says for each slot why the ship can't join it.
 
 The qualifying hulls and the reasons come from the same `NpcBuildaroundFit` checks the game runs (`shortfall` names the first rule a hull breaks), and the Gates setting registers the node gates as met or as in a new game before the helper builds.
 
@@ -292,7 +290,7 @@ The requests run in the editor's describe helper (`server/describe.ts`, `exileds
 
 ### Faction tech page
 
-One line from low tech on the left to high tech on the right, with the market factions of the vanilla or modded content placed at their positions, coloured as derived or overridden, and the automated factions in grey for reference; market factions without combat hulls are listed under it. Only market factions roll elite plans by tech or `any`: the factions Nexerelin lists as playable, unless marked otherwise, and the factions marked as market factions. Clicking a faction picks its row in the table below, which lists the factions on the line, or every faction with Every faction on: its mod (the mod its faction file comes from), whether it is a market faction (Derived from Nexerelin, Yes or No), combat hull count, low tech, midline and high tech shares, derived position, an override and the position the game uses. Overrides save to `npc_faction_tech.csv`, and overrides for factions missing from the loaded content stay listed.
+One line from low tech on the left to high tech on the right, with the market factions of the vanilla or modded content placed at their positions, coloured as derived or overridden, and the automated factions in grey for reference; market factions without combat hulls are listed under it. Only market factions roll elite plans: the factions Nexerelin lists as playable, unless marked otherwise, and the factions marked as market factions. Clicking a faction picks its row in the table below, which lists the factions on the line, or every faction with Every faction on: its mod (the mod its faction file comes from), whether it is a market faction (Derived from Nexerelin, Yes or No), combat hull count, low tech, midline and high tech shares, derived position, an override and the position the game uses. Overrides save to `npc_faction_tech.csv`, and overrides for factions missing from the loaded content stay listed.
 
 ## Measures
 
@@ -316,7 +314,7 @@ The paper combat power columns stay as a sanity check against the power targets 
 7. Done. Role and job come from the slot and the audit's role, point defence and range band repairs leave slotted ships alone. The slot's `tree_focus` replaces the plan's beside the faction focus, its `officer_skills` replace the plan's in the officer repick, and its Safety Overrides and Converted Hangar chances replace the fleet-wide rolls (never both on one ship; the tree takes Safety Overrides only when the slot put it on). The elite plan's `roles`, `weapon_bias`, `tree_focus` and `officer_skills` columns stay in `npc_elite_plans.csv`: the doctrine roll, the commander's skills and the plan lean of unslotted ships still read them.
 8. Done. The editor page's sample fleets in slot columns and each slot's qualifying hulls.
 9. Retune plan shares, tags and weapon weights against the cohesion measures, then check power. The cohesion and plan report sections still force the old themes on FACTION fleets and need rewriting to build elite fleets before they measure this.
-10. Done. Elite fleets replace both the fleet themes and Elite NPC Fleets (`skills/npc/elitefleet`): `npc_fleet_themes.csv` became `npc_elite_plans.csv` with weapon weights and `any`, the 25% theme roll and the faction default plans are gone, an elite fleet (above) rolls its plan at spawn (`NpcEliteFleets`, `effects/NpcEliteFleetListener`) and builds at the uncapped quality, its weapon weights add and keep out weapons (`inflate/NpcPlanWeapons`, `inflate/NpcPlanWeaponLean`), and Star Charts bosses grow their chart trees toward the elite tree size (`NpcElite.chartNodeCount`). Hulls are never changed. The build quality names are LOW, FACTION and UNCAPPED (ELITE in older saves reads as UNCAPPED). The editor shows elite plans with their weapon weights and builds their fleets into slot columns.
+10. Done. Elite fleets replace both the fleet themes and Elite NPC Fleets (`skills/npc/elitefleet`): `npc_fleet_themes.csv` became `npc_elite_plans.csv` with weapon weights, the 25% theme roll and the faction default plans are gone, an elite fleet (above) rolls its plan at spawn (`NpcEliteFleets`, `effects/NpcEliteFleetListener`) and builds at the uncapped quality, its weapon weights add and keep out weapons (`inflate/NpcPlanWeapons`, `inflate/NpcPlanWeaponLean`), and Star Charts bosses grow their chart trees toward the elite tree size (`NpcElite.chartNodeCount`). Hulls are never changed. The build quality names are LOW, FACTION and UNCAPPED (ELITE in older saves reads as UNCAPPED). The editor shows elite plans with their weapon weights and builds their fleets into slot columns.
 11. Done. Ship Builds and buildarounds: a slot's weapons, role, job, damage needs, tree focus and officer skills moved into reusable Ship Builds (`npc_ship_builds.csv`, `NpcShipBuilds`), and slots may follow a buildaround (`npc_buildarounds.csv`, `NpcBuildarounds`). `NpcBuildaroundFit` decides which hulls can meet one, `NpcPlanSlotAssignment` and `NpcEliteFleets` turn away the rest, `NpcBuildaroundNodes` takes the required nodes first and `NpcGoalPursuit` integrates the marked ones first, `NpcBuildaroundLean` and `NpcRequiredWings` fit its weapons and wings, and `NpcOfficers` gives its personality. The elite plan `safety_overrides` column and the slot Safety Overrides and Converted Hangar chances are gone. `NpcBuildaroundQualificationTest` (opt-in with `-Dexiledsector.buildaroundQualification=true`) writes how many known hulls of each faction meet each buildaround slot and which plans stop rolling.
 
 ## Decisions taken for steps 4 to 7
@@ -326,7 +324,7 @@ Each is the simplest choice and sits in one place, so it can change later:
 - Slot strictness: every non-point-defence mount comes from the main and complement groups where the faction knows a weapon that fits it; a mount nothing in the slot's groups fits keeps what autofit and the job's gaps give it (`NpcArmamentRules.keepsSlotGroups`, `NpcArmamentRepair.repairSlotGroups`).
 - Only elite fleets take a plan; every other fleet follows its faction's vanilla data (`NpcFleetPlan.planFor`).
 - Slot shares are fixed targets, not rolled per fleet (`NpcPlanSlotAssignment`).
-- With a plan, Safety Overrides and Converted Hangar come only from a buildaround that requires them; unplanned fleets keep the fleet-wide rolls (`NpcWeaponStep.planFit`).
+- With a plan, Safety Overrides and Converted Hangar come only from a buildaround that requires them; unplanned fleets keep the fleet-wide rolls (`NpcWeaponStep.planFit`). A ship whose buildaround requires Converted Hangar always flies a wing under the size's cost cap: one that autofit left empty or upgraded past the cap is refilled (`NpcConvertedHangarFit.settleRequired`).
 - Built-in weapons outside a slot's groups count in every measure but are never fought (mounts the fit can't change are skipped).
-- Elite fleets of modded factions roll the plans that list `any`, when their known hulls fit those plans' main slots; automated factions roll only plans that name them.
+- No plan belongs to a faction. Elite fleets of vanilla and modded market factions alike roll the plans within reach of their tech, when their known hulls fit those plans' main slots; automated factions roll none.
 - An elite plan never brings hulls its faction doesn't know, and weapon weights are the only way it brings weapons the faction doesn't know.

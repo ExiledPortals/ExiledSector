@@ -3740,8 +3740,8 @@
 			]
 		},
 		{
-			"id": "league_picket_targeting_1",
-			"type": "league_picket_targeting",
+			"id": "league_sniper_training_1",
+			"type": "league_sniper_training",
 			"connectedTo": [
 				"sensor_strength_3",
 				"sensor_strength_5"
@@ -4120,7 +4120,7 @@
 			"id": "sensor_strength_3",
 			"type": "sensor_strength",
 			"connectedTo": [
-				"league_picket_targeting_1",
+				"league_sniper_training_1",
 				"sensor_strength_4"
 			],
 			"x": -18930,
@@ -5001,7 +5001,7 @@
 			"type": "sensor_strength",
 			"connectedTo": [
 				"sensor_strength_4",
-				"league_picket_targeting_1"
+				"league_sniper_training_1"
 			],
 			"x": -19242,
 			"y": 3344,
@@ -14742,7 +14742,7 @@
 			"controlY": 16526
 		},
 		{
-			"a": "league_picket_targeting_1",
+			"a": "league_sniper_training_1",
 			"b": "sensor_strength_3",
 			"controlX": -18913,
 			"controlY": 3300
@@ -15060,7 +15060,7 @@
 			"controlY": 3207
 		},
 		{
-			"a": "league_picket_targeting_1",
+			"a": "league_sniper_training_1",
 			"b": "sensor_strength_5",
 			"controlX": -19133,
 			"controlY": 3427

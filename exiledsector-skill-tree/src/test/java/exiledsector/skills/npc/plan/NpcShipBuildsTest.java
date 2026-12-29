@@ -1,6 +1,8 @@
 package exiledsector.skills.npc.plan;
 
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
+import com.fs.starfarer.api.combat.ShipHullSpecAPI;
+import com.fs.starfarer.api.combat.ShipHullSpecAPI.ShipTypeHints;
 import com.fs.starfarer.api.combat.WeaponAPI.WeaponType;
 import exiledsector.TestCsv;
 import exiledsector.skills.npc.identity.NpcWeaponFamily;
@@ -9,6 +11,7 @@ import exiledsector.skills.npc.ship.NpcHullFrame;
 import exiledsector.skills.npc.weapon.NpcJobs;
 import exiledsector.skills.tags.RealThemeTags;
 import exiledsector.testkit.TestGame;
+import exiledsector.testkit.TestHullSpec;
 import org.json.JSONArray;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -104,6 +107,19 @@ class NpcShipBuildsTest {
         assertFalse(NpcShipBuilds.byId("shielded_carrier").admits(energyCruiser));
         assertTrue(NpcShipBuilds.byId("missile_boat").admits(compositeHull));
         assertFalse(NpcShipBuilds.byId("missile_boat").admits(unshieldedCarrier));
+    }
+
+    @Test
+    void theCarrierFactTakesOnlyHullsTheGameHintsAsCarriers() throws Exception {
+        NpcShipBuilds.register(new JSONArray("[{\"build\": \"carrier_only\", \"hulls\": \"carrier\", \"main\": \"strikecraft\"},"
+                + "{\"build\": \"no_carriers\", \"hulls\": \"no_carrier\", \"main\": \"strikecraft\"}]"));
+        ShipHullSpecAPI carrierSpec = TestHullSpec.hullSpec("condor").fighterBays(2).hints(ShipTypeHints.CARRIER).build();
+        ShipHullSpecAPI cruiserWithABaySpec = TestHullSpec.hullSpec("anubis").fighterBays(1).build();
+
+        assertTrue(NpcShipBuilds.byId("carrier_only").admits(NpcPlanHull.of(carrierSpec)));
+        assertFalse(NpcShipBuilds.byId("carrier_only").admits(NpcPlanHull.of(cruiserWithABaySpec)));
+        assertFalse(NpcShipBuilds.byId("no_carriers").admits(NpcPlanHull.of(carrierSpec)));
+        assertTrue(NpcShipBuilds.byId("no_carriers").admits(NpcPlanHull.of(cruiserWithABaySpec)));
     }
 
     @Test

@@ -14,8 +14,7 @@ const DROP_OUTLINE = { outline: '2px dashed var(--mantine-color-blue-filled)' };
 
 export interface PlanCardView {
   plan: BuildPlan;
-  factions: string[];
-  anyFaction: boolean;
+  factions: readonly string[];
   issues: PlanIssue[];
 }
 
@@ -58,9 +57,8 @@ interface PlanCardProps {
 
 function PlanCard({ card, context, facts, model, onEdit, archetypeEdits, onOpen }: PlanCardProps) {
   const [dropping, setDropping] = useState(false);
-  const { plan, factions, anyFaction, issues } = card;
+  const { plan, factions, issues } = card;
   const elitePlan = context.elitePlans.get(plan.id);
-
   const placements = placementsOf(model, plan.id)?.placements ?? [];
   return (
     <Paper withBorder p="sm" aria-label={`Plan ${plan.id}`} style={dropping ? DROP_OUTLINE : undefined} {...slotDropHandlers(plan.id, onEdit, setDropping)}>
@@ -70,9 +68,11 @@ function PlanCard({ card, context, facts, model, onEdit, archetypeEdits, onOpen 
             {planName(plan.id, context.npcPlans)}
           </Anchor>
           {elitePlan ? <ArchetypeSettings elitePlan={elitePlan} edits={archetypeEdits} /> : null}
-          <Text size="sm" c="dimmed">
-            {planFactionsText(facts, factions, anyFaction)}
-          </Text>
+          {archetypeEdits.techPlacement ? (
+            <Text size="sm" c="dimmed">
+              {planFactionsText(facts, factions)}
+            </Text>
+          ) : null}
           <WarningCount problems={issues} label={plan.id} />
         </Group>
         <InlineWarnings problems={issuesOf(issues, null)} label={`${plan.id} plan`} />

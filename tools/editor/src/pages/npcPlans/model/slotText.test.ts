@@ -47,7 +47,7 @@ function overviewLines(plan: BuildPlan): string[] {
 
 describe('slot text', () => {
   it("reads each gaze battery slot as one overview line from its Ship Build", () => {
-    expect(overviewLines(planNamed('diktat_gaze_battery'))).toEqual([
+    expect(overviewLines(planNamed('gaze_battery'))).toEqual([
       'Beam anchor: cruisers and capitals, long range, beams with missiles.',
       'HIL brawler: destroyers and cruisers, close range, beams with non-beam energy weapons.',
       'Graviton escort: frigates, destroyers and cruisers, mid range, beams with missiles.',
@@ -76,12 +76,12 @@ describe('slot text', () => {
   });
 
   it('lists what a slot adds to its Ship Builds', () => {
-    const [fireship] = planNamed('path_martyr_host').slots;
-    const [, , gravitonEscort] = planNamed('diktat_gaze_battery').slots;
+    const [brawler] = planNamed('raider_pack').slots;
+    const [, , gravitonEscort] = planNamed('gaze_battery').slots;
 
-    expect(slotExtraDetails(fireship, facts)).toEqual([
-      { label: 'Slot adds tree focus', text: 'Hull and high explosive' },
-      { label: 'Slot adds officer skills', text: 'Damage Control' },
+    expect(slotExtraDetails(brawler, facts)).toEqual([
+      { label: 'Slot adds tree focus', text: 'Burst' },
+      { label: 'Slot adds officer skills', text: 'Target Analysis' },
     ]);
     expect(slotExtraDetails(gravitonEscort, facts)).toEqual([]);
   });

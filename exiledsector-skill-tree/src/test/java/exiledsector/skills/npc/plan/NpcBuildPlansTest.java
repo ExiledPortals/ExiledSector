@@ -81,16 +81,16 @@ class NpcBuildPlansTest {
         assertEquals(List.of(), NpcSlots.register(new JSONArray("[{\"slot\": \"line\", \"builds\": \"ballistic_line\", \"buildaround\": \"tank\","
                 + " \"prefers_speed\": \"yes\"}]")));
         assertEquals(List.of(), NpcBuildPlans.register(new JSONArray("[{\"plan\": \"siege\", \"slot\": \"line\", \"share\": \"0.2 optional\"},"
-                + "{\"plan\": \"picket\", \"slot\": \"line\", \"share\": \"rest\"}]")));
+                + "{\"plan\": \"screen\", \"slot\": \"line\", \"share\": \"rest\"}]")));
 
         NpcPlanSlot siegeLine = NpcBuildPlans.byId("siege").slot("line");
-        NpcPlanSlot picketLine = NpcBuildPlans.byId("picket").slot("line");
+        NpcPlanSlot screenLine = NpcBuildPlans.byId("screen").slot("line");
 
         assertEquals(new NpcPlanShare(0.2f, true, false), siegeLine.share());
-        assertEquals(new NpcPlanShare(0f, false, true), picketLine.share());
-        assertEquals(siegeLine.shipBuilds(), picketLine.shipBuilds());
-        assertEquals(siegeLine.buildarounds(), picketLine.buildarounds());
-        assertTrue(picketLine.prefersSpeed());
+        assertEquals(new NpcPlanShare(0f, false, true), screenLine.share());
+        assertEquals(siegeLine.shipBuilds(), screenLine.shipBuilds());
+        assertEquals(siegeLine.buildarounds(), screenLine.buildarounds());
+        assertTrue(screenLine.prefersSpeed());
     }
 
     @Test

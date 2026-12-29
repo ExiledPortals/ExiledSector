@@ -49,6 +49,22 @@ final class NpcRequiredWings {
         }
     }
 
+    static void fillBays(NpcOrdnance ordnance, ShipVariantAPI variant, String everyBayWingId, List<String> requiredWingIds) {
+        ShipHullSpecAPI hullSpec = variant == null ? null : variant.getHullSpec();
+        FighterWingSpecAPI everyBayWing = everyBayWingId == null || hullSpec == null ? null : GameSpecs.wingOrNull(everyBayWingId);
+        if (everyBayWing == null) {
+            return;
+        }
+        Set<String> otherRequiredWingIds = new HashSet<>(requiredWingIds);
+        otherRequiredWingIds.remove(everyBayWingId);
+        for (int bayIndex = 0; bayIndex < hullSpec.getFighterBays(); bayIndex++) {
+            String fittedWingId = variant.getWingId(bayIndex);
+            if (!hullSpec.isBuiltInWing(bayIndex) && !everyBayWingId.equals(fittedWingId) && !otherRequiredWingIds.remove(fittedWingId)) {
+                NpcSlotSwap.swapWing(ordnance, variant, bayIndex, everyBayWing);
+            }
+        }
+    }
+
     static void installRole(NpcOrdnance ordnance, ShipVariantAPI variant, WingRole wingRole, Collection<FighterWingSpecAPI> knownWings) {
         ShipHullSpecAPI hullSpec = variant == null ? null : variant.getHullSpec();
         if (wingRole == null || hullSpec == null) {

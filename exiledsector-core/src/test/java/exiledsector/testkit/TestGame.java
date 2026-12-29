@@ -16,6 +16,7 @@ import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import com.fs.starfarer.api.characters.MutableCharacterStatsAPI;
 import com.fs.starfarer.api.combat.CombatEngineAPI;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
+import com.fs.starfarer.api.impl.campaign.ids.HullMods;
 import com.fs.starfarer.api.impl.campaign.ids.Tags;
 import com.fs.starfarer.api.loading.FighterWingSpecAPI;
 import com.fs.starfarer.api.loading.HullModSpecAPI;
@@ -138,14 +139,18 @@ public final class TestGame implements BeforeEachCallback, AfterEachCallback, Au
             when(settings.getAllVariantIds()).thenAnswer(call -> new ArrayList<>(variantsById.keySet()));
             when(settings.getFighterWingSpec(anyString())).thenAnswer(call -> fighterWingSpecsById.get(call.<String>getArgument(0)));
             when(settings.getAllFighterWingSpecs()).thenAnswer(call -> new ArrayList<>(fighterWingSpecsById.values()));
-            when(settings.computeNumFighterBays(any())).thenAnswer(call -> hullFighterBays(call.getArgument(0)));
+            when(settings.computeNumFighterBays(any())).thenAnswer(call -> fighterBays(call.getArgument(0)));
             global.when(Global::getSettings).thenReturn(settings);
         }
         return settings;
     }
 
-    private static int hullFighterBays(ShipVariantAPI variant) {
-        return variant == null || variant.getHullSpec() == null ? 0 : variant.getHullSpec().getFighterBays();
+    private static int fighterBays(ShipVariantAPI variant) {
+        if (variant == null || variant.getHullSpec() == null) {
+            return 0;
+        }
+        int hullBays = variant.getHullSpec().getFighterBays();
+        return hullBays == 0 && variant.hasHullMod(HullMods.CONVERTED_HANGAR) ? 1 : hullBays;
     }
 
     public ModManagerAPI modManager() {

@@ -32,7 +32,7 @@ final class PostText {
             lines.add(Translation.gameText(state.clean() ? "chart.anomaly.listening_post.status.takenClean" : "chart.anomaly.listening_post.status.taken"));
             return lines;
         }
-        int pickets = script == null ? 0 : script.livingPickets().size();
+        int lookouts = script == null ? 0 : script.livingLookouts().size();
         if (state.alarm()) {
             int vault = percent(state.vaultShare());
             lines.add(I18n.forGameText(() -> Translation.msg("chart.anomaly.listening_post.status.alarm").arg("value", vault).text()));
@@ -48,7 +48,7 @@ final class PostText {
             return lines;
         }
         int suspicion = percent(state.suspicion());
-        lines.add(I18n.forGameText(() -> Translation.msg("chart.anomaly.listening_post.status.quiet").count(pickets).arg("suspicion", suspicion).text()));
+        lines.add(I18n.forGameText(() -> Translation.msg("chart.anomaly.listening_post.status.quiet").count(lookouts).arg("suspicion", suspicion).text()));
         if (script != null && script.reportDaysLeft() >= 0f) {
             lines.add(Translation.gameText("chart.anomaly.listening_post.status.reporting"));
         }

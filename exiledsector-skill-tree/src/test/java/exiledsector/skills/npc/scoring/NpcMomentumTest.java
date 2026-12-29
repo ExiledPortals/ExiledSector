@@ -74,17 +74,17 @@ class NpcMomentumTest {
     @Test
     void handWrittenSynergiesMultiplyTheirTargetEitherWay() throws Exception {
         SkillType sensors = tagged("sensors_node", "sensors");
-        SkillType picket = tagged("picket", "energy");
+        SkillType sniper = tagged("sniper", "energy");
         SkillType rival = tagged("rival", "high_tech");
-        TestCsv.load("from", NpcSynergies.DATA_PATH, new JSONArray("[{\"from\": \"sensors_node\", \"to\": \"picket\", \"weight\": \"2\"},"
+        TestCsv.load("from", NpcSynergies.DATA_PATH, new JSONArray("[{\"from\": \"sensors_node\", \"to\": \"sniper\", \"weight\": \"2\"},"
                 + " {\"from\": \"sensors_node\", \"to\": \"rival\", \"weight\": \"0.5\"}]"), NpcSynergies::load);
         NpcMomentum momentum = momentum();
 
         momentum.record(sensors);
 
-        assertEquals(2f, momentum.multiplier(picket), TOLERANCE);
+        assertEquals(2f, momentum.multiplier(sniper), TOLERANCE);
         assertEquals(0.5f, momentum.multiplier(rival), TOLERANCE);
-        assertTrue(momentum.linksTo(picket, 1.2f));
+        assertTrue(momentum.linksTo(sniper, 1.2f));
         assertFalse(momentum.linksTo(rival, 1.2f));
     }
 

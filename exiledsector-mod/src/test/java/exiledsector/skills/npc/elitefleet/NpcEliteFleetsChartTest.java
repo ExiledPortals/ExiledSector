@@ -40,7 +40,6 @@ class NpcEliteFleetsChartTest {
         NpcEliteFleets.decide(boss);
 
         assertNotNull(NpcElitePlanRecord.planOf(boss));
-        assertEquals("siege", NpcElitePlanRecord.planIdOf(boss.getMemoryWithoutUpdate()));
         verify(boss, never()).setName(anyString());
     }
 

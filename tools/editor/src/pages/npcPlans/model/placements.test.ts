@@ -23,8 +23,8 @@ import {
 } from './placements.ts';
 
 const { npcPlans } = repositoryVocabulary();
-const PLANS_CSV = 'plan,slot,share,note\n' + 'siege,line,0.4,"file, note"\n' + 'siege,escort,rest,\n' + 'siege,picket,0.1 optional,\n' + 'raid,line,rest,\n';
-const SLOTS_CSV = 'slot,builds,tree_focus,officer_skills,buildaround,prefers_speed,note\n' + 'line,ballistic_line,,,,,\n' + 'escort,armoured_escort,,,,,\n' + 'picket,picket,,,,,\n';
+const PLANS_CSV = 'plan,slot,share,note\n' + 'siege,line,0.4,"file, note"\n' + 'siege,escort,rest,\n' + 'siege,scout,0.1 optional,\n' + 'raid,line,rest,\n';
+const SLOTS_CSV = 'slot,builds,tree_focus,officer_skills,buildaround,prefers_speed,note\n' + 'line,ballistic_line,,,,,\n' + 'escort,armoured_escort,,,,,\n' + 'scout,scout,,,,,\n';
 
 const ELITE_PLAN_IDS = ['siege', 'raid', 'carriers'];
 
@@ -37,23 +37,23 @@ describe('slot placements', () => {
     const model = library();
     expect(archetypeIds(model, ELITE_PLAN_IDS)).toEqual(['siege', 'raid', 'carriers']);
     expect(archetypesUsing(model, 'line')).toEqual(['siege', 'raid']);
-    expect(archetypesUsing(model, 'picket')).toEqual(['siege']);
+    expect(archetypesUsing(model, 'scout')).toEqual(['siege']);
     expect(archetypesUsing(model, 'escort')).toEqual(['siege']);
   });
 
   it('places a slot once per archetype, starting a new archetype at the end of the file', () => {
     const placed = produce(library(), (draft) => {
-      placeSlot(draft, 'raid', 'picket');
-      placeSlot(draft, 'raid', 'picket');
+      placeSlot(draft, 'raid', 'scout');
+      placeSlot(draft, 'raid', 'scout');
       placeSlot(draft, 'carriers', 'escort');
     });
     expect(serializeBuildPlansCsv(placed.plansFile)).toBe(
       'plan,slot,share,note\n' +
         'siege,line,0.4,"file, note"\n' +
         'siege,escort,rest,\n' +
-        'siege,picket,0.1 optional,\n' +
+        'siege,scout,0.1 optional,\n' +
         'raid,line,rest,\n' +
-        `raid,picket,${NEW_PLACEMENT_SHARE},\n` +
+        `raid,scout,${NEW_PLACEMENT_SHARE},\n` +
         `carriers,escort,${NEW_PLACEMENT_SHARE},\n`,
     );
   });
@@ -63,7 +63,7 @@ describe('slot placements', () => {
       removePlacement(draft, 'siege', 0);
       removePlacement(draft, 'raid', 0);
     });
-    expect(serializeBuildPlansCsv(removed.plansFile)).toBe('plan,slot,share,note\nsiege,escort,rest,"file, note"\nsiege,picket,0.1 optional,\n');
+    expect(serializeBuildPlansCsv(removed.plansFile)).toBe('plan,slot,share,note\nsiege,escort,rest,"file, note"\nsiege,scout,0.1 optional,\n');
   });
 
   it('writes shares from whole percents and reads them back', () => {

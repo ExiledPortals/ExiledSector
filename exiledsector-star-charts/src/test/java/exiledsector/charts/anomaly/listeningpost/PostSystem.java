@@ -106,8 +106,8 @@ final class PostSystem {
         return entities.get(ListeningPost.postId(RUN_ID));
     }
 
-    List<CampaignFleetAPI> pickets() {
-        return script().livingPickets();
+    List<CampaignFleetAPI> lookouts() {
+        return script().livingLookouts();
     }
 
     List<FakeChartContentEngine.Assignment> assignments(CampaignFleetAPI fleet) {

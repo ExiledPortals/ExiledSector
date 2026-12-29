@@ -15,7 +15,7 @@ import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 class EditorBuildPlanFactsTest {
 
-    private static final String HEGEMONY_PLAN_REQUEST = "{\"buildPlanFacts\": {\"plans\": [{\"id\": \"hegemony_siege_line\", \"factions\": [\"hegemony\"],"
+    private static final String HEGEMONY_PLAN_REQUEST = "{\"buildPlanFacts\": {\"plans\": [{\"id\": \"siege_line\", \"factions\": [\"hegemony\"],"
             + " \"weapons\": [\"heavymauler\", \"tachyonlance\"], \"builds\": [{\"id\": \"capital_gun\", \"hulls\": \"capital\", \"main\": \"ballistic\", \"complement\": \"missile\"},"
             + " {\"id\": \"carrier\", \"hulls\": \"bays\", \"main\": \"strikecraft\", \"complement\": \"\"},"
             + " {\"id\": \"phase_capital\", \"hulls\": \"capital; phase\", \"main\": \"beam\", \"complement\": \"\"},"
@@ -26,7 +26,7 @@ class EditorBuildPlanFactsTest {
         assumeTrue(VanillaWeaponData.available());
 
         JSONObject facts = new JSONObject(new EditorDescriber().respond(HEGEMONY_PLAN_REQUEST));
-        JSONObject builds = facts.getJSONObject("plans").getJSONObject("hegemony_siege_line").getJSONObject("builds");
+        JSONObject builds = facts.getJSONObject("plans").getJSONObject("siege_line").getJSONObject("builds");
         JSONObject capitalGun = builds.getJSONObject("capital_gun");
         JSONObject carrier = builds.getJSONObject("carrier");
 
@@ -49,7 +49,7 @@ class EditorBuildPlanFactsTest {
 
         JSONObject facts = new JSONObject(new EditorDescriber().respond(HEGEMONY_PLAN_REQUEST));
 
-        assertEquals(List.of("tachyonlance"), strings(facts.getJSONObject("plans").getJSONObject("hegemony_siege_line").getJSONArray("unknownWeapons")));
+        assertEquals(List.of("tachyonlance"), strings(facts.getJSONObject("plans").getJSONObject("siege_line").getJSONArray("unknownWeapons")));
         assertFalse(facts.getJSONObject("weapons").getJSONObject("tachyonlance").getString("name").isEmpty());
     }
 

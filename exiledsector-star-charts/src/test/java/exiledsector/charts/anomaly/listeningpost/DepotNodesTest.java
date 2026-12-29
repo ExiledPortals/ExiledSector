@@ -95,34 +95,34 @@ class DepotNodesTest {
     }
 
     @Test
-    void garrisonPicketsAreHalfTheBossFleet() {
+    void garrisonLookoutsAreHalfTheBossFleet() {
         PostSystem plain = new PostSystem();
         place(plain);
-        FleetParamsV3 plainPicket = plain.engine.fleetParams.get(0);
+        FleetParamsV3 plainLookout = plain.engine.fleetParams.get(0);
 
         PostSystem garrisoned = new PostSystem();
         place(garrisoned, line(ChartModifier.CHART_LISTENING_POST_GARRISON_PICKETS, 1f));
-        FleetParamsV3 garrisonPicket = garrisoned.engine.fleetParams.get(0);
+        FleetParamsV3 garrisonLookout = garrisoned.engine.fleetParams.get(0);
 
-        assertEquals(FleetTypes.PATROL_SMALL, plainPicket.fleetType);
-        assertEquals(FleetTypes.PATROL_LARGE, garrisonPicket.fleetType);
-        assertTrue(garrisonPicket.combatPts > plainPicket.combatPts);
+        assertEquals(FleetTypes.PATROL_SMALL, plainLookout.fleetType);
+        assertEquals(FleetTypes.PATROL_LARGE, garrisonLookout.fleetType);
+        assertTrue(garrisonLookout.combatPts > plainLookout.combatPts);
     }
 
     @Test
-    void garrisonPicketSizeComesFromTheLargerOfTheBossAndAChartFleet() {
+    void garrisonLookoutSizeComesFromTheLargerOfTheBossAndAChartFleet() {
         exiledsector.charts.generation.ChartTier tier = exiledsector.charts.generation.ChartTiers.forTier(6);
-        float expected = Math.max(tier.bossSize(), tier.fleetSize()) * ListeningPostRules.GARRISON_PICKET_BOSS_SHARE;
+        float expected = Math.max(tier.bossSize(), tier.fleetSize()) * ListeningPostRules.GARRISON_LOOKOUT_BOSS_SHARE;
 
-        assertEquals(expected, ListeningPostRules.picketSize(tier, true), EPSILON);
-        assertEquals(tier.fleetSize() * ListeningPostRules.PICKET_SIZE_SHARE, ListeningPostRules.picketSize(tier, false), EPSILON);
+        assertEquals(expected, ListeningPostRules.lookoutSize(tier, true), EPSILON);
+        assertEquals(tier.fleetSize() * ListeningPostRules.LOOKOUT_SIZE_SHARE, ListeningPostRules.lookoutSize(tier, false), EPSILON);
     }
 
     @Test
-    void hairTriggerRaisesTheAlarmTheMomentAPicketIdentifiesTheFleet() {
+    void hairTriggerRaisesTheAlarmTheMomentALookoutIdentifiesTheFleet() {
         PostSystem postSystem = new PostSystem();
         PostScript script = place(postSystem, line(ChartModifier.CHART_LISTENING_POST_INSTANT_ALARM, 1f));
-        when(script.livingPickets().get(0).getVisibilityLevelOfPlayerFleet()).thenReturn(VisibilityLevel.COMPOSITION_DETAILS);
+        when(script.livingLookouts().get(0).getVisibilityLevelOfPlayerFleet()).thenReturn(VisibilityLevel.COMPOSITION_DETAILS);
 
         script.check(game.sector(), run, ListeningPostRules.CHECK_DAYS);
 
@@ -130,43 +130,43 @@ class DepotNodesTest {
     }
 
     @Test
-    void huntingPicketsInterceptThePlayerAndLeaveThePostUnguarded() {
+    void huntingLookoutsInterceptThePlayerAndLeaveThePostUnguarded() {
         PostSystem postSystem = new PostSystem();
         PostScript script = place(postSystem, line(ChartModifier.CHART_LISTENING_POST_HUNTING_PICKETS, 1f));
-        List<CampaignFleetAPI> pickets = script.livingPickets();
+        List<CampaignFleetAPI> lookouts = script.livingLookouts();
 
         assertTrue(script.raiseAlarm(run));
 
-        for (CampaignFleetAPI picket : pickets) {
-            FakeChartContentEngine.Assignment assignment = postSystem.assignments(picket).get(0);
+        for (CampaignFleetAPI lookout : lookouts) {
+            FakeChartContentEngine.Assignment assignment = postSystem.assignments(lookout).get(0);
             assertEquals(FleetAssignment.INTERCEPT, assignment.assignment());
             assertSame(game.playerFleet(), assignment.target());
-            assertTrue(Pickets.isHunting(picket));
-            assertTrue(picket.getMemoryWithoutUpdate().getBoolean(MemFlags.MEMORY_KEY_MAKE_AGGRESSIVE));
-            assertTrue(picket.getMemoryWithoutUpdate().getBoolean(MemFlags.MEMORY_KEY_NO_JUMP));
+            assertTrue(Lookouts.isHunting(lookout));
+            assertTrue(lookout.getMemoryWithoutUpdate().getBoolean(MemFlags.MEMORY_KEY_MAKE_AGGRESSIVE));
+            assertTrue(lookout.getMemoryWithoutUpdate().getBoolean(MemFlags.MEMORY_KEY_NO_JUMP));
         }
         assertTrue(script.hunted());
         assertFalse(script.defended());
-        for (CampaignFleetAPI picket : pickets) {
-            picket.setLocation(postSystem.post().getLocation().x, postSystem.post().getLocation().y);
+        for (CampaignFleetAPI lookout : lookouts) {
+            lookout.setLocation(postSystem.post().getLocation().x, postSystem.post().getLocation().y);
         }
         script.check(game.sector(), run, ListeningPostRules.CHECK_DAYS);
         assertNull(script.guard());
-        assertEquals(pickets.size(), script.livingPickets().size());
+        assertEquals(lookouts.size(), script.livingLookouts().size());
     }
 
     @Test
-    void huntingPicketsSearchAroundThePostWhileThePlayerIsAway() {
+    void huntingLookoutsSearchAroundThePostWhileThePlayerIsAway() {
         PostSystem postSystem = new PostSystem();
         PostScript script = place(postSystem, line(ChartModifier.CHART_LISTENING_POST_HUNTING_PICKETS, 1f));
         script.raiseAlarm(run);
-        CampaignFleetAPI picket = script.livingPickets().get(0);
+        CampaignFleetAPI lookout = script.livingLookouts().get(0);
         when(game.playerFleet().getContainingLocation()).thenReturn(null);
-        picket.clearAssignments();
+        lookout.clearAssignments();
 
         script.check(game.sector(), run, ListeningPostRules.CHECK_DAYS);
 
-        assertEquals(FleetAssignment.PATROL_SYSTEM, postSystem.assignments(picket).get(0).assignment());
+        assertEquals(FleetAssignment.PATROL_SYSTEM, postSystem.assignments(lookout).get(0).assignment());
     }
 
     @Test
@@ -175,7 +175,7 @@ class DepotNodesTest {
         PostScript script = place(postSystem, line(ChartModifier.CHART_LISTENING_POST_ARMED_STATION, 1f),
                 line(ChartModifier.CHART_LISTENING_POST_PURGE_HELD, 1f));
         CampaignFleetAPI station = script.armedPost();
-        script.livingPickets().forEach(DepotNodesTest::withMembers);
+        script.livingLookouts().forEach(DepotNodesTest::withMembers);
         station.setLocation(300f, 40f);
 
         assertNotNull(station);

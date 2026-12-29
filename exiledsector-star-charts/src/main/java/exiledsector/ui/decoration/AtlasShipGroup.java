@@ -28,7 +28,7 @@ public final class AtlasShipGroup implements AtlasShipScene {
     static final float DORMANT_PACE = 0.35f;
     private static final float DORMANT_FORMATION_SHARE = 0.5f;
     private static final float STATION_TURN_DEGREES_PER_SECOND = 0.3f;
-    static final float PICKET_SHIP_SHARE = 0.37f;
+    static final float LOOKOUT_SHIP_SHARE = 0.37f;
     static final float CONVOY_SHIP_SHARE = 0.2f;
     public static final float STATION_SHARE = 0.25f;
     static final float GUARD_ORBIT_SHARE = 0.45f;
@@ -139,7 +139,7 @@ public final class AtlasShipGroup implements AtlasShipScene {
     private float shipShare() {
         return switch (mode) {
             case DORMANT -> DORMANT_SHIP_SHARE;
-            case STATION, GUARDING, PATROLLING -> PICKET_SHIP_SHARE;
+            case STATION, GUARDING, PATROLLING -> LOOKOUT_SHIP_SHARE;
             case ORBITING -> CONVOY_SHIP_SHARE;
             default -> 1f;
         };

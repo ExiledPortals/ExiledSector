@@ -4,6 +4,7 @@ import com.fs.starfarer.api.SettingsAPI;
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.impl.campaign.ids.MemFlags;
 import exiledsector.TestCsv;
+import exiledsector.skills.npc.faction.NpcFactionTech;
 import exiledsector.skills.npc.role.NpcRoles;
 import exiledsector.testkit.TestFleet;
 import exiledsector.testkit.TestGame;
@@ -22,11 +23,17 @@ public final class TestElitePlans {
             + "{\"role\": \"artillery\", \"focus\": \"long_range:2\"},"
             + "{\"role\": \"support\", \"focus\": \"anti_fighter:2\"}]";
     private static final String SIEGE_AND_RAIDER_ROWS = "["
-            + "{\"plan\": \"siege\", \"factions\": \"hegemony:3\", \"volumes\": \"hegemony:1\", \"weapon_weights\": \"hellbore:2; lightmg:0\","
+            + "{\"plan\": \"siege\", \"tech\": \"10\", \"weapon_weights\": \"hellbore:2; lightmg:0\","
             + " \"roles\": \"artillery:3\", \"weapon_bias\": \"long_range:2\", \"tree_focus\": \"long_range:1.5\","
             + " \"officer_skills\": \"gunnery_implants:2\"},"
-            + "{\"plan\": \"raiders\", \"factions\": \"pirates:1; any:0.5\","
-            + " \"roles\": \"brawler:2\", \"weapon_bias\": \"short_range:1\"}]";
+            + "{\"plan\": \"raiders\", \"tech\": \"30\", \"roles\": \"brawler:2\", \"weapon_bias\": \"short_range:1\"}]";
+    private static final String MARKET_FACTION_ROWS = "["
+            + "{\"faction\": \"hegemony\", \"market\": \"yes\", \"tech\": \"10\"},"
+            + "{\"faction\": \"modded_navy\", \"market\": \"yes\", \"tech\": \"30\"},"
+            + "{\"faction\": \"pirates\", \"market\": \"yes\", \"tech\": \"31\"},"
+            + "{\"faction\": \"independent\", \"market\": \"yes\", \"tech\": \"50\"},"
+            + "{\"faction\": \"lions_guard\", \"market\": \"yes\", \"tech\": \"50\"},"
+            + "{\"faction\": \"modded_drones\", \"market\": \"no\", \"tech\": \"10\"}]";
 
     private TestElitePlans() {
     }
@@ -46,6 +53,8 @@ public final class TestElitePlans {
 
     public static void loadSiegeAndRaiders(SettingsAPI settings) throws JSONException {
         load(settings, new JSONArray(SIEGE_AND_RAIDER_ROWS));
+        TestCsv.serve(settings, NpcFactionTech.FACTION_COLUMN, NpcFactionTech.DATA_PATH, new JSONArray(MARKET_FACTION_ROWS));
+        NpcFactionTech.load();
     }
 
     public static void loadSiegeAndRaiders() throws JSONException {

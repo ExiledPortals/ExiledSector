@@ -48,6 +48,17 @@ final class NpcConvertedHangarFit {
                 .orElse(null);
     }
 
+    static void settleRequired(ShipVariantAPI variant, List<FighterWingSpecAPI> knownWings, Random random) {
+        FighterWingSpecAPI fittedWing = GameSpecs.wingOrNull(variant.getWingId(NpcConvertedHangar.convertedBayIndex(variant)));
+        boolean wingFits = NpcConvertedHangar.withinWingCap(fittedWing, variant.getHullSpec().getHullSize());
+        if (variant.hasHullMod(HullMods.CONVERTED_HANGAR) && wingFits) {
+            return;
+        }
+        if (!install(variant, fittedWing == null ? List.of() : List.of(fittedWing), knownWings, random)) {
+            settle(variant);
+        }
+    }
+
     static void settle(ShipVariantAPI variant) {
         if (!NpcConvertedHangar.carries(variant)) {
             return;

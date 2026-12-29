@@ -44,7 +44,7 @@ class ListeningPostTest {
     }
 
     @Test
-    void thePostSitsAwayFromTheWormholeBehindARingOfPickets() {
+    void thePostSitsAwayFromTheWormholeBehindARingOfLookouts() {
         Vector2f entry = new Vector2f(9000f, 0f);
         for (long seed = 0; seed < 20; seed++) {
             postSystem.scripts.clear();
@@ -58,10 +58,10 @@ class ListeningPostTest {
             assertTrue(post.hasTag(ChartIds.runTag(PostSystem.RUN_ID)));
             float radius = post.getLocation().length();
             assertTrue(radius >= ListeningPostRules.POST_MIN_RADIUS && radius <= ListeningPostRules.POST_MAX_RADIUS, String.valueOf(radius));
-            List<CampaignFleetAPI> pickets = script.livingPickets();
-            assertTrue(pickets.size() >= ListeningPostRules.MIN_PICKETS && pickets.size() <= ListeningPostRules.MAX_PICKETS, String.valueOf(pickets.size()));
-            for (CampaignFleetAPI picket : pickets) {
-                float gap = Vector2f.sub(picket.getLocation(), post.getLocation(), new Vector2f()).length();
+            List<CampaignFleetAPI> lookouts = script.livingLookouts();
+            assertTrue(lookouts.size() >= ListeningPostRules.MIN_LOOKOUTS && lookouts.size() <= ListeningPostRules.MAX_LOOKOUTS, String.valueOf(lookouts.size()));
+            for (CampaignFleetAPI lookout : lookouts) {
+                float gap = Vector2f.sub(lookout.getLocation(), post.getLocation(), new Vector2f()).length();
                 assertTrue(Math.abs(gap - ListeningPostRules.RING_RADIUS) <= ListeningPostRules.RING_JITTER + 1f, String.valueOf(gap));
             }
             PostState state = PostState.of(run);
@@ -86,25 +86,25 @@ class ListeningPostTest {
     }
 
     @Test
-    void picketsHoldStationQuietlyAndShowOnTheMap() {
+    void lookoutsHoldStationQuietlyAndShowOnTheMap() {
         PostSystem.placeIn(postSystem.site(ChartGenContext.none(), new Vector2f(9000f, 0f), 3L), run());
 
-        for (CampaignFleetAPI picket : postSystem.pickets()) {
-            MemoryAPI memory = picket.getMemoryWithoutUpdate();
+        for (CampaignFleetAPI lookout : postSystem.lookouts()) {
+            MemoryAPI memory = lookout.getMemoryWithoutUpdate();
             assertTrue(memory.getBoolean(MemFlags.MEMORY_KEY_MAKE_NON_AGGRESSIVE));
             assertFalse(memory.getBoolean(MemFlags.MEMORY_KEY_MAKE_AGGRESSIVE));
             assertFalse(memory.getBoolean(MemFlags.MEMORY_KEY_ALLOW_LONG_PURSUIT));
             assertTrue(memory.getBoolean(MemFlags.MEMORY_KEY_FLEET_DO_NOT_GET_SIDETRACKED));
-            assertTrue(Pickets.isPicket(picket));
-            List<FakeChartContentEngine.Assignment> assignments = postSystem.assignments(picket);
+            assertTrue(Lookouts.isLookout(lookout));
+            List<FakeChartContentEngine.Assignment> assignments = postSystem.assignments(lookout);
             assertEquals(1, assignments.size());
             assertEquals(FleetAssignment.ORBIT_PASSIVE, assignments.get(0).assignment());
-            verify(picket).setExtendedDetectedAtRange(ChartFleetVisibility.REVEAL_EXTENDED_RANGE);
+            verify(lookout).setExtendedDetectedAtRange(ChartFleetVisibility.REVEAL_EXTENDED_RANGE);
         }
     }
 
     @Test
-    void thePostAndItsPicketsFlyTheSystemsFactionHoweverTheAnomalyArrived() {
+    void thePostAndItsLookoutsFlyTheSystemsFactionHoweverTheAnomalyArrived() {
         PostSystem.placeIn(postSystem.site(ChartGenContext.none(), new Vector2f(9000f, 0f), 5L), run());
 
         verify(postSystem.system).addCustomEntity(ListeningPost.postId(PostSystem.RUN_ID), "Depot", ListeningPost.ENTITY_TYPE, "pirates");
@@ -113,13 +113,13 @@ class ListeningPostTest {
     }
 
     @Test
-    void thePicketsLineAddsPickets() {
+    void theLookoutsLineAddsLookouts() {
         ChartGenContext context = ChartGenContext.of(List.of(new ChartGenContext.AppliedEffect(ChartModifier.CHART_LISTENING_POST_PICKETS, 2f)));
         for (long seed = 0; seed < 10; seed++) {
             postSystem.scripts.clear();
             PostScript script = PostSystem.placeIn(postSystem.site(context, new Vector2f(9000f, 0f), seed), run());
-            int count = script.livingPickets().size();
-            assertTrue(count >= ListeningPostRules.MIN_PICKETS + 2 && count <= ListeningPostRules.MAX_PICKETS + 2, String.valueOf(count));
+            int count = script.livingLookouts().size();
+            assertTrue(count >= ListeningPostRules.MIN_LOOKOUTS + 2 && count <= ListeningPostRules.MAX_LOOKOUTS + 2, String.valueOf(count));
         }
     }
 

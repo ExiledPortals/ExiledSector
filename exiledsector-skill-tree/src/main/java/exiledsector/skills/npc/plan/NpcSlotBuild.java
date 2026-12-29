@@ -104,6 +104,10 @@ public record NpcSlotBuild(NpcPlanSlot slot, NpcShipBuild shipBuild, NpcBuildaro
         return buildaround == null ? List.of() : buildaround.wingIds();
     }
 
+    public String everyBayWingId() {
+        return buildaround == null ? null : buildaround.everyBayWingId();
+    }
+
     public String personalityId() {
         return buildaround == null ? null : buildaround.personalityId();
     }

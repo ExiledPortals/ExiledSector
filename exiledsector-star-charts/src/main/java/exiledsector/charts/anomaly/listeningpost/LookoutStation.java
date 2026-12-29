@@ -4,7 +4,7 @@ import com.fs.starfarer.api.campaign.SectorEntityToken;
 import exiledsector.charts.layout.ChartGeometry;
 import org.lwjgl.util.vector.Vector2f;
 
-public final class PicketStation {
+public final class LookoutStation {
 
     private final int index;
     private final float angle;
@@ -12,7 +12,7 @@ public final class PicketStation {
     private String fleetId;
     private SectorEntityToken point;
 
-    PicketStation(int index, float angle, float radius) {
+    LookoutStation(int index, float angle, float radius) {
         this.index = index;
         this.angle = angle;
         this.radius = radius;

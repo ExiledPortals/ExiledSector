@@ -49,7 +49,7 @@ final class MoveFleetStep extends CampaignStep {
         }
         if (teleport) {
             SectorEntityToken entity = CampaignTargets.entity(target);
-            float gap = entity == null || target.startsWith(CampaignTargets.PICKET_GAP) ? distance : entity.getRadius() + distance;
+            float gap = entity == null || target.startsWith(CampaignTargets.LOOKOUT_GAP) ? distance : entity.getRadius() + distance;
             HarnessCampaign.movePlayerFleetTo(sector, playerFleet.getContainingLocation(), destination.x + gap, destination.y);
             playerFleet.setMoveDestination(playerFleet.getLocation().x, playerFleet.getLocation().y);
             return StepOutcome.passed("moved the player fleet " + Math.round(gap) + " from " + target);

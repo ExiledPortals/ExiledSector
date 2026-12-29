@@ -60,6 +60,9 @@ export interface SampleChecklistWing {
   id: string;
   name: string;
   present: boolean;
+  everyBay: boolean;
+  needed: number;
+  carried: number;
 }
 
 export interface SampleChecklistSkill {

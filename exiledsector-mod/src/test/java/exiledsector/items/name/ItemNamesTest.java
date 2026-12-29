@@ -43,7 +43,7 @@ class ItemNamesTest {
         ItemNames.registerWords(new JSONObject(Files.readString(root.resolve(NAMES), StandardCharsets.UTF_8))
                 .put("military_bridge", words("codename", List.of("Askonia", "Corvus", "Galatia", "Hybrasil", "Magec", "Duzahk", "Thule", "Aztlan",
                                 "Samarra", "Zagan", "Valhalla", "Mayasura", "Eos", "Canaan"),
-                        List.of("Battlegroup", "Doctrine", "Protocol", "Directive", "Picket", "Cordon", "Vanguard", "Sentinel", "Mandate", "Interdict",
+                        List.of("Battlegroup", "Doctrine", "Protocol", "Directive", "Bastion", "Cordon", "Vanguard", "Sentinel", "Mandate", "Interdict",
                                 "Tribunal", "Overwatch"), List.of()))
                 .put("industrial_bridge", words("codename", List.of("Ilmari", "Hephaestus", "Basalt", "Tungsten", "Anvil", "Gantry"),
                         List.of("Governor", "Regulator", "Manifold", "Coupling", "Loom", "Spindle"), List.of()))

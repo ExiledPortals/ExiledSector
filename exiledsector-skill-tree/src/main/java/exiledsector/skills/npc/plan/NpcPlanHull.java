@@ -48,7 +48,8 @@ public record NpcPlanHull(HullSize hullSize, boolean shielded, boolean phase, Np
     private static NpcPlanHull of(ShipHullSpecAPI hullSpec, Set<NpcWeaponFamily> templateArmedGroups) {
         ShieldType shieldType = hullSpec.getShieldType();
         boolean shielded = SpecTraits.hasShields(shieldType);
-        NpcHullFrame hullFrame = new NpcHullFrame(false, false, hullSpec.getFighterBays(), false, NpcHullFrame.slotWeightsOf(hullSpec));
+        NpcHullFrame hullFrame = new NpcHullFrame(NpcHullFrame.hasCarrierHint(hullSpec), false, hullSpec.getFighterBays(), false,
+                NpcHullFrame.slotWeightsOf(hullSpec));
         ShipHullSpecAPI.EngineSpecAPI engineSpec = hullSpec.getEngineSpec();
         float maxSpeed = engineSpec == null ? 0f : engineSpec.getMaxSpeed();
         return new NpcPlanHull(hullSpec.getHullSize(), shielded, hullSpec.isPhase(), hullFrame, maxSpeed, templateArmedGroups,

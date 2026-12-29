@@ -235,12 +235,12 @@ each stage, for up to three stages.
 
 ### Depot
 
-A Depot is a station guarded by three to five pickets in a ring around it, each with extra sensor range. Being seen at
-the edge of a picket's sensor range with your transponder off builds its suspicion by 25% a day, which drains 10% a day
-once out of contact. Being identified, by coming closer or flying with your transponder on, starts that picket's
-half-day report. Full suspicion, a report getting out, or a picket surviving a fight with you raises the alarm, which
+A Depot is a station guarded by three to five lookouts in a ring around it, each with extra sensor range. Being seen at
+the edge of a lookout's sensor range with your transponder off builds its suspicion by 25% a day, which drains 10% a day
+once out of contact. Being identified, by coming closer or flying with your transponder on, starts that lookout's
+half-day report. Full suspicion, a report getting out, or a lookout surviving a fight with you raises the alarm, which
 never comes down.
 
-After the alarm, the vault loses 20% of its loot a day, down to 25%, and the pickets fly back to guard the depot,
+After the alarm, the vault loses 20% of its loot a day, down to 25%, and the lookouts fly back to guard the depot,
 adding their loot to it. Taking the vault before the alarm reveals 3 lanes around the system in the atlas and lets you
 choose its prototype hull item from three, instead of getting one.

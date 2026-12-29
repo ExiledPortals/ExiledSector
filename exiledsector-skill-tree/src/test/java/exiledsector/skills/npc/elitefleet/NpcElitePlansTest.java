@@ -19,8 +19,7 @@ class NpcElitePlansTest {
 
         NpcElitePlan siege = NpcElitePlans.byId("siege");
 
-        assertEquals(Map.of("hegemony", 3f), siege.factionWeights());
-        assertEquals(Map.of("hegemony", 1f), siege.volumeWeights());
+        assertEquals(10f, siege.techPosition());
         assertEquals(Map.of("hellbore", 2f, "lightmg", 0f), siege.weaponWeights());
         assertEquals(Map.of("artillery", 3f), siege.roleWeights());
         assertEquals(Map.of("long_range", 2f), siege.weaponBias());
@@ -30,15 +29,15 @@ class NpcElitePlansTest {
     }
 
     @Test
-    void unknownEntriesAndFractionalWeaponWeightsAreDroppedAndRowsWithoutFactionsSkipped() throws Exception {
+    void unknownEntriesAndFractionalWeaponWeightsAreDroppedAndRowsWithoutAValidTechSkipped() throws Exception {
         TestElitePlans.load(new JSONArray("["
-                + "{\"plan\": \"typos\", \"factions\": \"hegemony:1\", \"volumes\": \"hegmony:1; pirate:2\", \"weapon_weights\": \"gauss:1.5; mark9:2\","
+                + "{\"plan\": \"typos\", \"tech\": \"50\", \"weapon_weights\": \"gauss:1.5; mark9:2\","
                 + " \"roles\": \"artilery:3; brawler:1\", \"weapon_bias\": \"longrange:2; strike:1\", \"tree_focus\": \"not_a_tag:1; close_range:1\"},"
-                + "{\"plan\": \"nowhere\", \"factions\": \"\", \"volumes\": \"\"}]"));
+                + "{\"plan\": \"wordy\", \"tech\": \"future\"}, {\"plan\": \"beyond\", \"tech\": \"140\"}, {\"plan\": \"nowhere\"}]"));
 
         NpcElitePlan typos = NpcElitePlans.byId("typos");
 
-        assertEquals(Map.of("pirate", 2f), typos.volumeWeights());
+
         assertEquals(Map.of("mark9", 2f), typos.weaponWeights());
         assertEquals(Map.of("brawler", 1f), typos.roleWeights());
         assertEquals(Map.of("strike", 1f), typos.weaponBias());
@@ -47,38 +46,17 @@ class NpcElitePlansTest {
     }
 
     @Test
-    void aListedFactionUsesItsOwnWeightOthersTheirVolumeWeightAndAnyCoversTheOtherMarketFactions() throws Exception {
-        TestElitePlans.loadSiegeAndRaiders();
-        NpcElitePlan siege = NpcElitePlans.byId("siege");
-        NpcElitePlan raiders = NpcElitePlans.byId("raiders");
-
-        assertEquals(3f, siege.weightFor("hegemony", "hegemony", false, null));
-        assertEquals(1f, siege.weightFor("modded_navy", "hegemony", false, null));
-        assertEquals(0f, siege.weightFor("modded_navy", "pirate", true, null));
-        assertEquals(0f, siege.weightFor(null, "hegemony", true, null));
-        assertEquals(1f, raiders.weightFor("pirates", "pirate", true, null));
-        assertEquals(0.5f, raiders.weightFor("modded_navy", null, true, null));
-        assertEquals(0f, raiders.weightFor("modded_drones", null, false, null));
-        assertTrue(raiders.rollsForAnyFaction());
-        assertFalse(siege.rollsForAnyFaction());
-    }
-
-    @Test
-    void aPlanRollsForEveryMarketFactionWithinReachOfItsTechWhileListedFactionsKeepTheirWeight() throws Exception {
-        TestElitePlans.load(new JSONArray("["
-                + "{\"plan\": \"lines\", \"factions\": \"hegemony:3; any:0.25\", \"tech\": \"30\"},"
-                + "{\"plan\": \"odd\", \"factions\": \"any:0.5\", \"tech\": \"future\"}]"));
+    void aPlanReachesOnlyTheFactionsNearItsTech() throws Exception {
+        TestElitePlans.load(new JSONArray("[{\"plan\": \"lines\", \"tech\": \"30\"}]"));
         NpcElitePlan lines = NpcElitePlans.byId("lines");
+
         float reachEdge = 30f + NpcElitePlan.TECH_REACH;
 
-        assertEquals(30f, lines.techPosition());
-        assertEquals(3f, lines.weightFor("hegemony", null, false, 90f));
-        assertEquals(NpcElitePlan.TECH_WEIGHT, lines.weightFor("luddic_church", null, true, 15f));
-        assertEquals(NpcElitePlan.TECH_WEIGHT, lines.weightFor("persean", null, true, reachEdge));
-        assertEquals(0.25f, lines.weightFor("tritachyon", null, true, reachEdge + 1f));
-        assertEquals(0.25f, lines.weightFor("unknown_navy", null, true, null));
-        assertEquals(0f, lines.weightFor("modded_drones", null, false, 30f));
-        assertNull(NpcElitePlans.byId("odd").techPosition());
+        assertTrue(lines.reaches(15f));
+        assertTrue(lines.reaches(reachEdge));
+        assertFalse(lines.reaches(reachEdge + 1f));
+        assertFalse(lines.reaches(null));
+
     }
 
     @Test

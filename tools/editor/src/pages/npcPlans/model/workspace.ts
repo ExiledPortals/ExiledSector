@@ -3,6 +3,7 @@ import type { Vocabulary } from '../../../api/vocabulary.ts';
 import { compareText } from '../../../shared/arrays.ts';
 import { csvCell, parseCsvTable, type CsvRecords } from '../../../shared/csv.ts';
 import { techCell } from '../../../shared/techLine.ts';
+import { factionsRolling, type TechPlacement } from '../../factionTech/model/factionTech.ts';
 import type { PlacementsModel } from './placements.ts';
 import type { PlanCheckContext } from './planChecks.ts';
 import {
@@ -11,19 +12,16 @@ import {
   ELITE_PLANS_RESOURCE,
   elitePlansOf,
   JOBS_RESOURCE,
-  namedFactionIds,
   parseBuildaroundsCsv,
   parseBuildPlansCsv,
   parseElitePlansFile,
   parseShipBuildsCsv,
   parseSlotsCsv,
   ROLES_RESOURCE,
-  rollsForAnyFaction,
   serializeBuildPlansCsv,
   serializeElitePlansFile,
   SHIP_BUILDS_RESOURCE,
   SLOTS_RESOURCE,
-
   type Buildaround,
   type ElitePlanRecord,
   type ShipBuild,
@@ -104,7 +102,7 @@ export function setSplashChance(model: NpcPlansModel, planId: string, splashChan
   }
 }
 
-export function setTechPosition(model: NpcPlansModel, planId: string, position: number | null): void {
+export function setTechPosition(model: NpcPlansModel, planId: string, position: number): void {
   const record = elitePlanRecord(model, planId);
   if (record) {
     record.tech = techCell(position);
@@ -125,27 +123,23 @@ function byFirstId<Row extends { id: string }>(rows: readonly Row[]): Map<string
   return byId;
 }
 
-export function planCheckContext(model: NpcPlansModel, vocabulary: Vocabulary): PlanCheckContext {
+export function planCheckContext(model: NpcPlansModel, vocabulary: Vocabulary, techPlacement: TechPlacement | null): PlanCheckContext {
+  const elitePlans = elitePlansOf(model.elitePlansFile);
   return {
     npcPlans: vocabulary.npcPlans,
     shipThemeTags: new Set(shipThemeTagIds(vocabulary)),
     roleIds: new Set(model.roleIds),
     jobIds: new Set(model.jobIds),
-    elitePlans: new Map(elitePlansOf(model.elitePlansFile).map((plan) => [plan.id, plan])),
+    elitePlans: new Map(elitePlans.map((plan) => [plan.id, plan])),
+    factionsByPlan: new Map(techPlacement === null ? [] : elitePlans.map((plan) => [plan.id, factionsRolling(techPlacement, plan.tech).map((row) => row.faction.id)])),
     shipBuilds: byFirstId(model.shipBuildsFile.records),
     buildarounds: byFirstId(model.buildaroundsFile.records),
     skillTypeNames: model.skillTypeNames,
   };
 }
 
-export function factionsOfPlan(context: PlanCheckContext, planId: string): string[] {
-  const elitePlan = context.elitePlans.get(planId);
-  return elitePlan ? namedFactionIds(elitePlan) : [];
-}
-
-export function rollsForAnyFactionOf(context: PlanCheckContext, planId: string): boolean {
-  const elitePlan = context.elitePlans.get(planId);
-  return elitePlan ? rollsForAnyFaction(elitePlan) : false;
+export function factionsOfPlan(context: PlanCheckContext, planId: string): readonly string[] {
+  return context.factionsByPlan.get(planId) ?? [];
 }
 
 export function weightedWeaponsOfPlan(context: PlanCheckContext, planId: string): string[] {

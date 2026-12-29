@@ -1368,9 +1368,9 @@
 			]
 		},
 		{
-			"id": "league_picket_targeting",
-			"name": "League Picket Targeting",
-			"icon": "graphics/exiledSector/tree/persean_league/league_picket_targeting.png",
+			"id": "league_sniper_training",
+			"name": "League Sniper Training",
+			"icon": "graphics/exiledSector/tree/persean_league/league_sniper_training.png",
 			"tier": "NOTABLE",
 			"effects": [
 				{
@@ -1390,8 +1390,8 @@
 					}
 				]
 			},
-			"flavour": "League border pickets aim their energy weapons by the sensor mast.",
-			"flavourAutomated": "The core logged League picket sweeps and aims its energy weapons by the sensor mast.",
+			"flavour": "League gunners drill on sensor returns, firing before the target is in sight.",
+			"flavourAutomated": "The core logged League gunnery drills. It fires on sensor returns alone.",
 			"tags": [
 				"energy",
 				"range",
@@ -9372,7 +9372,7 @@
 					}
 				]
 			},
-			"flavour": "\"The plume showed up on our scopes before the drive lit. I have checked the clocks. Please stop asking me to check the clocks.\"\n- Sensor officer's log, Tri-Tachyon picket, name withheld",
+			"flavour": "\"The plume showed up on our scopes before the drive lit. I have checked the clocks. Please stop asking me to check the clocks.\"\n- Sensor officer's log, Tri-Tachyon patrol, name withheld",
 			"todo": "Needs an icon.",
 			"tags": [
 				"ship_system",

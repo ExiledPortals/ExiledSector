@@ -75,7 +75,7 @@ class VanillaSplashSampleTest {
             new String[]{Factions.MERCENARY, FleetTypes.MERC_PRIVATEER, null},
             new String[]{Factions.PIRATES, FleetTypes.PATROL_MEDIUM, null},
             new String[]{Factions.PIRATES, FleetTypes.RAIDER, null},
-            new String[]{Factions.PIRATES, FleetTypes.PATROL_MEDIUM, "pirate_raider_pack"},
+            new String[]{Factions.PIRATES, FleetTypes.PATROL_MEDIUM, "raider_pack"},
             new String[]{Factions.LUDDIC_PATH, FleetTypes.RAIDER, null});
     private static final int SEEDS_PER_VARIANT = 10;
     private static final int LISTED_SPLASHES = 10;

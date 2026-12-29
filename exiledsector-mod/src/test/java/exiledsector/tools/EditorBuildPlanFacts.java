@@ -43,6 +43,7 @@ final class EditorBuildPlanFacts {
 
     static final String REQUEST_KEY = "buildPlanFacts";
     private static final Set<String> NOT_FLEET_SHIP_HINTS = Set.of("CIVILIAN", "STATION");
+    private static final String CARRIER_HINT = "CARRIER";
     private static final Set<String> POINT_DEFENSE_HINTS = Set.of("PD", "PD_ONLY");
     private static final Set<HullSize> SHIP_SIZES = EnumSet.of(HullSize.FRIGATE, HullSize.DESTROYER, HullSize.CRUISER, HullSize.CAPITAL_SHIP);
     private static final double SHARE_ROUNDING = 100d;
@@ -235,7 +236,7 @@ final class EditorBuildPlanFacts {
             HullRow hullRow = combatData.hull(hullId);
             HullSize hullSize = hullRow == null ? null : EnumKeys.parse(HullSize.class, hullRow.size());
             if (hullSize != null && SHIP_SIZES.contains(hullSize) && Collections.disjoint(hull.hints(), NOT_FLEET_SHIP_HINTS)) {
-                NpcHullFrame hullFrame = new NpcHullFrame(false, false, hullRow.fighterBays(), false, NpcHullFrame.slotWeightsOf(hull.spec()));
+                NpcHullFrame hullFrame = new NpcHullFrame(hull.hints().contains(CARRIER_HINT), false, hullRow.fighterBays(), false, NpcHullFrame.slotWeightsOf(hull.spec()));
                 hullsById.put(hullId, new HullFacts(names.hullName(hullId), hullRow, hull.spec(),
                         new NpcPlanHull(hullSize, hullRow.shielded(), hullRow.phase(), hullFrame, hullRow.maxSpeed())));
             }

@@ -24,7 +24,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @RecordedKitMocks
-class PicketsTest {
+class LookoutsTest {
 
     private static final float EPSILON = 1e-4f;
 
@@ -56,37 +56,37 @@ class PicketsTest {
     }
 
     @Test
-    void aMergedPicketBringsItsShipsItsOwnDropsAndItsShareOfTheItemRolls() {
+    void aMergedLookoutBringsItsShipsItsOwnDropsAndItsShareOfTheItemRolls() {
         Fleet guard = fleet(40f, 0f, 2);
-        Fleet picket = fleet(30f, 10f, 3);
-        List<FleetMemberAPI> picketShips = new ArrayList<>(picket.members());
+        Fleet lookout = fleet(30f, 10f, 3);
+        List<FleetMemberAPI> lookoutShips = new ArrayList<>(lookout.members());
 
-        Pickets.merge(picket.fleet(), guard.fleet());
+        Lookouts.merge(lookout.fleet(), guard.fleet());
 
         assertEquals(5, guard.members().size());
-        assertTrue(picket.members().isEmpty());
-        picketShips.forEach(ship -> verify(ship).setFlagship(false));
+        assertTrue(lookout.members().isEmpty());
+        lookoutShips.forEach(ship -> verify(ship).setFlagship(false));
         assertEquals(2, guard.random().size());
         assertEquals(2, guard.value().size());
         MemoryAPI memory = guard.fleet().getMemoryWithoutUpdate();
         assertEquals(70f, memory.getFloat(ChartIds.START_DP_MEMORY_KEY), EPSILON);
         assertEquals(10f, memory.getFloat(ChartIds.LOOT_DP_PAID_MEMORY_KEY), EPSILON);
         assertEquals(2, ChartFleetLedger.lootFleets(guard.fleet()));
-        verify(picket.fleet()).despawn(FleetDespawnReason.OTHER, null);
+        verify(lookout.fleet()).despawn(FleetDespawnReason.OTHER, null);
 
-        Pickets.merge(fleet(20f, 0f, 1).fleet(), guard.fleet());
+        Lookouts.merge(fleet(20f, 0f, 1).fleet(), guard.fleet());
         assertEquals(3, ChartFleetLedger.lootFleets(guard.fleet()));
-        assertEquals(1, ChartFleetLedger.lootFleets(picket.fleet()));
+        assertEquals(1, ChartFleetLedger.lootFleets(lookout.fleet()));
     }
 
     @Test
-    void shipsSettlingDustAddedToAMergedPicketStayCountedAsAdded() {
+    void shipsSettlingDustAddedToAMergedLookoutStayCountedAsAdded() {
         Fleet guard = fleet(40f, 0f, 2);
-        Fleet picket = fleet(30f, 0f, 3);
+        Fleet lookout = fleet(30f, 0f, 3);
         guard.fleet().getMemoryWithoutUpdate().set(SettlingDustFleets.ADDED_FLEET_POINTS_KEY, 4f);
-        picket.fleet().getMemoryWithoutUpdate().set(SettlingDustFleets.ADDED_FLEET_POINTS_KEY, 6f);
+        lookout.fleet().getMemoryWithoutUpdate().set(SettlingDustFleets.ADDED_FLEET_POINTS_KEY, 6f);
 
-        Pickets.merge(picket.fleet(), guard.fleet());
+        Lookouts.merge(lookout.fleet(), guard.fleet());
 
         assertEquals(10f, guard.fleet().getMemoryWithoutUpdate().getFloat(SettlingDustFleets.ADDED_FLEET_POINTS_KEY), EPSILON);
     }

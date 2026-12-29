@@ -69,9 +69,9 @@ class NpcOfficersTest {
             + "{\"role\": \"bastion\", \"focus\": \"tank:2; long_range:1\", \"job\": \"anchor\"},"
             + "{\"role\": \"carrier\", \"focus\": \"strikecraft:2; close_range:-0.8\", \"job\": \"pure_carrier\"}]";
     private static final String THEME_ROWS = "["
-            + "{\"plan\": \"raiders\", \"factions\": \"pirates:1\", \"roles\": \"brawler:2\","
+            + "{\"plan\": \"raiders\", \"tech\": \"50\", \"roles\": \"brawler:2\","
             + " \"safety_overrides\": \"true\"},"
-            + "{\"plan\": \"carriers\", \"factions\": \"hegemony:1\", \"roles\": \"carrier:10\"}]";
+            + "{\"plan\": \"carriers\", \"tech\": \"50\", \"roles\": \"carrier:10\"}]";
     private static final ShipProfile SHIELDED_CRUISER = ShipProfileFixture.of(HullSize.CRUISER, ShieldType.FRONT).build();
 
     @RegisterExtension

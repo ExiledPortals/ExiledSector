@@ -183,8 +183,8 @@ class WeaponSkillEffectTest {
         StatBonus ballisticRange = stats.getBallisticWeaponRangeBonus();
         stats.getSensorStrength().setBaseValue(120f);
 
-        WeaponSkillEffect.BALLISTIC_WEAPON_RANGE_PER_SENSOR_STRENGTH_FLAT.applyAfterShipCreation(ship, "picket_ballistic", 0.5f);
-        WeaponSkillEffect.ENERGY_WEAPON_RANGE_PER_SENSOR_STRENGTH_FLAT.applyAfterShipCreation(ship, "picket_energy", 0.5f);
+        WeaponSkillEffect.BALLISTIC_WEAPON_RANGE_PER_SENSOR_STRENGTH_FLAT.applyAfterShipCreation(ship, "sniper_ballistic", 0.5f);
+        WeaponSkillEffect.ENERGY_WEAPON_RANGE_PER_SENSOR_STRENGTH_FLAT.applyAfterShipCreation(ship, "sniper_energy", 0.5f);
 
         assertTrue(WeaponSkillEffect.BALLISTIC_WEAPON_RANGE_PER_SENSOR_STRENGTH_FLAT.appliesAfterOtherEffects());
         assertEquals(60f, energyRange.getFlatBonus(), EPSILON);

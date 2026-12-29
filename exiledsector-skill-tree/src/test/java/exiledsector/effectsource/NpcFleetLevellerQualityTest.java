@@ -29,7 +29,7 @@ class NpcFleetLevellerQualityTest {
 
     @BeforeEach
     void setUp() throws Exception {
-        TestElitePlans.load(game.settings(), new JSONArray("[{\"plan\": \"plain\", \"factions\": \"hegemony:1\", \"roles\": \"brawler:1\"}]"));
+        TestElitePlans.load(game.settings(), new JSONArray("[{\"plan\": \"plain\", \"tech\": \"50\", \"roles\": \"brawler:1\"}]"));
         hegemonyEliteSharePercent(50);
     }
 

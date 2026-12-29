@@ -13,12 +13,12 @@ public final class ListeningPostRules {
 
     public static final String LOOT_SITE = "exiledSector_chart_listening_post";
     public static final String LOOT_SCOPE = "listening_post";
-    static final int MIN_PICKETS = 3;
-    static final int MAX_PICKETS = 5;
-    static final int MAX_EXTRA_PICKETS = 5;
-    static final float PICKET_SIZE_SHARE = 0.3f;
-    static final float GARRISON_PICKET_BOSS_SHARE = 0.5f;
-    static final float PICKET_SENSOR_MULT = 1.5f;
+    static final int MIN_LOOKOUTS = 3;
+    static final int MAX_LOOKOUTS = 5;
+    static final int MAX_EXTRA_LOOKOUTS = 5;
+    static final float LOOKOUT_SIZE_SHARE = 0.3f;
+    static final float GARRISON_LOOKOUT_BOSS_SHARE = 0.5f;
+    static final float LOOKOUT_SENSOR_MULT = 1.5f;
     static final float RING_RADIUS = 1800f;
     static final float RING_JITTER = 300f;
     static final float POST_MIN_RADIUS = 2500f;
@@ -37,7 +37,7 @@ public final class ListeningPostRules {
     static final float VAULT_QUANTITY_PERCENT = 50f;
     static final float LEAN_PERCENT = 100f;
     static final List<DropType> LEANS = List.of(DropType.STAR_CHART, DropType.BLUEPRINT, DropType.SUBROUTINE);
-    static final String PICKET_PROTOTYPE_RATE = "prototype";
+    static final String LOOKOUT_PROTOTYPE_RATE = "prototype";
     static final int STOLEN_CHART_TIER_SPREAD = 2;
     static final int MIN_STOLEN_CHARTS = 1;
     static final float ARMED_POST_GAP = 250f;
@@ -46,8 +46,8 @@ public final class ListeningPostRules {
     private ListeningPostRules() {
     }
 
-    public static int picketCount(Random random, int extraPickets) {
-        return MIN_PICKETS + random.nextInt(MAX_PICKETS - MIN_PICKETS + 1) + Math.max(0, Math.min(MAX_EXTRA_PICKETS, extraPickets));
+    public static int lookoutCount(Random random, int extraLookouts) {
+        return MIN_LOOKOUTS + random.nextInt(MAX_LOOKOUTS - MIN_LOOKOUTS + 1) + Math.max(0, Math.min(MAX_EXTRA_LOOKOUTS, extraLookouts));
     }
 
     public static float suspicionAfter(float suspicion, boolean inContact, float days) {
@@ -66,14 +66,14 @@ public final class ListeningPostRules {
         return Math.max(VAULT_FLOOR, vaultShare - purgeRate(purgeReductionPercent) * Math.max(0f, days));
     }
 
-    public static float picketSize(ChartTier adjustedTier, boolean garrison) {
+    public static float lookoutSize(ChartTier adjustedTier, boolean garrison) {
         if (garrison) {
-            return Math.max(adjustedTier.bossSize(), adjustedTier.fleetSize()) * GARRISON_PICKET_BOSS_SHARE;
+            return Math.max(adjustedTier.bossSize(), adjustedTier.fleetSize()) * GARRISON_LOOKOUT_BOSS_SHARE;
         }
-        return adjustedTier.fleetSize() * PICKET_SIZE_SHARE;
+        return adjustedTier.fleetSize() * LOOKOUT_SIZE_SHARE;
     }
 
-    public static float picketSizeCap(boolean garrison) {
+    public static float lookoutSizeCap(boolean garrison) {
         return garrison ? ChartContentPlanner.BOSS_SIZE_CAP : ChartContentPlanner.FLEET_SIZE_CAP;
     }
 

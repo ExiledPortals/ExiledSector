@@ -5343,11 +5343,11 @@ flavour|kindred_shunt	0	"They will not have you."
 flavourAutomated|kindred_shunt	0	"They will not have you."
 flavour|knights_charge	0	A righteous ship meets its enemy at full burn.
 flavourAutomated|knights_charge	0	The core scanned recordings of the Knights of Ludd charging at Ceyx and trims the engines to match.
-flavour|league_picket_targeting	0	League border pickets aim their energy weapons by the sensor mast.
-flavourAutomated|league_picket_targeting	0	The core logged League picket sweeps and aims its energy weapons by the sensor mast.
 flavour|league_reload_drill	0	League fleets drawn from squabbling polities share the same reload drill, so that any ship can rearm any other.
 flavourAutomated|league_reload_drill	0	League fleets drawn from squabbling polities share the same reload drill, so that any ship can rearm any other. The ship's core knows how to mimic it perfectly.
 flavour|league_requisitions	0	Every League depot stocks spares for its own world's hulls and nothing else.
+flavour|league_sniper_training	0	League gunners drill on sensor returns, firing before the target is in sight.
+flavourAutomated|league_sniper_training	0	The core logged League gunnery drills. It fires on sensor returns alone.
 flavour|lions_gaze	0	The Lion's gaze falls on every citizen at once.
 flavourAutomated|lions_gaze	0	The Lion's gaze falls on every citizen at once.
 flavour|lions_guard_arsenal	0	Lion's Guard armorers regard missiles as an admission of poor aim.
@@ -5460,7 +5460,7 @@ flavour|tania_merite_lunge	0	The Merite Class Destroyer is often praised by its 
 flavour|tania_rise_from_the_ashes	0	The last stand at the Battle of Vela allowed Navarchy of Tania to born from the ashes of Carina, surviving the rampage of Joseph Baumgart. By watching the sacrifice of NTS Agulha Negra, a Sandgrouse class frigate, your crew understood the value of fighting for a cause, and is inspired to fight for yours.
 flavour|tania_solaris_overdrive	0	The Aracari is a prime example of antique thermo-dynamic engineering, with its Solaris Phalanx system allowing weapons to fire without directly drawing from the main flux grid. By analyzing old Farige databanks, your crew is now able to mimic its functionality in a small scale basis.
 flavour|tania_thermo_accelerator	0	The legendary NTS Endurance, an Aetos Class Destroyer, managed to nail down multiple enemy frigates at once, protecting its fleet from terrific flankers, thanks to its Thermo-Accelerator system. By understanding the tactics employed by its captain and the ship's overengineered ammo feeders, your crew is now able to draw power from hardpoint weapon mounts so its turret weapons fire cooler in a similar fashion.
-flavour|temporal_exhaust	0	"The plume showed up on our scopes before the drive lit. I have checked the clocks. Please stop asking me to check the clocks."\n- Sensor officer's log, Tri-Tachyon picket, name withheld
+flavour|temporal_exhaust	0	"The plume showed up on our scopes before the drive lit. I have checked the clocks. Please stop asking me to check the clocks."\n- Sensor officer's log, Tri-Tachyon patrol, name withheld
 flavour|terminus_relay	0	IX carriers launch Terminus drones that relay a particle stream from the mothership into the nearest enemy. Your flight crews study gun camera footage of the drones for weeks before rigging a similar relay into the strike craft of this ship. The arcs are less precise than the Fleet's. The pilots are assured the static is harmless.
 flavourAutomated|terminus_relay	0	IX carriers launch Terminus drones that relay a particle stream from the mothership into the nearest enemy. The ship's core records the drones over several engagements and has the refit crew rig a similar relay into its strike craft. The arcs are less precise than the Fleet's. The core considers this within tolerance.
 flavour|terrifying_presence	0	The ECM suite plays back false returns recorded in fights against Remnant fleets, layered until enemy fire control cannot sort the ship from its ghosts.

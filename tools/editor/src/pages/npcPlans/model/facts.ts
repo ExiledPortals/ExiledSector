@@ -68,7 +68,7 @@ export interface BuildFactsRequest {
 
 export interface PlanFactsRequest {
   id: string;
-  factions: string[];
+  factions: readonly string[];
   weapons: string[];
   builds: BuildFactsRequest[];
 }
@@ -87,7 +87,7 @@ export function planBuilds(plan: BuildPlan, shipBuilds: ReadonlyMap<string, Ship
 export function planFactsRequests(
   plans: readonly BuildPlan[],
   shipBuilds: ReadonlyMap<string, ShipBuild>,
-  factionsOf: (planId: string) => string[],
+  factionsOf: (planId: string) => readonly string[],
   weightedWeaponsOf: (planId: string) => string[],
 ): PlanFactsRequest[] {
   return plans.map((plan) => ({

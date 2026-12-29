@@ -42,6 +42,11 @@ export interface FactionTechRow {
   loaded: boolean;
 }
 
+export interface TechPlacement {
+  rows: readonly FactionTechRow[];
+  reach: number;
+}
+
 export interface PlacedLabel {
   row: FactionTechRow;
   position: number;
@@ -143,8 +148,13 @@ export function isOnLine(row: FactionTechRow): boolean {
   return row.market || row.faction.automated;
 }
 
-export function reachedFactions(rows: readonly FactionTechRow[], planPosition: number, reach: number): FactionTechRow[] {
+export function reachedFactions({ rows, reach }: TechPlacement, planPosition: number): FactionTechRow[] {
   return rows.filter((row) => row.market && row.position !== null && withinReach(planPosition, row.position, reach));
+}
+
+export function factionsRolling(placement: TechPlacement, tech: string): FactionTechRow[] {
+  const planPosition = parseTechPosition(tech);
+  return planPosition === null ? [] : reachedFactions(placement, planPosition);
 }
 
 export function sharePercent(faction: FactionTech, techLevelId: string): number {

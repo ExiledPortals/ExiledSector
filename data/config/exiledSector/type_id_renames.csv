@@ -8,7 +8,8 @@ affinity_high_tech,high_tech_affinity
 affinity_low_tech,low_tech_affinity
 affinity_midline,midline_affinity
 armoredweapons,armored_weapon_mounts
-attuned_sensors,league_picket_targeting
+attuned_sensors,league_sniper_training
+league_picket_targeting,league_sniper_training
 augmentedengines,augmented_drive_field
 autorepair,automated_repair_unit
 auxiliarythrusters,auxiliary_thrusters

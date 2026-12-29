@@ -80,6 +80,9 @@ logi_oracle,ecm; nav_relay; operations_center; surveying_equipment; hiressensors
 zea_dawn_builtin,solar_shielding,Knights of Ludd
 zea_dusk_builtin,adaptive_coils,Knights of Ludd
 zea_edf_iff_override,shield_shunt,Knights of Ludd
+loa_microgravmast,dedicated_targeting_core; targetingunit; turretgyros,Legacy of Arkgneisis
+loa_spatiallensing,advancedoptics,Legacy of Arkgneisis
+loamt_floodedinjectors,safetyoverrides,Legacy of Arkgneisis
 nskr_criticalArmor,heavyarmor,LOST_SECTOR
 nskr_volatile,safetyoverrides,LOST_SECTOR
 tania_ancient_weapon_sys,safetyoverrides,Navarchy of Tania

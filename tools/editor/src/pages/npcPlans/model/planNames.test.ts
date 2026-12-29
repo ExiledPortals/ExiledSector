@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { repositoryVocabulary } from '../../../test/testVocabulary.ts';
 import type { BuildPlanFacts } from './facts.ts';
 import { factionName, groupName, hullNeeds, hullsPhrase, hullTokenName, humanise, planFactionsText, planName, skillName, slotName } from './planNames.ts';
+
 import { blankSlot } from './testSlots.ts';
 
 const { npcPlans } = repositoryVocabulary();
@@ -17,15 +18,14 @@ const facts: BuildPlanFacts = {
 
 describe('plan names', () => {
   it('names plans by the fleet name the elite plan gives or the humanised id', () => {
-    expect(planName('diktat_gaze_battery', npcPlans)).toBe('Gaze Battery');
+    expect(planName('gaze_battery', npcPlans)).toBe('Gaze Battery');
     expect(planName('new_plan', npcPlans)).toBe('New plan');
     expect(planName('', npcPlans)).toBe('Unnamed plan');
   });
 
-  it('lists the factions of a plan, adding any faction for plans that roll for every faction', () => {
-    expect(planFactionsText(facts, ['tritachyon', 'pirates'], false)).toBe('Tri-Tachyon, Pirates');
-    expect(planFactionsText(facts, ['tritachyon'], true)).toBe('Tri-Tachyon, any faction');
-    expect(planFactionsText(facts, [], false)).toBe('No faction');
+  it('lists the factions of a plan', () => {
+    expect(planFactionsText(facts, ['tritachyon', 'pirates'])).toBe('Tri-Tachyon, Pirates');
+    expect(planFactionsText(facts, [])).toBe('No faction');
   });
 
   it('names slots, groups, hull needs, factions and skills for people', () => {

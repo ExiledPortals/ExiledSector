@@ -1226,7 +1226,7 @@
 		},
 		{
 			"id": "garrison_pickets",
-			"name": "Garrison Pickets",
+			"name": "Heavy Patrols",
 			"tier": "NOTABLE",
 			"effects": [
 				{

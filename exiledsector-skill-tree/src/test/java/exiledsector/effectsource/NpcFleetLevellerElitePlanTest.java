@@ -36,7 +36,7 @@ class NpcFleetLevellerElitePlanTest {
 
     @BeforeEach
     void setUp() throws Exception {
-        TestElitePlans.load(game.settings(), new JSONArray("[{\"plan\": \"screen\", \"factions\": \"hegemony:1\","
+        TestElitePlans.load(game.settings(), new JSONArray("[{\"plan\": \"screen\", \"tech\": \"50\","
                 + " \"roles\": \"support:10000\"}]"));
     }
 
@@ -64,7 +64,7 @@ class NpcFleetLevellerElitePlanTest {
 
     @Test
     void fleetsSharingARouteSeedRollTheSameDoctrineWhateverTheirIds() throws Exception {
-        TestElitePlans.load(game.settings(), new JSONArray("[{\"plan\": \"plain\", \"factions\": \"hegemony:1\","
+        TestElitePlans.load(game.settings(), new JSONArray("[{\"plan\": \"plain\", \"tech\": \"50\","
                 + " \"roles\": \"brawler:1\"}]"));
         Set<String> rolledDoctrines = new HashSet<>();
         for (int index = 0; index < FLEETS; index++) {

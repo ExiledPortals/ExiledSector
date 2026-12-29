@@ -6,6 +6,7 @@ import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.impl.campaign.ids.HullMods;
 import com.fs.starfarer.api.loading.FighterWingSpecAPI;
 import com.fs.starfarer.api.loading.WingRole;
+import exiledsector.GameSpecs;
 import exiledsector.TestCsv;
 import exiledsector.skills.npc.build.NpcCohesionData;
 import exiledsector.skills.npc.identity.NpcConvertedHangar;
@@ -100,6 +101,24 @@ class NpcConvertedHangarFitTest {
         assertFalse(variant.hasHullMod(HullMods.CONVERTED_HANGAR));
         assertNull(variant.getWingId(0));
         assertFalse(NpcConvertedHangar.carries(variant));
+    }
+
+    @Test
+    void settlingARequiredHangarAlwaysLeavesItWithAWingUnderTheCap() {
+        List<FighterWingSpecAPI> knownWings = List.of(talon, wasp, gladius, broadsword, dagger);
+        ShipVariantAPI upgradedPastTheCap = destroyer();
+        NpcConvertedHangarFit.install(upgradedPastTheCap, List.of(talon), knownWings, new Random(1L));
+        upgradedPastTheCap.setWingId(0, broadsword.getId());
+        ShipVariantAPI withoutAWing = destroyer();
+        withoutAWing.addMod(HullMods.CONVERTED_HANGAR);
+
+        NpcConvertedHangarFit.settleRequired(upgradedPastTheCap, knownWings, new Random(1L));
+        NpcConvertedHangarFit.settleRequired(withoutAWing, knownWings, new Random(1L));
+
+        assertTrue(upgradedPastTheCap.hasHullMod(HullMods.CONVERTED_HANGAR));
+        assertEquals(gladius.getId(), upgradedPastTheCap.getWingId(0));
+        assertTrue(NpcConvertedHangar.withinWingCap(GameSpecs.wingOrNull(withoutAWing.getWingId(0)), HullSize.DESTROYER));
+        assertTrue(NpcConvertedHangar.carries(withoutAWing));
     }
 
     @Test

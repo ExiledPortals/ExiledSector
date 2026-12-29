@@ -17,11 +17,8 @@ import com.fs.starfarer.api.impl.campaign.intel.group.PerseanLeagueBlockade;
 import com.fs.starfarer.api.impl.campaign.missions.hub.MissionFleetAutoDespawn;
 import com.fs.starfarer.api.combat.WeaponAPI.WeaponType;
 import exiledsector.testkit.TestWeaponSlot;
-import exiledsector.TestCsv;
 import exiledsector.i18n.Catalogue;
 import exiledsector.i18n.I18n;
-import exiledsector.skills.npc.faction.NpcFactionTech;
-import exiledsector.skills.npc.faction.TestFactionVolumes;
 import exiledsector.skills.npc.level.TestFleetRules;
 import exiledsector.skills.npc.plan.NpcBuildaroundFit;
 import exiledsector.skills.npc.plan.NpcBuildarounds;
@@ -84,11 +81,7 @@ class NpcEliteFleetsTest {
     void setUp() throws Exception {
         TestElitePlans.loadSiegeAndRaiders(game.settings());
         TestFleetRules.load(game.settings(), new JSONArray(LEVEL_ROWS));
-        TestFactionVolumes.load(game.settings(), new JSONArray("[{\"faction\": \"hegemony\", \"volume\": \"hegemony\"},"
-                + "{\"faction\": \"modded_navy\", \"volume\": \"hegemony\"}]"));
-        TestCsv.serve(game.settings(), NpcFactionTech.FACTION_COLUMN, NpcFactionTech.DATA_PATH, new JSONArray("[{\"faction\": \"hegemony\", \"market\": \"yes\"},"
-                + "{\"faction\": \"independent\", \"market\": \"yes\"}, {\"faction\": \"modded_navy\", \"market\": \"yes\"}]"));
-        NpcFactionTech.load();
+
         Catalogue names = new Catalogue("en", Map.of("npcElitePlan.name.siege", SIEGE_NAME, "npcElitePlan.name.raiders.pirates", PIRATE_RAIDER_NAME));
         I18n.install(names, names);
     }
@@ -105,16 +98,17 @@ class NpcEliteFleetsTest {
     }
 
     @Test
-    void plansAreWeightedByFactionVolumeAndAnyCoversOnlyMarketFactions() {
-        Map<String, Integer> hegemony = pickCounts("hegemony");
-        Map<String, Integer> moddedNavy = pickCounts("modded_navy");
-
-        assertEquals(ROLLS, hegemony.get("siege") + hegemony.get("raiders"));
-        assertTrue(hegemony.get("siege") > hegemony.get("raiders") * 3);
-        assertTrue(moddedNavy.get("siege") > 0 && moddedNavy.get("raiders") > 0);
+    void marketFactionsRollThePlansWithinReachOfTheirTechAllEquallyOften() {
+        for (String factionId : List.of("hegemony", "modded_navy")) {
+            Map<String, Integer> counts = pickCounts(factionId);
+            assertEquals(ROLLS, counts.get("siege") + counts.get("raiders"), factionId);
+            assertEquals(ROLLS / 2f, counts.get("siege"), ROLLS / 10f, factionId);
+        }
+        assertEquals(Map.of("raiders", ROLLS), pickCounts("pirates"));
         assertEquals(Map.of("raiders", ROLLS), pickCounts("independent"));
         assertEquals(Map.of("none", ROLLS), pickCounts("modded_drones"));
-        assertEquals(Map.of("none", ROLLS), pickCounts("lions_guard"));
+        assertEquals(Map.of("none", ROLLS), pickCounts("unlisted_navy"));
+        assertEquals(Map.of("none", ROLLS), pickCounts(null));
     }
 
     @Test
@@ -290,7 +284,7 @@ class NpcEliteFleetsTest {
 
     @Test
     void aLionsGuardFleetRollsAndIsNamedAsTheLionsGuard() throws Exception {
-        TestElitePlans.load(game.settings(), new JSONArray("[{\"plan\": \"retinue\", \"factions\": \"lions_guard:1\"}]"));
+        TestElitePlans.load(game.settings(), new JSONArray("[{\"plan\": \"retinue\", \"tech\": \"50\"}]"));
         Catalogue names = new Catalogue("en", Map.of("npcElitePlan.name.retinue", "Retinue", "npcElitePlan.name.retinue.lions_guard", LIONS_GUARD_PLAN_NAME));
         I18n.install(names, names);
 
@@ -303,7 +297,7 @@ class NpcEliteFleetsTest {
 
     @Test
     void aLionsGuardFleetKeepsItsNameWhenThePlanHasNoLionsGuardName() throws Exception {
-        TestElitePlans.load(game.settings(), new JSONArray("[{\"plan\": \"retinue\", \"factions\": \"lions_guard:1\"}]"));
+        TestElitePlans.load(game.settings(), new JSONArray("[{\"plan\": \"retinue\", \"tech\": \"50\"}]"));
         Catalogue names = new Catalogue("en", Map.of("npcElitePlan.name.retinue", "Retinue"));
         I18n.install(names, names);
 

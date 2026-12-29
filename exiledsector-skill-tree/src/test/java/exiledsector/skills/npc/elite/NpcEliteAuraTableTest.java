@@ -32,7 +32,7 @@ class NpcEliteAuraTableTest {
 
     @Test
     void aShipWeighsItsDoctrineRowOrTheDefaultAndLeansTowardItsElitePlan() throws Exception {
-        TestElitePlans.load(game.settings(), new JSONArray("[{\"plan\": \"siege\", \"factions\": \"hegemony:1\"}]"));
+        TestElitePlans.load(game.settings(), new JSONArray("[{\"plan\": \"siege\", \"tech\": \"50\"}]"));
         List<String> problems = NpcEliteAuraTable.register(new JSONArray("["
                 + "{\"source\": \"default\", \"auras\": \"unique_haste:1\"},"
                 + "{\"source\": \"artillery\", \"auras\": \"unique_discipline:2; unique_clarity:1\"},"

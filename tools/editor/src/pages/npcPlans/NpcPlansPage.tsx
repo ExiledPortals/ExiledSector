@@ -19,7 +19,6 @@ import {
   parseNpcPlansModel,
   planCheckContext,
   planFactionOptions,
-  rollsForAnyFactionOf,
   serializeNpcPlansModel,
   setSplashChance,
   setTechPosition,
@@ -30,7 +29,7 @@ import {
 import { PlanCards, type PlanCardView } from './PlanCards.tsx';
 import type { ArchetypeEdits } from './ArchetypeSettings.tsx';
 import { DEFAULT_CONTENT } from './model/sampleFleets.ts';
-import { techRows } from '../factionTech/model/factionTech.ts';
+import { techRows, type TechPlacement } from '../factionTech/model/factionTech.ts';
 import { useFactionTech, useTechOverrides } from '../factionTech/useFactionTech.ts';
 import { PlanDetail } from './PlanDetail.tsx';
 import { SlotLibrary } from './SlotLibrary.tsx';
@@ -80,7 +79,17 @@ function NpcPlansDocument({ vocabulary }: { vocabulary: Vocabulary }) {
   );
 }
 
-function useBuildPlanFacts(plans: readonly BuildPlan[], context: PlanCheckContext) {
+function useTechPlacement(): { techPlacement: TechPlacement | null; settled: boolean } {
+  const { factions, reach, loading } = useFactionTech(DEFAULT_CONTENT);
+  const techOverrides = useTechOverrides();
+  const techPlacement = useMemo(
+    () => (factions && reach !== null && techOverrides ? { rows: techRows(factions, techOverrides), reach } : null),
+    [factions, reach, techOverrides],
+  );
+  return { techPlacement, settled: techPlacement !== null || (!loading && techOverrides !== null) };
+}
+
+function useBuildPlanFacts(plans: readonly BuildPlan[], context: PlanCheckContext, factionsSettled: boolean) {
   const requests = useMemo(
     () =>
       planFactsRequests(
@@ -94,6 +103,7 @@ function useBuildPlanFacts(plans: readonly BuildPlan[], context: PlanCheckContex
   return useQuery({
     queryKey: ['buildPlanFacts', JSON.stringify(requests), codeRevision()],
     queryFn: (): Promise<BuildPlanFactsResult> => fetchBuildPlanFacts(requests),
+    enabled: factionsSettled,
     placeholderData: (previous) => previous,
     refetchInterval: (query) => (query.state.data && 'pending' in query.state.data && query.state.data.pending ? FACTS_RETRY_MS : false),
     staleTime: Infinity,
@@ -110,22 +120,18 @@ function NpcPlansView({ model, vocabulary, document }: NpcPlansViewProps) {
   const [factionFilter, setFactionFilter] = useState<string | null>(null);
   const [openPlanId, setOpenPlanId] = useState<string | null>(null);
   const [libraryShown, setLibraryShown] = useState(true);
-  const context = useMemo(() => planCheckContext(model, vocabulary), [model, vocabulary]);
+  const { techPlacement, settled } = useTechPlacement();
+  const context = useMemo(() => planCheckContext(model, vocabulary, techPlacement), [model, vocabulary, techPlacement]);
   const plans = useMemo(() => joinedPlans(model), [model]);
   const planIds = useMemo(() => archetypeIds(model, elitePlanIds(model)), [model]);
-  const factsQuery = useBuildPlanFacts(plans, context);
+  const factsQuery = useBuildPlanFacts(plans, context, settled);
   const factsResult = factsQuery.data;
   const facts = factsResult && 'facts' in factsResult ? factsResult.facts : null;
   const factsNote = factsResult && 'note' in factsResult ? factsResult.note : null;
   const onEdit: PlacementEdit = (recipe) => document.update((draft) => recipe(draft as NpcPlansModel));
-  const factionTech = useFactionTech(DEFAULT_CONTENT);
-  const techOverrides = useTechOverrides();
-  const techFactionRows = useMemo(
-    () => (factionTech.factions && techOverrides ? techRows(factionTech.factions, techOverrides) : null),
-    [factionTech.factions, techOverrides],
-  );
+
   const archetypeEdits: ArchetypeEdits = {
-    techPlacement: { rows: techFactionRows, reach: factionTech.reach },
+    techPlacement,
     onTech: (planId, position) => document.update((draft) => setTechPosition(draft as NpcPlansModel, planId, position)),
     onSplashChance: (planId, splashChance) => document.update((draft) => setSplashChance(draft as NpcPlansModel, planId, splashChance)),
   };
@@ -137,7 +143,7 @@ function NpcPlansView({ model, vocabulary, document }: NpcPlansViewProps) {
           return {
             plan,
             factions: factionsOfPlan(context, planId),
-            anyFaction: rollsForAnyFactionOf(context, planId),
+
             issues: planIssues(plan, plans, context, facts),
           };
         })

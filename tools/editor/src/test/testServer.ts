@@ -14,6 +14,7 @@ export interface TestServer {
   app: FastifyInstance;
   describe: DescribeService;
   readProjectFile: (relativePath: string) => string;
+  writeProjectFile: (relativePath: string, text: string) => void;
   close: () => Promise<void>;
 }
 
@@ -45,6 +46,7 @@ export function startTestServer(copiedFiles: string[], options: Pick<EditorServe
     app,
     describe,
     readProjectFile: (relativePath) => fs.readFileSync(path.join(projectRoot, relativePath), 'utf8'),
+    writeProjectFile: (relativePath, text) => fs.writeFileSync(path.join(projectRoot, relativePath), text),
     close: async () => {
       vi.unstubAllGlobals();
       await app.close();

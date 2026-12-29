@@ -40,14 +40,14 @@ class ListeningPostRulesTest {
     }
 
     @Test
-    void picketCountsStayInRangeAndTheExtraLineIsCapped() {
+    void lookoutCountsStayInRangeAndTheExtraLineIsCapped() {
         Random random = new Random(5L);
         for (int roll = 0; roll < 200; roll++) {
-            int count = ListeningPostRules.picketCount(random, 0);
-            assertTrue(count >= ListeningPostRules.MIN_PICKETS && count <= ListeningPostRules.MAX_PICKETS, String.valueOf(count));
+            int count = ListeningPostRules.lookoutCount(random, 0);
+            assertTrue(count >= ListeningPostRules.MIN_LOOKOUTS && count <= ListeningPostRules.MAX_LOOKOUTS, String.valueOf(count));
         }
-        assertTrue(ListeningPostRules.picketCount(random, 100) <= ListeningPostRules.MAX_PICKETS + ListeningPostRules.MAX_EXTRA_PICKETS);
-        assertTrue(ListeningPostRules.picketCount(random, -4) >= ListeningPostRules.MIN_PICKETS);
+        assertTrue(ListeningPostRules.lookoutCount(random, 100) <= ListeningPostRules.MAX_LOOKOUTS + ListeningPostRules.MAX_EXTRA_LOOKOUTS);
+        assertTrue(ListeningPostRules.lookoutCount(random, -4) >= ListeningPostRules.MIN_LOOKOUTS);
     }
 
     @Test

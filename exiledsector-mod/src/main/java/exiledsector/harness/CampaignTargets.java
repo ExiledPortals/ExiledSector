@@ -24,12 +24,12 @@ final class CampaignTargets {
     static final String ENTITY_PREFIX = "entity:";
     static final String FLEET_PREFIX = "fleet:";
     static final String BOLT_HOLE = "boltHole";
-    static final String PICKET_GAP = "picketGap";
-    static final String PICKET_GAP_OUTSIDE = "picketGap:outside";
+    static final String LOOKOUT_GAP = "lookoutGap";
+    static final String LOOKOUT_GAP_OUTSIDE = "lookoutGap:outside";
     static final String DESCRIPTION = ENTITY_PREFIX + "<custom entity type, tag or id>, " + FLEET_PREFIX + "<fleet name>, " + BOLT_HOLE + ", "
-            + PICKET_GAP + " or " + PICKET_GAP_OUTSIDE;
+            + LOOKOUT_GAP + " or " + LOOKOUT_GAP_OUTSIDE;
     static final float OUTSIDE_GAP_DISTANCE = 400f;
-    private static final String PICKET_NAME_KEY = "chart.anomaly.listening_post.fleet.picket.name";
+    private static final String LOOKOUT_NAME_KEY = "chart.anomaly.listening_post.fleet.lookout.name";
 
     private CampaignTargets() {
     }
@@ -38,7 +38,7 @@ final class CampaignTargets {
         if (target == null) {
             return false;
         }
-        return BOLT_HOLE.equals(target) || PICKET_GAP.equals(target) || PICKET_GAP_OUTSIDE.equals(target)
+        return BOLT_HOLE.equals(target) || LOOKOUT_GAP.equals(target) || LOOKOUT_GAP_OUTSIDE.equals(target)
                 || Stream.of(ENTITY_PREFIX, FLEET_PREFIX).anyMatch(prefix -> target.startsWith(prefix) && !target.substring(prefix.length()).isBlank());
     }
 
@@ -61,7 +61,7 @@ final class CampaignTargets {
             Set<String> sitePlanetIds = ExcavationStates.standing(run).stream().map(ExcavationSite::planetId).collect(Collectors.toSet());
             return nearest(playerFleet, location.getPlanets().stream().filter(planet -> sitePlanetIds.contains(planet.getId())));
         }
-        if (PICKET_GAP.equals(target) || PICKET_GAP_OUTSIDE.equals(target)) {
+        if (LOOKOUT_GAP.equals(target) || LOOKOUT_GAP_OUTSIDE.equals(target)) {
             return nearest(playerFleet, location.getAllEntities().stream().filter(entity -> entity.hasTag(ListeningPost.POST_TAG)));
         }
         return null;
@@ -72,8 +72,8 @@ final class CampaignTargets {
         if (entity == null) {
             return null;
         }
-        if (PICKET_GAP.equals(target) || PICKET_GAP_OUTSIDE.equals(target)) {
-            return picketGap(entity, PICKET_GAP_OUTSIDE.equals(target) ? OUTSIDE_GAP_DISTANCE : 0f);
+        if (LOOKOUT_GAP.equals(target) || LOOKOUT_GAP_OUTSIDE.equals(target)) {
+            return lookoutGap(entity, LOOKOUT_GAP_OUTSIDE.equals(target) ? OUTSIDE_GAP_DISTANCE : 0f);
         }
         return new Vector2f(entity.getLocation());
     }
@@ -98,17 +98,17 @@ final class CampaignTargets {
         return candidates.min(Comparator.comparingDouble(entity -> Misc.getDistance(playerFleet, entity))).orElse(null);
     }
 
-    private static Vector2f picketGap(SectorEntityToken post, float beyondRing) {
-        String picketName = Translation.gameText(PICKET_NAME_KEY);
+    private static Vector2f lookoutGap(SectorEntityToken post, float beyondRing) {
+        String lookoutName = Translation.gameText(LOOKOUT_NAME_KEY);
         Vector2f postAt = post.getLocation();
-        List<CampaignFleetAPI> pickets = post.getContainingLocation().getFleets().stream()
-                .filter(fleet -> picketName.equalsIgnoreCase(fleet.getName()))
+        List<CampaignFleetAPI> lookouts = post.getContainingLocation().getFleets().stream()
+                .filter(fleet -> lookoutName.equalsIgnoreCase(fleet.getName()))
                 .toList();
-        if (pickets.isEmpty()) {
+        if (lookouts.isEmpty()) {
             return new Vector2f(postAt.x + beyondRing, postAt.y);
         }
-        List<Float> angles = pickets.stream().map(picket -> Misc.getAngleInDegrees(postAt, picket.getLocation())).sorted().toList();
-        float ringRadius = (float) pickets.stream().mapToDouble(picket -> Misc.getDistance(postAt, picket.getLocation())).average().orElse(0d);
+        List<Float> angles = lookouts.stream().map(lookout -> Misc.getAngleInDegrees(postAt, lookout.getLocation())).sorted().toList();
+        float ringRadius = (float) lookouts.stream().mapToDouble(lookout -> Misc.getDistance(postAt, lookout.getLocation())).average().orElse(0d);
         float gapMiddle = angles.get(0) + 180f;
         float widestGap = angles.size() == 1 ? 360f : 0f;
         for (int index = 0; index < angles.size() && angles.size() > 1; index++) {

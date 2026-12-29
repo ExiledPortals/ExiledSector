@@ -10,7 +10,9 @@ import {
   buildaroundNodeTypeIds,
   buildaroundOfficerSkillIds,
   buildaroundWeaponRules,
+  buildaroundWingEntries,
   parseBuildaroundNode,
+  parseBuildaroundWing,
   parseWeaponRule,
   PERSONALITY_IDS,
   isWeaponRuleProperty,
@@ -21,7 +23,6 @@ import {
 import { buildFacts, slotBuilds, slotHullIds, type BuildPlanFacts } from './facts.ts';
 import { factionNames, groupNoun, joinWords, tagName } from './planNames.ts';
 import {
-  namedFactionIds,
   parseWeights,
   slotBuildarounds,
   slotBuildIds,
@@ -51,6 +52,7 @@ export interface PlanCheckContext {
   roleIds: ReadonlySet<string>;
   jobIds: ReadonlySet<string>;
   elitePlans: ReadonlyMap<string, ElitePlan>;
+  factionsByPlan: ReadonlyMap<string, readonly string[]>;
   shipBuilds: ReadonlyMap<string, ShipBuild>;
   buildarounds: ReadonlyMap<string, Buildaround>;
   skillTypeNames: ReadonlyMap<string, string>;
@@ -280,6 +282,23 @@ function affinityProblems(affinity: string): Problem[] {
     : [problem('unknown affinity', `Affinity "${affinity}" is not ${joinWords(AFFINITY_TAGS, 'or')}`)];
 }
 
+function wingProblems(buildaround: Buildaround): Problem[] {
+  const problems: Problem[] = [];
+  let everyBayWingId: string | null = null;
+  for (const entry of buildaroundWingEntries(buildaround)) {
+    const wing = parseBuildaroundWing(entry);
+    if (!wing || (wing.everyBay && everyBayWingId !== null)) {
+      problems.push(problem('bad buildaround wing', `Wing "${entry}" is not a wing id, which one wing may follow with (every bay)`));
+    } else if (wing.everyBay) {
+      everyBayWingId = wing.wingId;
+    }
+  }
+  if (everyBayWingId !== null && buildaround.wingRole !== '') {
+    problems.push(problem('unused wing role', `Wing role "${buildaround.wingRole}" does nothing, as ${everyBayWingId} already fills every bay`));
+  }
+  return problems;
+}
+
 function wingRoleProblems(wingRole: string): Problem[] {
   return wingRole === '' || WING_ROLES.includes(wingRole)
     ? []
@@ -320,6 +339,7 @@ export function buildaroundIssues(buildaround: Buildaround, context: PlanCheckCo
     ...affinityProblems(buildaround.affinity),
     ...hullSizeProblems(buildaround.hulls, context),
     ...rootProblems(buildaround.root),
+    ...wingProblems(buildaround),
     ...wingRoleProblems(buildaround.wingRole),
     ...dModProblems(buildaround.dMods),
   ];
@@ -397,14 +417,10 @@ export function slotIssues(plan: BuildPlan, slotIndex: number, context: PlanChec
     ...focusAndSkillProblems(slot.treeFocus, slot.officerSkills, context),
     ...(builds.length > 0 ? unmountedFocusProblems(slot.treeFocus, mounted, npcPlans.groups, "the slot's Ship Builds don't mount") : []),
     ...builds.flatMap((build) => shipBuildIssues(build, context).map((found) => shipBuildProblem(build, found))),
-    ...factProblems(plan, builds, facts, planFactionsOf(plan, context)),
+    ...factProblems(plan, builds, facts, context.factionsByPlan.get(plan.id) ?? []),
   ];
 }
 
-function planFactionsOf(plan: BuildPlan, context: PlanCheckContext): string[] {
-  const elitePlan = context.elitePlans.get(plan.id);
-  return elitePlan ? namedFactionIds(elitePlan) : [];
-}
 
 function weaponWeightProblems(elitePlan: ElitePlan, facts: BuildPlanFacts | null): Problem[] {
   const problems: Problem[] = [];
@@ -427,8 +443,8 @@ function planIdProblems(plan: BuildPlan, plans: readonly BuildPlan[], context: P
     problems.push(problem('unused plan', `${plan.id} is not an elite plan in npc_elite_plans.csv, so no fleet uses it`));
   } else {
     problems.push(...weaponWeightProblems(elitePlan, facts));
-    if (elitePlan.tech !== '' && parseTechPosition(elitePlan.tech) === null) {
-      problems.push(problem('bad tech', `Tech "${elitePlan.tech}" is not a number from 0 to 100, so the archetype rolls by name and volume alone`));
+    if (parseTechPosition(elitePlan.tech) === null) {
+      problems.push(problem('bad tech', `Tech "${elitePlan.tech}" is not a number from 0 to 100, so the game skips the archetype`));
     }
     if (elitePlan.splashChance !== '' && splashChancePercent(elitePlan.splashChance) === null) {
       problems.push(problem('bad splash chance', `Splash chance "${elitePlan.splashChance}" is not a number from 0 to 1, so the game uses the fleet's splash rates`));

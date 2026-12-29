@@ -61,11 +61,18 @@ public record NpcHullFrame(boolean carrierHint, boolean combatHint, int fighterB
         return slotWeightByType.getOrDefault(slotType, 0f);
     }
 
+    public static boolean hasCarrierHint(ShipHullSpecAPI hullSpec) {
+        return hasHint(hullSpec, ShipTypeHints.CARRIER);
+    }
+
+    private static boolean hasHint(ShipHullSpecAPI hullSpec, ShipTypeHints hint) {
+        return hullSpec != null && hullSpec.getHints() != null && hullSpec.getHints().contains(hint);
+    }
+
     public static NpcHullFrame of(FleetMemberAPI member, ShipProfile profile) {
         ShipHullSpecAPI hullSpec = member.getHullSpec();
-        Set<ShipTypeHints> hints = hullSpec == null ? null : hullSpec.getHints();
-        boolean carrierHint = hints != null && hints.contains(ShipTypeHints.CARRIER);
-        boolean combatHint = hints != null && hints.contains(ShipTypeHints.COMBAT);
+        boolean carrierHint = hasCarrierHint(hullSpec);
+        boolean combatHint = hasHint(hullSpec, ShipTypeHints.COMBAT);
         int fighterBays = profile.station() ? profile.fighterBays() : profile.fighterBays() + SpecTraits.moduleFighterBays(member.getVariant());
         Map<WeaponType, Float> slotWeightByType = slotWeightsOf(hullSpec);
         if (!profile.station()) {

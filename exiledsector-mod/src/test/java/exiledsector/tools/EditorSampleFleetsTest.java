@@ -1,6 +1,8 @@
 package exiledsector.tools;
 
+import exiledsector.ProjectFiles;
 import exiledsector.skills.npc.elitefleet.NpcElitePlan;
+import exiledsector.skills.npc.elitefleet.NpcElitePlans;
 import exiledsector.skills.npc.report.NpcSampleFleets;
 import exiledsector.skills.npc.modpool.EnabledModList;
 import exiledsector.skills.npc.modpool.GameContent;
@@ -31,7 +33,7 @@ class EditorSampleFleetsTest {
     private static final double TOLERANCE = 0.01d;
     private static final Set<String> GAZE_SLOTS = Set.of("beam_anchor", "hil_brawler", "graviton_escort", "objective_runner");
     private static final Set<String> SIEGE_LINE_SLOTS = Set.of("artillery_anchor", "he_breaker", "carrier_support", "objective_runner");
-    private static final String GAZE_REQUEST = "{\"plan\": \"diktat_gaze_battery\", \"faction\": \"sindrian_diktat\", \"fleetType\": \"patrolLarge\","
+    private static final String GAZE_REQUEST = "{\"plan\": \"gaze_battery\", \"faction\": \"sindrian_diktat\", \"fleetType\": \"patrolLarge\","
             + " \"fleetPoints\": 150, \"seed\": 1}";
     private static final String TEST_MOD_NAME = "Test Mod";
     private static final String MODDED_HULL_ID = "eagle";
@@ -48,7 +50,7 @@ class EditorSampleFleetsTest {
 
         try (EditorSampleFleets sampleFleets = new EditorSampleFleets()) {
             JSONObject gaze = sampleFleets.fleet(new JSONObject(GAZE_REQUEST));
-            JSONObject siegeLine = sampleFleets.fleet(new JSONObject("{\"plan\": \"hegemony_siege_line\", \"faction\": \"hegemony\","
+            JSONObject siegeLine = sampleFleets.fleet(new JSONObject("{\"plan\": \"siege_line\", \"faction\": \"hegemony\","
                     + " \"fleetType\": \"patrolMedium\", \"fleetPoints\": 80, \"level\": 10, \"seed\": 2}"));
             JSONObject gazeAsVanilla = sampleFleets.fleet(new JSONObject(GAZE_REQUEST).put("content", "vanilla"));
 
@@ -56,7 +58,7 @@ class EditorSampleFleetsTest {
             assertEquals(withoutMillis(gaze).toString(), withoutMillis(gazeAsVanilla).toString());
             JSONArray gazeShips = gaze.getJSONObject("fleet").getJSONArray("ships");
             assertNoModKeys(gazeShips);
-            assertEquals("diktat_gaze_battery", gaze.getString("elitePlanId"));
+            assertEquals("gaze_battery", gaze.getString("elitePlanId"));
             assertShipsTakeSlotsOf(gazeShips, GAZE_SLOTS);
             assertTrue(gaze.getJSONObject("fleet").has("realised"));
             for (int index = 0; index < gazeShips.length(); index++) {
@@ -72,7 +74,7 @@ class EditorSampleFleetsTest {
                 }
             }
             assertFalse(siegeLine.has("error"), siegeLine.optString("error"));
-            assertEquals("hegemony_siege_line", siegeLine.getString("elitePlanId"));
+            assertEquals("siege_line", siegeLine.getString("elitePlanId"));
             assertShipsTakeSlotsOf(siegeLine.getJSONObject("fleet").getJSONArray("ships"), SIEGE_LINE_SLOTS);
         }
     }
@@ -98,6 +100,12 @@ class EditorSampleFleetsTest {
             assertEquals(50d, factionsById.get("persean").getDouble("derived"), TOLERANCE, derived);
             assertEquals(50d, factionsById.get("lions_guard").getDouble("derived"), TOLERANCE, derived);
             assertEquals(0d, factionsById.get("luddic_church").getDouble("derived"), TOLERANCE, derived);
+            List<Double> archetypePositions = archetypeTechPositions();
+            for (String factionId : List.of("hegemony", "tritachyon", "persean", "sindrian_diktat", "luddic_church", "luddic_path", "pirates", "independent")) {
+                double position = factionsById.get(factionId).getDouble("derived");
+                assertTrue(archetypePositions.stream().anyMatch(archetypePosition -> Math.abs(archetypePosition - position) <= NpcElitePlan.TECH_REACH),
+                        "No archetype is within reach of " + factionId + " at " + position);
+            }
             assertTrue(factionsById.get("remnant").getBoolean("automated"), derived);
             assertTrue(factionsById.get("remnant").getInt("hulls") > 0, derived);
             assertTrue(factionsById.get("hegemony").getInt("hulls") > 0);
@@ -106,13 +114,22 @@ class EditorSampleFleetsTest {
         }
     }
 
+    private static List<Double> archetypeTechPositions() throws Exception {
+        List<Double> positions = new ArrayList<>();
+        JSONArray planRows = ProjectFiles.csvRows(NpcElitePlans.DATA_PATH);
+        for (int index = 0; index < planRows.length(); index++) {
+            positions.add(planRows.getJSONObject(index).getDouble("tech"));
+        }
+        return positions;
+    }
+
     @Test
     void slotHullsListTheHullsEachSlotTakesWithTheReasonTheBuildaroundTurnsTheRestAwayAndLockNodesBehindUnmetGates() throws Exception {
         assumeTrue(NpcSampleFleets.available());
 
         try (EditorSampleFleets sampleFleets = new EditorSampleFleets()) {
-            JSONObject gaze = sampleFleets.slotHulls(new JSONObject("{\"plan\": \"diktat_gaze_battery\", \"faction\": \"sindrian_diktat\"}"));
-            String stormRequest = "{\"plan\": \"tritachyon_pulse_skirmish\", \"faction\": \"tritachyon\", \"gates\": \"%s\"}";
+            JSONObject gaze = sampleFleets.slotHulls(new JSONObject("{\"plan\": \"gaze_battery\", \"faction\": \"sindrian_diktat\"}"));
+            String stormRequest = "{\"plan\": \"experimental_research_flotilla\", \"faction\": \"tritachyon\", \"gates\": \"%s\"}";
             JSONObject stormUnmet = sampleFleets.slotHulls(new JSONObject(stormRequest.formatted(EditorSampleFleets.GATES_UNMET)));
             JSONObject stormMet = sampleFleets.slotHulls(new JSONObject(stormRequest.formatted("met")));
 
@@ -150,7 +167,7 @@ class EditorSampleFleetsTest {
         assumeTrue(NpcSampleFleets.available());
 
         try (EditorSampleFleets sampleFleets = new EditorSampleFleets()) {
-            JSONObject siegeLine = sampleFleets.fleet(new JSONObject("{\"plan\": \"hegemony_siege_line\", \"faction\": \"hegemony\","
+            JSONObject siegeLine = sampleFleets.fleet(new JSONObject("{\"plan\": \"siege_line\", \"faction\": \"hegemony\","
                     + " \"fleetType\": \"patrolMedium\", \"fleetPoints\": 200, \"level\": 50, \"seed\": 1}"));
 
             JSONArray ships = siegeLine.getJSONObject("fleet").getJSONArray("ships");
@@ -165,6 +182,27 @@ class EditorSampleFleetsTest {
                 }
             }
             assertFalse(anchorShips.isEmpty(), siegeLine.toString());
+        }
+    }
+
+    @Test
+    void everyHangarRaiderFliesAWingFromItsConvertedHangarEvenWhenItsTemplateAlreadyHadOne() throws Exception {
+        assumeTrue(NpcSampleFleets.available());
+
+        try (EditorSampleFleets sampleFleets = new EditorSampleFleets()) {
+            JSONObject raiderPack = sampleFleets.fleet(new JSONObject("{\"plan\": \"raider_pack\", \"faction\": \"pirates\","
+                    + " \"fleetType\": \"patrolLarge\", \"fleetPoints\": 200, \"seed\": 7}"));
+
+            JSONArray ships = raiderPack.getJSONObject("fleet").getJSONArray("ships");
+            List<String> hangarRaiders = new ArrayList<>();
+            for (int index = 0; index < ships.length(); index++) {
+                JSONObject ship = ships.getJSONObject(index);
+                if ("hangar_raider".equals(ship.optString("slot"))) {
+                    assertEquals(1, ship.getJSONArray("wings").length(), ship.toString());
+                    hangarRaiders.add(ship.getString("name"));
+                }
+            }
+            assertTrue(hangarRaiders.stream().anyMatch(name -> name.startsWith("mule_Fighter_Support")), hangarRaiders.toString());
         }
     }
 
@@ -189,7 +227,7 @@ class EditorSampleFleetsTest {
             JSONObject content = sampleFleets.content(new JSONObject().put("content", "modded"));
             JSONArray ships = new JSONArray();
             for (int seed = 1; seed <= FLEETS_FOR_SCRIPTED_WEAPONS; seed++) {
-                JSONObject fleet = sampleFleets.fleet(new JSONObject("{\"plan\": \"hegemony_siege_line\", \"faction\": \"test_faction\","
+                JSONObject fleet = sampleFleets.fleet(new JSONObject("{\"plan\": \"siege_line\", \"faction\": \"test_faction\","
                         + " \"fleetType\": \"patrolMedium\", \"fleetPoints\": 120, \"content\": \"modded\"}").put("seed", seed));
                 assertFalse(fleet.has("error"), fleet.optString("error"));
                 JSONArray fleetShips = fleet.getJSONObject("fleet").getJSONArray("ships");

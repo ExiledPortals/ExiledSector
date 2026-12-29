@@ -14,6 +14,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
 
 import java.util.List;
+import java.util.stream.IntStream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
@@ -71,6 +72,27 @@ class NpcRequiredWingsTest {
         NpcRequiredWings.install(ordnance, variant, List.of(xyphos.getId()));
 
         assertEquals(List.of(xyphos.getId(), talon.getId()), variant.getWings());
+    }
+
+    @Test
+    void anEveryBayWingReplacesEveryWingExceptBuiltInOnesAndOneOfEachOtherRequiredWing() {
+        ShipHullSpecAPI carrierSpec = TestHullSpec.hullSpec().fighterBays(5).builtInWings(talon.getId()).build();
+        ShipVariantAPI variant = TestVariant.variant().hullSpec(carrierSpec)
+                .wings(piranha.getId(), xyphos.getId(), xyphos.getId()).build();
+
+        NpcRequiredWings.fillBays(ordnance, variant, longbow.getId(), List.of(xyphos.getId(), longbow.getId()));
+
+        assertEquals(List.of(talon.getId(), longbow.getId(), xyphos.getId(), longbow.getId(), longbow.getId()),
+                IntStream.range(0, 5).mapToObj(variant::getWingId).toList());
+    }
+
+    @Test
+    void withoutAnEveryBayWingTheBaysStayAsTheyAre() {
+        ShipVariantAPI variant = carrier(talon.getId(), piranha.getId());
+
+        NpcRequiredWings.fillBays(ordnance, variant, null, List.of());
+
+        assertEquals(List.of(talon.getId(), piranha.getId()), variant.getWings());
     }
 
     @Test

@@ -71,7 +71,7 @@
     {"step": "addShip", "variant": "shade_Assault", "count": 3, "replaceFleet": true},
     {"step": "readyFleet", "clearCargo": true},
     {"step": "transponder", "on": false},
-    {"step": "moveFleet", "to": "picketGap:outside", "teleport": true, "distance": 0},
+    {"step": "moveFleet", "to": "lookoutGap:outside", "teleport": true, "distance": 0},
     {"step": "campaignZoom", "to": 2.5},
     {"step": "showcase"},
     {"step": "wait", "seconds": 1},

@@ -217,12 +217,12 @@ class NpcVolumeGrantsTest {
     }
 
     @Test
-    void aLeagueEnergyShipIsGrantedLeaguePicketTargetingAndItsSensorWheel() {
+    void aLeagueEnergyShipIsGrantedLeagueSniperTrainingAndItsSensorWheel() {
         NpcBuildRequest energyShip = request(NpcBuildQuality.FACTION, "pulselaser", "pulselaser", "gravitonbeam", "heavyac");
 
         NpcVolumeGrants.Picks picks = pick(PERSEAN, energyShip, 1L);
 
-        assertEquals("league_picket_targeting_1", picks.notables().get(0).nodeId(), String.valueOf(picks));
+        assertEquals("league_sniper_training_1", picks.notables().get(0).nodeId(), String.valueOf(picks));
         assertTrue(picks.smallNodes().stream().anyMatch(grant -> grant.nodeId().startsWith("sensor_strength_")), String.valueOf(picks));
     }
 

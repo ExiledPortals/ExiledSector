@@ -393,8 +393,7 @@ public final class NpcBuildaroundFit {
         if (buildaround.wingIds().isEmpty()) {
             return null;
         }
-        int builtInWings = hullSpec.getBuiltInWings() == null ? 0 : hullSpec.getBuiltInWings().size();
-        int freeBays = hullSpec.getFighterBays() - builtInWings;
+        int freeBays = freeBays(hullSpec);
         int wingsNeeded = buildaround.wingIds().size();
         return freeBays >= wingsNeeded ? null : new NpcBuildaroundShortfall(NpcBuildaroundShortfall.Reason.NO_FREE_BAY, null, null, freeBays, wingsNeeded);
     }
@@ -406,9 +405,13 @@ public final class NpcBuildaroundFit {
         if (knownWingIds.stream().map(GameSpecs::wingOrNull).noneMatch(wing -> wing != null && wing.getRole() == buildaround.wingRole())) {
             return NpcBuildaroundShortfall.of(NpcBuildaroundShortfall.Reason.NO_ROLE_WING, buildaround.wingRole().name());
         }
-        int builtInWings = hullSpec.getBuiltInWings() == null ? 0 : hullSpec.getBuiltInWings().size();
-        int freeBays = hullSpec.getFighterBays() - builtInWings;
+        int freeBays = freeBays(hullSpec);
         return freeBays > 0 ? null : new NpcBuildaroundShortfall(NpcBuildaroundShortfall.Reason.NO_FREE_BAY, null, null, freeBays, 1f);
+    }
+
+    public static int freeBays(ShipHullSpecAPI hullSpec) {
+        int builtInWings = hullSpec.getBuiltInWings() == null ? 0 : hullSpec.getBuiltInWings().size();
+        return hullSpec.getFighterBays() - builtInWings;
     }
 
     public static int nodesNeeded(NpcBuildaround buildaround, ShipHullSpecAPI hullSpec) {

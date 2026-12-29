@@ -1,8 +1,8 @@
 from,to,weight,note
-sensor_strength,league_picket_targeting,2,"Links between skill types that tags can't see. Once an NPC build takes the from type, the to type's weight is multiplied by weight for the rest of the build; below 1 makes it less likely"
-increased_sensor_strength,league_picket_targeting,2,
-comsec_discipline,league_picket_targeting,2,
-league_picket_targeting,sensor_strength,2,
+sensor_strength,league_sniper_training,2,"Links between skill types that tags can't see. Once an NPC build takes the from type, the to type's weight is multiplied by weight for the rest of the build; below 1 makes it less likely"
+increased_sensor_strength,league_sniper_training,2,
+comsec_discipline,league_sniper_training,2,
+league_sniper_training,sensor_strength,2,
 emp_damage,ion_spill,2,
 emp_damage,ion_cascade,2,
 ion_bolter_rounds,ion_spill,1.5,

@@ -38,32 +38,32 @@ class DepotLootTest {
             new AppliedEffect(ChartModifier.CHART_LISTENING_POST_PICKET_PROTOTYPES, 1f)));
 
     @Test
-    void picketsAndTheGuardDropPrototypesOnlyWithTheHuntingPartyLine() {
+    void lookoutsAndTheGuardDropPrototypesOnlyWithTheHuntingPartyLine() {
         game.sector();
         PostSystem postSystem = new PostSystem();
         PostSystem.placeIn(postSystem.site(HUNTING_PARTY, new Vector2f(9000f, 0f), 4L),
                 new ChartRun(PostSystem.RUN_ID, ChartIds.HYPERSPACE_LOCATION_ID, 0f, 0f, 1));
-        CampaignFleetAPI picket = postSystem.pickets().get(0);
+        CampaignFleetAPI lookout = postSystem.lookouts().get(0);
         CampaignFleetAPI stranger = FakeChartContentEngine.offeringNothing().createFleet(null);
 
-        assertTrue(PicketPrototypes.dropsFrom(picket, HUNTING_PARTY));
-        assertFalse(PicketPrototypes.dropsFrom(picket, ChartGenContext.none()));
-        assertFalse(PicketPrototypes.dropsFrom(stranger, HUNTING_PARTY));
-        assertFalse(PicketPrototypes.dropsFrom(mock(CampaignFleetAPI.class), HUNTING_PARTY));
+        assertTrue(LookoutPrototypes.dropsFrom(lookout, HUNTING_PARTY));
+        assertFalse(LookoutPrototypes.dropsFrom(lookout, ChartGenContext.none()));
+        assertFalse(LookoutPrototypes.dropsFrom(stranger, HUNTING_PARTY));
+        assertFalse(LookoutPrototypes.dropsFrom(mock(CampaignFleetAPI.class), HUNTING_PARTY));
     }
 
     @Test
-    void picketPrototypesFollowTheirBattleLootRate() throws Exception {
-        assertEquals(0f, PicketPrototypes.expected(HUNTING_PARTY, 100f, 100f, 1f));
+    void lookoutPrototypesFollowTheirBattleLootRate() throws Exception {
+        assertEquals(0f, LookoutPrototypes.expected(HUNTING_PARTY, 100f, 100f, 1f));
 
-        TestCsv.serve(game.settings(), "drop", BattleLootRates.DATA_PATH, new JSONArray().put(new JSONObject().put("drop", ListeningPostRules.PICKET_PROTOTYPE_RATE)
+        TestCsv.serve(game.settings(), "drop", BattleLootRates.DATA_PATH, new JSONArray().put(new JSONObject().put("drop", ListeningPostRules.LOOKOUT_PROTOTYPE_RATE)
                 .put("per_100_dp", "0.12").put("curve", "linear").put("difficulty_scaling", "1")));
         BattleLootRates.load();
 
-        assertEquals(0.12f, PicketPrototypes.expected(HUNTING_PARTY, 100f, 100f, 1f), EPSILON);
-        assertEquals(0.24f, PicketPrototypes.expected(HUNTING_PARTY, 200f, 200f, 1f), EPSILON);
-        assertEquals(0.24f, PicketPrototypes.expected(HUNTING_PARTY, 100f, 100f, 2f), EPSILON);
-        assertEquals(0f, PicketPrototypes.expected(HUNTING_PARTY, 0f, 100f, 1f));
+        assertEquals(0.12f, LookoutPrototypes.expected(HUNTING_PARTY, 100f, 100f, 1f), EPSILON);
+        assertEquals(0.24f, LookoutPrototypes.expected(HUNTING_PARTY, 200f, 200f, 1f), EPSILON);
+        assertEquals(0.24f, LookoutPrototypes.expected(HUNTING_PARTY, 100f, 100f, 2f), EPSILON);
+        assertEquals(0f, LookoutPrototypes.expected(HUNTING_PARTY, 0f, 100f, 1f));
     }
 
     @Test

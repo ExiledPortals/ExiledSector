@@ -11,11 +11,9 @@ import com.fs.starfarer.api.combat.ShipHullSpecAPI.ShipTypeHints;
 import exiledsector.GameSpecs;
 import exiledsector.SectorMemory;
 import exiledsector.Seeds;
-import exiledsector.data.WeightedPick;
 import exiledsector.i18n.I18n;
 import exiledsector.i18n.Translation;
 import exiledsector.skills.npc.faction.NpcFactionTech;
-import exiledsector.skills.npc.faction.NpcFactionVolumes;
 import exiledsector.skills.npc.level.NpcFleetRules;
 import exiledsector.skills.npc.plan.NpcBuildPlan;
 import exiledsector.skills.npc.plan.NpcBuildPlans;
@@ -25,7 +23,6 @@ import exiledsector.skills.npc.plan.NpcPlanSlot;
 import exiledsector.skills.npc.plan.NpcPlanSlotAssignment;
 
 import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
@@ -88,22 +85,15 @@ public final class NpcEliteFleets {
     }
 
     public static NpcElitePlan pick(String factionId, FactionAPI faction, Random random) {
-        if (factionId == null || faction == null) {
+        if (faction == null || !NpcFactionTech.isMarketFaction(factionId)) {
             return null;
         }
-        String factionVolume = NpcFactionVolumes.volumeFor(factionId);
-        boolean marketFaction = NpcFactionTech.isMarketFaction(factionId);
         List<ShipHullSpecAPI> knownHulls = knownCombatHulls(faction);
         Float factionTechPosition = NpcFactionTech.positionOf(factionId, knownHulls);
         NpcBuildaroundFit.HullCheck hullCheck = NpcBuildaroundFit.forFaction(faction);
-        Map<NpcElitePlan, Float> weightByPlan = new LinkedHashMap<>();
-        for (NpcElitePlan plan : NpcElitePlans.all()) {
-            float weight = plan.weightFor(factionId, factionVolume, marketFaction, factionTechPosition);
-            if (weight > 0f && knowsHullsFor(plan, knownHulls, hullCheck)) {
-                weightByPlan.put(plan, weight);
-            }
-        }
-        return WeightedPick.pick(weightByPlan, random);
+        List<NpcElitePlan> validPlans = NpcElitePlans.all().stream()
+                .filter(plan -> plan.reaches(factionTechPosition) && knowsHullsFor(plan, knownHulls, hullCheck)).toList();
+        return validPlans.isEmpty() ? null : validPlans.get(random.nextInt(validPlans.size()));
     }
 
     public static boolean knowsHullsFor(NpcElitePlan plan, List<ShipHullSpecAPI> knownHulls, NpcBuildaroundFit.HullCheck hullCheck) {

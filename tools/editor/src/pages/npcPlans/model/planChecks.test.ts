@@ -52,6 +52,7 @@ const BUILDAROUNDS: Buildaround[] = [
     wingRole: 'gunboat',
     dMods: '6',
   }),
+  blankBuildaround({ id: 'odd_wings', nodes: 'lions_gaze', wings: 'xyphos_wing; dagger_wing (every bay); talon_wing (every bay); perdition_wing (two bays)', wingRole: 'bomber' }),
   blankBuildaround({ id: 'no_nodes', nodes: '', weapons: '' }),
 ];
 const context: PlanCheckContext = {
@@ -60,7 +61,7 @@ const context: PlanCheckContext = {
   roleIds: new Set(['artillery', 'brawler', 'carrier']),
   jobIds: new Set(['anchor', 'line', 'pure_carrier']),
   elitePlans: new Map([
-    ['hegemony_siege_line', elitePlan('hegemony_siege_line', [{ id: 'hellbore', weight: '2' }])],
+    ['siege_line', elitePlan('siege_line', [{ id: 'hellbore', weight: '2' }])],
     [
       'odd_weights',
       elitePlan('odd_weights', [
@@ -73,6 +74,7 @@ const context: PlanCheckContext = {
     ['odd_tech', { ...elitePlan('odd_tech', []), tech: '140' }],
     ['set_splash', { ...elitePlan('set_splash', []), splashChance: '0.3' }],
   ]),
+  factionsByPlan: new Map(['siege_line', 'odd_weights', 'odd_splash', 'odd_tech', 'set_splash'].map((planId) => [planId, ['hegemony']])),
   shipBuilds: new Map(SHIP_BUILDS.map((shipBuild) => [shipBuild.id, shipBuild])),
   buildarounds: new Map(BUILDAROUNDS.map((buildaround) => [buildaround.id, buildaround])),
   skillTypeNames: new Map([
@@ -89,9 +91,8 @@ function build(fields: Partial<ShipBuild>): ShipBuild {
 function elitePlan(id: string, weaponWeights: WeightedEntry[]): ElitePlan {
   return {
     id,
-    factions: [{ id: 'hegemony', weight: '1' }],
-    volumes: [],
-    tech: '',
+
+    tech: '15',
     weaponWeights,
     roles: [],
     weaponBias: [],
@@ -122,7 +123,7 @@ describe('build plan checks', () => {
 
   it('passes a plan whose slots name known Ship Builds and buildarounds and whose shares can make up the fleet', () => {
     const plan: BuildPlan = {
-      id: 'hegemony_siege_line',
+      id: 'siege_line',
       slots: [
         slot({ slot: 'gun', share: '0.4', builds: 'gun; line', treeFocus: 'missile:1', officerSkills: 'helmsmanship:0.5', buildaround: 'lions_gaze_battery' }),
         slot({ slot: 'line', share: 'rest' }),
@@ -133,7 +134,7 @@ describe('build plan checks', () => {
 
   it('runs the field checks on each Ship Build of a slot, naming the build', () => {
     const plan: BuildPlan = {
-      id: 'hegemony_siege_line',
+      id: 'siege_line',
       slots: [slot({ slot: 'gun', share: '0.6', builds: 'bad_gun' }), slot({ slot: 'gun', share: '0.5' })],
     };
     expect(messages(plan)).toEqual([
@@ -156,7 +157,7 @@ describe('build plan checks', () => {
 
   it("flags slots without Ship Builds, unknown builds and buildarounds, and the slot's own unknown weights", () => {
     const plan: BuildPlan = {
-      id: 'hegemony_siege_line',
+      id: 'siege_line',
       slots: [
         slot({ slot: 'empty', share: '0.1', builds: '' }),
         slot({ slot: 'mystery', share: '0.1', builds: 'line; ghost_build', buildaround: 'ghost_rules' }),
@@ -175,7 +176,7 @@ describe('build plan checks', () => {
 
   it("reads a slot's buildarounds as a weighted list and flags bad weights and unknown ids in it", () => {
     const plan: BuildPlan = {
-      id: 'hegemony_siege_line',
+      id: 'siege_line',
       slots: [slot({ slot: 'line', share: 'rest', builds: 'gun', buildaround: 'lions_gaze_battery:2; ghost_rules:1; lions_gaze_battery:x' })],
     };
     expect(messages(plan)).toEqual([
@@ -184,9 +185,18 @@ describe('build plan checks', () => {
     ]);
   });
 
+  it('flags a bad wing entry, a second wing in every bay and a wing role beside one', () => {
+    const plan: BuildPlan = { id: 'siege_line', slots: [slot({ slot: 'odd', share: 'rest', buildaround: 'odd_wings' })] };
+    expect(messages(plan)).toEqual([
+      '0: Buildaround odd_wings: Wing "talon_wing (every bay)" is not a wing id, which one wing may follow with (every bay)',
+      '0: Buildaround odd_wings: Wing "perdition_wing (two bays)" is not a wing id, which one wing may follow with (every bay)',
+      '0: Buildaround odd_wings: Wing role "bomber" does nothing, as dagger_wing already fills every bay',
+    ]);
+  });
+
   it('flags bad buildaround nodes, personalities, weapon rules, weapon lean, tree focus, hull sizes and roots, and a buildaround without nodes', () => {
     const plan: BuildPlan = {
-      id: 'hegemony_siege_line',
+      id: 'siege_line',
       slots: [slot({ slot: 'odd', share: '0.5', buildaround: 'odd_rules' }), slot({ slot: 'bare', share: 'rest', buildaround: 'no_nodes' })],
     };
     expect(messages(plan)).toEqual([
@@ -262,14 +272,14 @@ describe('build plan checks', () => {
       'mystery_fleet is not an elite plan in npc_elite_plans.csv, so no fleet uses it',
       'The targets add up to only 70% and no slot takes the rest',
     ]);
-    expect(messages({ id: 'hegemony_siege_line', slots: [slot({ slot: 'a' }), slot({ slot: 'b' })] })).toEqual([
+    expect(messages({ id: 'siege_line', slots: [slot({ slot: 'a' }), slot({ slot: 'b' })] })).toEqual([
       '2 slots take the rest; the game keeps only the first',
     ]);
   });
 
   it('flags slots no known hull fits and Ship Builds whose main group the factions know nothing for once the facts arrive', () => {
     const plan: BuildPlan = {
-      id: 'hegemony_siege_line',
+      id: 'siege_line',
       slots: [
         slot({ slot: 'phase_beam', share: '0.2', builds: 'phase_beam' }),
         slot({ slot: 'carrier', share: '0.2', builds: 'carrier' }),
@@ -284,7 +294,7 @@ describe('build plan checks', () => {
       factionNames: { hegemony: 'Hegemony' },
       skillNames: {},
       plans: {
-        hegemony_siege_line: {
+        siege_line: {
           knownHulls: ['condor', 'onslaught'],
           builds: {
             phase_beam: { hulls: [], groups: { beam: [] } },
@@ -319,7 +329,7 @@ describe('build plan checks', () => {
   });
 
   it('flags a tech that is not a number from 0 to 100', () => {
-    expect(messages({ id: 'odd_tech', slots: [slot({})] })).toEqual(['Tech "140" is not a number from 0 to 100, so the archetype rolls by name and volume alone']);
+    expect(messages({ id: 'odd_tech', slots: [slot({})] })).toEqual(['Tech "140" is not a number from 0 to 100, so the game skips the archetype']);
   });
 
   it('flags a splash chance that is not a number from 0 to 1', () => {
@@ -331,7 +341,7 @@ describe('build plan checks', () => {
 
   it('keeps slow hulls in a slot that prefers speed and flags a prefers speed that is not yes or no', () => {
     const plan: BuildPlan = {
-      id: 'hegemony_siege_line',
+      id: 'siege_line',
       slots: [
         slot({ slot: 'runner', share: '0.2', builds: 'line', prefersSpeed: 'yes' }),
         slot({ slot: 'sprinter', share: '0.2', builds: 'line', prefersSpeed: 'no' }),
@@ -346,7 +356,7 @@ describe('build plan checks', () => {
       factionNames: { hegemony: 'Hegemony' },
       skillNames: {},
       plans: {
-        hegemony_siege_line: {
+        siege_line: {
           knownHulls: ['wolf', 'onslaught'],
           builds: { line: { hulls: ['wolf', 'onslaught'], groups: { ballistic: ['hellbore'] } } },
         },

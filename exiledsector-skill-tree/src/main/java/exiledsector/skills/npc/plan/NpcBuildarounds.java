@@ -25,6 +25,8 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 public final class NpcBuildarounds {
 
@@ -32,6 +34,7 @@ public final class NpcBuildarounds {
     public static final String BUILDAROUND_COLUMN = "buildaround";
     static final String NODES_COLUMN = "nodes";
     static final String WINGS_COLUMN = "wings";
+    static final String EVERY_BAY = "every bay";
     static final String PERSONALITY_COLUMN = "personality";
     static final String WEAPONS_COLUMN = "weapons";
     static final String LEAN_COLUMN = "lean";
@@ -43,6 +46,10 @@ public final class NpcBuildarounds {
     static final String WING_ROLE_COLUMN = "wing_role";
     static final String D_MODS_COLUMN = "d_mods";
     static final String PREFERRED_HULL_MODS_COLUMN = "preferred_hull_mods";
+    private static final String WING_ID_GROUP = "wing";
+    private static final String EVERY_BAY_GROUP = "everyBay";
+    private static final Pattern WING_ENTRY = Pattern.compile("(?<" + WING_ID_GROUP + ">[^\\s()]+)\\s*(?<" + EVERY_BAY_GROUP + ">\\(\\s*" + EVERY_BAY
+            + "\\s*\\))?");
     public static final List<String> AFFINITY_TAGS = List.of("high_tech", "midline", "low_tech");
     static final Set<String> PERSONALITY_IDS = Set.of(Personalities.TIMID, Personalities.CAUTIOUS, Personalities.STEADY, Personalities.AGGRESSIVE,
             Personalities.RECKLESS);
@@ -122,13 +129,33 @@ public final class NpcBuildarounds {
                 weaponRules.add(rule);
             }
         }
-        List<String> wingIds = CsvRows.entries(ModCsv.text(row, WINGS_COLUMN)).stream().distinct().toList();
+        List<String> wingIds = new ArrayList<>();
+        String everyBayWingId = null;
+        for (String wingText : CsvRows.entries(ModCsv.text(row, WINGS_COLUMN))) {
+            Matcher wingEntry = WING_ENTRY.matcher(wingText);
+            boolean everyBay = wingEntry.matches() && wingEntry.group(EVERY_BAY_GROUP) != null;
+            if (!wingEntry.matches() || everyBay && everyBayWingId != null) {
+                csv.problem(buildaroundId, WINGS_COLUMN, wingText + " (needs a wing id, which one wing of the row may follow with (" + EVERY_BAY
+                        + ") to fill every bay the others leave)");
+                continue;
+            }
+            String wingId = wingEntry.group(WING_ID_GROUP);
+            everyBayWingId = everyBay ? wingId : everyBayWingId;
+            if (!wingIds.contains(wingId)) {
+                wingIds.add(wingId);
+            }
+        }
+        WingRole wingRole = wingRole(csv, row, buildaroundId);
+        if (wingRole != null && everyBayWingId != null) {
+            csv.problem(buildaroundId, WING_ROLE_COLUMN, wingRole.name().toLowerCase(Locale.ROOT) + " (" + everyBayWingId + " already fills every bay)");
+            wingRole = null;
+        }
         return new NpcBuildaround(buildaroundId, nodes, wingIds, personalityId.isEmpty() ? null : personalityId, new NpcWeaponRules(weaponRules),
                 csv.weights(row, LEAN_COLUMN, buildaroundId, Set.copyOf(NpcElitePlan.WEAPON_BIAS_TAGS)),
                 NpcShipBuilds.treeFocus(csv, row, buildaroundId, TREE_FOCUS_COLUMN), officerSkillIds(csv, row, buildaroundId),
                 affinityTag(csv, row, buildaroundId), hullSizes(csv, row, buildaroundId), rootTag(csv, row, buildaroundId),
-                wingRole(csv, row, buildaroundId), dModCount(csv, row, buildaroundId),
-                Set.copyOf(CsvRows.entries(ModCsv.text(row, PREFERRED_HULL_MODS_COLUMN))));
+                wingRole, dModCount(csv, row, buildaroundId),
+                Set.copyOf(CsvRows.entries(ModCsv.text(row, PREFERRED_HULL_MODS_COLUMN))), everyBayWingId);
     }
 
     private static int dModCount(CsvRows csv, JSONObject row, String buildaroundId) {

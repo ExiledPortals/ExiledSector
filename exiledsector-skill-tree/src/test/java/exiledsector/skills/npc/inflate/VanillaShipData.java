@@ -2,6 +2,7 @@ package exiledsector.skills.npc.inflate;
 
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import com.fs.starfarer.api.combat.ShipHullSpecAPI;
+import com.fs.starfarer.api.combat.ShipHullSpecAPI.ShipTypeHints;
 import com.fs.starfarer.api.combat.WeaponAPI.WeaponSize;
 import com.fs.starfarer.api.combat.WeaponAPI.WeaponType;
 import com.fs.starfarer.api.loading.WeaponSlotAPI;
@@ -24,6 +25,7 @@ import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
@@ -190,6 +192,7 @@ public final class VanillaShipData {
     private static ShipHullSpecAPI hullSpec(String hullId, HullSource source) {
         TestHullSpec hull = TestHullSpec.hullSpec(hullId).hullSize(source.hullSize()).ordnancePoints(source.ordnancePoints());
         source.builtInWeapons().forEach(hull::builtInWeapon);
+        source.hints().stream().map(hint -> EnumKeys.parse(ShipTypeHints.class, hint)).filter(Objects::nonNull).forEach(hull::hints);
         for (int index = 0; source.slots() != null && index < source.slots().length(); index++) {
             JSONObject slotJson = source.slots().optJSONObject(index);
             if (slotJson == null) {

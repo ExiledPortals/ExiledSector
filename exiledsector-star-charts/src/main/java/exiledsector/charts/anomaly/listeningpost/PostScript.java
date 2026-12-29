@@ -22,7 +22,7 @@ import java.util.List;
 public final class PostScript extends AnomalyRunScript implements FleetEventListener {
 
     private final String postId;
-    private final List<PicketStation> stations = new ArrayList<>();
+    private final List<LookoutStation> stations = new ArrayList<>();
     private String guardId;
     private String armedPostId;
 
@@ -35,11 +35,11 @@ public final class PostScript extends AnomalyRunScript implements FleetEventList
         return in(location, PostScript.class);
     }
 
-    void add(PicketStation station) {
+    void add(LookoutStation station) {
         stations.add(station);
     }
 
-    List<PicketStation> stations() {
+    List<LookoutStation> stations() {
         return List.copyOf(stations);
     }
 
@@ -86,22 +86,22 @@ public final class PostScript extends AnomalyRunScript implements FleetEventList
         boolean contact = false;
         boolean reported = false;
         boolean instantAlarm = DepotTuning.of(run).instantAlarm();
-        for (CampaignFleetAPI picket : livingPickets()) {
-            VisibilityLevel level = picket.getVisibilityLevelOfPlayerFleet();
+        for (CampaignFleetAPI lookout : livingLookouts()) {
+            VisibilityLevel level = lookout.getVisibilityLevelOfPlayerFleet();
             if (level == VisibilityLevel.SENSOR_CONTACT) {
                 contact = true;
             } else if (level == VisibilityLevel.COMPOSITION_DETAILS || level == VisibilityLevel.COMPOSITION_AND_FACTION_DETAILS) {
                 contact = true;
                 reported |= instantAlarm;
-                if (!instantAlarm && Pickets.reportDays(picket) < 0f) {
-                    Pickets.setReportDays(picket, ListeningPostRules.REPORT_DAYS);
+                if (!instantAlarm && Lookouts.reportDays(lookout) < 0f) {
+                    Lookouts.setReportDays(lookout, ListeningPostRules.REPORT_DAYS);
                     message("chart.anomaly.listening_post.identified");
                 }
             }
-            float reportDays = Pickets.reportDays(picket);
+            float reportDays = Lookouts.reportDays(lookout);
             if (reportDays >= 0f) {
                 float left = reportDays - days;
-                Pickets.setReportDays(picket, Math.max(0f, left));
+                Lookouts.setReportDays(lookout, Math.max(0f, left));
                 reported |= left <= 0f;
             }
         }
@@ -114,8 +114,8 @@ public final class PostScript extends AnomalyRunScript implements FleetEventList
 
     float reportDaysLeft() {
         float soonest = -1f;
-        for (CampaignFleetAPI picket : livingPickets()) {
-            float days = Pickets.reportDays(picket);
+        for (CampaignFleetAPI lookout : livingLookouts()) {
+            float days = Lookouts.reportDays(lookout);
             if (days >= 0f && (soonest < 0f || days < soonest)) {
                 soonest = days;
             }
@@ -130,11 +130,11 @@ public final class PostScript extends AnomalyRunScript implements FleetEventList
         }
         PostState.record(run, state.raised());
         SectorEntityToken post = post();
-        boolean hunting = DepotTuning.of(run).huntingPickets();
+        boolean hunting = DepotTuning.of(run).huntingLookouts();
         if (hunting) {
-            livingPickets().forEach(picket -> Pickets.hunt(picket, huntTarget(post)));
+            livingLookouts().forEach(lookout -> Lookouts.hunt(lookout, huntTarget(post)));
         } else if (post != null) {
-            livingPickets().forEach(picket -> Pickets.gather(picket, post));
+            livingLookouts().forEach(lookout -> Lookouts.gather(lookout, post));
         }
         message(hunting ? "chart.anomaly.listening_post.alarm.hunting" : "chart.anomaly.listening_post.alarm");
         return true;
@@ -147,14 +147,14 @@ public final class PostScript extends AnomalyRunScript implements FleetEventList
 
     void keepHunting(SectorEntityToken post) {
         boolean playerHere = playerInSystem();
-        for (CampaignFleetAPI picket : livingPickets()) {
-            if (!Pickets.isHunting(picket)) {
+        for (CampaignFleetAPI lookout : livingLookouts()) {
+            if (!Lookouts.isHunting(lookout)) {
                 continue;
             }
-            if (playerHere && !Pickets.chasing(picket)) {
-                Pickets.chase(picket, PlayerFleet.orNull());
-            } else if (!playerHere && picket.getCurrentAssignment() == null && post != null) {
-                Pickets.search(picket, post);
+            if (playerHere && !Lookouts.chasing(lookout)) {
+                Lookouts.chase(lookout, PlayerFleet.orNull());
+            } else if (!playerHere && lookout.getCurrentAssignment() == null && post != null) {
+                Lookouts.search(lookout, post);
             }
         }
     }
@@ -163,9 +163,9 @@ public final class PostScript extends AnomalyRunScript implements FleetEventList
         if (post == null) {
             return;
         }
-        for (CampaignFleetAPI picket : guardingPickets()) {
-            if (Misc.getDistance(picket.getLocation(), post.getLocation()) <= ListeningPostRules.GUARD_MERGE_RANGE + post.getRadius()) {
-                joinGuard(picket, post);
+        for (CampaignFleetAPI lookout : guardingLookouts()) {
+            if (Misc.getDistance(lookout.getLocation(), post.getLocation()) <= ListeningPostRules.GUARD_MERGE_RANGE + post.getRadius()) {
+                joinGuard(lookout, post);
             }
         }
     }
@@ -175,8 +175,8 @@ public final class PostScript extends AnomalyRunScript implements FleetEventList
         if (post == null) {
             return defenderToEngage();
         }
-        for (CampaignFleetAPI picket : guardingPickets()) {
-            joinGuard(picket, post);
+        for (CampaignFleetAPI lookout : guardingLookouts()) {
+            joinGuard(lookout, post);
         }
         CampaignFleetAPI station = armedPost();
         CampaignFleetAPI guard = guard();
@@ -208,14 +208,14 @@ public final class PostScript extends AnomalyRunScript implements FleetEventList
         return armedPost() != null && DepotTuning.of(run).purgeHeld();
     }
 
-    private void joinGuard(CampaignFleetAPI picket, SectorEntityToken post) {
+    private void joinGuard(CampaignFleetAPI lookout, SectorEntityToken post) {
         CampaignFleetAPI guard = guard();
         if (guard == null) {
-            Pickets.standGuard(picket, post);
-            guardId = picket.getId();
+            Lookouts.standGuard(lookout, post);
+            guardId = lookout.getId();
             return;
         }
-        Pickets.merge(picket, guard);
+        Lookouts.merge(lookout, guard);
     }
 
     public CampaignFleetAPI guard() {
@@ -223,27 +223,27 @@ public final class PostScript extends AnomalyRunScript implements FleetEventList
         return fleet != null && !fleet.isEmpty() ? fleet : null;
     }
 
-    public List<CampaignFleetAPI> livingPickets() {
-        List<CampaignFleetAPI> pickets = new ArrayList<>();
-        for (PicketStation station : stations) {
+    public List<CampaignFleetAPI> livingLookouts() {
+        List<CampaignFleetAPI> lookouts = new ArrayList<>();
+        for (LookoutStation station : stations) {
             CampaignFleetAPI fleet = livingFleet(station.fleetId());
-            if (fleet != null && !fleet.isEmpty() && Pickets.isPicket(fleet)) {
-                pickets.add(fleet);
+            if (fleet != null && !fleet.isEmpty() && Lookouts.isLookout(fleet)) {
+                lookouts.add(fleet);
             }
         }
-        return pickets;
+        return lookouts;
     }
 
-    List<CampaignFleetAPI> guardingPickets() {
-        return livingPickets().stream().filter(picket -> !Pickets.isHunting(picket)).toList();
+    List<CampaignFleetAPI> guardingLookouts() {
+        return livingLookouts().stream().filter(lookout -> !Lookouts.isHunting(lookout)).toList();
     }
 
     public boolean hunted() {
-        return livingPickets().stream().anyMatch(Pickets::isHunting);
+        return livingLookouts().stream().anyMatch(Lookouts::isHunting);
     }
 
     public boolean defended() {
-        return guard() != null || !guardingPickets().isEmpty() || armedPost() != null;
+        return guard() != null || !guardingLookouts().isEmpty() || armedPost() != null;
     }
 
     float purgeReduction(ChartRun run) {
@@ -252,7 +252,7 @@ public final class PostScript extends AnomalyRunScript implements FleetEventList
 
     @Override
     public void reportBattleOccurred(CampaignFleetAPI fleet, CampaignFleetAPI primaryWinner, BattleAPI battle) {
-        if (fleet == null || battle == null || !battle.isPlayerInvolved() || !(Pickets.isPicket(fleet) || ArmedPost.isArmedPost(fleet)) || fleet.isEmpty()) {
+        if (fleet == null || battle == null || !battle.isPlayerInvolved() || !(Lookouts.isLookout(fleet) || ArmedPost.isArmedPost(fleet)) || fleet.isEmpty()) {
             return;
         }
         ChartRun run = liveRun();

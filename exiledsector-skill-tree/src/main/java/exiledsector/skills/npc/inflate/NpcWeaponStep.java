@@ -168,7 +168,11 @@ final class NpcWeaponStep {
                 continue;
             }
             ShipVariantAPI fitted = shipFit.member().getVariant();
-            NpcConvertedHangarFit.settle(fitted);
+            if (shipFit.slot() != null && shipFit.convertedHangar()) {
+                NpcConvertedHangarFit.settleRequired(fitted, knownWings, NpcFleetSeeds.shipRandom(fleet, shipFit.member(), CONVERTED_HANGAR_WING_SEED));
+            } else {
+                NpcConvertedHangarFit.settle(fitted);
+            }
             NpcTemplateHullMods.restorePermanent(fitted, shipFit.template());
             if (shipFit.slot() != null) {
                 NpcRequiredDMods.install(shipFit.member(), shipFit.slot().dModCount(), NpcFleetSeeds.shipRandom(fleet, shipFit.member(), D_MODS_SEED));
@@ -176,6 +180,8 @@ final class NpcWeaponStep {
             NpcSymmetry.mirrorShip(fitted, shipFit.template(), shipFit.asymmetric(), ordnance);
             Set<String> swappedSlotIds = NpcSlotSwap.applyAll(ordnance, fitted, NpcFleetAudits.swapsOf(fleetMemory, shipFit.member()));
             NpcRequiredWings.install(ordnance, fitted, shipFit.slot() == null ? List.of() : shipFit.slot().requiredWingIds());
+            NpcRequiredWings.fillBays(ordnance, fitted, shipFit.slot() == null ? null : shipFit.slot().everyBayWingId(),
+                    shipFit.slot() == null ? List.of() : shipFit.slot().requiredWingIds());
             NpcRequiredWings.installRole(ordnance, fitted, shipFit.slot() == null ? null : shipFit.slot().wingRole(), knownWings);
             NpcFluxFit fluxFit = NpcFluxFit.of(fitted, palettesByMember.remove(shipFit.member()), shipFit.asymmetric(), ordnance, buildQuality, swappedSlotIds);
             NpcFluxBalance.enforceArmamentRules(shipFit.member(), fluxFit, jobOf(shipFit.member()), focusFamiliesOf(shipFit));
@@ -198,7 +204,7 @@ final class NpcWeaponStep {
                 && NpcSafetyOverrides.possibleOn(fleetMemory, member);
         Random convertedHangarRandom = NpcFleetSeeds.shipRandom(fleet, member, CONVERTED_HANGAR_SEED);
         boolean convertedHangar = slot == null ? NpcConvertedHangar.rolls(member, template, strikecraftLean, convertedHangarRandom)
-                : slot.requires(NpcConvertedHangar.TYPE_ID, member.getHullSpec()) && NpcConvertedHangar.possibleOn(member, template);
+                : slot.requires(NpcConvertedHangar.TYPE_ID, member.getHullSpec());
         NpcPaletteBiases.ShipToFit shipToFit = new NpcPaletteBiases.ShipToFit(member, template, jobId, buildQuality, NpcElitePlanRecord.planOf(fleet),
                 slot, slotSafetyOverrides);
         return new ShipFit(member, template, NpcTemplateHullMods.of(template), NpcPaletteBiases.forShip(shipToFit),

@@ -25,26 +25,26 @@ import org.lwjgl.util.vector.Vector2f;
 
 import java.util.Random;
 
-final class Pickets {
+final class Lookouts {
 
-    static final String PICKET_MEMORY_KEY = "$exiledSector_chartPicket";
+    static final String LOOKOUT_MEMORY_KEY = "$exiledSector_chartPicket";
     static final String GUARD_MEMORY_KEY = "$exiledSector_chartPostGuard";
     static final String REPORT_MEMORY_KEY = "$exiledSector_chartPicketReport";
     static final String HUNTING_MEMORY_KEY = "$exiledSector_chartPicketHunting";
     static final String SENSOR_MOD_ID = ChartIds.PREFIX + "picket_sensors";
     static final String REVEAL_MOD_ID = ChartIds.PREFIX + "picket_reveal";
 
-    private Pickets() {
+    private Lookouts() {
     }
 
     static ChartAnomalyFleets.Spec spec(String factionId, ChartTier tier, boolean garrison) {
         return ChartAnomalyFleets.combat(factionId, garrison ? FleetTypes.PATROL_LARGE : FleetTypes.PATROL_SMALL, tier,
-                ListeningPostRules.picketSize(tier, garrison), ListeningPostRules.picketSizeCap(garrison));
+                ListeningPostRules.lookoutSize(tier, garrison), ListeningPostRules.lookoutSizeCap(garrison));
     }
 
-    static CampaignFleetAPI spawn(AnomalyContentSite site, PicketStation station, Vector2f postAt, FleetEventListener listener, Random random) {
+    static CampaignFleetAPI spawn(AnomalyContentSite site, LookoutStation station, Vector2f postAt, FleetEventListener listener, Random random) {
         ChartGenContext context = site.context();
-        boolean garrison = DepotTuning.of(context).garrisonPickets();
+        boolean garrison = DepotTuning.of(context).garrisonLookouts();
         ChartTier tier = ChartAnomalyFleets.tier(site.tier(), context);
         long fleetSeed = random.nextLong();
         CampaignFleetAPI fleet = ChartAnomalyFleets.create(spec(site.factionId(), tier, garrison), new Random(fleetSeed));
@@ -54,7 +54,7 @@ final class Pickets {
         ChartAnomalyFleets.prepare(fleet, site.runId(), site.tier(), fleetSeed, true, context);
         if (garrison) {
             ChartFleetMarks.setStrengthBonus(fleet.getMemoryWithoutUpdate(),
-                    ChartContentPlanner.overflowStrength(ListeningPostRules.picketSize(tier, true), ChartContentPlanner.BOSS_SIZE_CAP));
+                    ChartContentPlanner.overflowStrength(ListeningPostRules.lookoutSize(tier, true), ChartContentPlanner.BOSS_SIZE_CAP));
         }
         dress(fleet, station.index());
         Vector2f at = station.around(postAt);
@@ -68,22 +68,22 @@ final class Pickets {
     }
 
     static void dress(CampaignFleetAPI fleet, int index) {
-        fleet.setName(Translation.gameText("chart.anomaly.listening_post.fleet.picket.name"));
+        fleet.setName(Translation.gameText("chart.anomaly.listening_post.fleet.lookout.name"));
         MemoryAPI memory = fleet.getMemoryWithoutUpdate();
-        memory.set(PICKET_MEMORY_KEY, index);
+        memory.set(LOOKOUT_MEMORY_KEY, index);
         memory.unset(MemFlags.MEMORY_KEY_MAKE_AGGRESSIVE);
         memory.unset(MemFlags.MEMORY_KEY_ALLOW_LONG_PURSUIT);
         memory.set(MemFlags.MEMORY_KEY_MAKE_NON_AGGRESSIVE, true);
         memory.set(MemFlags.MEMORY_KEY_FLEET_DO_NOT_GET_SIDETRACKED, true);
         if (fleet.getStats() != null) {
-            fleet.getStats().getSensorRangeMod().modifyMult(SENSOR_MOD_ID, ListeningPostRules.PICKET_SENSOR_MULT);
+            fleet.getStats().getSensorRangeMod().modifyMult(SENSOR_MOD_ID, ListeningPostRules.LOOKOUT_SENSOR_MULT);
         }
         ChartFleetVisibility.reveal(fleet, REVEAL_MOD_ID);
     }
 
-    static boolean isPicket(SectorEntityToken entity) {
+    static boolean isLookout(SectorEntityToken entity) {
         return entity instanceof CampaignFleetAPI fleet && fleet.getMemoryWithoutUpdate() != null
-                && fleet.getMemoryWithoutUpdate().contains(PICKET_MEMORY_KEY);
+                && fleet.getMemoryWithoutUpdate().contains(LOOKOUT_MEMORY_KEY);
     }
 
     static boolean isGuard(SectorEntityToken entity) {
@@ -91,28 +91,28 @@ final class Pickets {
                 && fleet.getMemoryWithoutUpdate().getBoolean(GUARD_MEMORY_KEY);
     }
 
-    static float reportDays(CampaignFleetAPI picket) {
-        MemoryAPI memory = picket.getMemoryWithoutUpdate();
+    static float reportDays(CampaignFleetAPI lookout) {
+        MemoryAPI memory = lookout.getMemoryWithoutUpdate();
         return memory.contains(REPORT_MEMORY_KEY) ? memory.getFloat(REPORT_MEMORY_KEY) : -1f;
     }
 
-    static void setReportDays(CampaignFleetAPI picket, float days) {
-        picket.getMemoryWithoutUpdate().set(REPORT_MEMORY_KEY, days);
+    static void setReportDays(CampaignFleetAPI lookout, float days) {
+        lookout.getMemoryWithoutUpdate().set(REPORT_MEMORY_KEY, days);
     }
 
-    static void gather(CampaignFleetAPI picket, SectorEntityToken post) {
-        MemoryAPI memory = picket.getMemoryWithoutUpdate();
+    static void gather(CampaignFleetAPI lookout, SectorEntityToken post) {
+        MemoryAPI memory = lookout.getMemoryWithoutUpdate();
         memory.unset(REPORT_MEMORY_KEY);
-        picket.clearAssignments();
-        picket.addAssignment(FleetAssignment.GO_TO_LOCATION, post, ChartFleetOrders.ASSIGNMENT_DAYS);
+        lookout.clearAssignments();
+        lookout.addAssignment(FleetAssignment.GO_TO_LOCATION, post, ChartFleetOrders.ASSIGNMENT_DAYS);
     }
 
-    static boolean isHunting(CampaignFleetAPI picket) {
-        return picket.getMemoryWithoutUpdate() != null && picket.getMemoryWithoutUpdate().getBoolean(HUNTING_MEMORY_KEY);
+    static boolean isHunting(CampaignFleetAPI lookout) {
+        return lookout.getMemoryWithoutUpdate() != null && lookout.getMemoryWithoutUpdate().getBoolean(HUNTING_MEMORY_KEY);
     }
 
-    static void hunt(CampaignFleetAPI picket, SectorEntityToken target) {
-        MemoryAPI memory = picket.getMemoryWithoutUpdate();
+    static void hunt(CampaignFleetAPI lookout, SectorEntityToken target) {
+        MemoryAPI memory = lookout.getMemoryWithoutUpdate();
         memory.unset(REPORT_MEMORY_KEY);
         memory.unset(MemFlags.MEMORY_KEY_MAKE_NON_AGGRESSIVE);
         memory.unset(MemFlags.MEMORY_KEY_FLEET_DO_NOT_GET_SIDETRACKED);
@@ -120,26 +120,26 @@ final class Pickets {
         memory.set(MemFlags.MEMORY_KEY_ALLOW_LONG_PURSUIT, true);
         memory.set(MemFlags.MEMORY_KEY_NO_JUMP, true);
         memory.set(HUNTING_MEMORY_KEY, true);
-        chase(picket, target);
+        chase(lookout, target);
     }
 
-    static void chase(CampaignFleetAPI picket, SectorEntityToken target) {
-        picket.clearAssignments();
-        picket.addAssignment(FleetAssignment.INTERCEPT, target, ChartFleetOrders.ASSIGNMENT_DAYS);
+    static void chase(CampaignFleetAPI lookout, SectorEntityToken target) {
+        lookout.clearAssignments();
+        lookout.addAssignment(FleetAssignment.INTERCEPT, target, ChartFleetOrders.ASSIGNMENT_DAYS);
     }
 
-    static void search(CampaignFleetAPI picket, SectorEntityToken post) {
-        picket.clearAssignments();
-        picket.addAssignment(FleetAssignment.PATROL_SYSTEM, post, ChartFleetOrders.ASSIGNMENT_DAYS);
+    static void search(CampaignFleetAPI lookout, SectorEntityToken post) {
+        lookout.clearAssignments();
+        lookout.addAssignment(FleetAssignment.PATROL_SYSTEM, post, ChartFleetOrders.ASSIGNMENT_DAYS);
     }
 
-    static boolean chasing(CampaignFleetAPI picket) {
-        return picket.getCurrentAssignment() != null && picket.getCurrentAssignment().getAssignment() == FleetAssignment.INTERCEPT;
+    static boolean chasing(CampaignFleetAPI lookout) {
+        return lookout.getCurrentAssignment() != null && lookout.getCurrentAssignment().getAssignment() == FleetAssignment.INTERCEPT;
     }
 
     static void standGuard(CampaignFleetAPI guard, SectorEntityToken post) {
         MemoryAPI memory = guard.getMemoryWithoutUpdate();
-        memory.unset(PICKET_MEMORY_KEY);
+        memory.unset(LOOKOUT_MEMORY_KEY);
         memory.unset(REPORT_MEMORY_KEY);
         memory.unset(MemFlags.MEMORY_KEY_MAKE_NON_AGGRESSIVE);
         memory.unset(MemFlags.MEMORY_KEY_FLEET_DO_NOT_GET_SIDETRACKED);
@@ -150,14 +150,14 @@ final class Pickets {
         guard.addAssignment(FleetAssignment.ORBIT_AGGRESSIVE, post, ChartFleetOrders.ASSIGNMENT_DAYS);
     }
 
-    static void merge(CampaignFleetAPI picket, CampaignFleetAPI guard) {
-        if (ChartFleetLedger.absorb(guard, picket)) {
-            ChartFleetLedger.sumInto(guard.getMemoryWithoutUpdate(), picket.getMemoryWithoutUpdate(), SettlingDustFleets.ADDED_FLEET_POINTS_KEY);
+    static void merge(CampaignFleetAPI lookout, CampaignFleetAPI guard) {
+        if (ChartFleetLedger.absorb(guard, lookout)) {
+            ChartFleetLedger.sumInto(guard.getMemoryWithoutUpdate(), lookout.getMemoryWithoutUpdate(), SettlingDustFleets.ADDED_FLEET_POINTS_KEY);
         }
-        picket.getDropRandom().forEach(guard::addDropRandom);
-        picket.getDropValue().forEach(guard::addDropValue);
-        for (FleetMemberAPI member : picket.getFleetData().getMembersListCopy()) {
-            picket.getFleetData().removeFleetMember(member);
+        lookout.getDropRandom().forEach(guard::addDropRandom);
+        lookout.getDropValue().forEach(guard::addDropValue);
+        for (FleetMemberAPI member : lookout.getFleetData().getMembersListCopy()) {
+            lookout.getFleetData().removeFleetMember(member);
             member.setFlagship(false);
             guard.getFleetData().addFleetMember(member);
             if (member.getCaptain() != null && !member.getCaptain().isDefault()) {
@@ -166,6 +166,6 @@ final class Pickets {
         }
         guard.getFleetData().sort();
         guard.forceSync();
-        picket.despawn(FleetDespawnReason.OTHER, null);
+        lookout.despawn(FleetDespawnReason.OTHER, null);
     }
 }

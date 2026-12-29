@@ -123,6 +123,22 @@ class NpcBuildaroundsTest {
     }
 
     @Test
+    void oneWingMayFillEveryBayAndThenNoWingRoleIsNeeded() throws Exception {
+        List<String> problems = NpcBuildarounds.register(new JSONArray("["
+                + "{\"buildaround\": \"daggers\", \"nodes\": \"nav_relay\", \"wings\": \"xyphos_wing; dagger_wing (every bay)\"},"
+                + "{\"buildaround\": \"odd\", \"nodes\": \"nav_relay\", \"wing_role\": \"bomber\","
+                + " \"wings\": \"dagger_wing(every bay); talon_wing (every bay); perdition_wing (two bays)\"}]"));
+
+        String wingRule = " (needs a wing id, which one wing of the row may follow with (every bay) to fill every bay the others leave)";
+        assertEquals(List.of("odd wings = 'talon_wing (every bay)" + wingRule + "'", "odd wings = 'perdition_wing (two bays)" + wingRule + "'",
+                "odd wing_role = 'bomber (dagger_wing already fills every bay)'"), problems);
+        assertEquals(List.of("xyphos_wing", "dagger_wing"), NpcBuildarounds.byId("daggers").wingIds());
+        assertEquals("dagger_wing", NpcBuildarounds.byId("daggers").everyBayWingId());
+        assertEquals("dagger_wing", NpcBuildarounds.byId("odd").everyBayWingId());
+        assertNull(NpcBuildarounds.byId("odd").wingRole());
+    }
+
+    @Test
     void anIfConditionNamesTheShipFactThatDecidesWhetherTheNodeIsTaken() {
         NpcRequiredNode beamNode = NpcRequiredNode.parse("voltage_regulation_system (if beam_third)");
 

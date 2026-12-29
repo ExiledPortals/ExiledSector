@@ -45,6 +45,7 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.EnumMap;
 import java.util.HashMap;
@@ -526,9 +527,13 @@ public final class NpcSampleFleets implements AutoCloseable {
         }
         JSONArray wings = new JSONArray();
         for (String wingId : buildaround.wingIds()) {
-            boolean present = facts.wingIds().contains(wingId);
+            boolean everyBay = wingId.equals(buildaround.everyBayWingId());
+            int needed = everyBay ? NpcBuildaroundFit.freeBays(hullSpec) - buildaround.wingIds().size() + 1 : 1;
+            int carried = Collections.frequency(facts.wingIds(), wingId);
+            boolean present = carried >= needed;
             met &= present;
-            wings.put(new JSONObject().put("id", wingId).put("name", names.wingName(wingId)).put("present", present));
+            wings.put(new JSONObject().put("id", wingId).put("name", names.wingName(wingId)).put("present", present).put("everyBay", everyBay)
+                    .put("needed", needed).put("carried", carried));
         }
         List<WeaponSpecAPI> fitted = facts.weapons().stream().map(weapon -> GameSpecs.weaponOrNull(weapon.id())).filter(Objects::nonNull).toList();
         JSONArray weaponRules = new JSONArray();

@@ -7,7 +7,6 @@ export const BUILDAROUNDS_RESOURCE = 'npc-buildarounds';
 export const ROLES_RESOURCE = 'npc-roles';
 export const JOBS_RESOURCE = 'npc-jobs';
 export const ELITE_PLANS_RESOURCE = 'npc-elite-plans';
-export const ANY_FACTION = 'any';
 
 export const WEAPON_BIAS_TAGS = [
   'long_range',
@@ -113,8 +112,6 @@ export interface WeightedEntry {
 
 export interface ElitePlan {
   id: string;
-  factions: WeightedEntry[];
-  volumes: WeightedEntry[];
   tech: string;
   weaponWeights: WeightedEntry[];
   roles: WeightedEntry[];
@@ -125,8 +122,6 @@ export interface ElitePlan {
 }
 
 export interface ElitePlanRecord extends CsvRecord {
-  factions: string;
-  volumes: string;
   tech: string;
   weaponWeights: string;
   roles: string;
@@ -289,8 +284,7 @@ export function parseWeights(text: string): WeightedEntry[] {
 
 export const ELITE_PLAN_COLUMNS: readonly CsvColumn<ElitePlanRecord>[] = [
   { column: 'plan', field: 'id' },
-  { column: 'factions', field: 'factions' },
-  { column: 'volumes', field: 'volumes' },
+
   { column: 'tech', field: 'tech' },
   { column: 'weapon_weights', field: 'weaponWeights' },
   { column: 'roles', field: 'roles' },
@@ -314,8 +308,7 @@ export function elitePlansOf(file: CsvRecords<ElitePlanRecord>): ElitePlan[] {
     .filter((record) => record.id.trim() !== '')
     .map((record) => ({
       id: record.id.trim(),
-      factions: parseWeights(record.factions),
-      volumes: parseWeights(record.volumes),
+
       tech: record.tech.trim(),
       weaponWeights: parseWeights(record.weaponWeights),
       roles: parseWeights(record.roles),
@@ -341,11 +334,3 @@ export function splashChanceFromPercent(percent: number | null): string {
   return percent === null ? '' : String(percent / PERCENT);
 }
 
-
-export function namedFactionIds(plan: ElitePlan): string[] {
-  return plan.factions.map((entry) => entry.id).filter((factionId) => factionId !== ANY_FACTION);
-}
-
-export function rollsForAnyFaction(plan: ElitePlan): boolean {
-  return plan.factions.some((entry) => entry.id === ANY_FACTION);
-}

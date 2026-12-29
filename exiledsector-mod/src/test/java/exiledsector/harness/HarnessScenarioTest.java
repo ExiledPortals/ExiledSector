@@ -87,7 +87,7 @@ class HarnessScenarioTest {
                 Arguments.of("{\"step\": \"officerTurns\"}", "officerTurns 1"),
                 Arguments.of("{\"step\": \"dressOfficers\", \"scars\": [3, 5], \"rewards\": 4}", "dressOfficers with 3-5 scars and 4 rewards"),
                 Arguments.of("{\"step\": \"dumpUi\"}", "dumpUi"),
-                Arguments.of("{\"step\": \"moveFleet\", \"to\": \"picketGap:outside\", \"teleport\": true}", "moveFleet to picketGap:outside"),
+                Arguments.of("{\"step\": \"moveFleet\", \"to\": \"lookoutGap:outside\", \"teleport\": true}", "moveFleet to lookoutGap:outside"),
                 Arguments.of("{\"step\": \"moveFleet\", \"to\": \"entity:exiledSector_chart_listening_post\", \"slow\": true, \"seconds\": 4, \"arrive\": false}", "moveFleet flying to entity:exiledSector_chart_listening_post for 4.0 s"),
                 Arguments.of("{\"step\": \"transponder\", \"on\": false}", "transponder off"),
                 Arguments.of("{\"step\": \"destroyFleet\", \"target\": \"fleet:Supply Convoy\"}", "destroyFleet fleet:Supply Convoy"),

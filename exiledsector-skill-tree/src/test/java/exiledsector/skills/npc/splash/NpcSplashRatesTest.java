@@ -112,7 +112,7 @@ class NpcSplashRatesTest {
     }
 
     private static JSONObject elitePlanRow(String planId, String splashChance) throws Exception {
-        return new JSONObject().put(NpcElitePlans.PLAN_COLUMN, planId).put("factions", "hegemony:1").put("splash_chance", splashChance);
+        return new JSONObject().put(NpcElitePlans.PLAN_COLUMN, planId).put("tech", "50").put("splash_chance", splashChance);
     }
 
     @Test

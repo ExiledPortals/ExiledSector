@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { readRepositoryFile } from '../../../test/testServer.ts';
 import {
-  namedFactionIds,
+
   parseBuildaroundsCsv,
   joinPlans,
   parseBuildPlansCsv,
@@ -10,7 +10,7 @@ import {
   parseShipBuildsCsv,
   parseSlotsCsv,
   parseWeights,
-  rollsForAnyFaction,
+
   serializeBuildaroundsCsv,
   serializeBuildPlansCsv,
   serializeElitePlansFile,
@@ -28,10 +28,10 @@ const BUILDAROUNDS_PATH = 'data/config/exiledSector/npc_buildarounds.csv';
 const ELITE_PLANS_PATH = 'data/config/exiledSector/npc_elite_plans.csv';
 const SMALL_PLANS_CSV =
   'plan,slot,share,note\n' +
-  'hegemony_siege_line,line,0.3-0.5,"format, note"\n' +
-  'hegemony_siege_line,escort,rest,\n' +
-  'pirate_raider_pack,raider,rest,\n' +
-  'pirate_raider_pack,ghost,0.1,\n';
+  'siege_line,line,0.3-0.5,"format, note"\n' +
+  'siege_line,escort,rest,\n' +
+  'raider_pack,raider,rest,\n' +
+  'raider_pack,ghost,0.1,\n';
 const SMALL_SLOTS_CSV =
   'slot,builds,tree_focus,officer_skills,buildaround,prefers_speed,note\n' +
   'line,ballistic_artillery; he_breaker,long_range:2,ballistic_mastery:2,,,"format, note"\n' +
@@ -58,12 +58,12 @@ describe('npc_build_plans.csv and npc_slots.csv', () => {
   it('groups consecutive placements into plans and writes each with its plan id', () => {
     const model = parseBuildPlansCsv(SMALL_PLANS_CSV);
     expect(model.plans.map((plan) => [plan.id, plan.placements.map((placement) => `${placement.slot} ${placement.share}`)])).toEqual([
-      ['hegemony_siege_line', ['line 0.3-0.5', 'escort rest']],
-      ['pirate_raider_pack', ['raider rest', 'ghost 0.1']],
+      ['siege_line', ['line 0.3-0.5', 'escort rest']],
+      ['raider_pack', ['raider rest', 'ghost 0.1']],
     ]);
     expect(serializeBuildPlansCsv(model)).toBe(SMALL_PLANS_CSV);
-    model.plans[0].id = 'hegemony_breacher_gunline';
-    expect(serializeBuildPlansCsv(model).split('\n').slice(1, 3).map((line) => line.split(',')[0])).toEqual(['hegemony_breacher_gunline', 'hegemony_breacher_gunline']);
+    model.plans[0].id = 'breaching_squadron';
+    expect(serializeBuildPlansCsv(model).split('\n').slice(1, 3).map((line) => line.split(',')[0])).toEqual(['breaching_squadron', 'breaching_squadron']);
   });
 
   it('joins every placement with its slot, keeping the file note off the first slot and marking slots the slot file lacks', () => {
@@ -86,20 +86,17 @@ describe('npc_build_plans.csv and npc_slots.csv', () => {
     ]);
   });
 
-  it('reads each elite plan with its factions, the any entry and its weapon weights', () => {
+  it('reads each elite plan with its tech and its weapon weights', () => {
     const elitePlans = parseElitePlansCsv(readRepositoryFile(ELITE_PLANS_PATH, { stripByteOrderMark: true }));
-    const honorGuard = elitePlans.find((plan) => plan.id === 'diktat_honor_guard');
-    const siegeLine = elitePlans.find((plan) => plan.id === 'hegemony_siege_line');
-    expect(honorGuard && namedFactionIds(honorGuard)).toEqual(['sindrian_diktat', 'lions_guard']);
-    expect(honorGuard && rollsForAnyFaction(honorGuard)).toBe(false);
-    expect(siegeLine && namedFactionIds(siegeLine)).toEqual(['hegemony']);
-    expect(siegeLine && rollsForAnyFaction(siegeLine)).toBe(true);
-    expect(siegeLine?.weaponWeights[0]).toEqual({ id: 'hellbore', weight: '2' });
+
+    const siegeLine = elitePlans.find((plan) => plan.id === 'siege_line');
+
+    expect(elitePlans.flatMap((plan) => plan.weaponWeights)).toEqual([]);
     expect(siegeLine && 'safetyOverrides' in siegeLine).toBe(false);
     expect(siegeLine?.splashChance).toBe('0.3');
     expect(siegeLine?.tech).toBe('15');
-    expect(elitePlans.find((plan) => plan.id === 'path_martyr_host')?.tech).toBe('');
-    expect(parseElitePlansCsv('plan,factions,weapon_weights\n,hegemony:1,\nkeepers,any:1,lightmg:0\n')).toMatchObject([
+
+    expect(parseElitePlansCsv('plan,tech,weapon_weights\n,15,\nkeepers,50,lightmg:0\n')).toMatchObject([
       { id: 'keepers', weaponWeights: [{ id: 'lightmg', weight: '0' }] },
     ]);
   });

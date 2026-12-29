@@ -8,4 +8,4 @@ unlocked_lpc,0.005,diminishing,1,"DRM-unlocked LPCs from every defeated fleet on
 logistics_schematic,0.0213,diminishing,1,"Logistics Schematics from the skill tree domain; the old Military Refit Schematic rate"
 deintegration_schematic,0.0252,diminishing,0,"Deintegration Schematics from the skill tree domain; the old Tuning Nanoswarm rate"
 master_schematic,0.1333,diminishing,1,"Only while the Master Schematic is still needed"
-prototype,0.06,diminishing,1,"Prototype hull items from Depot pickets, with the Hunting Party Atlas Tree notable; Star Charts fleets only"
+prototype,0.06,diminishing,1,"Prototype hull items from Depot lookouts, with the Hunting Party Atlas Tree notable; Star Charts fleets only"

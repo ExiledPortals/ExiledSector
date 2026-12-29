@@ -166,10 +166,10 @@ Each section is one group, and each line is a case: what it checks and the capab
 ### Depot (listening_post)
 
 - Base, unseen: transponder off, infiltrate, open, pick a prototype, loot. Lane reveal on an atlas run. A4, A6, C3.
-- Base, alarm: raise the alarm; vault share purges to its floor; pickets gather and merge into one guard; engage it, or remove it and open the purged vault. A4, A5, B.
+- Base, alarm: raise the alarm; vault share purges to its floor; lookouts gather and merge into one guard; engage it, or remove it and open the purged vault. A4, A5, B.
 - hair_trigger: identification raises the alarm on the next check, with no report timer; an unseen vault offers five prototypes. A5.
 - smash_and_grab: the vault only opens through a ground raid; one more prototype pick. D1.
-- hunting_party: on alarm, pickets carry the hunting flag and intercept; picket battles drop prototypes. A5, B.
+- hunting_party: on alarm, lookouts carry the hunting flag and intercept; lookout battles drop prototypes. A5, B.
 - fortified_depot: the armed station exists, the vault doesn't purge while it stands, engage targets it, destroying it resumes the purge. B.
 - officers_ledger: an atlas run inside an officer's territory; the vault duplicates one of that officer's carried rewards. C1, C2.
 

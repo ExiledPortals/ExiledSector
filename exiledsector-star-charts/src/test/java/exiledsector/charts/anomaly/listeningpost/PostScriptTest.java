@@ -54,8 +54,8 @@ class PostScriptTest {
         when(game.playerFleet().getContainingLocation()).thenReturn(postSystem.system);
     }
 
-    private void seenBy(CampaignFleetAPI picket, VisibilityLevel level) {
-        when(picket.getVisibilityLevelOfPlayerFleet()).thenReturn(level);
+    private void seenBy(CampaignFleetAPI lookout, VisibilityLevel level) {
+        when(lookout.getVisibilityLevelOfPlayerFleet()).thenReturn(level);
     }
 
     private PostState state() {
@@ -64,20 +64,20 @@ class PostScriptTest {
 
     @Test
     void sensorContactBuildsSuspicionAndLosingItDrainsIt() {
-        CampaignFleetAPI picket = script.livingPickets().get(0);
-        seenBy(picket, VisibilityLevel.SENSOR_CONTACT);
+        CampaignFleetAPI lookout = script.livingLookouts().get(0);
+        seenBy(lookout, VisibilityLevel.SENSOR_CONTACT);
 
         script.check(game.sector(), run, 1f);
         assertEquals(ListeningPostRules.SUSPICION_PER_DAY, state().suspicion(), EPSILON);
 
-        seenBy(picket, VisibilityLevel.NONE);
+        seenBy(lookout, VisibilityLevel.NONE);
         script.check(game.sector(), run, 1f);
         assertEquals(ListeningPostRules.SUSPICION_PER_DAY - ListeningPostRules.SUSPICION_DRAIN_PER_DAY, state().suspicion(), EPSILON);
         assertTrue(state().quiet());
     }
 
     @Test
-    void picketStationsMoveWithThePostBeforeAndAfterItsVaultIsTaken() {
+    void lookoutStationsMoveWithThePostBeforeAndAfterItsVaultIsTaken() {
         Vector2f postAt = postSystem.post().getLocation();
 
         postAt.translate(500f, -300f);
@@ -91,7 +91,7 @@ class PostScriptTest {
     }
 
     private void assertStationsAround(Vector2f postAt) {
-        for (PicketStation station : script.stations()) {
+        for (LookoutStation station : script.stations()) {
             Vector2f expected = station.around(postAt);
             Vector2f point = pointOf(station).getLocation();
             assertEquals(expected.x, point.x, EPSILON);
@@ -99,14 +99,14 @@ class PostScriptTest {
         }
     }
 
-    private SectorEntityToken pointOf(PicketStation station) {
-        CampaignFleetAPI picket = script.livingPickets().stream().filter(fleet -> station.fleetId().equals(fleet.getId())).findFirst().orElseThrow();
-        return postSystem.assignments(picket).stream().filter(order -> order.assignment() == FleetAssignment.ORBIT_PASSIVE).findFirst().orElseThrow().target();
+    private SectorEntityToken pointOf(LookoutStation station) {
+        CampaignFleetAPI lookout = script.livingLookouts().stream().filter(fleet -> station.fleetId().equals(fleet.getId())).findFirst().orElseThrow();
+        return postSystem.assignments(lookout).stream().filter(order -> order.assignment() == FleetAssignment.ORBIT_PASSIVE).findFirst().orElseThrow().target();
     }
 
     @Test
     void fullSuspicionRaisesTheAlarm() {
-        seenBy(script.livingPickets().get(0), VisibilityLevel.SENSOR_CONTACT);
+        seenBy(script.livingLookouts().get(0), VisibilityLevel.SENSOR_CONTACT);
 
         script.check(game.sector(), run, 1f / ListeningPostRules.SUSPICION_PER_DAY + 0.1f);
 
@@ -114,26 +114,26 @@ class PostScriptTest {
     }
 
     @Test
-    void anIdentifyingPicketRaisesTheAlarmOnceItsReportGoesOut() {
-        CampaignFleetAPI picket = script.livingPickets().get(0);
-        seenBy(picket, VisibilityLevel.COMPOSITION_DETAILS);
+    void anIdentifyingLookoutRaisesTheAlarmOnceItsReportGoesOut() {
+        CampaignFleetAPI lookout = script.livingLookouts().get(0);
+        seenBy(lookout, VisibilityLevel.COMPOSITION_DETAILS);
 
         script.check(game.sector(), run, ListeningPostRules.CHECK_DAYS);
         assertTrue(state().quiet());
         assertTrue(script.reportDaysLeft() >= 0f);
 
-        seenBy(picket, VisibilityLevel.NONE);
+        seenBy(lookout, VisibilityLevel.NONE);
         script.check(game.sector(), run, ListeningPostRules.REPORT_DAYS);
         assertTrue(state().alarm());
     }
 
     @Test
-    void destroyingTheIdentifyingPicketStopsItsReport() {
-        CampaignFleetAPI picket = script.livingPickets().get(0);
-        seenBy(picket, VisibilityLevel.COMPOSITION_AND_FACTION_DETAILS);
+    void destroyingTheIdentifyingLookoutStopsItsReport() {
+        CampaignFleetAPI lookout = script.livingLookouts().get(0);
+        seenBy(lookout, VisibilityLevel.COMPOSITION_AND_FACTION_DETAILS);
         script.check(game.sector(), run, ListeningPostRules.CHECK_DAYS);
 
-        when(picket.isAlive()).thenReturn(false);
+        when(lookout.isAlive()).thenReturn(false);
         script.check(game.sector(), run, ListeningPostRules.REPORT_DAYS * 2f);
 
         assertTrue(state().quiet());
@@ -141,28 +141,28 @@ class PostScriptTest {
     }
 
     @Test
-    void aPicketThatSurvivesABattleWithThePlayerRaisesTheAlarm() {
-        CampaignFleetAPI picket = script.livingPickets().get(0);
+    void aLookoutThatSurvivesABattleWithThePlayerRaisesTheAlarm() {
+        CampaignFleetAPI lookout = script.livingLookouts().get(0);
         BattleAPI battle = mock(BattleAPI.class);
         when(battle.isPlayerInvolved()).thenReturn(true);
 
-        when(picket.isEmpty()).thenReturn(true);
-        script.reportBattleOccurred(picket, null, battle);
-        script.reportFleetDespawnedToListener(picket, FleetDespawnReason.DESTROYED_BY_BATTLE, null);
+        when(lookout.isEmpty()).thenReturn(true);
+        script.reportBattleOccurred(lookout, null, battle);
+        script.reportFleetDespawnedToListener(lookout, FleetDespawnReason.DESTROYED_BY_BATTLE, null);
         assertTrue(state().quiet());
 
-        CampaignFleetAPI survivor = script.livingPickets().get(0);
+        CampaignFleetAPI survivor = script.livingLookouts().get(0);
         script.reportBattleOccurred(survivor, null, battle);
         assertTrue(state().alarm());
     }
 
     @Test
-    void theAlarmSendsThePicketsToThePostAndPurgesTheVault() {
+    void theAlarmSendsTheLookoutsToThePostAndPurgesTheVault() {
         assertTrue(script.raiseAlarm(run));
         assertFalse(script.raiseAlarm(run));
 
-        for (CampaignFleetAPI picket : script.livingPickets()) {
-            List<FakeChartContentEngine.Assignment> assignments = postSystem.assignments(picket);
+        for (CampaignFleetAPI lookout : script.livingLookouts()) {
+            List<FakeChartContentEngine.Assignment> assignments = postSystem.assignments(lookout);
             assertEquals(FleetAssignment.GO_TO_LOCATION, assignments.get(0).assignment());
             assertSame(postSystem.post(), assignments.get(0).target());
         }
@@ -173,42 +173,42 @@ class PostScriptTest {
     }
 
     @Test
-    void picketsReachingThePostFormOneGuard() {
-        List<CampaignFleetAPI> pickets = script.livingPickets();
+    void lookoutsReachingThePostFormOneGuard() {
+        List<CampaignFleetAPI> lookouts = script.livingLookouts();
         List<FleetDataAPI> rosters = new ArrayList<>();
-        for (CampaignFleetAPI picket : pickets) {
-            rosters.add(fleetData(picket));
+        for (CampaignFleetAPI lookout : lookouts) {
+            rosters.add(fleetData(lookout));
         }
         script.raiseAlarm(run);
-        for (CampaignFleetAPI picket : pickets) {
-            picket.setLocation(postSystem.post().getLocation().x, postSystem.post().getLocation().y);
+        for (CampaignFleetAPI lookout : lookouts) {
+            lookout.setLocation(postSystem.post().getLocation().x, postSystem.post().getLocation().y);
         }
 
         script.check(game.sector(), run, ListeningPostRules.CHECK_DAYS);
 
         CampaignFleetAPI guard = script.guard();
-        assertSame(pickets.get(0), guard);
-        assertTrue(Pickets.isGuard(guard));
+        assertSame(lookouts.get(0), guard);
+        assertTrue(Lookouts.isGuard(guard));
         assertTrue(guard.getMemoryWithoutUpdate().getBoolean(MemFlags.MEMORY_KEY_MAKE_AGGRESSIVE));
         assertFalse(guard.getMemoryWithoutUpdate().getBoolean(MemFlags.MEMORY_KEY_MAKE_NON_AGGRESSIVE));
         assertEquals(FleetAssignment.ORBIT_AGGRESSIVE, postSystem.assignments(guard).get(0).assignment());
-        assertEquals(pickets.size(), rosters.get(0).getNumMembers());
-        for (int index = 1; index < pickets.size(); index++) {
-            verify(pickets.get(index)).despawn(FleetDespawnReason.OTHER, null);
+        assertEquals(lookouts.size(), rosters.get(0).getNumMembers());
+        for (int index = 1; index < lookouts.size(); index++) {
+            verify(lookouts.get(index)).despawn(FleetDespawnReason.OTHER, null);
         }
-        assertTrue(script.livingPickets().isEmpty());
+        assertTrue(script.livingLookouts().isEmpty());
     }
 
     @Test
-    void engagingFromThePostGathersEveryPicketAtOnce() {
-        List<CampaignFleetAPI> pickets = script.livingPickets();
-        pickets.forEach(this::fleetData);
+    void engagingFromThePostGathersEveryLookoutAtOnce() {
+        List<CampaignFleetAPI> lookouts = script.livingLookouts();
+        lookouts.forEach(this::fleetData);
         script.raiseAlarm(run);
 
         CampaignFleetAPI guard = script.gatherDefenders();
 
-        assertSame(pickets.get(0), guard);
-        assertTrue(script.livingPickets().isEmpty());
+        assertSame(lookouts.get(0), guard);
+        assertTrue(script.livingLookouts().isEmpty());
         assertTrue(script.defended());
         when(guard.isEmpty()).thenReturn(true);
         assertNull(script.guard());

@@ -25,8 +25,8 @@ final class NpcPlanReport {
 
     static final Set<String> HOLDER_ROLE_IDS = Set.of("support", "bastion");
     static final long SHOWCASE_SEED = 1L;
-    static final List<Showcase> SHOWCASES = List.of(new Showcase("diktat_gaze_battery", "sindrian_diktat"),
-            new Showcase("league_coalition_carriers", "persean"), new Showcase("luddic_faithful_bulwark", "luddic_church"));
+    static final List<Showcase> SHOWCASES = List.of(new Showcase("gaze_battery", "sindrian_diktat"),
+            new Showcase("fighter_swarm", "persean"), new Showcase("stonewall", "luddic_church"));
     private static final int SMALL_NODES_LISTED = 6;
     private static final String NONE = "-";
 

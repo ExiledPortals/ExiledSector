@@ -1,7 +1,7 @@
-import { Checkbox, Group, NumberInput, Slider, Text, Tooltip } from '@mantine/core';
+import { Group, NumberInput, Slider, Text, Tooltip } from '@mantine/core';
 import { useEffect, useState } from 'react';
 import { clampTech, formatTech, parseTechPosition, TECH_LEVELS, TECH_MAX, TECH_MIN } from '../../shared/techLine.ts';
-import { reachedFactions, type FactionTechRow } from '../factionTech/model/factionTech.ts';
+import { reachedFactions, type TechPlacement } from '../factionTech/model/factionTech.ts';
 import { splashChanceFromPercent, splashChancePercent, type ElitePlan } from './model/plans.ts';
 
 const TECH_SLIDER_WIDTH = 170;
@@ -9,20 +9,16 @@ const TECH_INPUT_WIDTH = 64;
 const SPLASH_INPUT_WIDTH = 76;
 const TOOLTIP_WIDTH = 340;
 const PERCENT = 100;
-const NEW_TECH_POSITION = 50;
+const UNPLACED_TECH_POSITION = 50;
 const TECH_NOTE =
-  'Where this archetype sits from low tech (0) to high tech (100). Every faction within reach of it rolls the archetype, except automated ones; factions it names keep their own weight. Unticked, it rolls by name and volume alone. Faction positions are on the Faction tech page.';
+  'Where this archetype sits from low tech (0) to high tech (100). Every market faction within reach of it can roll the archetype. Faction positions are on the Faction tech page.';
 const SPLASH_NOTE =
   "How often each ship in this archetype's fleets swaps a weapon or wing for one its faction does not know. Empty uses the fleet's splash rates. Automated ships never splash.";
 
-export interface TechPlacement {
-  rows: FactionTechRow[] | null;
-  reach: number | null;
-}
 
 export interface ArchetypeEdits {
-  techPlacement: TechPlacement;
-  onTech: (planId: string, position: number | null) => void;
+  techPlacement: TechPlacement | null;
+  onTech: (planId: string, position: number) => void;
   onSplashChance: (planId: string, splashChance: string) => void;
 }
 
@@ -37,23 +33,22 @@ interface ArchetypeSettingsProps {
 }
 
 export function ArchetypeSettings({ elitePlan, edits }: ArchetypeSettingsProps) {
-  const savedPosition = parseTechPosition(elitePlan.tech);
-  const onTech = (position: number | null) => edits.onTech(elitePlan.id, position);
+
   return (
     <Group gap="md" wrap="nowrap" align="center">
       <Group gap={6} wrap="nowrap">
-        <Checkbox
-          size="xs"
-          aria-label={`${elitePlan.id} rolls by tech`}
-          checked={savedPosition !== null}
-          onChange={(event) => onTech(event.currentTarget.checked ? NEW_TECH_POSITION : null)}
-        />
+
         <Tooltip multiline maw={TOOLTIP_WIDTH} label={TECH_NOTE}>
           <Text size="xs" fw={700}>
             Tech
           </Text>
         </Tooltip>
-        {savedPosition === null ? null : <TechSlider planId={elitePlan.id} position={savedPosition} techPlacement={edits.techPlacement} onTech={onTech} />}
+        <TechSlider
+          planId={elitePlan.id}
+          position={parseTechPosition(elitePlan.tech) ?? UNPLACED_TECH_POSITION}
+          techPlacement={edits.techPlacement}
+          onTech={(position) => edits.onTech(elitePlan.id, position)}
+        />
       </Group>
       <Group gap={6} wrap="nowrap">
         <Tooltip multiline maw={TOOLTIP_WIDTH} label={SPLASH_NOTE}>
@@ -80,17 +75,17 @@ export function ArchetypeSettings({ elitePlan, edits }: ArchetypeSettingsProps) 
 interface TechSliderProps {
   planId: string;
   position: number;
-  techPlacement: TechPlacement;
-  onTech: (position: number | null) => void;
+  techPlacement: TechPlacement | null;
+  onTech: (position: number) => void;
 }
 
 function TechSlider({ planId, position, techPlacement, onTech }: TechSliderProps) {
   const [dragged, setDragged] = useState(position);
   useEffect(() => setDragged(position), [position]);
-  const { rows, reach } = techPlacement;
-  const bandStart = reach === null ? dragged : clampTech(dragged - reach);
-  const bandEnd = reach === null ? dragged : clampTech(dragged + reach);
-  const reached = rows && reach !== null ? reachedFactions(rows, dragged, reach) : null;
+  const reach = techPlacement?.reach ?? 0;
+  const bandStart = clampTech(dragged - reach);
+  const bandEnd = clampTech(dragged + reach);
+  const reached = techPlacement ? reachedFactions(techPlacement, dragged) : null;
   return (
     <>
       <Slider

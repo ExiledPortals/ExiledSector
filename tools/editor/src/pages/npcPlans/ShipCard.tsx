@@ -169,7 +169,7 @@ function BuildaroundChecklist({ buildaround, hasOfficer }: { buildaround: Sample
       ))}
       {buildaround.wings.map((wing) => (
         <CheckRow key={wing.id} state={wing.present ? 'met' : 'missed'}>
-          {wing.present ? wing.name : `${wing.name} missing`}
+          {wing.everyBay ? `${wing.name}, ${Math.min(wing.carried, wing.needed)} of ${wing.needed} bays` : wing.present ? wing.name : `${wing.name} missing`}
         </CheckRow>
       ))}
       {buildaround.officerSkills.map((skill) => (

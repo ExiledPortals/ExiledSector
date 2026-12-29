@@ -37,7 +37,7 @@ const SITE_PLANETS = ['lava', 'frozen', 'frozen2', 'frozen3', 'cryovolcanic', 'b
   'rocky_unstable', 'rocky_ice', 'barren-bombarded', 'toxic_cold', 'terran', 'terran-eccentric', 'jungle', 'water', 'tundra', 'desert', 'desert1',
   'barren-desert'];
 const FREIGHTERS = ['buffalo', 'tarsus', 'hermes', 'phaeton', 'dram', 'mule', 'gemini', 'wayfarer'];
-const PICKETS = ['wolf', 'lasher', 'hound', 'kite', 'vigilance', 'tempest', 'brawler', 'centurion', 'monitor', 'omen'];
+const SMALL_PATROL_HULLS = ['wolf', 'lasher', 'hound', 'kite', 'vigilance', 'tempest', 'brawler', 'centurion', 'monitor', 'omen'];
 const GUARDS_PER_DEPOT = 4;
 const ESCORTS = ['lasher', 'wolf', 'hound', 'vigilance', 'centurion', 'brawler', 'enforcer', 'hammerhead', 'sunder', 'monitor'];
 const DORMANT_HULLS = {
@@ -173,7 +173,7 @@ const hauler = () => [...pickHaulers(HAULER_FREIGHTERS, 3, 4), ...pickHaulers(HA
 const port = () => ({ kind: 'sprite', path: nextPortStation(), size: PORT_SIZE, facing: 'spin', spin: 0.15,
   convoys: Array.from({ length: CONVOYS_PER_PORT }, convoy), haulers: Array.from({ length: CONVOYS_PER_PORT }, hauler) });
 
-const depotGuards = () => pickSome(PICKETS, GUARDS_PER_DEPOT, GUARDS_PER_DEPOT);
+const depotGuards = () => pickSome(SMALL_PATROL_HULLS, GUARDS_PER_DEPOT, GUARDS_PER_DEPOT);
 
 function dormantFleet(notableType) {
   const faction = DORMANT_FACTION[notableType] ?? 'derelict';
@@ -224,7 +224,7 @@ const ANOMALIES = {
     colour: '#f0dc6e',
     chance: 'listening_post_chance',
     others: ['vault_quantity', 'slow_purge'],
-    small: () => ({ kind: 'patrol', hulls: pickSome(PICKETS, 1, 2), size: 34 }),
+    small: () => ({ kind: 'patrol', hulls: pickSome(SMALL_PATROL_HULLS, 1, 2), size: 34 }),
     notable: () => ({ kind: 'outpost', path: pick(['graphics/stations/station_side01.png', 'graphics/stations/station_side02.png', 'graphics/stations/station_side03.png', 'graphics/stations/station_side04.png']), hulls: depotGuards(), size: 116, facing: 'spin' }),
   },
   storm_front: {

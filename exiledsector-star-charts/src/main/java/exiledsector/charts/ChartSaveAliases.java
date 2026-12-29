@@ -14,7 +14,7 @@ import exiledsector.charts.anomaly.forge.ConcordForgePlugin;
 import exiledsector.charts.anomaly.holdouts.HoldoutRestraint;
 import exiledsector.charts.anomaly.relay.RelayLogIntel;
 import exiledsector.charts.anomaly.listeningpost.ListeningPostPlugin;
-import exiledsector.charts.anomaly.listeningpost.PicketStation;
+import exiledsector.charts.anomaly.listeningpost.LookoutStation;
 import exiledsector.charts.anomaly.listeningpost.PostScript;
 import exiledsector.charts.anomaly.landmark.MothershipFleetManager;
 import exiledsector.charts.anomaly.landmark.NexusFleetManager;
@@ -78,7 +78,7 @@ public final class ChartSaveAliases {
             Map.entry("exiledSector.ConcordForgePlugin", ConcordForgePlugin.class),
             Map.entry("exiledSector.PostScript", PostScript.class),
             Map.entry("exiledSector.HoldoutRestraint", HoldoutRestraint.class),
-            Map.entry("exiledSector.PicketStation", PicketStation.class),
+            Map.entry("exiledSector.PicketStation", LookoutStation.class),
             Map.entry("exiledSector.MothershipFleetManager", MothershipFleetManager.class),
             Map.entry("exiledSector.NexusFleetManager", NexusFleetManager.class),
             Map.entry("exiledSector.StationLaunches", StationLaunches.class),

@@ -7,7 +7,7 @@ import type { BuildPlanFacts } from './model/facts.ts';
 import type { PlacementEdit, PlacementsModel } from './model/placements.ts';
 import { issuesOf, type PlanCheckContext, type PlanIssue } from './model/planChecks.ts';
 import { factionName, groupNoun, joinWords, planFactionsText, planName } from './model/planNames.ts';
-import { rollsForAnyFaction, type BuildPlan, type ElitePlan } from './model/plans.ts';
+import type { BuildPlan, ElitePlan } from './model/plans.ts';
 import {
   DEFAULT_CONTENT,
   DEFAULT_FLEET_POINTS,
@@ -40,7 +40,6 @@ interface PlanDetailProps {
   model: PlacementsModel;
   onEdit: PlacementEdit;
   archetypeEdits: ArchetypeEdits;
-
   unsaved: boolean;
   onSave: () => Promise<boolean>;
   onBack: () => void;
@@ -53,6 +52,11 @@ function factionOptions(factions: readonly string[], facts: BuildPlanFacts | nul
   const labelCounts = new Map<string, number>();
   options.forEach((option) => labelCounts.set(option.label, (labelCounts.get(option.label) ?? 0) + 1));
   return options.map((option) => ((labelCounts.get(option.label) ?? 0) > 1 ? { ...option, label: `${option.label} (${option.value})` } : option));
+}
+
+function rollingFaction(settings: SampleSettings, factions: readonly string[]): string {
+  const mayStay = settings.faction !== '' && (settings.content === 'modded' || factions.includes(settings.faction));
+  return mayStay ? settings.faction : (factions[0] ?? '');
 }
 
 function FleetLine({ planId, generated }: { planId: string; generated: GeneratedFleet }) {
@@ -76,23 +80,21 @@ function FleetLine({ planId, generated }: { planId: string; generated: Generated
 export function PlanDetail(props: PlanDetailProps) {
   const { plan, factions, elitePlan, fleetTypes, issues, context, skillTypeIcons, facts, factsNote, model, onEdit, archetypeEdits, unsaved, onSave, onBack } =
     props;
-  const [settings, setSettings] = useState<SampleSettings>({
+  const [pickedSettings, setSettings] = useState<SampleSettings>({
     content: DEFAULT_CONTENT,
-    faction: factions[0] ?? '',
+    faction: '',
     fleetType: fleetTypes[0] ?? '',
     fleetPoints: DEFAULT_FLEET_POINTS,
     level: DEFAULT_LEVEL,
     seed: DEFAULT_SEED,
     gates: 'met',
   });
+  const settings = { ...pickedSettings, faction: rollingFaction(pickedSettings, factions) };
   const { modded, note, loading } = useModdedContent(settings.content);
   const generatedFleets = useGeneratedFleets(plan.id);
   const slotHulls = useSlotHulls(plan.id, settings);
   const pickedFactions = factionOptions(factions, facts, settings.content === 'modded' ? modded : null);
-  const switchContent = (content: SampleContent) => {
-    const faction = content === 'vanilla' && !factions.includes(settings.faction) ? (factions[0] ?? '') : settings.faction;
-    setSettings({ ...settings, content, faction });
-  };
+  const switchContent = (content: SampleContent) => setSettings({ ...settings, content });
   const savedFirst = async () => !unsaved || onSave();
   const generate = async () => {
     if (await savedFirst()) {
@@ -120,9 +122,11 @@ export function PlanDetail(props: PlanDetailProps) {
               {planName(plan.id, context.npcPlans)}
             </Title>
             {elitePlan ? <ArchetypeSettings elitePlan={elitePlan} edits={archetypeEdits} /> : null}
-            <Text size="sm" c="dimmed">
-              {planFactionsText(facts, factions, elitePlan !== null && rollsForAnyFaction(elitePlan))}
-            </Text>
+            {archetypeEdits.techPlacement ? (
+              <Text size="sm" c="dimmed">
+                {planFactionsText(facts, factions)}
+              </Text>
+            ) : null}
             <WarningCount problems={issues} label={plan.id} />
             {factsNote ? (
               <Text size="xs" c="dimmed">
@@ -134,7 +138,7 @@ export function PlanDetail(props: PlanDetailProps) {
           <Group gap="md" align="flex-end" justify="space-between">
             {factions.length === 0 ? (
               <Text size="xs" c="dimmed">
-                The plan names no faction, so there is no fleet to build.
+                {archetypeEdits.techPlacement ? 'No market faction is within reach of its tech, so there is no fleet to build.' : 'Checking which factions roll it...'}
               </Text>
             ) : (
               <PlanToolbar

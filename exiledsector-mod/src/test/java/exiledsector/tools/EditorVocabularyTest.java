@@ -80,7 +80,7 @@ class EditorVocabularyTest {
             }
         }
         assertEquals(List.of(), unnamed);
-        assertEquals("Gaze Battery", planNames.getString("diktat_gaze_battery"));
+        assertEquals("Gaze Battery", planNames.getString("gaze_battery"));
     }
 
     @Test

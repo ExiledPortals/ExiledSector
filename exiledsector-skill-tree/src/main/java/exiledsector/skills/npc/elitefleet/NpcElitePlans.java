@@ -8,7 +8,6 @@ import exiledsector.skills.npc.faction.NpcFactionTech;
 import exiledsector.skills.npc.role.NpcRole;
 import exiledsector.skills.npc.role.NpcRoles;
 import exiledsector.skills.npc.scoring.NpcFocus;
-import exiledsector.skills.tags.SkillTags;
 import org.apache.log4j.Logger;
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -25,8 +24,6 @@ public final class NpcElitePlans {
 
     public static final String DATA_PATH = ExiledSector.configPath("npc_elite_plans.csv");
     public static final String PLAN_COLUMN = "plan";
-    static final String FACTIONS_COLUMN = "factions";
-    static final String VOLUMES_COLUMN = "volumes";
     static final String TECH_COLUMN = "tech";
     static final String WEAPON_WEIGHTS_COLUMN = "weapon_weights";
     static final String ROLES_COLUMN = "roles";
@@ -59,34 +56,21 @@ public final class NpcElitePlans {
 
     private static List<NpcElitePlan> parseTable(CsvRows csv, JSONArray rows) throws JSONException {
         Set<String> roleIds = NpcRoles.all().stream().map(NpcRole::id).collect(Collectors.toSet());
-        Set<String> volumes = Set.copyOf(SkillTags.FACTION_VOLUMES);
         Set<String> weaponBiasTags = Set.copyOf(NpcElitePlan.WEAPON_BIAS_TAGS);
         List<NpcElitePlan> plans = new ArrayList<>();
         CsvRows.forEachIdRow(rows, PLAN_COLUMN, (planId, row) -> {
-            Map<String, Float> factionWeights = csv.weights(row, FACTIONS_COLUMN, planId, null);
-            Map<String, Float> volumeWeights = csv.weights(row, VOLUMES_COLUMN, planId, volumes);
-            if (factionWeights.isEmpty() && volumeWeights.isEmpty()) {
-                csv.skipRow(planId, "it names no faction or volume, so no fleet could roll it");
+            String positionText = ModCsv.text(row, TECH_COLUMN);
+            Float techPosition = NpcFactionTech.parsePosition(positionText);
+            if (techPosition == null) {
+                csv.skipRow(planId, "its tech '" + positionText + "' is not a number from 0 to 100");
                 return;
             }
-            plans.add(new NpcElitePlan(planId, factionWeights, volumeWeights, techPosition(csv, row, planId), weaponWeights(csv, row, planId),
+            plans.add(new NpcElitePlan(planId, techPosition, weaponWeights(csv, row, planId),
                     csv.weights(row, ROLES_COLUMN, planId, roleIds),
                     csv.weights(row, WEAPON_BIAS_COLUMN, planId, weaponBiasTags), treeFocus(csv, row, planId),
                     csv.weights(row, OFFICER_SKILLS_COLUMN, planId, null), splashChance(csv, row, planId)));
         });
         return List.copyOf(plans);
-    }
-
-    private static Float techPosition(CsvRows csv, JSONObject row, String planId) {
-        String positionText = ModCsv.text(row, TECH_COLUMN);
-        if (positionText.isEmpty()) {
-            return null;
-        }
-        Float position = NpcFactionTech.parsePosition(positionText);
-        if (position == null) {
-            csv.problem(planId, TECH_COLUMN, positionText + " (not a number from 0 to 100)");
-        }
-        return position;
     }
 
     private static Map<String, Float> weaponWeights(CsvRows csv, JSONObject row, String planId) {

@@ -4,6 +4,7 @@ import exiledsector.skills.npc.identity.NpcWeaponFamily;
 
 public enum NpcPlanHullFact {
     BAYS("bays"),
+    CARRIER("carrier"),
     SHIELD("shield"),
     PHASE("phase"),
     BALLISTIC_SLOTS("ballistic_slots"),
@@ -34,6 +35,7 @@ public enum NpcPlanHullFact {
     boolean heldBy(NpcPlanHull hull) {
         return switch (this) {
             case BAYS -> hull.fighterBays() > 0;
+            case CARRIER -> hull.hullFrame().carrierHint();
             case SHIELD -> hull.shielded();
             case PHASE -> hull.phase();
             case BALLISTIC_SLOTS -> hull.slotWeight(NpcWeaponFamily.BALLISTIC) > 0f;

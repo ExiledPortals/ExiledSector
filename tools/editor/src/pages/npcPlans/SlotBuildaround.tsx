@@ -11,7 +11,8 @@ import {
   buildaroundNodeTypeIds,
   buildaroundOfficerSkillIds,
   buildaroundWeaponRules,
-  buildaroundWingIds,
+  buildaroundWingEntries,
+  parseBuildaroundWing,
   parseBuildaroundNode,
   weaponRuleText,
 } from './model/buildarounds.ts';
@@ -148,6 +149,15 @@ interface SlotBuildaroundProps {
   helperFacts: SlotBuildaroundFacts | null;
 }
 
+function wingText(entry: string, facts: BuildPlanFacts | null): string {
+  const wing = parseBuildaroundWing(entry);
+  if (!wing) {
+    return entry;
+  }
+  const name = facts?.wings[wing.wingId]?.name ?? humanise(wing.wingId);
+  return wing.everyBay ? `${name} in every bay` : name;
+}
+
 export function SlotBuildaround({ slotId, buildaroundId, weightShare, buildaround, hullSizes, skillTypeNames, skillTypeIcons, facts, helperFacts }: SlotBuildaroundProps) {
   const helperNodes = new Map((helperFacts?.nodes ?? []).map((node) => [node.id, node]));
   return (
@@ -176,7 +186,7 @@ export function SlotBuildaround({ slotId, buildaroundId, weightShare, buildaroun
           })}
           <ChipLine label="Weapon rules" chips={buildaroundWeaponRules(buildaround).map(weaponRuleText)} />
           <ChipLine label="Weapon lean" chips={byWeight(buildaround.lean).map(tagNoun)} />
-          <ChipLine label="Wings" chips={buildaroundWingIds(buildaround).map((wingId) => facts?.wings[wingId]?.name ?? humanise(wingId))} />
+          <ChipLine label="Wings" chips={buildaroundWingEntries(buildaround).map((entry) => wingText(entry, facts))} />
           <ChipLine label="Personality" chips={buildaround.personality === '' ? [] : [capitalise(buildaround.personality)]} />
           <ChipLine label="Tree focus" chips={byWeight(buildaround.treeFocus).map(tagNoun)} />
           <ChipLine label="Officer skills" chips={buildaroundOfficerSkillIds(buildaround).map(humanise)} />

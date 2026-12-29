@@ -31,17 +31,18 @@ const TECH_FACTIONS = {
     { id: 'hegemony', name: 'Hegemony', hulls: 30, shares: {}, derived: 15, automated: false, nexerelin: false },
     { id: 'pirates', name: 'Pirates', hulls: 25, shares: {}, derived: 17, automated: false, nexerelin: false },
     { id: 'sindrian_diktat', name: 'Sindrian Diktat', hulls: 20, shares: {}, derived: 50, automated: false, nexerelin: false },
+    { id: 'lions_guard', name: "Lion's Guard", hulls: 9, shares: {}, derived: 50, automated: false, nexerelin: false },
     { id: 'tritachyon', name: 'Tri-Tachyon', hulls: 25, shares: {}, derived: 96, automated: false, nexerelin: false },
     { id: 'remnant', name: 'Remnants', hulls: 8, shares: {}, derived: 22, automated: true, nexerelin: false },
   ],
 };
 const UNFIT_SLOT = 'objective_runner';
-const UNFIT_PLAN = 'tritachyon_phase_ambush';
+const UNFIT_PLAN = 'black_ops_detachment';
 const UNFIT_BUILDS = ['ballistic_runner', 'energy_runner'];
-const GAZE_BATTERY = 'diktat_gaze_battery';
+const GAZE_BATTERY = 'gaze_battery';
 const GAZE_BATTERY_HULLS = ['onslaught', 'champion', 'conquest', 'odyssey', 'paragon'];
-const SIEGE_LINE = 'hegemony_siege_line';
-const MARTYR_HOST = 'path_martyr_host';
+const SIEGE_LINE = 'siege_line';
+const DAGGERSTORM = 'daggerstorm';
 const KNOWN_WEAPON = 'hellbore';
 
 let server: TestServer | undefined;
@@ -138,7 +139,10 @@ const BUILDAROUND_NOT_MET: SampleBuildaround = {
     { id: 'escort_package', name: 'Escort Package', applies: false, taken: false, ifEligible: true, integrated: false, integratedOnShip: false, needed: 0, takenCount: 0, arcTarget: null, chance: null, optional: false },
     { id: 'shield_arc', name: 'Shield Arc', applies: true, taken: false, ifEligible: false, integrated: false, integratedOnShip: false, needed: 4, takenCount: 1, arcTarget: 300, chance: null, optional: true },
   ],
-  wings: [{ id: 'xyphos_wing', name: 'Xyphos', present: false }],
+  wings: [
+    { id: 'xyphos_wing', name: 'Xyphos', present: false, everyBay: false, needed: 1, carried: 0 },
+    { id: 'dagger_wing', name: 'Dagger', present: false, everyBay: true, needed: 3, carried: 2 },
+  ],
   weaponRules: [
     { rule: 'beam>=0.5', share: 0.32, met: false },
     { rule: 'non_beam+(kinetic|energy_damage)<=0.2', share: 0.1, met: true },
@@ -410,11 +414,11 @@ describe('NPC plans page', () => {
   it('shows each plan as coloured slot bars whose length is the share, each with the slot name and its share fields, and narrows the cards to one faction', async () => {
     const cards = await openPage();
 
-    expect(planIds(cards)).toHaveLength(13);
+    expect(planIds(cards)).toHaveLength(12);
     const gazeBatteryFacts = factsRequest.find((plan) => plan.id === GAZE_BATTERY);
     expect(gazeBatteryFacts?.builds.map((build) => build.id)).toEqual(['beam_artillery', 'beam_brawler', 'beam_escort', 'ballistic_runner', 'energy_runner']);
     expect(gazeBatteryFacts?.builds[0]).toEqual({ id: 'beam_artillery', hulls: 'cruiser; capital', main: 'beam', complement: 'missile' });
-    expect(factsRequest.find((plan) => plan.id === 'league_coalition_carriers')?.builds.map((build) => build.id)).toEqual(['fleet_carrier', 'strike_carrier', 'shield_line', 'picket']);
+    expect(factsRequest.find((plan) => plan.id === 'fighter_swarm')?.builds.map((build) => build.id)).toEqual(['fleet_carrier', 'strike_carrier', 'shield_line', 'frigate_escort']);
     const gazeBattery = getLabelled(`Plan ${GAZE_BATTERY}`);
     expect(within(gazeBattery).getByText('Gaze Battery')).toBeTruthy();
     expect(within(gazeBattery).getByText("Sindrian Diktat, Lion's Guard")).toBeTruthy();
@@ -426,12 +430,12 @@ describe('NPC plans page', () => {
     expect(queryLabelled(`${GAZE_BATTERY} objective_runner target share`)).toBeNull();
     expect(width(`${GAZE_BATTERY} beam_anchor target fill`)).toBe('40%');
     expect(width(`${GAZE_BATTERY} objective_runner target fill`)).toBe('20%');
-    expect(within(getLabelled(`Plan ${SIEGE_LINE}`)).getByText('Hegemony, any faction')).toBeTruthy();
+    expect(within(getLabelled(`Plan ${SIEGE_LINE}`)).getByText('Hegemony, Pirates')).toBeTruthy();
     expect(screen.queryByText('Add plan')).toBeNull();
     expect(queryLabelled(`Copy ${GAZE_BATTERY}`)).toBeNull();
 
     await pick('Faction filter', 'Tri-Tachyon');
-    await waitFor(() => expect(planIds(cards)).toEqual(['tritachyon_phase_ambush', 'tritachyon_pulse_skirmish']));
+    await waitFor(() => expect(planIds(cards)).toEqual(['black_ops_detachment', 'experimental_research_flotilla']));
   }, 90000);
 
   it('puts a slot warning on its bar in short words with the full sentence on hover', async () => {
@@ -461,12 +465,12 @@ describe('NPC plans page', () => {
 
   it('places a slot into an archetype card with its share, removes another and saves only the placements', async () => {
     await openPage();
-    expect(getLabelled('picket archetypes').textContent).not.toBe('In no archetype');
+    expect(getLabelled('frigate_escort archetypes').textContent).not.toBe('In no archetype');
     expect(getLabelled(`${SIEGE_LINE} share total`).textContent).toBe('Targets add up to 85% plus the rest');
 
-    await pick(`Add slot to ${SIEGE_LINE}`, 'Picket');
-    fireEvent.change(await findLabelled(`${SIEGE_LINE} picket target share`), { target: { value: '10' } });
-    fireEvent.click(getLabelled(`${SIEGE_LINE} picket optional`));
+    await pick(`Add slot to ${SIEGE_LINE}`, 'Frigate escort');
+    fireEvent.change(await findLabelled(`${SIEGE_LINE} frigate_escort target share`), { target: { value: '10' } });
+    fireEvent.click(getLabelled(`${SIEGE_LINE} frigate_escort optional`));
     fireEvent.click(getLabelled(`Remove he_breaker from ${SIEGE_LINE}`));
 
     expect(queryLabelled(`Placement ${SIEGE_LINE} he_breaker`)).toBeNull();
@@ -474,7 +478,7 @@ describe('NPC plans page', () => {
     await saveAnyway();
 
     const savedPlans = server?.readProjectFile(PLANS_FILE) ?? '';
-    expect(savedPlans).toContain(`${SIEGE_LINE},picket,0.1 optional,`);
+    expect(savedPlans).toContain(`${SIEGE_LINE},frigate_escort,0.1 optional,`);
     expect(savedPlans).not.toContain(`${SIEGE_LINE},he_breaker,`);
     expect(server?.readProjectFile(SLOTS_FILE)).toBe(readRepositoryFile(SLOTS_FILE));
     expect(server?.readProjectFile(ELITE_PLANS_FILE)).toBe(readRepositoryFile(ELITE_PLANS_FILE));
@@ -484,20 +488,18 @@ describe('NPC plans page', () => {
     await openPage();
     expect(getLabelled(`${SIEGE_LINE} tech`)).toHaveProperty('value', '15');
     await waitFor(() => expect(getLabelled(`${SIEGE_LINE} reached factions`).textContent).toBe('2 factions'), LOAD_TIMEOUT);
-    expect(getLabelled(`${MARTYR_HOST} rolls by tech`)).toHaveProperty('checked', false);
-    expect(queryLabelled(`${MARTYR_HOST} tech`)).toBeNull();
+    expect(getLabelled(`Plan ${SIEGE_LINE}`).textContent).toContain('Hegemony, Pirates');
+    expect(getLabelled(`Plan ${DAGGERSTORM}`).textContent).toContain("Sindrian Diktat, Lion's Guard");
 
     fireEvent.change(getLabelled(`${SIEGE_LINE} tech`), { target: { value: '40' } });
-    await waitFor(() => expect(getLabelled(`${SIEGE_LINE} reached factions`).textContent).toBe('1 faction'));
-    fireEvent.click(getLabelled(`${MARTYR_HOST} rolls by tech`));
-    expect(await findLabelled(`${MARTYR_HOST} tech`)).toHaveProperty('value', '50');
-    fireEvent.click(getLabelled(`${GAZE_BATTERY} rolls by tech`));
+    await waitFor(() => expect(getLabelled(`${SIEGE_LINE} reached factions`).textContent).toBe('2 factions'));
+    await waitFor(() => expect(getLabelled(`Plan ${SIEGE_LINE}`).textContent).toContain("Sindrian Diktat, Lion's Guard"));
+
     await saveAnyway();
 
     const savedElitePlans = parseElitePlansCsv(server?.readProjectFile(ELITE_PLANS_FILE) ?? '');
     expect(savedElitePlans.find((plan) => plan.id === SIEGE_LINE)?.tech).toBe('40');
-    expect(savedElitePlans.find((plan) => plan.id === MARTYR_HOST)?.tech).toBe('50');
-    expect(savedElitePlans.find((plan) => plan.id === GAZE_BATTERY)?.tech).toBe('');
+    expect(savedElitePlans.find((plan) => plan.id === DAGGERSTORM)?.tech).toBe('50');
     expect(savedElitePlans.find((plan) => plan.id === UNFIT_PLAN)?.tech).toBe('90');
   }, 90000);
 
@@ -550,6 +552,8 @@ describe('NPC plans page', () => {
   }, 90000);
 
   it('shows the elite plan weapon weights beside the toolbar, telling known weapons from added ones on hover', async () => {
+    const elitePlans = server?.readProjectFile(ELITE_PLANS_FILE) ?? '';
+    server?.writeProjectFile(ELITE_PLANS_FILE, elitePlans.replace(/^(siege_line,[^,]*,)/m, '$1hellbore:2; mark9:2; gauss:1; heavymauler:1'));
     const detail = await openPlan(SIEGE_LINE);
     const weights = getLabelled('Weapon weights', detail);
 
@@ -702,6 +706,7 @@ describe('NPC plans page', () => {
     expect(getLabelled('beam 32% ≥ 50% missed', executor)).toBeTruthy();
     expect(getLabelled('non-beam + (kinetic or energy damage) 10% ≤ 20% met', executor)).toBeTruthy();
     expect(getLabelled('Xyphos missing missed', executor)).toBeTruthy();
+    expect(getLabelled('Dagger, 2 of 3 bays missed', executor)).toBeTruthy();
     expect(within(executor).getByText('fights with non-beam energy weapons, slot wants beams')).toBeTruthy();
     expect(executor.textContent).toContain('Ship Build beam_artillery, artillery role, anchor job');
     expect(getLabelled('Weapons line', executor).textContent).toBe('Weapons: 2× Graviton Beam 1600');
@@ -789,7 +794,7 @@ describe('NPC plans page', () => {
     releaseSamples();
   }, 90000);
 
-  it('generates a plan that rolls for any faction for a modded faction under Modded', async () => {
+  it('generates a plan for a modded faction under Modded', async () => {
     const detail = await openPlan(SIEGE_LINE);
     const toolbar = getLabelled('Generate fleet', detail);
 

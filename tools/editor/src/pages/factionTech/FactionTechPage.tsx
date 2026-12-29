@@ -43,7 +43,7 @@ const FACTION_COLOUR = 'var(--mantine-color-blue-6)';
 const AXIS_GRADIENT = 'linear-gradient(to right, var(--mantine-color-orange-7), var(--mantine-color-gray-5), var(--mantine-color-cyan-6))';
 const AUTOMATED_NOTE = 'Automated faction, shown on the line for reference.';
 const MARKET_NOTE =
-  'A market faction rolls the archetypes within reach of its tech and those open to any faction. Derived: Nexerelin lists it as a playable faction. Every other faction rolls only the archetypes that name it or its volume.';
+  'A market faction can roll every archetype within reach of its tech. Derived: Nexerelin lists it as a playable faction. Every other faction rolls none.';
 const MARKET_DERIVED = 'derived';
 const MARKET_YES = 'yes';
 const MARKET_NO = 'no';

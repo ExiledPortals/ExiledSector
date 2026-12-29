@@ -24,6 +24,7 @@ const CONDITION_SEPARATOR = ',';
 const IF_ELIGIBLE = 'if eligible';
 const INTEGRATED = 'integrated';
 const OPTIONAL = 'optional';
+const WING_ENTRY = /^([^\s()]+)\s*(\(\s*every bay\s*\))?$/;
 const ARC_PREFIX = 'arc ';
 const CHANCE_PREFIX = 'chance ';
 const IF_PREFIX = 'if ';
@@ -131,6 +132,11 @@ export function weaponRuleCheckText(ruleText: string, shipShare: number): string
   return rule ? `${rule.expression} ${percent(shipShare)} ${rule.comparison === '>=' ? '≥' : '≤'} ${percent(rule.share)}` : `${ruleText} (${percent(shipShare)})`;
 }
 
+export interface BuildaroundWing {
+  wingId: string;
+  everyBay: boolean;
+}
+
 function nodeWithTypeIds(typeIdText: string): BuildaroundNode | null {
   const typeIds = [...new Set(typeIdText.split(ONE_OF).map((typeId) => typeId.trim()))];
   if (typeIds.includes('')) {
@@ -218,8 +224,13 @@ export function buildaroundWeaponRules(buildaround: Buildaround): string[] {
   return splitList(buildaround.weapons);
 }
 
-export function buildaroundWingIds(buildaround: Buildaround): string[] {
+export function buildaroundWingEntries(buildaround: Buildaround): string[] {
   return splitList(buildaround.wings);
+}
+
+export function parseBuildaroundWing(entry: string): BuildaroundWing | null {
+  const match = WING_ENTRY.exec(entry.trim());
+  return match ? { wingId: match[1], everyBay: match[2] !== undefined } : null;
 }
 
 export function buildaroundOfficerSkillIds(buildaround: Buildaround): string[] {

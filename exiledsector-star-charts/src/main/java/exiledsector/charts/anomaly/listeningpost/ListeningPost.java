@@ -26,14 +26,14 @@ import java.util.Random;
 public final class ListeningPost implements AtlasRule, ContentPlacer, RunParticipant, LootShaper {
 
     public static final String ANOMALY_ID = "listening_post";
-    public static final String PICKETS_KEY = ChartModifier.CHART_LISTENING_POST_PICKETS.anomalyTuningKey();
+    public static final String LOOKOUTS_KEY = ChartModifier.CHART_LISTENING_POST_PICKETS.anomalyTuningKey();
     public static final String LOOT_KEY = ChartModifier.CHART_LISTENING_POST_LOOT_QUANTITY_PERCENT.anomalyTuningKey();
     public static final String PURGE_KEY = ChartModifier.CHART_LISTENING_POST_PURGE_PERCENT.anomalyTuningKey();
     public static final String ENTITY_TYPE = ChartIds.PREFIX + "listening_post";
     public static final String POST_TAG = ChartIds.PREFIX + "listening_post";
     public static final ListeningPost INSTANCE = new ListeningPost();
     static final long PLACEMENT_SALT = 0x4c495354454e50L;
-    static final long PICKET_SALT = 0x5049434b455453L;
+    static final long LOOKOUT_SALT = 0x5049434b455453L;
     static final long ARMED_POST_SALT = 0x41524d4544504fL;
 
     private ListeningPost() {
@@ -51,10 +51,10 @@ public final class ListeningPost implements AtlasRule, ContentPlacer, RunPartici
 
     @Override
     public Loot fleetLoot(FleetClaim claim, ChartLootContext loot, ChartFleetLoot.Battle battle, Random random) {
-        if (!PicketPrototypes.dropsFrom(claim.fleet(), loot.effects())) {
+        if (!LookoutPrototypes.dropsFrom(claim.fleet(), loot.effects())) {
             return Loot.NONE;
         }
-        return PicketPrototypes.roll(Global.getSector(), loot.effects(), claim.lootDeploymentPoints(), battle.deploymentPoints(),
+        return LookoutPrototypes.roll(Global.getSector(), loot.effects(), claim.lootDeploymentPoints(), battle.deploymentPoints(),
                 battle.difficultyMultiplier(), random);
     }
 
@@ -74,19 +74,19 @@ public final class ListeningPost implements AtlasRule, ContentPlacer, RunPartici
         SectorEntityToken post = site.addEntity(postId(site.runId()), Translation.gameText("chart.anomaly.listening_post.name"), ENTITY_TYPE, site.factionId(), orbit);
         post.addTag(POST_TAG);
         PostScript script = new PostScript(site.runId(), site.tier(), site.system(), post.getId());
-        Random picketRandom = site.random(PICKET_SALT);
-        int count = ListeningPostRules.picketCount(picketRandom, site.context().anomalyCount(PICKETS_KEY));
-        float firstAngle = picketRandom.nextFloat() * 360f;
+        Random lookoutRandom = site.random(LOOKOUT_SALT);
+        int count = ListeningPostRules.lookoutCount(lookoutRandom, site.context().anomalyCount(LOOKOUTS_KEY));
+        float firstAngle = lookoutRandom.nextFloat() * 360f;
         for (int index = 0; index < count; index++) {
             float angle = firstAngle + index * 360f / count;
-            float radius = ListeningPostRules.RING_RADIUS + (picketRandom.nextFloat() * 2f - 1f) * ListeningPostRules.RING_JITTER;
-            PicketStation station = new PicketStation(index, angle, radius);
-            if (Pickets.spawn(site, station, orbit.position(), script, picketRandom) != null) {
+            float radius = ListeningPostRules.RING_RADIUS + (lookoutRandom.nextFloat() * 2f - 1f) * ListeningPostRules.RING_JITTER;
+            LookoutStation station = new LookoutStation(index, angle, radius);
+            if (Lookouts.spawn(site, station, orbit.position(), script, lookoutRandom) != null) {
                 script.add(station);
             }
         }
         if (script.stations().isEmpty()) {
-            throw new IllegalStateException("no picket could be formed");
+            throw new IllegalStateException("no lookout could be formed");
         }
         if (DepotTuning.of(site.context()).armedPost()) {
             script.arm(ArmedPost.spawn(site, post, script, site.random(ARMED_POST_SALT)));

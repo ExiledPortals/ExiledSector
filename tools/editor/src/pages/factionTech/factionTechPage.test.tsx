@@ -69,7 +69,7 @@ describe('Faction tech page', () => {
     for (const factionId of ['hegemony', 'tritachyon', 'remnant', 'iron_legion']) {
       expect(getLabelled(`Place ${factionId}`, line)).toBeTruthy();
     }
-    for (const factionId of ['lions_guard', 'iron_raiders', 'neutral']) {
+    for (const factionId of ['iron_raiders', 'neutral']) {
       expect(queryLabelled(`Place ${factionId}`, line)).toBeNull();
       expect(queryLabelled(`Faction ${factionId}`)).toBeNull();
     }
@@ -98,17 +98,17 @@ describe('Faction tech page', () => {
     const repositoryText = readRepositoryFile(OVERRIDES_FILE);
 
     fireEvent.click(screen.getByRole('switch', { name: 'Every faction' }));
-    fireEvent.change(getLabelled('lions_guard market'), { target: { value: 'yes' } });
-    fireEvent.click(getLabelled('Place lions_guard', line));
-    await waitFor(() => expect(document.activeElement).toBe(getLabelled('lions_guard override')));
-    fireEvent.change(getLabelled('lions_guard override'), { target: { value: '65' } });
-    expect(getLabelled('lions_guard tech').textContent).toBe('65');
-    expect(getLabelled('Place lions_guard', line).getAttribute('title')).toBe("Lion's Guard (lions_guard): 65");
-    await saveAndExpect(`${repositoryText}lions_guard,yes,65,\r\n`);
+    fireEvent.change(getLabelled('iron_raiders market'), { target: { value: 'yes' } });
+    fireEvent.click(getLabelled('Place iron_raiders', line));
+    await waitFor(() => expect(document.activeElement).toBe(getLabelled('iron_raiders override')));
+    fireEvent.change(getLabelled('iron_raiders override'), { target: { value: '65' } });
+    expect(getLabelled('iron_raiders tech').textContent).toBe('65');
+    expect(getLabelled('Place iron_raiders', line).getAttribute('title')).toBe('Iron Raiders (iron_raiders): 65');
+    await saveAndExpect(`${repositoryText}iron_raiders,yes,65,\r\n`);
 
-    fireEvent.change(getLabelled('lions_guard override'), { target: { value: '' } });
-    fireEvent.change(getLabelled('lions_guard market'), { target: { value: 'derived' } });
-    expect(queryLabelled('Place lions_guard', line)).toBeNull();
+    fireEvent.change(getLabelled('iron_raiders override'), { target: { value: '' } });
+    fireEvent.change(getLabelled('iron_raiders market'), { target: { value: 'derived' } });
+    expect(queryLabelled('Place iron_raiders', line)).toBeNull();
     await saveAndExpect(repositoryText);
   }, 60000);
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildaroundNodeConditions, buildaroundNodeName, nodeTypeName, parseBuildaroundNode, parseWeaponRule, weaponPropertyParts, weaponRuleProperties, weaponRuleCheckText, weaponRuleShare, weaponRuleText } from './buildarounds.ts';
+import { buildaroundNodeConditions, buildaroundNodeName, nodeTypeName, parseBuildaroundNode, parseBuildaroundWing, parseWeaponRule, weaponPropertyParts, weaponRuleProperties, weaponRuleCheckText, weaponRuleShare, weaponRuleText } from './buildarounds.ts';
 
 const HULL_SIZES = ['frigate', 'destroyer', 'cruiser', 'capital'];
 const SKILL_TYPE_NAMES = new Map([
@@ -151,6 +151,12 @@ describe('buildaround weapon rules', () => {
     expect(weaponRuleText('close>=0.5')).toBe('close range at least 50%');
     expect(weaponRuleText('beam>0.5')).toBe('beam>0.5');
     expect(weaponRuleText('beam>=lots')).toBe('beam>=lots');
+  });
+
+  it('reads a wing with or without its every bay condition', () => {
+    expect(parseBuildaroundWing('xyphos_wing')).toEqual({ wingId: 'xyphos_wing', everyBay: false });
+    expect(parseBuildaroundWing('dagger_wing (every bay)')).toEqual({ wingId: 'dagger_wing', everyBay: true });
+    expect(parseBuildaroundWing('dagger_wing (two bays)')).toBeNull();
   });
 
   it("checks a rule against a ship's share in short words", () => {

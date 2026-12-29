@@ -28,6 +28,7 @@ const HULL_SIZE_NAMES: Record<string, { one: string; many: string }> = {
 const GAME_HULL_SIZES: Record<string, string> = { FRIGATE: 'frigate', DESTROYER: 'destroyer', CRUISER: 'cruiser', CAPITAL_SHIP: 'capital' };
 const HULL_FACT_LABELS: Record<string, string> = {
   bays: 'Fighter bays',
+  carrier: 'Carrier hull',
   shield: 'Shield',
   phase: 'Phase cloak',
   ballistic_slots: 'Ballistic slots',
@@ -36,6 +37,7 @@ const HULL_FACT_LABELS: Record<string, string> = {
 };
 const HULL_FACT_PHRASES: Record<string, string> = {
   bays: 'fighter bays',
+  carrier: 'a carrier hull',
   shield: 'a shield',
   phase: 'a phase cloak',
   ballistic_slots: 'ballistic slots',
@@ -44,7 +46,7 @@ const HULL_FACT_PHRASES: Record<string, string> = {
 };
 const RANGE_NAMES: Record<string, string> = { close: 'close range', mid: 'mid range', long: 'long range' };
 const ANY_HULL = 'any hull';
-const ANY_FACTION_NAME = 'any faction';
+
 
 export function capitalise(text: string): string {
   return text.charAt(0).toUpperCase() + text.slice(1);
@@ -156,12 +158,8 @@ export function factionNames(facts: BuildPlanFacts | null, factionIds: readonly 
   return factionIds.map((factionId) => factionName(facts, factionId));
 }
 
-export function planFactionsText(facts: BuildPlanFacts | null, factionIds: readonly string[], anyFaction: boolean): string {
-  const names = factionNames(facts, factionIds);
-  if (anyFaction) {
-    names.push(ANY_FACTION_NAME);
-  }
-  return names.length > 0 ? names.join(', ') : 'No faction';
+export function planFactionsText(facts: BuildPlanFacts | null, factionIds: readonly string[]): string {
+  return factionIds.length > 0 ? factionNames(facts, factionIds).join(', ') : 'No faction';
 }
 
 export function skillName(facts: BuildPlanFacts | null, skillId: string): string {

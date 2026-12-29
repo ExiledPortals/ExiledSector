@@ -13,17 +13,17 @@ import java.util.List;
 import java.util.Map;
 import java.util.Random;
 
-final class PicketPrototypes {
+final class LookoutPrototypes {
 
-    private PicketPrototypes() {
+    private LookoutPrototypes() {
     }
 
     static boolean dropsFrom(CampaignFleetAPI fleet, ChartGenContext context) {
-        return (Pickets.isPicket(fleet) || Pickets.isGuard(fleet)) && DepotTuning.of(context).picketPrototypes();
+        return (Lookouts.isLookout(fleet) || Lookouts.isGuard(fleet)) && DepotTuning.of(context).lookoutPrototypes();
     }
 
     static float expected(ChartGenContext context, float lootDeploymentPoints, float battleDeploymentPoints, float difficultyMultiplier) {
-        BattleLootRates.Rate rate = BattleLootRates.rate(ListeningPostRules.PICKET_PROTOTYPE_RATE);
+        BattleLootRates.Rate rate = BattleLootRates.rate(ListeningPostRules.LOOKOUT_PROTOTYPE_RATE);
         if (rate == null || !(lootDeploymentPoints > 0f)) {
             return 0f;
         }
