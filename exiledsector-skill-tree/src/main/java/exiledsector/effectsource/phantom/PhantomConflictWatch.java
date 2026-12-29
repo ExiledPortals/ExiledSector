@@ -138,7 +138,7 @@ public final class PhantomConflictWatch {
             return;
         }
         for (AllocatedNode allocated : allocatedNodes) {
-            if (fixedConflict(allocated, variant) != null) {
+            if (!AiSubsystemNodes.isIntegrationNode(allocated.node()) && fixedConflict(allocated, variant) != null) {
                 queueRevert(new DeclaredRevert(member.getId(), allocated.node().getId()));
             }
         }

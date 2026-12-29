@@ -9,6 +9,7 @@ import exiledsector.persistence.ShipSkillDataManager;
 import exiledsector.skills.allocation.AllocatedNode;
 import exiledsector.skills.hullmod.InstalledHullMods;
 import exiledsector.skills.hullmod.LearnedPhantomConflicts;
+import exiledsector.skills.shiptree.AiSubsystemNodes;
 import exiledsector.skills.shiptree.ShipSkillData;
 import exiledsector.skills.shiptree.ShipTrees;
 import exiledsector.skills.shiptree.StartingRoots;
@@ -318,6 +319,26 @@ class PhantomConflictWatchTest {
         PhantomConflictWatch.queueRevertsForFixedConflicts(member("ship-a"), variant, AllocatedNode.of(data), true);
 
         assertTrue(PhantomConflictWatch.hasPendingReverts());
+    }
+
+    @Test
+    void aBuiltInAiSubsystemIntegrationNeverQueuesARevertOfTheIntegrationNode() {
+        String aiSubsystemIntegration = "vice_ai_subsystem_integration";
+        SkillType rootType = TestTrees.registered(TestTrees.type("root", "Root", SkillTier.ROOT).effects(List.of()).build());
+        SkillType integrationType = TestTrees.registered(TestTrees.type(AiSubsystemNodes.INTEGRATION_TYPE_ID, "AI Subsystem Integration",
+                SkillTier.NOTABLE).effects(List.of()).phantomHullModIds(List.of(aiSubsystemIntegration)).build());
+        SkillNode integration = TestTrees.node("ai_subsystem_integration_1", integrationType);
+        ShipSkillData data = ShipSkillDataManager.get("ship-a");
+        StartingRoots.choose(data, TestTrees.node("root_1", rootType));
+        ShipTrees.allocateGranted(data, integration);
+        data.integrate(integration.getId());
+        ShipVariantAPI variant = variant("wolf", List.of(aiSubsystemIntegration), Set.of());
+        when(variant.getSMods()).thenReturn(new LinkedHashSet<>(List.of(aiSubsystemIntegration)));
+
+        PhantomConflictWatch.queueRevertsForFixedConflicts(member("ship-a"), variant, AllocatedNode.of(data), true);
+
+        assertFalse(PhantomConflictWatch.hasPendingReverts());
+        assertTrue(data.isIntegrated(integration.getId()));
     }
 
     @Test
