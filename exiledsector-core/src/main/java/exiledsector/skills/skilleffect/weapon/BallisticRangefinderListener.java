@@ -47,6 +47,14 @@ final class BallisticRangefinderListener implements WeaponBaseRangeModifier {
         return 1f;
     }
 
+    /*
+     * @sps ballistic-rangefinder.flat-range
+     * @what Scale the size bonus by the ship's rangefinder percentage, applying the hybrid multiplier and scaled minimum for hybrid mounts.
+     * @params ship - Ship supplying the current bonus percentage through its dynamic stats.
+     * @params weapon - Weapon whose spec, point-defense hint and size determine eligibility and range.
+     * @sideEffects none
+     * @returns Zero for an inactive cap, missing spec, point defense or a mount outside ballistic and hybrid. Otherwise returns the nonnegative bonus limited by the gap between the spec's base range and the listener's cap.
+     */
     @Override
     public float getWeaponBaseRangeFlatMod(ShipAPI ship, WeaponAPI weapon) {
         if (maxBaseRange <= 0f || weapon.getSpec() == null || weapon.hasAIHint(AIHints.PD)) {

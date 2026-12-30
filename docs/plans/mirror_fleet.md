@@ -1,52 +1,27 @@
-# Endgame encounter: Mirror Fleet
+# Mirror Fleet
 
-A wormhole echo has copied your fleet: the same hulls and loadouts, the same skill trees, the same officers. You fight your own builds once. It's an endgame encounter, not an anomaly, and it's being explored, not settled.
+> Proposal · Face a copy of the player fleet in a possible endgame encounter.
 
-Status: exploring, nothing built. Proposed 2026-10-28 as an anomaly, moved to an endgame encounter the same day.
+**Unbuilt endgame encounter.** Proposed as an anomaly on 2026-10-28 and moved to endgame design the same day. “Echo Fleet” is an alternative name to avoid confusion with mirrored items.
 
-## Lore
+Deep in the Outer Reaches, a wormhole folds back on itself. Fleets that pass through leave an echo behind, and the echo believes it is the original. The player gets one fight against a copy of their own builds.
 
-Deep in the Outer Reaches, a wormhole folds back on itself. Fleets that pass through it leave an echo behind, and the echo doesn't know it isn't the original.
+## Where it could appear
 
-## Where it appears
+1. **A new atlas site**, the preferred option. Add a `mirror` kind to [AtlasSpecial](../../exiledsector-star-charts/src/main/java/exiledsector/charts/atlas/AtlasSpecial.java) and [atlas_specials.csv](../../data/config/exiledSector/atlas_specials.csv). Start with `min_steps=20`, a tier 15 chart and one attempt per site. New sites could appear as the atlas grows, so later encounters reflect the player's current fleet.
+2. **A Bastion finale.** The current three fixed Bastions award key fragments. [AtlasState](../../exiledsector-star-charts/src/main/java/exiledsector/charts/atlas/AtlasState.java) counts them, but collecting three does not open a finale. The [Wormhole Gateway](../docs.md#starting-star-charts) already serves normal chart travel. An endgame gate would need its own unlock rule.
+3. **A unique system** using the existing `AtlasSpecial.Kind.UNIQUE`.
 
-Not decided. The candidates:
+## What the echo would copy
 
-1. Its own special site kind in `atlas_specials.csv` (`mirror`), far out (placeholder `min_steps` 20), needing a tier 15 chart, one attempt each. Repeatable across a save, since new ones keep appearing as the atlas grows.
-2. The pinnacle encounter at the Gateway that the three Bastion key fragments open (`completed/atlas.md`, Special sites), which still needs its own plan.
-3. A unique system, one of the rule-bending systems in `completed/atlas.md`.
+Take a snapshot when the run opens. Clone each ship's variant with its weapons, wings, hull mods and S-mods. Copy officer levels and skills, give the commander the player's fleet-wide skills, and start the copies at full CR. Fight once on a mirrored starfield, tint the copies for recognition and prevent them from retreating.
 
-Leaning: option 1, so the encounter tests whatever fleet you have now rather than once.
+The current [NpcTreeTag.encode(shipData, roleId)](../../exiledsector-skill-tree/src/main/java/exiledsector/skills/npc/record/NpcTreeTag.java) can carry level, allocations and choices onto a cloned variant. `SkillDataResolver.npcRecord` reads the tag. Only socket entries accepted by `NpcItems.isNpcId` survive encoding. Ordinary player items would need non-dropping NPC equivalents with matching rolls, or the encounter could omit them and compensate elsewhere.
 
-## The copy
+## Recovery and rewards
 
-The echo copies the ships you bring into the system, when the run opens. The more you bring, the stronger it is, so a lean fleet is a real choice; rewards scale with the copied fleet's points (floored, placeholder) so a lone frigate doesn't make it trivial.
+Block both ordinary and story-point recovery. Starsector 0.98.5a-RC10 exposes `Tags.VARIANT_UNBOARDABLE`, already used by [OfficerFleets](../../exiledsector-star-charts/src/main/java/exiledsector/charts/officer/OfficerFleets.java), and the fleet flag `MemFlags.MEMORY_KEY_NO_SHIP_RECOVERY`. Apply both to copies only. Verify recovery after battle, including boarding or capture mods, and decide whether weapons and wings can appear in salvage.
 
-- Hulls and variants: the same hulls, weapons, wings, hull mods and s-mods, cloned from each member's variant.
-- Trees: each player ship's `ShipSkillData` encoded with `NpcTreeTag.encode` onto its copy's variant, so the copy's allocations, options and level resolve through `SkillDataResolver.npcRecord` like any NPC tree.
-- Items: `NpcTreeTag` only carries NPC item ids (`NpcItems.isNpcId`), so the player's socketed hull items and subroutines don't come across today. See Open questions.
-- Officers: copies with the same skills and level, and the commander gets the player's fleet-wide skills.
-- CR: the copies start at full CR.
+Scale rewards with copied fleet points. A minimum threshold or copying the whole fleet could discourage bringing one frigate. The proposed flagship drop is a Contraband Modspec Cache whose notables come from the player's allocated nodes. [ModspecCaches](../../exiledsector-skill-tree/src/main/java/exiledsector/items/subroutine/ModspecCaches.java) already supports the item. The encounter-specific pool is new. A mirrored item would duplicate the Replicator Nanoseed's reward.
 
-## The fight
-
-One battle on a battle map of ours (placeholder: a mirrored starfield background). The echo never retreats. Copies get a visual tint so the two sides can be told apart at a glance.
-
-## No recovery
-
-No copy can ever be recovered, by normal or story-point recovery, so the encounter can't be used to clone your own ships. Every copy's variant gets vanilla's `Tags.VARIANT_UNBOARDABLE`, which `FleetEncounterContext.getRecoverableShips` checks first (through `Misc.isUnboardable`) and skips both kinds of recovery for. The echo fleet also gets `MemFlags.MEMORY_KEY_NO_SHIP_RECOVERY` as a second guard. A test checks that every copy carries the tag.
-
-## Rewards
-
-The flagship drops a Contraband Modspec Cache whose notables are rolled from your own fleet's allocated notables instead of the whole tree. Further drops are open.
-
-## Open questions
-
-- Where it appears (above).
-- Copying player items: give the copy NPC-side copies of each socketed item with the same rolls (a new `NpcItems` kind that never drops), or leave items off and make the echo stronger some other way.
-- Ships that can't copy cleanly: station modules, mod hulls whose scripts depend on campaign state, ships whose hull mods are granted by the player's own nodes.
-- Whether copying what you bring invites cheese, and whether the echo should copy your whole fleet instead.
-- Whether the copies' weapons and wings should drop as salvage, since that also copies your loadouts, or be held back like the hulls.
-- Whether other mods' boarding or capture mechanics bypass vanilla's recovery check, and need their own guard.
-- Rewards beyond the Modspec Cache. A Replicator Nanoseed already makes mirrored item copies, so a mirrored copy of your own item would repeat it.
-- The name clashes with mirrored items (Replicator Nanoseed copies). "Echo Fleet" is an alternative.
+Still open are the site, the reward floor, other drops, and how to handle station modules, campaign-dependent mod hulls and hull mods granted by the player's nodes.

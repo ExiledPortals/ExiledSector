@@ -37,6 +37,7 @@ import exiledsector.charts.phasing.PhaseGateEntityPlugin;
 import exiledsector.charts.run.ChartRun;
 import exiledsector.charts.run.ChartRunState;
 import exiledsector.charts.wormhole.ChartWormholePlugin;
+import exiledsector.charts.wormhole.MobileGatewayAbility;
 import exiledsector.charts.wormhole.WormholeGateway;
 import exiledsector.items.starchart.StarChart;
 import exiledsector.ui.atlas.AtlasAbility;
@@ -79,6 +80,7 @@ public final class ChartSaveAliases {
             Map.entry("exiledSector.PostScript", PostScript.class),
             Map.entry("exiledSector.HoldoutRestraint", HoldoutRestraint.class),
             Map.entry("exiledSector.PicketStation", PicketStation.class),
+            Map.entry("exiledSector.MobileGatewayAbility", MobileGatewayAbility.class),
             Map.entry("exiledSector.MothershipFleetManager", MothershipFleetManager.class),
             Map.entry("exiledSector.NexusFleetManager", NexusFleetManager.class),
             Map.entry("exiledSector.StationLaunches", StationLaunches.class),

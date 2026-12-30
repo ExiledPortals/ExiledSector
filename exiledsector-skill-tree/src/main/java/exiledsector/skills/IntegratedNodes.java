@@ -28,6 +28,14 @@ public final class IntegratedNodes {
         return IntegrationCostSetting.mode().costOf(data.getIntegratedNodeIds().size() + 1);
     }
 
+    /*
+     * @sps integrated-nodes.cost-of-last
+     * @what Sum the current integration costs for a refund, starting at the most recent integration.
+     * @params integratedCount - Number of integrated nodes before removal.
+     * @params removedCount - Number of most recent integrations to refund.
+     * @returns Sum of costs for the requested removals, stopping at the first integration. Zero if none qualify.
+     * @sideEffects Reads the current integration cost mode.
+     */
     public static int costOfLast(int integratedCount, int removedCount) {
         IntegrationCostSetting.Mode mode = IntegrationCostSetting.mode();
         int refund = 0;

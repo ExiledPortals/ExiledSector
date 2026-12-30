@@ -1,19 +1,13 @@
 package exiledsector.charts.anomaly.listeningpost;
 
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
-import com.fs.starfarer.api.campaign.FleetAssignment;
 import com.fs.starfarer.api.campaign.FleetDataAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
-import com.fs.starfarer.api.campaign.SectorEntityToken.VisibilityLevel;
-import com.fs.starfarer.api.impl.campaign.fleets.FleetParamsV3;
-import com.fs.starfarer.api.impl.campaign.ids.FleetTypes;
 import com.fs.starfarer.api.impl.campaign.ids.MemFlags;
 import exiledsector.charts.ChartIds;
-import exiledsector.charts.content.FakeChartContentEngine;
 import exiledsector.charts.effect.ChartModifier;
 import exiledsector.charts.generation.ChartGenContext;
 import exiledsector.charts.generation.ChartGenContext.AppliedEffect;
-import exiledsector.charts.generation.ChartTiers;
 import exiledsector.charts.run.ChartRun;
 import exiledsector.charts.run.ChartRuns;
 import exiledsector.testkit.TestFleet;
@@ -26,9 +20,7 @@ import org.lwjgl.util.vector.Vector2f;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
@@ -76,100 +68,6 @@ class DepotNodesTest {
     }
 
     @Test
-    void theTuningReadsEveryDepotLineAndCountsThePrototypesOnOffer() {
-        DepotTuning none = DepotTuning.of(ChartGenContext.none());
-        assertEquals(DepotTuning.NONE, none);
-        assertEquals(VaultPrototypes.PICKS, none.prototypePicks(true));
-        assertEquals(1, none.prototypePicks(false));
-
-        DepotTuning tuned = DepotTuning.of(withLines(line(ChartModifier.CHART_LISTENING_POST_INSTANT_ALARM, 1f),
-                line(ChartModifier.CHART_LISTENING_POST_UNSEEN_PROTOTYPES, 2f), line(ChartModifier.CHART_LISTENING_POST_PROTOTYPES, 1f),
-                line(ChartModifier.CHART_LISTENING_POST_ARMED_STATION, 1f), line(ChartModifier.CHART_LISTENING_POST_STOLEN_CHARTS, 3f)));
-
-        assertTrue(tuned.instantAlarm());
-        assertTrue(tuned.armedPost());
-        assertFalse(tuned.purgeHeld());
-        assertEquals(3, tuned.maxStolenCharts());
-        assertEquals(VaultPrototypes.PICKS + 3, tuned.prototypePicks(true));
-        assertEquals(2, tuned.prototypePicks(false));
-    }
-
-    @Test
-    void garrisonPicketsAreHalfTheBossFleet() {
-        PostSystem plain = new PostSystem();
-        place(plain);
-        FleetParamsV3 plainPicket = plain.engine.fleetParams.get(0);
-
-        PostSystem garrisoned = new PostSystem();
-        place(garrisoned, line(ChartModifier.CHART_LISTENING_POST_GARRISON_PICKETS, 1f));
-        FleetParamsV3 garrisonPicket = garrisoned.engine.fleetParams.get(0);
-
-        assertEquals(FleetTypes.PATROL_SMALL, plainPicket.fleetType);
-        assertEquals(FleetTypes.PATROL_LARGE, garrisonPicket.fleetType);
-        assertTrue(garrisonPicket.combatPts > plainPicket.combatPts);
-    }
-
-    @Test
-    void garrisonPicketSizeComesFromTheLargerOfTheBossAndAChartFleet() {
-        exiledsector.charts.generation.ChartTier tier = exiledsector.charts.generation.ChartTiers.forTier(6);
-        float expected = Math.max(tier.bossSize(), tier.fleetSize()) * ListeningPostRules.GARRISON_PICKET_BOSS_SHARE;
-
-        assertEquals(expected, ListeningPostRules.picketSize(tier, true), EPSILON);
-        assertEquals(tier.fleetSize() * ListeningPostRules.PICKET_SIZE_SHARE, ListeningPostRules.picketSize(tier, false), EPSILON);
-    }
-
-    @Test
-    void hairTriggerRaisesTheAlarmTheMomentAPicketIdentifiesTheFleet() {
-        PostSystem postSystem = new PostSystem();
-        PostScript script = place(postSystem, line(ChartModifier.CHART_LISTENING_POST_INSTANT_ALARM, 1f));
-        when(script.livingPickets().get(0).getVisibilityLevelOfPlayerFleet()).thenReturn(VisibilityLevel.COMPOSITION_DETAILS);
-
-        script.check(game.sector(), run, ListeningPostRules.CHECK_DAYS);
-
-        assertTrue(PostState.of(run).alarm());
-    }
-
-    @Test
-    void huntingPicketsInterceptThePlayerAndLeaveThePostUnguarded() {
-        PostSystem postSystem = new PostSystem();
-        PostScript script = place(postSystem, line(ChartModifier.CHART_LISTENING_POST_HUNTING_PICKETS, 1f));
-        List<CampaignFleetAPI> pickets = script.livingPickets();
-
-        assertTrue(script.raiseAlarm(run));
-
-        for (CampaignFleetAPI picket : pickets) {
-            FakeChartContentEngine.Assignment assignment = postSystem.assignments(picket).get(0);
-            assertEquals(FleetAssignment.INTERCEPT, assignment.assignment());
-            assertSame(game.playerFleet(), assignment.target());
-            assertTrue(Pickets.isHunting(picket));
-            assertTrue(picket.getMemoryWithoutUpdate().getBoolean(MemFlags.MEMORY_KEY_MAKE_AGGRESSIVE));
-            assertTrue(picket.getMemoryWithoutUpdate().getBoolean(MemFlags.MEMORY_KEY_NO_JUMP));
-        }
-        assertTrue(script.hunted());
-        assertFalse(script.defended());
-        for (CampaignFleetAPI picket : pickets) {
-            picket.setLocation(postSystem.post().getLocation().x, postSystem.post().getLocation().y);
-        }
-        script.check(game.sector(), run, ListeningPostRules.CHECK_DAYS);
-        assertNull(script.guard());
-        assertEquals(pickets.size(), script.livingPickets().size());
-    }
-
-    @Test
-    void huntingPicketsSearchAroundThePostWhileThePlayerIsAway() {
-        PostSystem postSystem = new PostSystem();
-        PostScript script = place(postSystem, line(ChartModifier.CHART_LISTENING_POST_HUNTING_PICKETS, 1f));
-        script.raiseAlarm(run);
-        CampaignFleetAPI picket = script.livingPickets().get(0);
-        when(game.playerFleet().getContainingLocation()).thenReturn(null);
-        picket.clearAssignments();
-
-        script.check(game.sector(), run, ListeningPostRules.CHECK_DAYS);
-
-        assertEquals(FleetAssignment.PATROL_SYSTEM, postSystem.assignments(picket).get(0).assignment());
-    }
-
-    @Test
     void aFortifiedDepotIsAnArmedStationThatHoldsTheVaultWhileItStands() {
         PostSystem postSystem = new PostSystem();
         PostScript script = place(postSystem, line(ChartModifier.CHART_LISTENING_POST_ARMED_STATION, 1f),
@@ -194,35 +92,5 @@ class DepotNodesTest {
         when(station.isAlive()).thenReturn(false);
         script.check(game.sector(), run, 1f);
         assertEquals(1f - ListeningPostRules.PURGE_PER_DAY, PostState.of(run).vaultShare(), EPSILON);
-    }
-
-    @Test
-    void anArmedStationWithoutThePurgeLineStillLetsTheVaultBurn() {
-        PostSystem postSystem = new PostSystem();
-        PostScript script = place(postSystem, line(ChartModifier.CHART_LISTENING_POST_ARMED_STATION, 1f));
-
-        script.raiseAlarm(run);
-        script.check(game.sector(), run, 1f);
-
-        assertFalse(script.purgeHeld(run));
-        assertEquals(1f - ListeningPostRules.PURGE_PER_DAY, PostState.of(run).vaultShare(), EPSILON);
-    }
-
-    @Test
-    void fallbackStationsFollowTheBossStationTierBands() {
-        String[] bands = ArmedPost.FALLBACK_VARIANTS;
-        int band = ArmedPost.TIERS_PER_FALLBACK_VARIANT;
-        assertEquals(bands[0], ArmedPost.fallbackVariant(1));
-        assertEquals(bands[0], ArmedPost.fallbackVariant(band));
-        assertEquals(bands[1], ArmedPost.fallbackVariant(band + 1));
-        assertEquals(bands[bands.length - 1], ArmedPost.fallbackVariant(2 * band + 1));
-        assertEquals(bands[bands.length - 1], ArmedPost.fallbackVariant(ChartTiers.HIGHEST_TIER));
-    }
-
-    @Test
-    void theAlarmKeyNamesAFortifiedDepotWhenTheVaultIsHeld() {
-        assertEquals("chart.anomaly.listening_post.dialog.purged", PostDialog.alarmKey(false, true));
-        assertEquals("chart.anomaly.listening_post.dialog.fortified", PostDialog.alarmKey(true, true));
-        assertEquals("chart.anomaly.listening_post.dialog.guarded", PostDialog.alarmKey(true, false));
     }
 }

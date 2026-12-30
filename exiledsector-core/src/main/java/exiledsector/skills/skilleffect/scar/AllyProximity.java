@@ -33,6 +33,15 @@ public final class AllyProximity {
         return CombatQueries.anyShipNear(engine.getShipGrid(), ship.getLocation(), ALLY_RANGE, other -> isNearbyAlly(ship, other));
     }
 
+    /*
+     * @sps ally-proximity.nearby-ally
+     * @what Test a combat grid candidate for the nearby ally bonus.
+     * @params ship - Ship at the center of the proximity check.
+     * @params other - Candidate ship returned by the grid.
+     * @pre Both ships are available for combat queries.
+     * @returns True for a distinct live ally within 1,000 units center to center, excluding fighters, drones, afterimages and parts of the same station.
+     * @sideEffects none
+     */
     static boolean isNearbyAlly(ShipAPI ship, ShipAPI other) {
         return CombatQueries.isAlliedShip(ship, other) && !CombatQueries.isSameStation(ship, other)
                 && CombatQueries.withinRadius(other.getLocation(), ship.getLocation(), ALLY_RANGE);

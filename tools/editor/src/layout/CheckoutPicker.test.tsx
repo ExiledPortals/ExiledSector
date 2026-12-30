@@ -18,7 +18,7 @@ beforeEach(() => {
   fs.mkdirSync(path.join(branchRoot, 'data', 'skilltrees'), { recursive: true });
   const checkouts: Checkout[] = [];
   server = startTestServer([], { listCheckouts: () => checkouts, editorDir: path.join(branchRoot, 'no-editor') });
-  checkouts.push({ root: server.projectRoot, branch: 'main', main: true }, { root: branchRoot, branch: 'parallel-work', main: false });
+  checkouts.push({ root: server.projectRoot, branch: 'main', main: true }, { root: branchRoot, branch: 'feature/x', main: false });
 });
 
 afterEach(async () => {
@@ -34,7 +34,7 @@ describe('checkout picker', () => {
     await waitFor(() => expect(picker).toHaveProperty('value', 'main'));
 
     fireEvent.click(picker);
-    fireEvent.click(await screen.findByRole('option', { name: 'parallel-work' }));
+    fireEvent.click(await screen.findByRole('option', { name: 'feature/x' }));
 
     await waitFor(() => expect(reloadPage).toHaveBeenCalledTimes(1));
     const listing = (await server.app.inject({ method: 'GET', url: '/api/checkouts' })).json();

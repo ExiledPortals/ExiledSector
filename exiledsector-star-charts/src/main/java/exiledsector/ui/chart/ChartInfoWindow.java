@@ -210,6 +210,20 @@ final class ChartInfoWindow {
         scrollOffset = Math.max(0f, Math.min(maxOffset, scrollOffset - Math.signum(wheel) * SCROLL_STEP));
     }
 
+    /*
+     * @sps chart-info.render
+     * @what Draw the scrolled chart information blocks and determine the tooltip target for this frame.
+     * @params left - Window's left edge in UI coordinates.
+     * @params bottom - Window's bottom edge in UI coordinates.
+     * @params width - Window width used to clip content and test the pointer.
+     * @params height - Window height used to position the first block and bound the visible area.
+     * @params alphaMult - Opacity multiplier passed to each block.
+     * @params fullyOpen - Enable clipping and hover detection only when the window is fully open.
+     * @params pointerX - Horizontal pointer position in UI coordinates.
+     * @params pointerY - Vertical pointer position in UI coordinates.
+     * @pre A rendering context is active.
+     * @sideEffects Draws blocks, temporarily clips the open window, stores the pointer and resets or updates the hovered entry.
+     */
     void render(float left, float bottom, float width, float height, float alphaMult, boolean fullyOpen, float pointerX, float pointerY) {
         float clipBottom = bottom + PAD / 2f;
         float clipHeight = height - PAD;

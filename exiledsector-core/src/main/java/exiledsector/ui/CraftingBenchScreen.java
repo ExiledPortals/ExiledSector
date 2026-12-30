@@ -47,6 +47,13 @@ final class CraftingBenchScreen extends BaseCustomUIPanelPlugin implements Campa
     private final OverlayFade fade = new OverlayFade(OPEN_SECONDS);
     private boolean bayOpened;
 
+    /*
+     * @sps crafting-bench-screen.default
+     * @what Construct the bench screen without a preset mode, opening target or open callback.
+     * @params host - Campaign overlay host that manages the screen.
+     * @sideEffects Stores the host on the new screen.
+     * @post The screen is still unattached to a panel.
+     */
     CraftingBenchScreen(CampaignOverlay.Host host) {
         this(host, null, null, null);
     }

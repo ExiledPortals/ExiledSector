@@ -16,6 +16,13 @@ public record ItemChances(Map<DropType, Float> nodePercents, Map<DropType, Float
         share = Math.max(0f, share);
     }
 
+    /*
+     * @sps item-chances.at-share
+     * @what Build drop chances with a quantity share and no node or rarity bonuses.
+     * @params share - Quantity multiplier, with negative values clamped to zero.
+     * @returns The shared BASE for a share of one, otherwise a new record.
+     * @sideEffects none
+     */
     public static ItemChances atShare(float share) {
         return share == 1f ? BASE : new ItemChances(Map.of(), Map.of(), share);
     }

@@ -163,6 +163,13 @@ public class ScarCombatPlugin extends BaseEveryFrameCombatPlugin {
         }
     }
 
+    /*
+     * @sps scars.electronic-warfare
+     * @what Read the ship's effective flat electronic warfare contribution.
+     * @params ship - Combat ship supplying the dynamic stat modifiers.
+     * @returns Effective value of the flat warfare stat computed from a base of zero.
+     * @sideEffects none
+     */
     static float electronicWarfare(ShipAPI ship) {
         return ship.getMutableStats().getDynamic().getMod(Stats.ELECTRONIC_WARFARE_FLAT).computeEffective(0f);
     }

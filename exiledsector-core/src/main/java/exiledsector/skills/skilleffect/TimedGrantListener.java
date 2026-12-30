@@ -68,6 +68,13 @@ public abstract class TimedGrantListener<G> implements AdvanceableListener {
     protected void expired(G grant) {
     }
 
+    /*
+     * @sps timed-grants.advance
+     * @what Advance grant lifetimes and expire grants whose remaining time reaches or passes zero.
+     * @params amount - Elapsed combat seconds to subtract from each grant.
+     * @sideEffects Removes expired grants newest first, calls expired for each removal and grantsChanged once if any expired.
+     * @post The listener detaches from the granted ship if no grants remain after callbacks.
+     */
     @Override
     public void advance(float amount) {
         boolean anyExpired = false;

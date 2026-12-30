@@ -109,6 +109,14 @@ public final class I18n {
         return e.getMessage() != null && e.getMessage().contains(MISSING_FILE_MESSAGE);
     }
 
+    /*
+     * @sps i18n.log-unreadable
+     * @what Report a failed string catalogue load and explain the English fallback.
+     * @params locale - Locale whose strings failed to load.
+     * @params path - Catalogue path supplied to the loader.
+     * @params e - Exception raised during loading.
+     * @sideEffects Writes an error with the locale, path and exception to the mod log.
+     */
     private static void logUnreadable(String locale, String path, Exception e) {
         LOG.error("Failed to load " + ExiledSector.MOD_ID + " strings for " + locale + " from " + path
                 + "; those strings fall back to English", e);

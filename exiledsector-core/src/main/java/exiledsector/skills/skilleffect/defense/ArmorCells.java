@@ -62,6 +62,17 @@ public final class ArmorCells {
         return grid.getMaxArmorInCell() * cellCount;
     }
 
+    /*
+     * @sps armor-cells.repair-within-cap
+     * @what Spread a limited deployment repair budget proportionally across damaged armor cells.
+     * @params ship - Ship whose armor grid should be repaired.
+     * @params repairTally - Armor already restored during this deployment, updated with the actual repair.
+     * @params perCellPercent - Maximum repair per cell as a percentage of full cell armor.
+     * @params deploymentCapPercent - Cumulative repair limit as a percentage of the full grid capacity.
+     * @returns Armor points restored, or zero without a grid, a positive allowance or repairable damage.
+     * @sideEffects Increases damaged cells, records positive repairs and synchronizes the ship with its grid.
+     * @invariants Repair never raises a cell past its normal maximum or lowers existing armor.
+     */
     public static float repairWithinCap(ShipAPI ship, DeploymentRepairTally repairTally, float perCellPercent, float deploymentCapPercent) {
         ArmorGridAPI grid = ship.getArmorGrid();
         if (grid == null || perCellPercent <= 0f) {

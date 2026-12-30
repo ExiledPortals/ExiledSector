@@ -1,14 +1,16 @@
-# Anomaly: Minefield
+# Minefield
 
-An old minefield sits somewhere in the system. Battles fought inside it start with Doom-style mines scattered across the arena, live for the whole fight and dangerous to both sides.
+> Proposal · Add neutral mines to battles inside a marked area.
 
-Status: proposed 2026-11-02 (community suggestion, from the Minelaying chart drawback discussion). Not built. See `overview.md` for the shared framework.
+An old minefield would occupy part of a system. Battles fought inside it would start with Doom-style mines scattered across the arena, live for the whole fight and dangerous to both sides.
+
+Status: proposed 2026-11-02 (community suggestion, from the Minelaying chart drawback discussion). Not built. See the [anomaly overview](overview.md) for the current registry and shared hooks.
 
 ## How it plays
 
 Mines are missiles, so ship AI on both sides steers around them; what they catch is anything too fast to brake or turn: fighters, burning frigates, reckless charges. Spread over the whole arena that makes positioning matter without being unavoidable damage. Neutral mines hit both sides, so the player can also bait enemies into them.
 
-The minefield is a custom campaign terrain on `BaseTerrain`, a ring or patch (placeholder 2500 su radius) around a guarded spot: the boss, a station or a cluster of POIs, so the best loot sits inside it. It is drawn on the map and named in chart intel. A battle is in the minefield when the player fleet is inside the terrain as the engagement starts, recorded as Storm Front records its flag (`StormBattles.playerFront`, `StarChartLootSource.recordEngagement`).
+The proposed minefield uses custom campaign terrain on `BaseTerrain`, a ring or patch (placeholder 2500 su radius) around a guarded spot: the boss, a station or a cluster of POIs, so the best loot sits inside it. It is drawn on the map and named in chart intel. A battle is in the minefield when the player fleet is inside the terrain as the engagement starts, recorded as Storm Front records its flag (`StormBattles.playerFront`, `StarChartLootSource.recordEngagement`).
 
 The anomaly adds no fleets.
 
@@ -18,7 +20,7 @@ At battle start a combat plugin places mines across the arena (placeholder 40, s
 
 ## Rewards
 
-Battles in the minefield drop increased item quantity (placeholder +30%), added in `ChartFleetLoot` the way Storm Front's bonus is. Optional: minefield-only hull item modifiers with a mine and proximity theme, reserved at item load like Storm Front's.
+Battles in the minefield drop increased item quantity (placeholder +30%), added through `LootShaper.holdsPlayerBattle` and `battleQuantityPercent`. Follow [StormFront](../../../exiledsector-star-charts/src/main/java/exiledsector/charts/anomaly/stormfront/StormFront.java) for both hooks. Optional: minefield-only hull item modifiers with a mine and proximity theme, reserved at item load like Storm Front's.
 
 ## With other anomalies
 
@@ -26,7 +28,7 @@ Excludes Storm Front for the first version, since two battle-field anomalies aro
 
 ## Chart modifiers
 
-Tuning lines are chart effects carried by an atlas source, per `overview.md`:
+Tuning lines are chart effects carried by an atlas source, with two proposed ids:
 
 - `CHART_MINEFIELD_MINE_COUNT_PERCENT`: increased number of mines in minefield battles.
 - `CHART_MINEFIELD_LOOT_QUANTITY_PERCENT`: increased quantity of items dropped by battles in the minefield.
@@ -35,11 +37,11 @@ Tuning lines are chart effects carried by an atlas source, per `overview.md`:
 
 1. Neutral ownership: whether a mine spawned with a null source can be given owner 100 (neutral) and still arm and hit both sides, or whether it needs a source ship and per-side mines instead.
 2. Keeping mines alive: whether resetting flight time on `minelayer2` keeps it armed and fuse-ready, or whether a longer-lived custom projectile in `data/weapons/proj/` (copying `minelayer2`) is cleaner.
-3. Foiler mods: no combat nebula tiles, terrain on `BaseTerrain`, textures preloaded (`../completed/atlas.md`).
+3. Foiler mods: no combat nebula tiles, terrain on `BaseTerrain`, textures preloaded (see [anomaly integration](overview.md#adding-an-anomaly)).
 
 ## Build order
 
 1. [ ] Settle the checks above.
 2. [ ] The anomaly class (`exiledsector.charts.anomaly.minefield`), its insertable `chart_anomalies.csv` row, the terrain plugin placed around the guarded spot, intel text, atlas marker icon (placeholder), save alias.
 3. [ ] The in-minefield battle flag and `MinefieldBattlePlugin` (placement, keep-alive, replacement), placement in a static helper for tests.
-4. [ ] The loot bonus in `ChartFleetLoot`; the chart modifier lines; strings (en and zh_CN draft); the `overview.md` table row; the `docs/docs.md` section; tests.
+4. [ ] The loot bonus through `LootShaper`; the chart modifier lines; strings (en and zh_CN draft); move the proposal to the implemented list in [the overview](overview.md); the `docs/docs.md` section; tests.

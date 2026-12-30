@@ -63,7 +63,17 @@ public class WormholeGateway extends BaseIndustry {
         return false;
     }
 
+    /*
+     * @sps wormhole-gateway.status-at
+     * @what Tell whether the visited place has a gateway the player can use.
+     * @params dockedAt - Entity the player is visiting, or null.
+     * @sideEffects none
+     * @returns WORKING at the Mobile Gateway or a player colony with a functional gateway, INACTIVE at a player colony whose gateway isn't functional, otherwise NONE.
+     */
     public static Status statusAt(SectorEntityToken dockedAt) {
+        if (MobileGateway.isGateway(dockedAt)) {
+            return Status.WORKING;
+        }
         MarketAPI market = dockedAt == null ? null : dockedAt.getMarket();
         if (market == null || !isPlayers(market)) {
             return Status.NONE;
@@ -89,9 +99,16 @@ public class WormholeGateway extends BaseIndustry {
         super.unapply();
     }
 
+    /*
+     * @sps wormhole-gateway.player-gateway-system
+     * @what Find the star system shown as the player's gateway in the Atlas.
+     * @params sector - Current campaign sector, or null.
+     * @sideEffects none
+     * @returns The colony gateway's system, the Mobile Gateway's system without a colony gateway, or null with neither.
+     */
     public static StarSystemAPI playerGatewaySystem(SectorAPI sector) {
         MarketAPI market = playerGatewayMarket(sector);
-        return market == null ? null : market.getStarSystem();
+        return market == null ? MobileGateway.system(sector) : market.getStarSystem();
     }
 
     public static String playerGatewayId(SectorAPI sector) {

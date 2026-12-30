@@ -22,6 +22,15 @@ public final class PlanetClouds {
         return startDegrees + seconds * spec.getCloudRotation();
     }
 
+    /*
+     * @sps planet-clouds.layer-alpha
+     * @what Scale the layer opacity by the planet's cloud color alpha.
+     * @params spec - Planet specification supplying the cloud color.
+     * @params alpha - Input opacity multiplier.
+     * @pre Both the specification and its cloud color must be available.
+     * @returns Input opacity times the color alpha divided by 255, without clamping.
+     * @sideEffects none
+     */
     static float layerAlpha(PlanetSpecAPI spec, float alpha) {
         return alpha * spec.getCloudColor().getAlpha() / 255f;
     }

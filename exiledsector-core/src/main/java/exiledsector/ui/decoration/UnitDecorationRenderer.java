@@ -37,5 +37,14 @@ abstract class UnitDecorationRenderer<T extends Decoration> implements Decoratio
         }
     }
 
+    /*
+     * @sps unit-decoration.render-unit
+     * @what Draw one scene unit in the decoration renderer's units pass.
+     * @params viewport - Tree viewport for projecting the scene.
+     * @params unit - Decoration selected for drawing.
+     * @params alphaMult - Per-unit opacity multiplier from the scene.
+     * @pre The shared rendering loop calls this hook only for positive unit opacity.
+     * @sideEffects Implementations draw to the active render target.
+     */
     abstract void renderUnit(TreeViewport viewport, T unit, float alphaMult);
 }

@@ -24,6 +24,14 @@ public final class StarChartSettings {
     public static final int MAX_FLEET_LIMIT = 20;
     public static final String NO_COLONY_FIELD_ID = "exiledSector_starChartNoColony";
     public static final boolean DEFAULT_NO_COLONY = false;
+    public static final String MOBILE_GATEWAY_CREDITS_FIELD_ID = "exiledSector_mobileGatewayCredits";
+    public static final int DEFAULT_MOBILE_GATEWAY_CREDITS = 100_000;
+    public static final int MAX_MOBILE_GATEWAY_CREDITS = 1_000_000;
+    public static final String MOBILE_GATEWAY_FUEL_FIELD_ID = "exiledSector_mobileGatewayFuel";
+    public static final int DEFAULT_MOBILE_GATEWAY_FUEL = 100;
+    public static final String MOBILE_GATEWAY_SUPPLIES_FIELD_ID = "exiledSector_mobileGatewaySupplies";
+    public static final int DEFAULT_MOBILE_GATEWAY_SUPPLIES = 100;
+    public static final int MAX_MOBILE_GATEWAY_CARGO = 5_000;
     public static final String DEBUG_TOOLS_FIELD_ID = "exiledSector_starChartDebugTools";
     public static final boolean DEFAULT_DEBUG_TOOLS = false;
 
@@ -82,6 +90,39 @@ public final class StarChartSettings {
 
     public static boolean noColony() {
         return noColony;
+    }
+
+    /*
+     * @sps star-chart-settings.mobile-gateway-credits
+     * @what Read the credit price of placing or moving the Mobile Gateway.
+     * @params none
+     * @sideEffects none
+     * @returns The configured price, never negative.
+     */
+    public static int mobileGatewayCredits() {
+        return Math.max(0, ModSettings.intOr(MOBILE_GATEWAY_CREDITS_FIELD_ID, DEFAULT_MOBILE_GATEWAY_CREDITS));
+    }
+
+    /*
+     * @sps star-chart-settings.mobile-gateway-fuel
+     * @what Read the fuel price of placing or moving the Mobile Gateway.
+     * @params none
+     * @sideEffects none
+     * @returns The configured price, never negative.
+     */
+    public static int mobileGatewayFuel() {
+        return Math.max(0, ModSettings.intOr(MOBILE_GATEWAY_FUEL_FIELD_ID, DEFAULT_MOBILE_GATEWAY_FUEL));
+    }
+
+    /*
+     * @sps star-chart-settings.mobile-gateway-supplies
+     * @what Read the supply price of placing or moving the Mobile Gateway.
+     * @params none
+     * @sideEffects none
+     * @returns The configured price, never negative.
+     */
+    public static int mobileGatewaySupplies() {
+        return Math.max(0, ModSettings.intOr(MOBILE_GATEWAY_SUPPLIES_FIELD_ID, DEFAULT_MOBILE_GATEWAY_SUPPLIES));
     }
 
     public static boolean debugTools() {

@@ -1,12 +1,6 @@
 # Exiled Sector: mechanics
 
-How some mechanics work when they don't behave the way you'd expect and the game doesn't explain them. Numbers are
-placeholders and may change.
-
-Rule for anyone editing this file: it is for players, not developers. Add a section only for something a player would
-notice in play, find confusing and come looking for, and that tooltips don't already explain. Write plain prose in
-in-game terms, with no class names, file paths, data files or code. Keep each section to one or two short paragraphs,
-and describe only what is built.
+A guide to Exiled Sector on Starsector 0.98.5a-RC10. These sections explain how effects interact and what happens to your ships, points and items when circumstances change.
 
 ## Skill tree
 
@@ -167,6 +161,16 @@ With Vaults of Knowledge, the blueprint is the cost of the gateway research inst
 the Gateway Array research upgrades it to tier 10 and the Gateway Nexus to every tier, and your first tier 5 and tier
 10 clears each give the next upgrade item. With the No Colony Requirement setting, using the blueprint gives you an
 ability that opens wormholes anywhere outside a chart, with every tier open.
+
+### Mobile Gateway
+
+You have the Mobile Gateway ability from the start, with no blueprint or colony needed. It places a gateway beside your
+fleet in any star system for credits, fuel and supplies. Using it again moves the gateway to your fleet for the same
+price. Visit the gateway to open wormholes with charts up to tier 5, whatever your colony gateway can hold.
+
+### Chart tiers
+
+Dropped charts and Cartography upgrades stop at tier 15. Corruption can raise a tier 15 chart to tier 16.
 
 ### The atlas
 

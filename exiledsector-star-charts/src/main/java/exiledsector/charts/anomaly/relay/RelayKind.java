@@ -17,6 +17,13 @@ public enum RelayKind {
         this.vanillaBonus = vanillaBonus;
     }
 
+    /*
+     * @sps relay.entity-type
+     * @what Identify the campaign entity to spawn for this relay kind.
+     * @params none
+     * @sideEffects none
+     * @returns The vanilla entity type ID assigned to this enum constant.
+     */
     public String entityType() {
         return entityType;
     }

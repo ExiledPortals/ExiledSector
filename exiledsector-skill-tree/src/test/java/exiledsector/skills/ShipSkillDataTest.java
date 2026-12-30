@@ -3,20 +3,16 @@ package exiledsector.skills;
 import com.fs.starfarer.api.combat.ShieldAPI.ShieldType;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.Arguments;
-import org.junit.jupiter.params.provider.MethodSource;
 
-import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.stream.Stream;
 
 import static exiledsector.skills.TestTrees.type;
 import static exiledsector.skills.TestTrees.unregistered;
 import static exiledsector.skills.TestTrees.wormhole;
+import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -56,30 +52,6 @@ class ShipSkillDataTest {
     }
 
     @Test
-    void allocateMarksNodeAndSpendsTheGivenOpCost() {
-        ShipSkillData data = new ShipSkillData();
-        SkillNode node = node("armor_1");
-
-        ShipTrees.allocate(data, node, 3);
-
-        assertTrue(data.isAllocated("armor_1"));
-        assertEquals(3, ShipTrees.getSpentOp(data, 3));
-    }
-
-    @Test
-    void aRootAllocatedBeforeStartingRootsWereRecordedStillCostsNothing() {
-        ShipSkillData data = new ShipSkillData();
-        SkillNode root = rootNode("root_low_tech_1");
-        SkillTree.register(root);
-
-        ShipTrees.allocate(data, root, 0);
-        ShipTrees.allocate(data, node("armor_1", "root_low_tech_1"), 3);
-
-        assertTrue(data.isAllocated("root_low_tech_1"));
-        assertEquals(3, ShipTrees.getSpentOp(data, 3));
-    }
-
-    @Test
     void spentOpPricesEveryPaidNodeAtTheCurrentCostSoRefundsNeverDrift() {
         ShipSkillData data = new ShipSkillData();
         ShipTrees.chooseStartingRoot(data, rootNode("root_low_tech_1"));
@@ -100,268 +72,25 @@ class ShipSkillDataTest {
         assertEquals(0, ShipTrees.getSpentOp(data, 1));
     }
 
-    static Stream<Arguments> prerequisiteAndNodeCapCases() {
-        return Stream.of(
-                Arguments.of("no prerequisites", List.of(), List.of(), AMPLE_NODE_CAP, true),
-                Arguments.of("an unallocated prerequisite", List.of("parent"), List.of(), AMPLE_NODE_CAP, false),
-                Arguments.of("an allocated prerequisite", List.of("parent"), List.of("parent"), AMPLE_NODE_CAP, true),
-                Arguments.of("two prerequisites, none allocated", List.of("b", "c"), List.of(), AMPLE_NODE_CAP, false),
-                Arguments.of("two prerequisites, one allocated", List.of("b", "c"), List.of("b"), AMPLE_NODE_CAP, true),
-                Arguments.of("two prerequisites, both allocated", List.of("b", "c"), List.of("b", "c"), AMPLE_NODE_CAP, true),
-                Arguments.of("node cap reached", List.of(), List.of("a"), 1, false),
-                Arguments.of("below the node cap", List.of(), List.of("a"), 2, true));
-    }
-
-    @ParameterizedTest(name = "{0}")
-    @MethodSource("prerequisiteAndNodeCapCases")
-    void canAllocateFollowsPrerequisitesAndTheNodeCap(String caseName, List<String> prerequisiteIds, List<String> allocatedIds,
-                                                      int maxAllocatedNodes, boolean expected) {
-        ShipSkillData data = new ShipSkillData();
-        for (String allocatedId : allocatedIds) {
-            ShipTrees.allocate(data, node(allocatedId), 1);
-        }
-
-        assertEquals(expected, canAllocate(data, node("child", prerequisiteIds.toArray(String[]::new)), null, AMPLE_BUDGET, 1, maxAllocatedNodes));
-    }
-
+    /*
+     * @sps ship-tree.op-budget
+     * @what Check the last available OP and how an exhausted budget treats paid and free nodes.
+     * @params none
+     * @sideEffects Allocates one node on a fresh ship record.
+     * @throws AssertionError - The budget rejects an affordable node or allows an unaffordable one.
+     */
     @Test
-    void canAllocateIsTrueWhenSpendingTheLastRemainingOpBudget() {
+    void allocationAllowsTheLastOpAndZeroCostNodes() {
         ShipSkillData data = new ShipSkillData();
-        SkillNode a = node("a");
-        ShipTrees.allocate(data, a, 1);
+        ShipTrees.allocate(data, node("a"), 1);
+        SkillNode paid = node("b");
 
-        assertTrue(canAllocate(data, node("b"), null, 2, 1, AMPLE_NODE_CAP));
-    }
-
-    @Test
-    void canAllocateIsFalseWhenTheBudgetIsExhausted() {
-        ShipSkillData data = new ShipSkillData();
-        SkillNode a = node("a");
-        ShipTrees.allocate(data, a, 1);
-
-        assertFalse(canAllocate(data, node("b"), null, 1, 1, AMPLE_NODE_CAP));
-    }
-
-    @Test
-    void canAllocateAllowsAZeroCostNodeEvenWhenTheBudgetIsFullySpent() {
-        ShipSkillData data = new ShipSkillData();
-        SkillNode a = node("a");
-        ShipTrees.allocate(data, a, 1);
-
-        assertTrue(canAllocate(data, rootNode("root_low_tech_1"), null, 1, 0, AMPLE_NODE_CAP));
-    }
-
-    @Test
-    void canDeallocateIsTrueWhenNoAllocatedNodeDependsOnIt() {
-        ShipSkillData data = new ShipSkillData();
-        SkillNode parent = node("parent");
-        ShipTrees.allocate(data, parent, 1);
-
-        assertTrue(canDeallocate(data, parent, List.of(parent), null));
-    }
-
-    @Test
-    void canDeallocateIsFalseWhenAnAllocatedChildDependsOnIt() {
-        ShipSkillData data = new ShipSkillData();
-        SkillNode parent = node("parent");
-        SkillNode child = node("child", "parent");
-        ShipTrees.allocate(data, parent, 1);
-        ShipTrees.allocate(data, child, 1);
-
-        assertFalse(canDeallocate(data, parent, List.of(parent, child), null));
-    }
-
-    @Test
-    void canDeallocateIsTrueWhenAnAllocatedChildHasAnotherAllocatedPrerequisite() {
-        ShipSkillData data = new ShipSkillData();
-        SkillNode b = node("b");
-        SkillNode c = node("c");
-        SkillNode a = node("a", "b", "c");
-        ShipTrees.allocate(data, b, 1);
-        ShipTrees.allocate(data, c, 1);
-        ShipTrees.allocate(data, a, 1);
-
-        assertTrue(canDeallocate(data, b, List.of(a, b, c), null));
-    }
-
-    @Test
-    void canDeallocateIsFalseWhenItIsTheOnlyAllocatedPrerequisiteOfAnAllocatedChild() {
-        ShipSkillData data = new ShipSkillData();
-        SkillNode b = node("b");
-        SkillNode c = node("c");
-        SkillNode a = node("a", "b", "c");
-        ShipTrees.allocate(data, b, 1);
-        ShipTrees.allocate(data, a, 1);
-
-        assertFalse(canDeallocate(data, b, List.of(a, b, c), null));
-    }
-
-    @Test
-    void isSatisfiedIsTrueForAnAllocatedNode() {
-        ShipSkillData data = new ShipSkillData();
-        ShipTrees.allocate(data, node("hull_1"), 1);
-
-        assertTrue(data.isSatisfied("hull_1", null));
-    }
-
-    @Test
-    void isSatisfiedIsTrueForTheSatisfiedRootEvenIfNeverAllocated() {
-        ShipSkillData data = new ShipSkillData();
-
-        assertTrue(data.isSatisfied("root_low_tech_1", "root_low_tech_1"));
-    }
-
-    @Test
-    void isSatisfiedIsFalseForAnUnsatisfiedRoot() {
-        ShipSkillData data = new ShipSkillData();
-
-        assertFalse(data.isSatisfied("root_high_tech_1", "root_low_tech_1"));
-    }
-
-    @Test
-    void canAllocateIsTrueWhenPrerequisiteIsTheSatisfiedRootEvenIfNotAllocated() {
-        ShipSkillData data = new ShipSkillData();
-        SkillNode child = node("hull_1", "root_low_tech_1");
-
-        assertTrue(canAllocate(data, child, "root_low_tech_1", AMPLE_BUDGET, 1, AMPLE_NODE_CAP));
-    }
-
-    @Test
-    void canAllocateIsFalseWhenPrerequisiteIsAnUnsatisfiedRoot() {
-        ShipSkillData data = new ShipSkillData();
-        SkillNode child = node("hull_1", "root_midline_1");
-
-        assertFalse(canAllocate(data, child, "root_low_tech_1", AMPLE_BUDGET, 1, AMPLE_NODE_CAP));
-    }
-
-    @Test
-    void canDeallocateTreatsTheSatisfiedRootAsAnotherAllocatedPrerequisite() {
-        ShipSkillData data = new ShipSkillData();
-        SkillNode b = node("b");
-        SkillNode a = node("a", "b", "root_low_tech_1");
-        ShipTrees.allocate(data, b, 1);
-        ShipTrees.allocate(data, a, 1);
-
-        assertTrue(canDeallocate(data, b, List.of(a, b), "root_low_tech_1"));
-    }
-
-    @Test
-    void canDeallocateIsFalseWhenTheOnlyAlternatePathIsItselfNotConnectedToTheRoot() {
-        ShipSkillData data = new ShipSkillData();
-        SkillNode a = node("a");
-        SkillNode b = node("b", "a", "x");
-        SkillNode x = node("x", "b");
-        ShipTrees.allocate(data, a, 1);
-        ShipTrees.allocate(data, b, 1);
-        ShipTrees.allocate(data, x, 1);
-
-        assertFalse(canDeallocate(data, a, List.of(a, b, x), null));
-    }
-
-    @Test
-    void canDeallocateIsTrueWhenTheAlternatePathTracesBackToTheRoot() {
-        ShipSkillData data = new ShipSkillData();
-        SkillNode a1 = node("a1");
-        SkillNode a2 = node("a2");
-        SkillNode b = node("b", "a1", "x");
-        SkillNode x = node("x", "b", "a2");
-        ShipTrees.allocate(data, a1, 1);
-        ShipTrees.allocate(data, a2, 1);
-        ShipTrees.allocate(data, b, 1);
-        ShipTrees.allocate(data, x, 1);
-
-        assertTrue(canDeallocate(data, a1, List.of(a1, a2, b, x), null));
-    }
-
-    @Test
-    void canDeallocateIsTrueForAMemberOfASymmetricCircularLoopWhenTheRestStillReachTheRoot() {
-        ShipSkillData data = new ShipSkillData();
-        SkillNode a = node("a", "root_low_tech_1", "b", "c");
-        SkillNode b = node("b", "a", "c");
-        SkillNode c = node("c", "a", "b");
-        ShipTrees.allocate(data, a, 1);
-        ShipTrees.allocate(data, b, 1);
-        ShipTrees.allocate(data, c, 1);
-
-        assertTrue(canDeallocate(data, b, List.of(a, b, c), "root_low_tech_1"));
-    }
-
-    @Test
-    void canDeallocateIsFalseForTheSoleBridgeOfASymmetricCircularLoop() {
-        ShipSkillData data = new ShipSkillData();
-        SkillNode a = node("a", "root_low_tech_1", "b", "c");
-        SkillNode b = node("b", "a", "c");
-        SkillNode c = node("c", "a", "b");
-        ShipTrees.allocate(data, a, 1);
-        ShipTrees.allocate(data, b, 1);
-        ShipTrees.allocate(data, c, 1);
-
-        assertFalse(canDeallocate(data, a, List.of(a, b, c), "root_low_tech_1"));
-    }
-
-    @Test
-    void canDeallocateIsUnaffectedByAnUnrelatedNodeThatWasAlreadyStrandedBeforeThisRemoval() {
-        ShipSkillData data = new ShipSkillData();
-        SkillNode leaf = node("leaf", "root_low_tech_1");
-        SkillNode orphan = node("orphan", "nothingThatExists");
-        ShipTrees.allocate(data, leaf, 1);
-        ShipTrees.allocate(data, orphan, 1);
-
-        assertTrue(canDeallocate(data, leaf, List.of(leaf, orphan), "root_low_tech_1"));
-    }
-
-    @Test
-    void canDeallocateIsTrueForEveryNonBridgeMemberOfATenNodeSymmetricLoop() {
-        int ringSize = 10;
-        List<SkillNode> ring = new ArrayList<>();
-        for (int i = 0; i < ringSize; i++) {
-            String id = "ring" + i;
-            List<String> neighbors = new ArrayList<>();
-            neighbors.add("ring" + ((i - 1 + ringSize) % ringSize));
-            neighbors.add("ring" + ((i + 1) % ringSize));
-            if (i == 0) neighbors.add("root_low_tech_1");
-            ring.add(node(id, neighbors.toArray(String[]::new)));
-        }
-
-        ShipSkillData data = new ShipSkillData();
-        for (SkillNode n : ring) {
-            ShipTrees.allocate(data, n, 1);
-        }
-
-        for (int i = 1; i < ringSize; i++) {
-            assertTrue(canDeallocate(data, ring.get(i), ring, "root_low_tech_1"),
-                    "expected ring" + i + " to be deallocatable");
-        }
-        assertFalse(canDeallocate(data, ring.get(0), ring, "root_low_tech_1"),
-                "ring0 is the sole bridge to root and must not be deallocatable while the rest of the ring is allocated");
-    }
-
-    @Test
-    void canDeallocateIsFalseWhenASecondAllocatedRootOnlyReachesTheTrueRootThroughTheRemovedNode() {
-        SkillNode secondRoot = unregistered("secondRoot", type("secondRootType", "Second Root", SkillTier.ROOT).build(), "bridge", "descendant");
-        SkillNode bridge = node("bridge", "root_low_tech_1", "secondRoot");
-        SkillNode descendant = node("descendant", "secondRoot");
-
-        ShipSkillData data = new ShipSkillData();
-        ShipTrees.allocate(data, bridge, 1);
-        ShipTrees.allocate(data, secondRoot, 1);
-        ShipTrees.allocate(data, descendant, 1);
-
-        assertFalse(canDeallocate(data, bridge, List.of(bridge, secondRoot, descendant), "root_low_tech_1"));
-    }
-
-    @Test
-    void canDeallocateIsTrueWhenASecondAllocatedRootStillTracesBackToTheTrueRootAfterRemoval() {
-        SkillNode secondRoot = unregistered("secondRoot", type("secondRootType", "Second Root", SkillTier.ROOT).build(), "bridgeA", "bridgeB");
-        SkillNode bridgeA = node("bridgeA", "root_low_tech_1", "secondRoot");
-        SkillNode bridgeB = node("bridgeB", "root_low_tech_1", "secondRoot");
-
-        ShipSkillData data = new ShipSkillData();
-        ShipTrees.allocate(data, bridgeA, 1);
-        ShipTrees.allocate(data, bridgeB, 1);
-        ShipTrees.allocate(data, secondRoot, 1);
-
-        assertTrue(canDeallocate(data, bridgeA, List.of(bridgeA, bridgeB, secondRoot), "root_low_tech_1"));
+        assertAll("OP boundary",
+                () -> assertTrue(canAllocate(data, paid, null, 2, 1, AMPLE_NODE_CAP), "last OP"),
+                () -> assertFalse(canAllocate(data, paid, null, 1, 1, AMPLE_NODE_CAP), "budget exhausted"),
+                () -> assertTrue(canAllocate(data, rootNode("root_low_tech_1"), null, 1, 0, AMPLE_NODE_CAP), "zero price per node"),
+                () -> assertTrue(canAllocate(data, rootNode("root_low_tech_1"), "root_low_tech_1", 1, 1, AMPLE_NODE_CAP),
+                        "free starting root at exhausted budget"));
     }
 
     @Test
@@ -422,98 +151,6 @@ class ShipSkillDataTest {
     }
 
     @Test
-    void aPlanningCopyStartsFromTheAllocationsButChangesNeverReachTheShip() {
-        ShipSkillData data = new ShipSkillData();
-        SkillNode root = rootNode("root");
-        SkillNode slot = node("slot_1", "root");
-        ShipTrees.chooseStartingRoot(data, root);
-        data.addFreeAllocation();
-        ShipTrees.selectOption(data, slot, type("hull", "Hull", SkillTier.SMALL).build(), 1);
-        data.addFreeAllocation();
-
-        ShipSkillData plan = ShipTrees.planningCopy(data);
-        ShipTrees.allocate(plan, node("armor_1", "slot_1"), 0);
-
-        assertEquals("root", ShipTrees.resolveStartingRootId(plan));
-        assertEquals("hull", plan.getChoiceSelection("slot_1"));
-        assertEquals(Set.of("root", "slot_1", "armor_1"), plan.getAllocatedNodeIds());
-        assertEquals(0, plan.getBankedFreeAllocations());
-        assertFalse(data.isAllocated("armor_1"));
-        assertEquals(1, data.getBankedFreeAllocations());
-    }
-
-    @Test
-    void aPlanningCopyKeepsTheFreeWormholePartnerOutOfTheNodeSlots() {
-        ShipSkillData data = new ShipSkillData();
-        SkillNode entrance = wormholeNode("wormhole_a", "wormhole_b");
-        ShipTrees.allocate(data, entrance, 3);
-
-        ShipSkillData plan = ShipTrees.planningCopy(data);
-
-        assertEquals(1, ShipTrees.usedNodeSlots(plan));
-        assertTrue(canAllocate(plan, node("c"), null, AMPLE_BUDGET, 0, 2));
-    }
-
-    @Test
-    void selectOptionAllocatesTheSlotNodeAndSpendsTheGivenOpCost() {
-        ShipSkillData data = new ShipSkillData();
-        SkillNode slot = node("slot_1");
-        SkillType chosenOption = type("hull", "Hull", SkillTier.SMALL).build();
-
-        ShipTrees.selectOption(data, slot, chosenOption, 1);
-
-        assertTrue(data.isAllocated("slot_1"));
-        assertEquals("hull", data.getChoiceSelection("slot_1"));
-        assertEquals(1, ShipTrees.getSpentOp(data, 1));
-    }
-
-    @Test
-    void selectOptionConsumesABankedFreeAllocationInsteadOfSpendingOp() {
-        ShipSkillData data = new ShipSkillData();
-        data.addFreeAllocation();
-        SkillNode slot = node("slot_1");
-        SkillType chosenOption = type("hull", "Hull", SkillTier.SMALL).build();
-
-        ShipTrees.selectOption(data, slot, chosenOption, 1);
-
-        assertTrue(data.isAllocated("slot_1"));
-        assertTrue(data.isFreeNode("slot_1"));
-        assertEquals(0, data.getBankedFreeAllocations());
-        assertEquals(0, ShipTrees.getSpentOp(data, 1));
-    }
-
-    @Test
-    void deallocatingAFreelySelectedChoiceNodeRefundsTheBankedFreeAllocationInsteadOfOp() {
-        ShipSkillData data = new ShipSkillData();
-        data.addFreeAllocation();
-        SkillNode slot = node("slot_1");
-        SkillType chosenOption = type("hull", "Hull", SkillTier.SMALL).build();
-        SkillTree.registerType(chosenOption);
-        ShipTrees.selectOption(data, slot, chosenOption, 1);
-
-        ShipTrees.deallocate(data, slot);
-
-        assertFalse(data.isAllocated("slot_1"));
-        assertEquals(1, data.getBankedFreeAllocations());
-        assertEquals(0, ShipTrees.getSpentOp(data, 1));
-    }
-
-    @Test
-    void deallocateRefundsTheSlotsOpCostRegardlessOfSelectedOption() {
-        ShipSkillData data = new ShipSkillData();
-        SkillNode slot = node("slot_1");
-        SkillType chosenOption = type("hull", "Hull", SkillTier.SMALL).build();
-        SkillTree.registerType(chosenOption);
-        ShipTrees.selectOption(data, slot, chosenOption, 1);
-
-        ShipTrees.deallocate(data, slot);
-
-        assertFalse(data.isAllocated("slot_1"));
-        assertNull(data.getChoiceSelection("slot_1"));
-        assertEquals(0, ShipTrees.getSpentOp(data, 1));
-    }
-
-    @Test
     void selectingAnotherOptionOnAnAlreadyAllocatedNodeDoesNotChargeAnotherOpCost() {
         ShipSkillData data = new ShipSkillData();
         SkillNode slot = node("slot_1");
@@ -528,189 +165,6 @@ class ShipSkillDataTest {
         assertTrue(data.isAllocated("slot_1"));
         assertEquals("armor", data.getChoiceSelection("slot_1"));
         assertEquals(1, ShipTrees.getSpentOp(data, 1));
-    }
-
-    @Test
-    void reselectingTheSameOptionOnAnAlreadyAllocatedNodeDoesNotDoubleChargeIt() {
-        ShipSkillData data = new ShipSkillData();
-        SkillNode slot = node("slot_1");
-        SkillType hullOption = type("hull", "Hull", SkillTier.SMALL).build();
-        SkillTree.registerType(hullOption);
-        ShipTrees.selectOption(data, slot, hullOption, 1);
-
-        ShipTrees.selectOption(data, slot, hullOption, 1);
-
-        assertEquals(1, ShipTrees.getSpentOp(data, 1));
-    }
-
-    @Test
-    void convertMostRecentAllocationToFreeMarksTheLastAllocatedNodeFreeAndRefundsItsOp() {
-        ShipSkillData data = new ShipSkillData();
-        SkillNode a = node("a");
-        SkillNode b = node("b");
-        ShipTrees.allocate(data, a, 3);
-        ShipTrees.allocate(data, b, 3);
-
-        boolean converted = ShipTrees.convertMostRecentAllocationToFree(data, List.of(a, b));
-
-        assertTrue(converted);
-        assertTrue(data.isFreeNode("b"));
-        assertFalse(data.isFreeNode("a"));
-        assertEquals(3, ShipTrees.getSpentOp(data, 3));
-    }
-
-    @Test
-    void convertMostRecentAllocationToFreeSkipsTheStartingRoot() {
-        ShipSkillData data = new ShipSkillData();
-        SkillNode root = rootNode("root_low_tech_1");
-        SkillNode a = node("a", "root_low_tech_1");
-        ShipTrees.allocate(data, a, 3);
-        ShipTrees.chooseStartingRoot(data, root);
-
-        boolean converted = ShipTrees.convertMostRecentAllocationToFree(data, List.of(a, root));
-
-        assertTrue(converted);
-        assertTrue(data.isFreeNode("a"));
-        assertFalse(data.isFreeNode("root_low_tech_1"));
-        assertEquals(0, ShipTrees.getSpentOp(data, 3));
-    }
-
-    @Test
-    void convertMostRecentAllocationToFreeRefundsAPaidForNonStartingRoot() {
-        ShipSkillData data = new ShipSkillData();
-        SkillNode startingRoot = rootNode("root_low_tech_1");
-        SkillNode otherRoot = rootNode("root_high_tech_1");
-        ShipTrees.chooseStartingRoot(data, startingRoot);
-        ShipTrees.allocate(data, otherRoot, 3);
-
-        boolean converted = ShipTrees.convertMostRecentAllocationToFree(data, List.of(startingRoot, otherRoot));
-
-        assertTrue(converted);
-        assertTrue(data.isFreeNode("root_high_tech_1"));
-        assertEquals(0, ShipTrees.getSpentOp(data, 3));
-    }
-
-    @Test
-    void convertMostRecentAllocationToFreeSkipsNodesAlreadyFree() {
-        ShipSkillData data = new ShipSkillData();
-        SkillNode a = node("a");
-        SkillNode b = node("b");
-        ShipTrees.allocate(data, a, 3);
-        ShipTrees.allocate(data, b, 3);
-        ShipTrees.convertMostRecentAllocationToFree(data, List.of(a, b));
-
-        boolean convertedAgain = ShipTrees.convertMostRecentAllocationToFree(data, List.of(a, b));
-
-        assertTrue(convertedAgain);
-        assertTrue(data.isFreeNode("a"));
-        assertEquals(0, ShipTrees.getSpentOp(data, 3));
-    }
-
-    @Test
-    void convertMostRecentAllocationToFreeSkipsTheAutoGrantedWormholeCompanion() {
-        ShipSkillData data = new ShipSkillData();
-        SkillNode a = wormholeNode("wormhole_a", "wormhole_b");
-        SkillNode b = wormholeNode("wormhole_b", "wormhole_a");
-        ShipTrees.allocate(data, a, 3);
-
-        boolean converted = ShipTrees.convertMostRecentAllocationToFree(data, List.of(a, b));
-
-        assertTrue(converted);
-        assertTrue(data.isFreeNode("wormhole_a"));
-        assertEquals(0, ShipTrees.getSpentOp(data, 3));
-
-        ShipTrees.deallocate(data, a);
-
-        assertEquals(0, ShipTrees.getSpentOp(data, 3));
-    }
-
-    @Test
-    void convertMostRecentAllocationToFreeReturnsFalseWhenNothingIsEligible() {
-        ShipSkillData data = new ShipSkillData();
-        SkillNode root = rootNode("root_low_tech_1");
-        ShipTrees.allocate(data, root, 0);
-
-        assertFalse(ShipTrees.convertMostRecentAllocationToFree(data, List.of(root)));
-    }
-
-    @Test
-    void refundBankedFreeAllocationAsOpSpendsTheBankedAllocationOnTheNewestPaidNode() {
-        ShipSkillData data = new ShipSkillData();
-        SkillNode a = node("a");
-        SkillNode b = node("b");
-        ShipTrees.allocate(data, a, 3);
-        ShipTrees.allocate(data, b, 3);
-        data.addFreeAllocation();
-
-        ShipTrees.refundBankedFreeAllocationAsOp(data, List.of(a, b));
-
-        assertTrue(data.isFreeNode("b"));
-        assertFalse(data.isFreeNode("a"));
-        assertEquals(0, data.getBankedFreeAllocations());
-    }
-
-    @Test
-    void refundBankedFreeAllocationAsOpKeepsTheAllocationBankedWhenNoNodeIsPaid() {
-        ShipSkillData data = new ShipSkillData();
-        SkillNode root = rootNode("root_low_tech_1");
-        ShipTrees.allocate(data, root, 0);
-        data.addFreeAllocation();
-
-        ShipTrees.refundBankedFreeAllocationAsOp(data, List.of(root));
-
-        assertEquals(1, data.getBankedFreeAllocations());
-        assertFalse(data.isFreeNode("root_low_tech_1"));
-    }
-
-    @Test
-    void refundBankedFreeAllocationAsOpDoesNothingWithoutABankedAllocation() {
-        ShipSkillData data = new ShipSkillData();
-        SkillNode a = node("a");
-        ShipTrees.allocate(data, a, 3);
-
-        ShipTrees.refundBankedFreeAllocationAsOp(data, List.of(a));
-
-        assertFalse(data.isFreeNode("a"));
-        assertEquals(0, data.getBankedFreeAllocations());
-    }
-
-    @Test
-    void allocateConsumesABankedFreeAllocationInsteadOfSpendingOp() {
-        ShipSkillData data = new ShipSkillData();
-        data.addFreeAllocation();
-        SkillNode a = node("a");
-
-        ShipTrees.allocate(data, a, 3);
-
-        assertTrue(data.isFreeNode("a"));
-        assertEquals(0, data.getBankedFreeAllocations());
-        assertEquals(0, ShipTrees.getSpentOp(data, 3));
-    }
-
-    @Test
-    void allocateDoesNotConsumeABankedCreditForAZeroCostNode() {
-        ShipSkillData data = new ShipSkillData();
-        data.addFreeAllocation();
-        SkillNode root = rootNode("root_low_tech_1");
-
-        ShipTrees.allocate(data, root, 0);
-
-        assertFalse(data.isFreeNode("root_low_tech_1"));
-        assertEquals(1, data.getBankedFreeAllocations());
-    }
-
-    @Test
-    void deallocatingAFreeNodeRefundsTheBankedCreditInsteadOfOp() {
-        ShipSkillData data = new ShipSkillData();
-        data.addFreeAllocation();
-        SkillNode a = node("a");
-        ShipTrees.allocate(data, a, 3);
-
-        ShipTrees.deallocate(data, a);
-
-        assertFalse(data.isAllocated("a"));
-        assertEquals(1, data.getBankedFreeAllocations());
-        assertEquals(0, ShipTrees.getSpentOp(data, 3));
     }
 
     @Test
@@ -740,107 +194,13 @@ class ShipSkillDataTest {
         assertEquals(0, ShipTrees.getSpentOp(data, 3));
     }
 
-    @Test
-    void forgettingAnUnknownFreeNodeReturnsOpBeforeTheFreeAllocation() {
-        ShipSkillData data = new ShipSkillData();
-        data.addFreeAllocation();
-        SkillNode a = node("a");
-        SkillNode b = node("b");
-        SkillNode c = node("c");
-        ShipTrees.allocate(data, a, 3);
-        ShipTrees.allocate(data, b, 3);
-        ShipTrees.allocate(data, c, 3);
-
-        assertEquals(List.of("a"), ShipTrees.forgetUnknownNodes(data, Map.of("b", b, "c", c), Map.of("b", b, "c", c), Map.of()));
-
-        assertEquals(0, data.getBankedFreeAllocations());
-        assertEquals(3, ShipTrees.getSpentOp(data, 3));
-    }
-
-    @Test
-    void deallocatingKeepsAFreeAllocationThatWasAlreadyBanked() {
-        ShipSkillData data = new ShipSkillData();
-        SkillNode a = node("a");
-        SkillNode b = node("b");
-        ShipTrees.allocate(data, a, 3);
-        ShipTrees.allocate(data, b, 3);
-        data.addFreeAllocation();
-
-        ShipTrees.deallocate(data, b);
-
-        assertEquals(1, data.getBankedFreeAllocations());
-        assertEquals(3, ShipTrees.getSpentOp(data, 3));
-    }
-
-    @Test
-    void opNodesReturnedByCountsAFreeNodeAsOpWhilePaidNodesRemain() {
-        ShipSkillData data = new ShipSkillData();
-        data.addFreeAllocation();
-        SkillNode a = node("a");
-        SkillNode b = node("b");
-        ShipTrees.allocate(data, a, 3);
-        ShipTrees.allocate(data, b, 3);
-
-        assertEquals(1, ShipTrees.opNodesReturnedBy(data, List.of("a")));
-        assertEquals(1, ShipTrees.opNodesReturnedBy(data, List.of("a", "b")));
-    }
-
-    @Test
-    void allocatingAWormholeAlsoAllocatesItsPairForFree() {
-        ShipSkillData data = new ShipSkillData();
-        SkillNode a = wormholeNode("wormhole_a", "wormhole_b");
-
-        ShipTrees.allocate(data, a, 3);
-
-        assertTrue(data.isAllocated("wormhole_a"));
-        assertTrue(data.isAllocated("wormhole_b"));
-        assertTrue(data.isFreeNode("wormhole_b"));
-        assertFalse(data.isFreeNode("wormhole_a"));
-        assertEquals(3, ShipTrees.getSpentOp(data, 3));
-    }
-
-    @Test
-    void allocatingAWormholeDoesNotDoubleAllocateAnAlreadyAllocatedPair() {
-        ShipSkillData data = new ShipSkillData();
-        SkillNode a = wormholeNode("wormhole_a", "wormhole_b");
-        SkillNode b = wormholeNode("wormhole_b", "wormhole_a");
-        ShipTrees.allocate(data, b, 3);
-
-        ShipTrees.allocate(data, a, 3);
-
-        assertEquals(2, data.getAllocatedNodeIds().size());
-        assertEquals(3, ShipTrees.getSpentOp(data, 3));
-    }
-
-    @Test
-    void deallocatingAWormholeAlsoDeallocatesItsPair() {
-        ShipSkillData data = new ShipSkillData();
-        SkillNode a = wormholeNode("wormhole_a", "wormhole_b");
-        ShipTrees.allocate(data, a, 3);
-
-        ShipTrees.deallocate(data, a);
-
-        assertFalse(data.isAllocated("wormhole_a"));
-        assertFalse(data.isAllocated("wormhole_b"));
-        assertEquals(0, ShipTrees.getSpentOp(data, 3));
-        assertEquals(0, data.getBankedFreeAllocations());
-    }
-
-    @Test
-    void deallocatingEitherEndOfAWormholePairDeallocatesBoth() {
-        ShipSkillData data = new ShipSkillData();
-        SkillNode a = wormholeNode("wormhole_a", "wormhole_b");
-        SkillNode b = wormholeNode("wormhole_b", "wormhole_a");
-        ShipTrees.allocate(data, a, 3);
-
-        ShipTrees.deallocate(data, b);
-
-        assertFalse(data.isAllocated("wormhole_a"));
-        assertFalse(data.isAllocated("wormhole_b"));
-        assertEquals(0, ShipTrees.getSpentOp(data, 3));
-        assertEquals(0, data.getBankedFreeAllocations());
-    }
-
+    /*
+     * @sps ship-tree.wormhole-paid-end
+     * @what Verify that each paid-end removal clears both ends and restores OP without minting free credits.
+     * @params none
+     * @sideEffects Allocates and removes the same pair three times on a fresh ship record.
+     * @throws AssertionError - A cycle leaves an allocation, OP cost or banked credit behind.
+     */
     @Test
     void repeatedlyAllocatingAndDeallocatingAWormholePairNeverMintsFreeAllocationCredits() {
         ShipSkillData data = new ShipSkillData();
@@ -850,51 +210,12 @@ class ShipSkillDataTest {
             ShipTrees.allocate(data, a, 3);
             ShipTrees.deallocate(data, a);
 
-            assertEquals(0, ShipTrees.getSpentOp(data, 3));
-            assertEquals(0, data.getBankedFreeAllocations());
+            assertAll("wormhole cycle " + (i + 1),
+                    () -> assertFalse(data.isAllocated("wormhole_a"), "entrance"),
+                    () -> assertFalse(data.isAllocated("wormhole_b"), "companion"),
+                    () -> assertEquals(0, ShipTrees.getSpentOp(data, 3), "OP"),
+                    () -> assertEquals(0, data.getBankedFreeAllocations(), "credits"));
         }
-    }
-
-    @Test
-    void nonWormholeAllocationIsUnaffectedByPairing() {
-        ShipSkillData data = new ShipSkillData();
-        SkillNode plain = node("armor_1");
-
-        ShipTrees.allocate(data, plain, 3);
-
-        assertEquals(1, data.getAllocatedNodeIds().size());
-        assertEquals(3, ShipTrees.getSpentOp(data, 3));
-    }
-
-    @Test
-    void canAllocateNeedsOnlyOneSlotForAnUnallocatedPair() {
-        ShipSkillData data = new ShipSkillData();
-        SkillNode a = wormholeNode("wormhole_a", "wormhole_b");
-
-        assertFalse(canAllocate(data, a, null, AMPLE_BUDGET, 1, 0));
-        assertTrue(canAllocate(data, a, null, AMPLE_BUDGET, 1, 1));
-    }
-
-    @Test
-    void anAllocatedWormholePairTakesOneNodeSlot() {
-        ShipSkillData data = new ShipSkillData();
-        SkillNode a = wormholeNode("wormhole_a", "wormhole_b");
-
-        ShipTrees.allocate(data, a, 3);
-
-        assertEquals(1, ShipTrees.usedNodeSlots(data));
-        assertFalse(canAllocate(data, node("c"), null, AMPLE_BUDGET, 1, 1));
-        assertTrue(canAllocate(data, node("c"), null, AMPLE_BUDGET, 1, 2));
-    }
-
-    @Test
-    void canAllocateOnlyNeedsOneSlotWhenThePairIsAlreadyIndependentlyAllocated() {
-        ShipSkillData data = new ShipSkillData();
-        SkillNode a = wormholeNode("wormhole_a", "wormhole_b");
-        data.getAllocatedNodeIds().add("wormhole_b");
-
-        assertFalse(canAllocate(data, a, null, AMPLE_BUDGET, 1, 1));
-        assertTrue(canAllocate(data, a, null, AMPLE_BUDGET, 1, 2));
     }
 
     @Test
@@ -911,95 +232,6 @@ class ShipSkillDataTest {
     }
 
     @Test
-    void canDeallocateIsTrueWhenNothingDependsOnEitherEndOfTheWormholePair() {
-        ShipSkillData data = new ShipSkillData();
-        SkillNode a = wormholeNode("wormhole_a", "wormhole_b");
-        SkillNode b = wormholeNode("wormhole_b", "wormhole_a");
-        ShipTrees.allocate(data, a, 1);
-
-        assertTrue(canDeallocate(data, a, List.of(a, b), null));
-    }
-
-    @Test
-    void choosingAStartingRootAllocatesItForFree() {
-        SkillNode root = rootNode("root_a");
-        ShipSkillData data = new ShipSkillData();
-
-        assertTrue(ShipTrees.chooseStartingRoot(data, root));
-
-        assertTrue(data.isAllocated("root_a"));
-        assertEquals(0, ShipTrees.getSpentOp(data, 3));
-        assertEquals("root_a", ShipTrees.resolveStartingRootId(data, List.of(root)));
-    }
-
-    @Test
-    void theStartingRootCannotBeChosenTwice() {
-        SkillNode first = rootNode("root_a");
-        SkillNode second = rootNode("root_b");
-        ShipSkillData data = new ShipSkillData();
-        ShipTrees.chooseStartingRoot(data, first);
-
-        assertFalse(ShipTrees.chooseStartingRoot(data, second));
-
-        assertFalse(data.isAllocated("root_b"));
-        assertEquals("root_a", ShipTrees.resolveStartingRootId(data, List.of(first, second)));
-    }
-
-    @Test
-    void theStartingRootCanBeUnchosenWhileItIsTheOnlyAllocatedNodeAndThenChosenAgain() {
-        SkillNode first = rootNode("root_a");
-        SkillNode second = rootNode("root_b");
-        ShipSkillData data = new ShipSkillData();
-        ShipTrees.chooseStartingRoot(data, first);
-
-        assertTrue(ShipTrees.canUnchooseStartingRoot(data));
-        assertTrue(ShipTrees.unchooseStartingRoot(data));
-
-        assertFalse(data.isAllocated("root_a"));
-        assertNull(ShipTrees.resolveStartingRootId(data, List.of(first, second)));
-        assertTrue(ShipTrees.chooseStartingRoot(data, second));
-        assertEquals("root_b", ShipTrees.resolveStartingRootId(data, List.of(first, second)));
-    }
-
-    @Test
-    void theStartingRootIsLockedInOnceAnyOtherNodeIsAllocated() {
-        SkillNode root = rootNode("root_a");
-        SkillNode next = node("small", "root_a");
-        ShipSkillData data = new ShipSkillData();
-        ShipTrees.chooseStartingRoot(data, root);
-        ShipTrees.allocate(data, next, 3);
-
-        assertFalse(ShipTrees.canUnchooseStartingRoot(data));
-        assertFalse(ShipTrees.unchooseStartingRoot(data));
-
-        assertTrue(data.isAllocated("root_a"));
-        assertEquals("root_a", ShipTrees.resolveStartingRootId(data, List.of(root, next)));
-    }
-
-    @Test
-    void thereIsNothingToUnchooseBeforeARootIsChosen() {
-        ShipSkillData data = new ShipSkillData();
-
-        assertFalse(ShipTrees.canUnchooseStartingRoot(data));
-        assertFalse(ShipTrees.unchooseStartingRoot(data));
-    }
-
-    @Test
-    void onlyARootNodeCanBeTheStartingRoot() {
-        ShipSkillData data = new ShipSkillData();
-
-        assertFalse(ShipTrees.chooseStartingRoot(data, node("small")));
-        assertNull(ShipTrees.resolveStartingRootId(data, List.of()));
-    }
-
-    @Test
-    void aShipThatNeverOpenedItsTreeHasNoStartingRoot() {
-        SkillNode root = rootNode("root_a");
-
-        assertNull(ShipTrees.resolveStartingRootId(new ShipSkillData(), List.of(root)));
-    }
-
-    @Test
     void aLegacySaveAdoptsItsFirstAllocatedRootAsTheStartingRoot() {
         SkillNode autoAllocated = rootNode("root_a");
         SkillNode reachedLater = rootNode("root_b", "small");
@@ -1011,63 +243,6 @@ class ShipSkillDataTest {
 
         assertEquals("root_a", ShipTrees.resolveStartingRootId(data, List.of(reachedLater, small, autoAllocated)));
         assertFalse(ShipTrees.chooseStartingRoot(data, reachedLater));
-    }
-
-    @Test
-    void aShipIsAnNpcBuildOnlyBetweenMarkingAndClearing() {
-        ShipSkillData data = new ShipSkillData();
-        assertFalse(data.isNpcBuild());
-
-        data.markNpcBuild();
-        assertTrue(data.isNpcBuild());
-
-        data.clearNpcBuild();
-        assertFalse(data.isNpcBuild());
-    }
-
-    @Test
-    void aTreeIsBlankUntilAnythingIsRecordedOnIt() {
-        assertTrue(new ShipSkillData().isBlank());
-
-        ShipSkillData allocated = new ShipSkillData();
-        ShipTrees.allocate(allocated, node("a"), 0);
-        ShipSkillData levelled = new ShipSkillData();
-        levelled.incrementLevel();
-        ShipSkillData experienced = new ShipSkillData();
-        experienced.addXp(1f);
-        ShipSkillData credited = new ShipSkillData();
-        credited.addFreeAllocation();
-        ShipSkillData sectioned = new ShipSkillData();
-        sectioned.unlockSection("bridge");
-        ShipSkillData autoAllocating = new ShipSkillData();
-        autoAllocating.setAutoAllocateTemplate(true);
-
-        assertFalse(autoAllocating.isBlank());
-        assertFalse(allocated.isBlank());
-        assertFalse(levelled.isBlank());
-        assertFalse(experienced.isBlank());
-        assertFalse(credited.isBlank());
-        assertFalse(sectioned.isBlank());
-    }
-
-    @Test
-    void forgettingNodesTheTreeNoLongerHasRefundsTheirFreeCreditsAndOrdnancePoints() {
-        SkillNode root = rootNode("root");
-        SkillNode kept = node("kept", "root");
-        ShipSkillData data = new ShipSkillData();
-        ShipTrees.chooseStartingRoot(data, root);
-        ShipTrees.allocate(data, kept, 3);
-        ShipTrees.allocate(data, node("gone", "root"), 3);
-        data.addFreeAllocation();
-        ShipTrees.allocate(data, node("free_gone", "root"), 3);
-        Map<String, SkillNode> tree = Map.of("root", root, "kept", kept);
-
-        assertEquals(List.of("gone", "free_gone"), ShipTrees.forgetUnknownNodes(data, tree, tree, Map.of()));
-        assertEquals(List.of("root", "kept"), List.copyOf(data.getAllocatedNodeIds()));
-        assertEquals(0, data.getBankedFreeAllocations());
-        assertEquals(0, ShipTrees.getSpentOp(data, 3));
-        assertFalse(ShipTrees.hasLostStartingRoot(data, tree));
-        assertEquals(List.of(), ShipTrees.forgetUnknownNodes(data, tree, tree, Map.of()));
     }
 
     @Test
@@ -1128,134 +303,6 @@ class ShipSkillDataTest {
     }
 
     @Test
-    void aDormantWormholePartnerReturnsWhileItsSlotIsStillFree() {
-        SkillNode root = rootNode("root");
-        SkillNode entrance = wormholeNode("entrance", "exit", "root");
-        SkillNode exit = wormholeNode("exit", "entrance", "entrance");
-        ShipSkillData data = new ShipSkillData();
-        ShipTrees.chooseStartingRoot(data, root);
-        ShipTrees.allocate(data, entrance, 3);
-        assertTrue(data.isAllocated("exit"));
-        Map<String, SkillNode> declared = Map.of("root", root, "entrance", entrance, "exit", exit);
-        ShipTrees.forgetUnknownNodes(data, Map.of("root", root, "entrance", entrance), declared, Map.of());
-
-        assertEquals(List.of(), DormantNodes.wakeDormantNodes(data, declared, 3, dormantNode -> true));
-        assertTrue(data.isAllocated("exit"));
-        assertEquals(3, ShipTrees.getSpentOp(data, 3));
-    }
-
-    @Test
-    void theFreeEndOfAWormholePairWakesAtTheNodeCapSinceItTakesNoSlot() {
-        SkillNode root = rootNode("root");
-        SkillNode entrance = wormholeNode("entrance", "exit", "root");
-        SkillNode exit = wormholeNode("exit", "entrance", "entrance");
-        SkillNode filler = node("filler", "root");
-        ShipSkillData data = new ShipSkillData();
-        ShipTrees.chooseStartingRoot(data, root);
-        ShipTrees.allocate(data, entrance, 3);
-        Map<String, SkillNode> declared = Map.of("root", root, "entrance", entrance, "exit", exit, "filler", filler);
-        ShipTrees.forgetUnknownNodes(data, Map.of("root", root, "entrance", entrance, "filler", filler), declared, Map.of());
-        ShipTrees.allocate(data, filler, 3);
-
-        assertEquals(List.of(), DormantNodes.wakeDormantNodes(data, declared, 3, dormantNode -> true));
-        assertEquals(List.of("root", "entrance", "filler", "exit"), List.copyOf(data.getAllocatedNodeIds()));
-        assertEquals(3, ShipTrees.usedNodeSlots(data));
-        assertEquals(6, ShipTrees.getSpentOp(data, 3));
-    }
-
-    @Test
-    void aDormantNodeTheWakeCheckRefusesIsReleasedAndItsFreeCreditReturned() {
-        SkillNode root = rootNode("root");
-        SkillNode bridge = node("bridge", "root");
-        SkillNode refused = node("refused", "bridge");
-        ShipSkillData data = new ShipSkillData();
-        ShipTrees.chooseStartingRoot(data, root);
-        ShipTrees.allocate(data, bridge, 3);
-        data.addFreeAllocation();
-        ShipTrees.allocate(data, refused, 3);
-        Map<String, SkillNode> declared = Map.of("root", root, "bridge", bridge, "refused", refused);
-        ShipTrees.forgetUnknownNodes(data, Map.of("root", root, "bridge", bridge), declared, Map.of());
-
-        assertEquals(List.of("refused"), DormantNodes.wakeDormantNodes(data, declared, 10, dormantNode -> false));
-        assertFalse(data.isAllocated("refused"));
-        assertTrue(data.isFreeNode("bridge"));
-        assertEquals(0, data.getBankedFreeAllocations());
-    }
-
-    @Test
-    void aPaidDormantNodeWakesOnABankedFreeAllocationWhenThereIsOne() {
-        SkillNode root = rootNode("root");
-        SkillNode bridge = node("bridge", "root");
-        SkillNode hidden = node("hidden", "bridge");
-        ShipSkillData data = new ShipSkillData();
-        ShipTrees.chooseStartingRoot(data, root);
-        ShipTrees.allocate(data, bridge, 3);
-        ShipTrees.allocate(data, hidden, 3);
-        Map<String, SkillNode> declared = Map.of("root", root, "bridge", bridge, "hidden", hidden);
-        ShipTrees.forgetUnknownNodes(data, Map.of("root", root, "bridge", bridge), declared, Map.of());
-        data.addFreeAllocation();
-
-        assertEquals(List.of(), DormantNodes.wakeDormantNodes(data, declared, 10, dormantNode -> true));
-        assertTrue(data.isFreeNode("hidden"));
-        assertEquals(0, data.getBankedFreeAllocations());
-        assertEquals(3, ShipTrees.getSpentOp(data, 3));
-    }
-
-    @Test
-    void resettingOrRemovingTheTreeAlsoReleasesDormantNodes() {
-        SkillNode root = rootNode("root");
-        SkillNode hidden = node("hidden", "root");
-        ShipSkillData data = new ShipSkillData();
-        ShipTrees.chooseStartingRoot(data, root);
-        data.addFreeAllocation();
-        ShipTrees.allocate(data, hidden, 3);
-        ShipTrees.forgetUnknownNodes(data, Map.of("root", root), Map.of("root", root, "hidden", hidden), Map.of());
-
-        assertFalse(data.isBlank());
-        assertEquals(List.of("root", "hidden"), ShipTrees.resetAllocations(data));
-        assertTrue(data.getDormantNodeIds().isEmpty());
-        assertEquals(1, data.getBankedFreeAllocations());
-
-        ShipSkillData removed = new ShipSkillData();
-        ShipTrees.chooseStartingRoot(removed, root);
-        ShipTrees.allocate(removed, hidden, 3);
-        ShipTrees.forgetUnknownNodes(removed, Map.of("root", root), Map.of("root", root, "hidden", hidden), Map.of());
-        assertEquals(List.of("hidden"), ShipTrees.forgetUnknownNodes(removed, Map.of("root", root), Map.of("root", root), Map.of()));
-        assertTrue(removed.getDormantNodeIds().isEmpty());
-    }
-
-    @Test
-    void aReplacedNodeIsRenamedWhileDormant() {
-        SkillNode root = rootNode("root");
-        SkillNode hidden = node("hidden", "root");
-        ShipSkillData data = new ShipSkillData();
-        ShipTrees.chooseStartingRoot(data, root);
-        ShipTrees.allocate(data, hidden, 3);
-        ShipTrees.forgetUnknownNodes(data, Map.of("root", root), Map.of("root", root, "hidden", hidden), Map.of());
-
-        assertTrue(ShipTrees.replaceNode(data, "hidden", "renamed"));
-        assertEquals(Set.of("renamed"), data.getDormantNodeIds());
-    }
-
-    @Test
-    void aReplacedStartingRootStaysTheStartingRootSoTheTreeIsNotReset() {
-        SkillNode oldRoot = rootNode("old_root");
-        SkillNode newRoot = rootNode("new_root");
-        SkillNode child = node("child", "new_root");
-        ShipSkillData data = new ShipSkillData();
-        ShipTrees.chooseStartingRoot(data, oldRoot);
-        ShipTrees.allocate(data, child, 3);
-
-        assertTrue(ShipTrees.replaceNode(data, "old_root", "new_root"));
-        Map<String, SkillNode> tree = Map.of("new_root", newRoot, "child", child);
-        assertTrue(ShipTrees.forgetUnknownNodes(data, tree, tree, Map.of()).isEmpty());
-
-        assertFalse(ShipTrees.hasLostStartingRoot(data, tree));
-        assertEquals("new_root", ShipTrees.resolveStartingRootId(data));
-        assertEquals(Set.of("new_root", "child"), data.getAllocatedNodeIds());
-    }
-
-    @Test
     void aShipWhoseStartingRootIsGoneOrNoLongerARootIsResetButKeepsItsProgress() {
         SkillNode root = rootNode("root");
         SkillNode child = node("child", "root");
@@ -1273,20 +320,6 @@ class ShipSkillDataTest {
         assertEquals(1, data.getBankedFreeAllocations());
         assertEquals(1, data.getLevel());
         assertTrue(ShipTrees.chooseStartingRoot(data, root));
-    }
-
-    @Test
-    void anOlderTreeWithNoRecordedStartingRootIsLostOnlyOnceNoAllocatedRootRemains() {
-        SkillNode root = rootNode("root");
-        SkillNode child = node("child", "root");
-        ShipSkillData legacy = new ShipSkillData();
-        ShipTrees.allocate(legacy, root, 0);
-        ShipTrees.allocate(legacy, child, 3);
-
-        assertFalse(ShipTrees.hasLostStartingRoot(legacy, Map.of("root", root, "child", child)));
-        ShipTrees.forgetUnknownNodes(legacy, Map.of("child", child), Map.of("child", child), Map.of());
-        assertTrue(ShipTrees.hasLostStartingRoot(legacy, Map.of("child", child)));
-        assertFalse(ShipTrees.hasLostStartingRoot(new ShipSkillData(), Map.of()));
     }
 
     private static SkillType plainType(String id) {

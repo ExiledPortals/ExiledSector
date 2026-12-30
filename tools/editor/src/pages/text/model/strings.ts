@@ -156,6 +156,14 @@ function tokenAt(raw: string, index: number): { segment: TemplateSegment | 'open
   return { segment: closing ? 'close' : 'open', style, end };
 }
 
+/*
+ * @sps editor.analyse-template
+ * @what Split a localized template into styled text and placeholder segments while checking tag balance.
+ * @params raw - Template source containing brace placeholders and angle-bracket style tags.
+ * @returns Ordered segments, unique placeholder names in first-use order, tag balance and unknown tags made of ASCII letters with an optional leading slash. Unrecognized markup stays literal.
+ * @invariants Nested recognized tags flag imbalance and retain the outer rendering style until depth returns to zero.
+ * @sideEffects none
+ */
 export function analyseTemplate(raw: string): TemplateAnalysis {
   const segments: TemplateSegment[] = [];
   const placeholders: string[] = [];

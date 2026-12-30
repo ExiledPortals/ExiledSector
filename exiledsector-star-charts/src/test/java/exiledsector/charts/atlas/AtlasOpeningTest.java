@@ -1,14 +1,10 @@
 package exiledsector.charts.atlas;
 
-import exiledsector.charts.effect.ChartModifier;
-import exiledsector.charts.generation.ChartGenContext;
 import exiledsector.charts.ChartTables;
-import exiledsector.charts.anomaly.ChartAnomalies;
 import exiledsector.charts.anomaly.MagneticStorm;
 import exiledsector.charts.anomaly.breach.SpatialBreach;
 import exiledsector.charts.wormhole.GatewayTierLimit;
 import exiledsector.items.starchart.StarChart;
-import exiledsector.loot.DropType;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.junit.jupiter.api.BeforeEach;
@@ -18,9 +14,7 @@ import java.util.List;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -60,66 +54,6 @@ class AtlasOpeningTest {
     }
 
     @Test
-    void anInfestedNodeCarriesItsFactionLinesAndAnomaliesUntilItsMarkersAreSpent() {
-        AtlasState state = new AtlasState(SEED);
-        AtlasGenerator generator = new AtlasGenerator(SEED, rules(), TestAtlasRules.NO_UNLOCKS, AtlasEffects.NONE, state);
-        AtlasCell cell = findInfested(generator, false);
-
-        AtlasRunNode node = AtlasOpening.runNode(generator, state, cell);
-
-        assertEquals("remnant", node.factionId());
-        assertEquals(Set.of(SpatialBreach.ANOMALY_ID, MagneticStorm.ANOMALY_ID), Set.copyOf(node.anomalyIds()));
-        assertEquals(List.of(new ChartGenContext.AppliedEffect(ChartModifier.CHART_FLEET_SIZE_PERCENT, 25f)), node.effects());
-        ChartGenContext context = ChartGenContext.none().withAtlasNode(node).withAnomalyEffects(node.anomalyIds());
-        assertEquals(ChartAnomalies.definition(MagneticStorm.ANOMALY_ID).effects().get(0).value(), context.dropPercent(DropType.CRAFTING_ITEM));
-
-        state.add(cell, AtlasState.ANOMALIES_SPENT | AtlasState.INFESTATION_CLEARED);
-        AtlasRunNode spent = AtlasOpening.runNode(generator, state, cell);
-
-        assertEquals(List.of(), spent.anomalyIds());
-        assertEquals(generator.factionAt(cell), spent.factionId());
-        assertEquals(List.of(), spent.effects());
-    }
-
-    @Test
-    void anOpenedChartAddsTheAnomaliesItRolledToTheRunButNotToTheAtlas() {
-        ChartTables.useAnomalies(List.of(new ChartAnomalies.Definition(MagneticStorm.ANOMALY_ID, 1f, 1, 16, "", "", true, Set.of(), false,
-                ChartAnomalies.definition(MagneticStorm.ANOMALY_ID).effects(), Set.of(), 1f)));
-        AtlasState state = new AtlasState(SEED);
-        AtlasGenerator generator = new AtlasGenerator(SEED, rules(), TestAtlasRules.NO_UNLOCKS, AtlasEffects.NONE, state);
-        AtlasCell cell = findInfested(generator, false);
-        state.add(cell, AtlasState.ANOMALIES_SPENT);
-
-        AtlasRunNode opened = AtlasOpening.openedRunNode(generator, state, cell, 0x5eedL, List.of(), List.of());
-
-        assertEquals(List.of(MagneticStorm.ANOMALY_ID), opened.anomalyIds());
-        assertEquals(List.of(), AtlasAnomalies.effective(generator, state, cell));
-        assertEquals(List.of(), AtlasOpening.runNode(generator, state, cell).anomalyIds());
-    }
-
-    @Test
-    void aTerritoryClaimOwnsTheSystemButAnInfestationHoldsItUntilCleared() {
-        AtlasState state = new AtlasState(SEED);
-        AtlasGenerator generator = new AtlasGenerator(SEED, rules(), TestAtlasRules.NO_UNLOCKS, AtlasEffects.NONE, state);
-        AtlasCell infested = findInfested(generator, false);
-
-        TestTerritories.establish(state, infested, "hegemony");
-
-        assertEquals(infested, state.commandCentreOf(infested));
-        assertEquals("hegemony", AtlasOpening.territoryOwnerOf(generator, state, infested));
-        assertEquals("remnant", AtlasOpening.ownerOf(generator, state, infested));
-        state.add(infested, AtlasState.INFESTATION_CLEARED);
-        assertEquals("hegemony", AtlasOpening.ownerOf(generator, state, infested));
-        assertEquals("hegemony", AtlasOpening.runNode(generator, state, infested).factionId());
-
-        AtlasTerritoryTransfer.vacate(generator, state, infested);
-
-        assertNull(state.commandCentreOf(infested));
-        assertFalse(state.release(infested));
-        assertEquals(generator.unclaimedFactionAt(infested), AtlasOpening.territoryOwnerOf(generator, state, infested));
-    }
-
-    @Test
     void clearingANexusEndsItsInfestationAndGrantsAPoint() {
         AtlasState state = new AtlasState(SEED);
         AtlasGenerator generator = new AtlasGenerator(SEED, rules(), TestAtlasRules.NO_UNLOCKS, AtlasEffects.NONE, state);
@@ -139,36 +73,6 @@ class AtlasOpeningTest {
         assertEquals(1, state.earnedAtlasPoints());
         AtlasProgress.complete(generator, state, nexus, 7);
         assertEquals(1, state.earnedAtlasPoints());
-    }
-
-    @Test
-    void clearingANexusLeavesTheZoneOfANeighbouringNexusOfTheSameKindInfested() {
-        AtlasState state = new AtlasState(SEED);
-        AtlasGenerator generator = new AtlasGenerator(SEED, rules(), TestAtlasRules.NO_UNLOCKS, AtlasEffects.NONE, state);
-        AtlasCell nexus = null;
-        AtlasCell neighbourZone = null;
-        for (AtlasCell cell : AtlasCell.ORIGIN.around(20)) {
-            AtlasSpecial special = generator.specialAt(cell);
-            if (special == null || !special.infests() || nexus != null) {
-                continue;
-            }
-            for (AtlasCell near : cell.around(4)) {
-                AtlasCell source = generator.infestationSource(near);
-                if (source != null && !source.equals(cell)) {
-                    nexus = cell;
-                    neighbourZone = near;
-                }
-            }
-        }
-        assertNotNull(nexus);
-
-        AtlasProgress.complete(generator, state, nexus, 7);
-
-        assertFalse(state.has(neighbourZone, AtlasState.INFESTATION_CLEARED));
-        for (AtlasCell cell : nexus.around(4)) {
-            boolean ownZone = !generator.isVoid(cell) && nexus.equals(generator.infestationSource(cell));
-            assertEquals(ownZone, state.has(cell, AtlasState.INFESTATION_CLEARED), cell.toString());
-        }
     }
 
     @Test

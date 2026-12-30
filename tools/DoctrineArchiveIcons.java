@@ -19,7 +19,6 @@ import java.util.regex.Pattern;
 
 public final class DoctrineArchiveIcons {
 
-    private static final String DEFAULT_GAME_CORE = "E:/Dev/Starsector Installs/Starsector/starsector-core";
     private static final String SOURCE_ICON = "graphics/icons/cargo/hyperspace_data.png";
     private static final String DEFAULT_CSV = "data/config/exiledSector/doctrine_archives.csv";
     private static final String DEFAULT_OUTPUT_DIR = "graphics/exiledSector/items/doctrine_archives";
@@ -57,9 +56,21 @@ public final class DoctrineArchiveIcons {
     private DoctrineArchiveIcons() {
     }
 
+    /**
+     * @sps doctrine-icons.main
+     * @what Bake the archive frame, faction emblems and stills using the supplied game core or STARSECTOR_HOME.
+     * @params args - Game core, CSV, output directory, overwrite or help options.
+     * @sideEffects Reads the environment, CSV and game assets, writes PNGs and progress messages, or prints help and exits.
+     * @throws IllegalArgumentException - Options are malformed or neither a game core nor an absolute game home is provided.
+     * @throws IOException - Inputs cannot be read or an output cannot be created or safely replaced.
+     */
     public static void main(String[] args) throws IOException {
         Map<String, String> options = parseOptions(args);
-        File gameCore = new File(options.getOrDefault("game", DEFAULT_GAME_CORE));
+        File home = new File(System.getenv().getOrDefault("STARSECTOR_HOME", ""));
+        if (!options.containsKey("game") && !home.isAbsolute()) {
+            throw new IllegalArgumentException("Pass --game <starsector-core> or set STARSECTOR_HOME to the absolute game folder.");
+        }
+        File gameCore = options.containsKey("game") ? new File(options.get("game")) : new File(home, "starsector-core");
         File csvFile = new File(options.getOrDefault("csv", DEFAULT_CSV));
         File outputDir = new File(options.getOrDefault("out", DEFAULT_OUTPUT_DIR));
         boolean overwrite = options.containsKey("overwrite");
@@ -92,11 +103,18 @@ public final class DoctrineArchiveIcons {
         }
     }
 
+    /**
+     * @sps doctrine-icons.usage
+     * @what Describe the archive icon command and how to locate the game assets.
+     * @params none
+     * @returns Command syntax, asset requirements and default CSV and output paths.
+     * @sideEffects none
+     */
     private static String usage() {
         return "java tools/DoctrineArchiveIcons.java [--game <starsector-core>] [--csv <file>] [--out <dir>] [--overwrite]\n"
                 + "Bakes the neutral doctrine archive frame from vanilla hyperspace_data.png, plus one still per doctrine_archives.csv row\n"
-                + "tinted to its faction's UI colour with its crest on the screen. Defaults: game " + DEFAULT_GAME_CORE + ", csv " + DEFAULT_CSV
-                + ", output " + DEFAULT_OUTPUT_DIR + ".";
+                + "tinted to its faction's UI colour with its crest on the screen. Supply --game or set STARSECTOR_HOME.\n"
+                + "The CSV defaults to " + DEFAULT_CSV + " and output goes to " + DEFAULT_OUTPUT_DIR + ".";
     }
 
     private static void write(BufferedImage image, File file, boolean overwrite) throws IOException {

@@ -119,6 +119,14 @@ public final class Engrams {
                 .toList();
     }
 
+    /*
+     * @sps engrams.pick
+     * @what Choose an engram by weight from the registered drops eligible at a tier.
+     * @params tier - Chart tier used to filter eligible drops.
+     * @params random - Source of the weighted selection roll.
+     * @returns The chosen engram or null if no entry drops at this tier.
+     * @sideEffects Consumes one random float only when at least one entry is eligible.
+     */
     public static Engram pick(int tier, Random random) {
         List<Engram> dropping = ENGRAMS.get().stream().filter(craftingItem -> craftingItem.dropsAt(tier)).toList();
         return dropping.isEmpty() ? null : WeightedPick.pick(dropping, Engram::weight, random);

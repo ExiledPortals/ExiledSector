@@ -29,14 +29,30 @@ public final class SkillEffectNames {
     private SkillEffectNames() {
     }
 
-    public static Set<String> all() {
-        Set<String> names = new HashSet<>();
-        Stream.<SkillEffect[]>of(MovementSkillEffect.values(), FluxSkillEffect.values(), DefenseSkillEffect.values(), ShieldSkillEffect.values(),
+    /*
+     * @sps effect-names.families
+     * @what Enumerate skill effects by declaring enum for the vocabulary and family contracts.
+     * @params none
+     * @sideEffects none
+     * @returns A fresh array of constants per enum, excluding generated weapon effects.
+     */
+    public static Stream<SkillEffect[]> families() {
+        return Stream.<SkillEffect[]>of(MovementSkillEffect.values(), FluxSkillEffect.values(), DefenseSkillEffect.values(), ShieldSkillEffect.values(),
                         PhaseSkillEffect.values(), ShipSystemSkillEffect.values(), WeaponSkillEffect.values(), OnHitSkillEffect.values(),
                         FighterSkillEffect.values(), AuraSkillEffect.values(), StationModuleSkillEffect.values(), BattleSkillEffect.values(),
-                        ReadinessSkillEffect.values(), LogisticsSkillEffect.values(), SpecialSkillEffect.values(), ScarSkillEffect.values())
-                .flatMap(Arrays::stream)
-                .forEach(effect -> names.add(effect.name()));
+                        ReadinessSkillEffect.values(), LogisticsSkillEffect.values(), SpecialSkillEffect.values(), ScarSkillEffect.values());
+    }
+
+    /*
+     * @sps effect-names.all
+     * @what Collect the full test vocabulary for data checks and the editor.
+     * @params none
+     * @sideEffects none
+     * @returns An unmodifiable set of distinct enum and generated weapon effect names.
+     */
+    public static Set<String> all() {
+        Set<String> names = new HashSet<>();
+        families().flatMap(Arrays::stream).forEach(effect -> names.add(effect.name()));
         ScopedWeaponEffect.all().forEach(effect -> names.add(effect.name()));
         return Collections.unmodifiableSet(names);
     }

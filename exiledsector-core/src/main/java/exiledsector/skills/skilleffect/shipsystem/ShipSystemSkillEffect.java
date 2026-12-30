@@ -49,6 +49,13 @@ public enum ShipSystemSkillEffect implements BackedSkillEffect {
     },
     SYSTEM_ACTIVATION_TIMEFLOW_TAPER_SECONDS_FLAT(listener(TemporalExhaustListener.ADDITIONAL_TAPER_SECONDS_KEY, TemporalExhaustListener.class,
             TemporalExhaustListener::new)) {
+        /*
+         * @sps ship-system-skill-effect.taper-description
+         * @what Format the localized description for additional timeflow taper duration.
+         * @params magnitude - Additional taper seconds shown in the description.
+         * @sideEffects Translation can cache the template and log a missing key once per catalogue.
+         * @returns Styled text using the rounded magnitude for plural selection and the original magnitude for the value.
+         */
         @Override
         public StyledText description(float magnitude) {
             return EffectText.msg(this).count(Math.round(magnitude)).arg("value", magnitude).styled();

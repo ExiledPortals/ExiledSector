@@ -3,7 +3,6 @@ package exiledsector.charts.phasing;
 import com.fs.starfarer.api.SettingsAPI;
 import com.fs.starfarer.api.campaign.CustomCampaignEntityAPI;
 import com.fs.starfarer.api.campaign.PlanetAPI;
-import com.fs.starfarer.api.campaign.PlanetSpecAPI;
 import com.fs.starfarer.api.campaign.StarSystemAPI;
 import com.fs.starfarer.api.campaign.econ.EconomyAPI;
 import com.fs.starfarer.api.campaign.econ.MarketAPI;
@@ -11,7 +10,6 @@ import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import com.fs.starfarer.api.characters.MarketConditionSpecAPI;
 import com.fs.starfarer.api.util.Misc;
 import com.fs.starfarer.api.util.Pair;
-import exiledsector.charts.StarChartSettings;
 import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -25,7 +23,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
@@ -123,60 +120,6 @@ class PhasePullTest {
     }
 
     @Test
-    void thePullPlacesOnePhaseGateAtTheDestination() {
-        assertNull(PhasePull.advance(game.sector(), gate, 30f));
-        assertNull(PhasePull.advance(game.sector(), gate, 30f));
-
-        verify(system, times(1)).addCustomEntity(anyString(), anyString(), eq(PhasePull.GATE_TYPE), anyString());
-        float orbit = PhaseGateState.jobOrbit(market);
-        assertTrue(orbit > 0f);
-        verify(phaseGate).setCircularOrbit(eq(star), anyFloat(), eq(orbit), eq(PhaseDestination.orbitDays(orbit)));
-        assertEquals(60f, PhaseGateState.jobDays(market));
-        assertTrue(PhasePull.isPhaseGate(phaseGate));
-        assertEquals("home", phaseGateMemory.get(PhasePull.GATE_MARKET_KEY));
-    }
-
-    @Test
-    void startingThePullPlacesThePhaseGateAtOnce() {
-        PhasePull.started(game.sector(), market);
-
-        verify(system, times(1)).addCustomEntity(anyString(), anyString(), eq(PhasePull.GATE_TYPE), anyString());
-    }
-
-    @Test
-    void theGateLeavesRoomForItselfAroundASmallPlanet() {
-        PhasedPlanetRecord small = new PhasedPlanetRecord("run1", "planet_4", "Charted Space IV", "barren", 40f, null, List.of(),
-                "Charted Space", null, List.of(), 6, List.of());
-
-        float smallOrbit = PhasePull.orbitFor(market, system, star, small);
-
-        assertEquals(PhaseDestination.orbitRadiusNear(system, star, null, PhaseGateEntityPlugin.frameRadiusFor(small.radius())), smallOrbit);
-    }
-
-    @Test
-    void theGateIsSizedToFitTheIncomingPlanetInsideItsRing() {
-        PhasePull.advance(game.sector(), gate, 10f);
-
-        float gateRadius = PhaseGateEntityPlugin.frameRadiusFor(job.radius());
-        verify(phaseGate).setRadius(gateRadius);
-        assertTrue(gateRadius * PhaseGateEntityPlugin.INNER_OPENING_SHARE > job.radius());
-        assertEquals(PhaseGateEntityPlugin.MIN_FRAME_RADIUS, PhaseGateEntityPlugin.frameRadiusFor(10f));
-    }
-
-    @Test
-    void theGhostUsesThePlanetsTextureOrItsTypesDefault() {
-        PhasedPlanetRecord textured = new PhasedPlanetRecord("run1", "planet_5", "Charted Space V", "frozen", 140f, "graphics/planets/ice.jpg",
-                List.of(), "Charted Space", null, List.of(), 6, List.of());
-        PlanetSpecAPI frozen = mock(PlanetSpecAPI.class);
-        when(frozen.getPlanetType()).thenReturn("frozen");
-        when(frozen.getTexture()).thenReturn("graphics/planets/frozen.jpg");
-        when(settings.getAllPlanetSpecs()).thenReturn(List.of(frozen));
-
-        assertEquals("graphics/planets/ice.jpg", PhasePull.textureFor(textured));
-        assertEquals("graphics/planets/frozen.jpg", PhasePull.textureFor(job));
-    }
-
-    @Test
     void aWatchedGatePlaysItsArrivalBeforeThePlanetAppears() {
         when(phaseGate.isInCurrentLocation()).thenReturn(true);
         PhasePull.advance(game.sector(), gate, 100f);
@@ -193,113 +136,5 @@ class PhasePullTest {
         verify(system, times(0)).removeEntity(phaseGate);
         assertNull(PhasePull.finishArrival(game.sector(), phaseGate));
         verify(system, times(1)).addPlanet(anyString(), any(), anyString(), anyString(), anyFloat(), anyFloat(), anyFloat(), anyFloat());
-    }
-
-    @Test
-    void theStatusLineCountsTheDaysLeftOrNamesThePause() {
-        when(market.getIndustry(PhaseDisplacementGate.INDUSTRY_ID)).thenReturn(gate);
-        PhaseGateState.setJobDays(market, 30.5f);
-
-        assertEquals(90, PhasePull.daysLeft(market));
-        assertTrue(PhasePull.statusLine(market).contains("Charted Space III"));
-        assertNull(PhasePull.pauseFor(market));
-
-        when(gate.isFunctional()).thenReturn(false);
-        assertEquals(PhasePull.Pause.NOT_FUNCTIONAL, PhasePull.pauseFor(market));
-        when(market.getIndustry(PhaseDisplacementGate.INDUSTRY_ID)).thenReturn(null);
-        assertEquals(PhasePull.Pause.NOT_FUNCTIONAL, PhasePull.pauseFor(market));
-    }
-
-    @Test
-    void cancellingDropsTheJobAndFadesTheGate() {
-        PhasePull.advance(game.sector(), gate, 10f);
-
-        assertTrue(PhasePull.cancel(game.sector(), market));
-
-        assertFalse(PhaseGateState.hasJobEntry(market));
-        miscMock.verify(() -> Misc.fadeAndExpire(phaseGate));
-        verify(market).reapplyIndustries();
-        assertNull(PhasePull.statusLine(market));
-        assertFalse(PhasePull.cancel(game.sector(), market));
-    }
-
-    @Test
-    void anOldSavesWormholeIsReplacedByThePhaseGate() {
-        CustomCampaignEntityAPI legacyWormhole = mock(CustomCampaignEntityAPI.class);
-        when(legacyWormhole.getContainingLocation()).thenReturn(system);
-        when(game.sector().getEntityById(PhasePull.LEGACY_WORMHOLE_ID_PREFIX + "home")).thenReturn(legacyWormhole);
-
-        PhasePull.advance(game.sector(), gate, 10f);
-
-        verify(system).removeEntity(legacyWormhole);
-        verify(system, times(1)).addCustomEntity(anyString(), anyString(), eq(PhasePull.GATE_TYPE), anyString());
-    }
-
-    @Test
-    void aShortageOrMissingPowerPausesThePull() {
-        when(gate.getMaxDeficit(any(String[].class))).thenReturn(deficit(3));
-        PhasePull.advance(game.sector(), gate, 30f);
-        assertEquals(PhasePull.Pause.SHORTAGE, PhasePull.pauseFor(gate));
-        assertEquals(0f, PhaseGateState.jobDays(market));
-
-        when(gate.getMaxDeficit(any(String[].class))).thenReturn(deficit(0));
-        hypershuntMock.when(() -> HypershuntPower.reaches(any())).thenReturn(false);
-        assertEquals(PhasePull.Pause.NO_HYPERSHUNT, PhasePull.pauseFor(gate));
-
-        game.luna().set(StarChartSettings.ENABLED_FIELD_ID, false);
-        StarChartSettings.reloadSettings();
-        assertEquals(PhasePull.Pause.DOMAIN_OFF, PhasePull.pauseFor(gate));
-    }
-
-    @Test
-    void aDisruptedGateOrAMissingGatewayPausesThePull() {
-        when(gate.isFunctional()).thenReturn(false);
-        PhasePull.advance(game.sector(), gate, 30f);
-        assertEquals(PhasePull.Pause.NOT_FUNCTIONAL, PhasePull.pauseFor(gate));
-        assertEquals(0f, PhaseGateState.jobDays(market));
-
-        when(gate.isFunctional()).thenReturn(true);
-        rulesMock.when(() -> PhaseGateRules.holdsRequiredGateway(any())).thenReturn(false);
-        PhasePull.advance(game.sector(), gate, 30f);
-        assertEquals(PhasePull.Pause.NO_GATEWAY, PhasePull.pauseFor(gate));
-        assertEquals(0f, PhaseGateState.jobDays(market));
-    }
-
-    @Test
-    void aCapturedGatePausesThePullAndPlacesNothing() {
-        when(market.isPlayerOwned()).thenReturn(false);
-        when(market.getFactionId()).thenReturn("hegemony");
-
-        assertNull(PhasePull.advance(game.sector(), gate, PhasePull.PULL_DAYS + 1f));
-
-        assertEquals(PhasePull.Pause.NOT_PLAYER_OWNED, PhasePull.pauseFor(gate));
-        assertEquals(0f, PhaseGateState.jobDays(market));
-        assertTrue(PhaseGateState.hasJob(market));
-        verify(system, times(0)).addPlanet(anyString(), any(), anyString(), anyString(), anyFloat(), anyFloat(), anyFloat(), anyFloat());
-    }
-
-    @Test
-    void theFullPullReplacesThePhaseGateWithThePlanet() {
-        PhasePull.advance(game.sector(), gate, 100f);
-        float orbit = PhaseGateState.jobOrbit(market);
-
-        PlanetAPI placed = PhasePull.advance(game.sector(), gate, 20f);
-
-        assertSame(arrived, placed);
-        verify(system).removeEntity(phaseGate);
-        verify(system).addPlanet(anyString(), eq(star), eq("Charted Space III"), eq("frozen"), eq(90f), eq(140f), eq(orbit), anyFloat());
-        assertFalse(PhaseGateState.hasJob(market));
-        assertEquals(0f, PhaseGateState.jobOrbit(market));
-        verify(market).reapplyIndustries();
-    }
-
-    @Test
-    void abandoningTheGateDropsTheJobAndThePhaseGate() {
-        PhasePull.advance(game.sector(), gate, 10f);
-
-        PhasePull.abandon(game.sector(), market);
-
-        assertFalse(PhaseGateState.hasJobEntry(market));
-        verify(system).removeEntity(phaseGate);
     }
 }

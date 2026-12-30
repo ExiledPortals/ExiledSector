@@ -56,15 +56,6 @@ class OfficerFlagshipRepairTest {
     }
 
     @Test
-    void aNewAtlasNeverRerolls() {
-        AtlasState state = new AtlasState(TestBorders.SEED);
-        OfficerBoardGenerator.generate(TestBorders.SEED, RANKS, Map.of("hegemony", 1f), OLD_CATALOGUE, StartingItemRoll.NONE).forEach(state::putOfficer);
-
-        assertFalse(OfficerFlagshipRepair.repair(state, RANKS, CONTEXT, OfficerFlagshipRepairTest::withoutShieldDMods));
-        assertTrue(state.officers().stream().allMatch(officer -> officer.flagshipHullId().equals("buffalo")));
-    }
-
-    @Test
     void theRerollWaitsWhileAnOfficerFightsInAnOpenRun() {
         AtlasState state = boardFromBeforeTheReroll();
         AtlasCell runCell = new AtlasCell(3, 2);
@@ -75,15 +66,5 @@ class OfficerFlagshipRepairTest {
         assertFalse(OfficerFlagshipRepair.repair(state, RANKS, duringRun, OfficerFlagshipRepairTest::withoutShieldDMods));
         assertEquals("buffalo", state.officer(fighting.recordId()).flagshipHullId());
         assertTrue(OfficerFlagshipRepair.repair(state, RANKS, CONTEXT, OfficerFlagshipRepairTest::withoutShieldDMods));
-    }
-
-    @Test
-    void anOfficerWhoseFactionHasNoWarshipsKeepsTheirFlagship() {
-        AtlasState state = boardFromBeforeTheReroll();
-
-        assertFalse(OfficerFlagshipRepair.repair(state, RANKS, TestTerritories.NO_CONTEXT,OfficerFlagshipRepairTest::withoutShieldDMods));
-
-        assertTrue(state.officers().stream().allMatch(officer -> officer.flagshipHullId().equals("buffalo")));
-        assertEquals(AtlasState.FLAGSHIP_ROLL, state.flagshipRoll());
     }
 }

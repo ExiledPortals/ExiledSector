@@ -20,7 +20,7 @@ A skill type's `flavour` (grey text under the title) and a hull item's `descript
 
 ## Flavour
 
-For the voice of any flavour, description or dialog text, load the `starsector-prose` skill (`~/.claude/skills/starsector-prose/SKILL.md`). The rules below are what flavour must and mustn't contain.
+For the voice of any flavour, description or dialog text, load the `starsector-prose` skill. The rules below are what flavour must and mustn't contain.
 
 - Don't restate the effect. Cut any sentence that only sums up the stat, such as "This ship hits cruisers and capital ships harder." A cost or change told as part of the hardware's story is fine: "The shield emitters were never built for that load." No numbers or number words like "twice", and no UI instructions like Ctrl-click; those are effect lines.
 - The same text shows whether or not the node is allocated. Past tense is for how the crew learned something, never for the change itself.

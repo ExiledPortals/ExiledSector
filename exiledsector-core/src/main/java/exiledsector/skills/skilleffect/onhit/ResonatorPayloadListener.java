@@ -75,6 +75,13 @@ final class ResonatorPayloadListener extends HitSideEffectListener implements Ad
         }
     }
 
+    /*
+     * @sps resonator.current-rift-count
+     * @what Determine the number of rifts for a new missile impact series.
+     * @params none
+     * @sideEffects none
+     * @returns The base count plus the current additional-rifts stat, floored at zero and rounded to the nearest integer.
+     */
     private int riftsPerSeries() {
         return riftsPerSeries(magnitude(ADDITIONAL_RIFTS_KEY));
     }

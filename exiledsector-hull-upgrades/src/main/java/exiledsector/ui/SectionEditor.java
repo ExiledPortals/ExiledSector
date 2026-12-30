@@ -44,6 +44,13 @@ final class SectionEditor {
         rememberSeenRevisions();
     }
 
+    /*
+     * @sps section-editor.revision
+     * @what Read the ship edit session's revision for change detection.
+     * @params none
+     * @sideEffects none
+     * @returns The current edit revision, independent of the last revision seen by the editor.
+     */
     int revision() {
         return shipEdit.revision();
     }

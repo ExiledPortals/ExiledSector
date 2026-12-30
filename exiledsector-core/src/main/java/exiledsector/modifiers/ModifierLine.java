@@ -187,6 +187,16 @@ public record ModifierLine(String effectName, float min, float max, ValueScaling
         return lowerIsBetter ? min : max;
     }
 
+    /*
+     * @sps modifier-line.is-better
+     * @what Compare two rolls after applying this line's scaling in the same context.
+     * @params candidateRoll - Proposed raw magnitude.
+     * @params currentRoll - Existing raw magnitude.
+     * @params context - Scaling inputs shared by both rolls.
+     * @params lowerIsBetter - Prefer smaller scaled values when true and larger ones otherwise.
+     * @returns True only for a strict improvement, so ties retain the current roll.
+     * @sideEffects none
+     */
     public boolean isBetter(float candidateRoll, float currentRoll, ScaleContext context, boolean lowerIsBetter) {
         float candidateValue = valueFor(candidateRoll, context);
         float currentValue = valueFor(currentRoll, context);

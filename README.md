@@ -8,6 +8,8 @@
 
 <p align="center"><b><a href="https://github.com/ExiledPortals/ExiledSector/releases/latest/download/ExiledSector.zip">Manual download</a></b> | <a href="https://github.com/ExiledPortals/ExiledSector">Source & Changelog (GitHub)</a></p>
 
+[Roadmap](docs/plans/roadmap.md) · [Mechanics guide](docs/docs.md) · [Repository map](REPO_MAP.md) · [Contributing](AGENTS.md)
+
 ## Features
 
 Exiled Sector adds three things: a skill tree for every ship, hull upgrades (basically equipment for ships), and an Atlas of the Outer Reaches: a procedurally generated endgame area full of anomalies and loot to explore. 
@@ -17,7 +19,7 @@ Each of them can be disabled in LunaLib settings if they're not to your taste.
 <details>
 <summary><h3>The skill tree</h3></summary>
 
-Every ship in your fleet gets its own skill tree: over 400 nodes of questionable engineering decisions. 
+Every ship in your fleet gets its own skill tree. There are 950 nodes across the full tree, including optional faction volumes.
 
 You can spend ship OP on nodes, or you can level your ships up in combat. Each ship level grants you one point to spend on the tree. 
 
@@ -120,11 +122,11 @@ Loot drops where you'd expect: research stations, orbital labs, derelicts and th
 <details>
 <summary><h3>Star charts</h3></summary>
 
-Star Charts take you to systems outside the sector, cut off from hyperspace and full of fleets that weren't expecting visitors. There are 15 tiers and each one is worse than the last.
+Star Charts take you to systems outside the sector, cut off from hyperspace and full of fleets that weren't expecting visitors. Charts drop at tiers 1 through 15. Corrupting a tier 15 chart can take it to tier 16.
 
-To open one you need a Wormhole Gateway, a colony structure for when you've run out of normal places to get your crew killed. 
+Use the Mobile Gateway ability to place a gateway beside your fleet in a star system. Visit it to open tier 1–5 charts without a colony or blueprint. For higher tiers, build a Wormhole Gateway at your colony or use the Outer Reach Atlas ability with No Colony Requirement enabled.
 
-The gateway opens the Outer Reach Atlas, a map of the systems past the edge of the sector. That's where you craft charts and choose which system each one leads to.
+Both gateways open the Outer Reach Atlas, a map of the systems past the edge of the sector. That's where you craft charts and choose which system each one leads to.
 
 If you don't want to build a colony, turn on No Colony Requirement in LunaLib settings and you can open the atlas from anywhere.
 
@@ -135,7 +137,7 @@ If you don't want to build a colony, turn on No Colony Requirement in LunaLib se
 
 </details>
 
-Each atlas system has a faction and a biome, and can have any of 20 anomalies that change what you'll find there. Atlas Catalysts only drop inside charts; turn them on and they add their anomalies to each chart you open. 
+Each atlas system has a faction and a biome. There are 22 anomaly types, including four that require other mods. Which ones you can encounter depends on the system and the mods you have installed. Atlas Catalysts only drop inside charts; turn them on and they add their anomalies to each chart you open.
 
 Charts roll modifiers too, and the same nanoswarms work on them. The modifiers make fleets bigger and bosses nastier, and the rewards better. You asked for this (I think? Maybe it was me that asked for this).
 
@@ -195,7 +197,7 @@ Beat an officer and they drop everything they carry, lose a rank and lose their 
 
 ## Requirements
 
-- Starsector 0.98.5a (0.98a-RC8 also works)
+- Starsector 0.98.5a-RC10
 - [LazyLib](https://fractalsoftworks.com/forum/index.php?topic=5444.0)
 - [MagicLib](https://fractalsoftworks.com/forum/index.php?topic=25868.0)
 - [LunaLib](https://fractalsoftworks.com/forum/index.php?topic=25658.0)
@@ -204,6 +206,17 @@ Optional:
 
 - Console Commands: adds a bunch of different useful commands.
 - A healthy disregard for vanilla balance.
+
+## Recommended mods
+
+These performance upgrades are optional.
+
+| Mod | What it does |
+| --- | --- |
+| [xCORE](https://github.com/mordzerat/xCORE) | Spreads ship and fighter AI and automatic weapon targeting across CPU cores for smoother large battles. |
+| [Mikohime](https://github.com/GaiusCassiusL/Starsector_Mikohime-Unofficial-Java28-Configurator) | Runs Starsector on Java 28 with tuned settings. |
+| [Fast Rendering (FR)](https://github.com/cyrrp/starsector-render) | Speeds up rendering, which xCORE leaves unchanged. |
+| [VRAM Optimizer](https://github.com/DeCEll-1/VramOptimizer) | Reduces graphics memory use, especially with many mods installed. |
 
 ## Compatibility
 
@@ -312,7 +325,7 @@ If you'd rather skip all of this, you can reveal hidden nodes or turn off each k
 <details>
 <summary><b>When do Hull Upgrades and Star Charts start?</b></summary>
 
-Both are meant for the late game. Refit Schematics and unique hull items start dropping at level 15. Star Charts need a Wormhole Gateway, which you unlock by finding its blueprint in Limbo, or through research if you have Vaults of Knowledge.
+Refit Schematics and unique hull items start dropping at level 15. You start with the Mobile Gateway ability for tier 1–5 Star Charts. For higher tiers, find the Wormhole Tech Blueprint in Limbo. With Vaults of Knowledge, upgrade your colony gateway to a Gateway Array for tiers 6–10 or a Gateway Nexus for all tiers.
 
 </details>
 
@@ -347,7 +360,7 @@ Battles outside charts drop charts up to tier 6, based on the strongest NPC ship
 <details>
 <summary><b>Can I update mid-run?</b></summary>
 
-Every GitHub release says "Save compatible." or "Not save compatible." When you update, LunaLib keeps your old values for any settings I've rebalanced, so reset the Exiled Sector settings to default in LunaLib to get the new ones. If you're not sure, load your save, have a look around and quit without saving.
+Check the [release notes](https://github.com/ExiledPortals/ExiledSector/releases) for save compatibility and back up your campaign before updating. When you update, LunaLib keeps your old values for any settings I've rebalanced, so reset the Exiled Sector settings to default in LunaLib to get the new ones. If you're not sure, load your save, have a look around and quit without saving.
 
 </details>
 

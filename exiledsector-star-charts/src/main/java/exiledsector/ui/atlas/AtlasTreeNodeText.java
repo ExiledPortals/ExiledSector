@@ -94,6 +94,14 @@ public final class AtlasTreeNodeText {
                 : Translation.msg("chart.lucky.reminder").arg("value", luckyRolls).styled();
     }
 
+    /*
+     * @sps atlas-tree-text.atlas-line
+     * @what Format an Atlas modifier for display on a tree node or in the effects panel.
+     * @params effect - Modifier that selects the message key and number formatting.
+     * @params value - Modifier magnitude, rounded to an integer for counted effects.
+     * @sideEffects Translation can cache the template and log a missing key once per catalogue.
+     * @returns Styled text using the tree-specific translation when available, otherwise the modifier's default key.
+     */
     static StyledText atlasLine(AtlasModifier effect, float value) {
         String treeKey = LINE_KEY_PREFIX + effect.name();
         return effect.description(Translation.hasMessage(treeKey) ? treeKey : effect.key(), value);

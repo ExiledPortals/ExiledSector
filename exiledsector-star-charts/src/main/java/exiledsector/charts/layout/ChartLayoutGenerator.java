@@ -67,6 +67,13 @@ public final class ChartLayoutGenerator {
         return ALLOWED_TYPES.contains(systemType);
     }
 
+    /*
+     * @sps chart-layout.parse-type
+     * @what Resolve a chart layout name against the allowed star system types.
+     * @params text - Nullable layout name from chart data or a command.
+     * @returns The allowed type or null for missing, unknown or recipe-only types.
+     * @sideEffects none
+     */
     public static StarSystemType parseType(String text) {
         return parse(text, ALLOWED_TYPES);
     }

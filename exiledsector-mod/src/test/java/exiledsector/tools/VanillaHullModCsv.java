@@ -94,6 +94,14 @@ final class VanillaHullModCsv {
         return effectsById.computeIfAbsent(hullModId, this::createEffect);
     }
 
+    /*
+     * @sps vanilla-hull-mod-csv.create-effect
+     * @what Instantiate the effect named by the vanilla hull mod CSV's script column.
+     * @params hullModId - Row ID used to look up the script class.
+     * @sideEffects May load and initialize a class and run its no-argument constructor.
+     * @returns A new HullModEffect, or null for a missing row, empty script, reflection failure, linkage error or incompatible class.
+     * @throws SecurityException - The runtime denies reflective access to the script.
+     */
     private HullModEffect createEffect(String hullModId) {
         Map<String, String> row = rowsById.get(hullModId);
         String script = row == null ? "" : row.getOrDefault("script", "");

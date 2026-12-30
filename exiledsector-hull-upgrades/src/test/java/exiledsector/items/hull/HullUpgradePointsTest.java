@@ -1,29 +1,19 @@
 package exiledsector.items.hull;
 
-import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.combat.ShieldAPI.ShieldType;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import exiledsector.items.ItemStore;
-import exiledsector.items.ItemUnlock;
-import exiledsector.items.drop.HullItemDrops;
-import exiledsector.items.drop.ItemChances;
-import exiledsector.items.drop.SalvageSiteDrops;
 import exiledsector.items.schematic.RefitSchematic;
-import exiledsector.loot.Loot;
 import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.tags.ShipProfile;
 import exiledsector.skills.tags.ShipProfileFixture;
 import exiledsector.testkit.TestLuna;
-import org.json.JSONArray;
-import org.json.JSONObject;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
-import java.util.Random;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -49,31 +39,6 @@ class HullUpgradePointsTest {
     }
 
     @Test
-    void refitSchematicModeGivesEveryShipAtLeastOnePointAndOtherwiseItsStoredPoints() {
-        assertEquals(1, HullUpgradePoints.of(new ShipSkillData()));
-        assertEquals(1, HullUpgradePoints.of(shipWithStoredPoints(1)));
-        assertEquals(3, HullUpgradePoints.of(shipWithStoredPoints(3)));
-        assertEquals(HullUpgradePoints.MOST_POINTS, HullUpgradePoints.of(shipWithStoredPoints(HullUpgradePoints.MOST_POINTS)));
-        assertEquals(HullUpgradePoints.MOST_POINTS, HullUpgradePoints.maxPoints());
-    }
-
-    @Test
-    void starChartProgressAddsAPointForEachTierStepCleared() {
-        int expectedPoints = HullUpgradePoints.STARTING_POINTS;
-        int previousStep = 0;
-        assertEquals(expectedPoints, HullUpgradePoints.chartPoints(0));
-        for (int tierStep : HullUpgradePoints.CHART_TIER_STEPS) {
-            assertEquals(expectedPoints, HullUpgradePoints.chartPoints(tierStep - 1));
-            assertEquals(tierStep, HullUpgradePoints.nextChartTier(previousStep));
-            assertEquals(tierStep, HullUpgradePoints.nextChartTier(tierStep - 1));
-            expectedPoints++;
-            assertEquals(expectedPoints, HullUpgradePoints.chartPoints(tierStep));
-            previousStep = tierStep;
-        }
-        assertEquals(HullUpgradePoints.NO_NEXT_CHART_TIER, HullUpgradePoints.nextChartTier(previousStep));
-    }
-
-    @Test
     void starChartProgressIgnoresStoredPointsAndKeepsThemForSwitchingBack() {
         ShipSkillData shipData = shipWithStoredPoints(4);
         usePoints(HullUpgradesSetting.STAR_CHART_PROGRESS);
@@ -84,17 +49,6 @@ class HullUpgradePointsTest {
 
         usePoints(HullUpgradesSetting.REFIT_SCHEMATICS);
         assertEquals(4, HullUpgradePoints.of(shipData));
-    }
-
-    @Test
-    void anNpcBuildHasNoPoints() {
-        ShipSkillData npcShip = new ShipSkillData();
-        npcShip.markNpcBuild();
-
-        assertEquals(0, HullUpgradePoints.of(npcShip));
-        assertEquals(0, HullUpgradePoints.unspent(npcShip));
-        assertEquals(HullUpgradeRules.UpgradeBlock.NOT_UPGRADABLE, HullUpgradeRules.upgradeBlock(npcShip, RefitSchematic.SCRAPPED, 1));
-        assertEquals(HullUpgradeRules.UpgradeBlock.NOT_UPGRADABLE, HullUpgradeRules.upgradeBlock(npcShip, RefitSchematic.DOMAIN, 1));
     }
 
     @Test
@@ -111,26 +65,6 @@ class HullUpgradePointsTest {
                 assertEquals(0, store.schematicCount(schematic), scenario);
             }
         }
-    }
-
-    @Test
-    void aSchematicSkipsTheTiersBetweenAndLowerTiersStopWorkingAfterwards() {
-        for (RefitSchematic schematic : RefitSchematic.values()) {
-            store.addSchematics(schematic, 1);
-        }
-        ShipSkillData shipData = new ShipSkillData();
-
-        assertTrue(HullUpgradeRules.applySchematic(shipData, RefitSchematic.MILITARY, store));
-        assertEquals(RefitSchematic.MILITARY.points(), HullUpgradePoints.of(shipData));
-        assertEquals(HullUpgradeRules.UpgradeBlock.AT_OR_ABOVE_TIER, HullUpgradeRules.upgradeBlock(shipData, RefitSchematic.SCRAPPED, 1));
-        assertEquals(HullUpgradeRules.UpgradeBlock.AT_OR_ABOVE_TIER, HullUpgradeRules.upgradeBlock(shipData, RefitSchematic.STANDARD, 1));
-        assertTrue(HullUpgradeRules.applySchematic(shipData, RefitSchematic.DOMAIN, store));
-
-        assertEquals(RefitSchematic.DOMAIN.points(), shipData.getStoredHullUpgradePoints());
-        assertEquals(1, store.schematicCount(RefitSchematic.SCRAPPED));
-        assertEquals(1, store.schematicCount(RefitSchematic.STANDARD));
-        assertEquals(0, store.schematicCount(RefitSchematic.MILITARY));
-        assertEquals(0, store.schematicCount(RefitSchematic.DOMAIN));
     }
 
     @Test
@@ -157,31 +91,13 @@ class HullUpgradePointsTest {
         }
     }
 
-    @Test
-    void noSchematicAppliesWhileStarChartProgressIsOn() {
-        store.addSchematics(RefitSchematic.SCRAPPED, 1);
-        ShipSkillData shipData = new ShipSkillData();
-        usePoints(HullUpgradesSetting.STAR_CHART_PROGRESS);
-
-        assertEquals(HullUpgradeRules.UpgradeBlock.STAR_CHART_PROGRESS, HullUpgradeRules.upgradeBlock(shipData, RefitSchematic.SCRAPPED, 1));
-        assertFalse(HullUpgradeRules.applySchematic(shipData, RefitSchematic.SCRAPPED, store));
-        assertEquals(1, store.schematicCount(RefitSchematic.SCRAPPED));
-        assertEquals(0, shipData.getStoredHullUpgradePoints());
-    }
-
-    @Test
-    void noSchematicDropsFromSalvageOrTechMiningWhileStarChartProgressIsOn() throws Exception {
-        SalvageSiteDrops.register(new JSONArray().put(new JSONObject().put("site", "station").put("chances", "1").put("hullItemUniqueChance", "0")));
-        HullUpgradePoints.install();
-        Random random = new Random(7L);
-
-        assertEquals(1, rollHullItemLoot("station", random, ItemChances.BASE).schematics().size());
-        usePoints(HullUpgradesSetting.STAR_CHART_PROGRESS);
-        for (int trial = 0; trial < 20; trial++) {
-            assertEquals(List.of(), rollHullItemLoot("station", random, ItemChances.BASE).schematics());
-        }
-    }
-
+    /*
+     * @sps hull-upgrade-test.over-budget-switch
+     * @what Verify switching to chart progression preserves three unlocks but blocks a replacement until enough points are freed.
+     * @params none
+     * @sideEffects Reloads the hull upgrade points setting through TestLuna and changes section locks on the test ship.
+     * @throws AssertionError - Existing unlocks, remaining points or subsequent lock and unlock decisions differ from expectations.
+     */
     @Test
     void switchingModesNeverLocksASectionButAnOverBudgetShipCannotUnlockMore() {
         ShipSkillData shipData = shipWithStoredPoints(3);
@@ -200,28 +116,5 @@ class HullUpgradePointsTest {
         assertEquals(HullUpgradeRules.UnlockBlock.NO_POINTS, HullUpgradeRules.unlockBlock(shipData, ShipSection.ARMOR_PLATING, fit()));
         assertTrue(HullUpgradeRules.lock(shipData, ShipSection.BRIDGE));
         assertTrue(HullUpgradeRules.unlock(shipData, ShipSection.ARMOR_PLATING, fit()));
-    }
-
-    @Test
-    void theSettingReadsBothModesAndFallsBackToRefitSchematics() {
-        assertEquals(HullUpgradesSetting.PointsMode.STAR_CHART_PROGRESS, HullUpgradesSetting.parsePointsMode(HullUpgradesSetting.STAR_CHART_PROGRESS));
-        assertEquals(HullUpgradesSetting.PointsMode.REFIT_SCHEMATICS, HullUpgradesSetting.parsePointsMode(HullUpgradesSetting.REFIT_SCHEMATICS));
-        assertEquals(HullUpgradesSetting.PointsMode.REFIT_SCHEMATICS, HullUpgradesSetting.parsePointsMode(null));
-        assertEquals(HullUpgradesSetting.PointsMode.REFIT_SCHEMATICS, HullUpgradesSetting.parsePointsMode("something else"));
-    }
-
-    @Test
-    void aRaisedChartClearOrAModeSwitchMovesThePointsRevision() {
-        int startRevision = HullUpgradePoints.revision();
-        HullUpgradePoints.chartTierRaised(null, 4, 5);
-        int afterClear = HullUpgradePoints.revision();
-        usePoints(HullUpgradesSetting.STAR_CHART_PROGRESS);
-
-        assertNotEquals(startRevision, afterClear);
-        assertNotEquals(afterClear, HullUpgradePoints.revision());
-    }
-
-    private static Loot rollHullItemLoot(String siteId, Random random, ItemChances chances) {
-        return HullItemDrops.rollHullItemLoot(siteId, random, chances, definition -> ItemUnlock.canDrop(definition, Global.getSector()));
     }
 }

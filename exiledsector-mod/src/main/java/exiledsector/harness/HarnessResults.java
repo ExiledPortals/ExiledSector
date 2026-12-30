@@ -60,6 +60,13 @@ final class HarnessResults {
         currentCase = null;
     }
 
+    /*
+     * @sps harness-results.current-case
+     * @what Identify the suite case to associate with a harness step.
+     * @params none
+     * @sideEffects none
+     * @returns The active case ID, or null before a case starts or after it ends.
+     */
     String currentCase() {
         return currentCase;
     }

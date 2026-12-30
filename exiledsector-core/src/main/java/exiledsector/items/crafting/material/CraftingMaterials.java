@@ -30,6 +30,14 @@ public final class CraftingMaterials {
         return new CraftingMaterials(cargo, DockedStorage.cargoOrNull(), storedCounts(), ModSettings.booleanOr(STORE_FIELD_ID, DEFAULT_STORE));
     }
 
+    /*
+     * @sps crafting-materials.stored-counts
+     * @what Obtain the live material count map from the current save data.
+     * @params none
+     * @pre A sector is available for normal campaign access.
+     * @returns Counts by material ID, using temporary storage while reading a save over the running game.
+     * @sideEffects Inserts an empty map if the active data store has no counts.
+     */
     private static Map<String, Integer> storedCounts() {
         return SaveData.getOrCreate(STORED_KEY, HashMap::new);
     }

@@ -36,8 +36,18 @@ public final class AtlasOpening {
             return this == NONE;
         }
 
+        /*
+         * @sps atlas-opening.blocker.reason-key
+         * @what Name the catalogue entry that explains this blocker.
+         * @params none
+         * @sideEffects none
+         * @returns Text key. The tier limit's key depends on the gateway the player is using.
+         */
         public String reasonKey() {
             String key = "chart.atlas.blocked." + name().toLowerCase(Locale.ROOT);
+            if (this == GATEWAY_TIER_LIMIT && GatewayTierLimit.atMobileGateway(Global.getSector())) {
+                return key + ".mobile";
+            }
             if (this == GATEWAY_TIER_LIMIT) {
                 return key + (GatewayTierLimit.maxTier(Global.getSector()) < GatewayTierLimit.ARRAY_MAX_TIER ? ".advanced" : ".perfected");
             }

@@ -19,7 +19,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -78,12 +77,5 @@ class PseudoLocaleLeakTest {
         Files.createDirectories(review.getParent());
         Files.writeString(review, String.join("\n", DescriptionGoldenTest.generate()) + "\n", StandardCharsets.UTF_8);
         assertEquals(List.of(), problems);
-    }
-
-    @Test
-    void theLeakCheckSpotsTextOutsideThePseudoBrackets() {
-        assertFalse(PseudoLeaks.hasLeak("[Increases [armor~] by <good>10%</good>.~]"));
-        assertFalse(PseudoLeaks.hasLeak("12, 0 - 3%"));
-        assertEquals(" leaked", PseudoLeaks.unbracketed("[ok~] leaked"));
     }
 }

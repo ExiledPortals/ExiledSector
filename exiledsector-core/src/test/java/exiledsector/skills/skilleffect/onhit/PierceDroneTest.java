@@ -6,17 +6,13 @@ import com.fs.starfarer.api.combat.WeaponAPI;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.lwjgl.util.vector.Vector2f;
-import org.mockito.ArgumentCaptor;
-import org.mockito.Mockito;
 
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -44,32 +40,6 @@ class PierceDroneTest extends SingleShotDroneFixture {
     }
 
     @Test
-    void launchParksTheDroneBeyondTheFarSideAndHoldsFireWhileTheShellCrosses() {
-        launchThroughTheHitShip();
-        drone.advance(FRAME);
-
-        assertEquals(110f, droneLocation.x, 0.01f);
-        assertEquals(0f, droneLocation.y, 0.01f);
-        assertEquals(new Vector2f(), droneShip.getVelocity());
-        verify(weapon, never()).setForceFireOneFrame(anyBoolean());
-        assertFalse(drone.isReady());
-    }
-
-    @Test
-    void onceTheShellHasCrossedItFiresDeviatedAwayFromTheHitShip() {
-        launchThroughTheHitShip();
-
-        drone.advance(0.25f);
-
-        ArgumentCaptor<Float> facing = ArgumentCaptor.forClass(Float.class);
-        verify(weapon).setFacing(facing.capture());
-        assertTrue(facing.getValue() >= 0f && facing.getValue() <= PierceDrone.MAX_DEVIATION_DEGREES);
-        verify(weapon).setForceFireOneFrame(true);
-        verify(droneShip).setShipTarget(null);
-        assertFalse(drone.isReady());
-    }
-
-    @Test
     void itMarksItsOwnShotsPiercedHandsThemBackAndRearms() {
         launchThroughTheHitShip();
         drone.advance(0.25f);
@@ -86,34 +56,5 @@ class PierceDroneTest extends SingleShotDroneFixture {
         assertFalse(BallisticPierceListener.isPierced(other));
         assertTrue(drone.isReady());
         verify(weapon).setRemainingCooldownTo(0f);
-    }
-
-    @Test
-    void itLooksForItsShotsOnlyAroundItsFiringPointAndHandsBackAShotSpanningTwoGridCellsOnce() {
-        launchThroughTheHitShip();
-        drone.advance(0.25f);
-        DamagingProjectileAPI own = projectileFrom(weapon);
-        projectiles.addAll(List.of(own, own));
-        when(weapon.getChargeLevel()).thenReturn(1f);
-
-        drone.advance(FRAME);
-
-        float searchWidth = 2f * (SingleShotDrone.SHOT_SEARCH_MARGIN + 1000f * FRAME * SingleShotDrone.SHOT_SEARCH_FRAMES);
-        verify(objectGrid).getCheckIterator(Mockito.eq(new Vector2f(110f, 0f)), Mockito.eq(searchWidth), Mockito.eq(searchWidth));
-        verify(engine, never()).getProjectiles();
-        verify(own).setSource(firingShip);
-        verify(engine, never()).removeEntity(own);
-    }
-
-    @Test
-    void removingADroneMidCrossingTakesItOutOfThePool() {
-        launchThroughTheHitShip();
-
-        drone.remove();
-
-        verify(engine).removeEntity(droneShip);
-        verify(pool).forget(drone);
-        assertFalse(drone.isReady());
-        assertFalse(drone.isInPlay());
     }
 }

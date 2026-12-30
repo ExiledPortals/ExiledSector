@@ -13,6 +13,15 @@ public final class SkillTreeTopology extends TreeTopology<SkillNode> {
             return SkillTree.getCurve(firstNodeId, secondNodeId);
         }
 
+        /*
+         * @sps skill-tree-topology.active-link-visibility
+         * @what Check whether the active skill tree hides the connector between two nodes.
+         * @params firstNodeId - ID of one endpoint.
+         * @params secondNodeId - ID of the other endpoint.
+         * @pre Both IDs must be non-null.
+         * @sideEffects none
+         * @returns True unless the unordered pair is hidden, even when no connector exists for that pair.
+         */
         @Override
         public boolean isVisible(String firstNodeId, String secondNodeId) {
             return SkillTree.isConnectorVisible(firstNodeId, secondNodeId);

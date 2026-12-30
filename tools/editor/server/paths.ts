@@ -7,11 +7,23 @@ export interface ProjectPaths {
   mainCheckoutRoot?: string;
 }
 
+/*
+ * @sps editor.default-project-paths
+ * @what Locate the checkout from this module and game assets under the configured installation.
+ * @params none
+ * @returns The project root and the path to the vanilla starsector-core directory.
+ * @sideEffects Reads STARSECTOR_HOME from the process environment.
+ * @throws Error - STARSECTOR_HOME is missing or does not specify an absolute path.
+ */
 export function defaultProjectPaths(): ProjectPaths {
   const projectRoot = path.resolve(import.meta.dirname, '..', '..', '..');
+  const gameDir = process.env.STARSECTOR_HOME;
+  if (!gameDir || !path.isAbsolute(gameDir) || (process.platform === 'win32' && path.parse(gameDir).root.length === 1)) {
+    throw new Error('Set STARSECTOR_HOME to the absolute path of the game folder containing starsector-core.');
+  }
   return {
     projectRoot,
-    vanillaCoreDir: path.join(path.dirname(projectRoot), 'Starsector', 'starsector-core'),
+    vanillaCoreDir: path.join(gameDir, 'starsector-core'),
   };
 }
 

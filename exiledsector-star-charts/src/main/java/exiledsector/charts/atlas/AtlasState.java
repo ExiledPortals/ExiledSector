@@ -433,6 +433,17 @@ public final class AtlasState implements AtlasMemory {
         return recordId;
     }
 
+    /*
+     * @sps atlas-state.move-anomaly
+     * @what Replace the location and chain of an existing anomaly in the atlas.
+     * @params recordId - ID of the stored anomaly.
+     * @params target - Destination cell to encode.
+     * @params chain - Replacement chain state, or null to clear it.
+     * @sideEffects Overwrites the encoded record if it can be decoded.
+     * @returns True on replacement, false if the record is missing or undecodable.
+     * @throws NullPointerException - A decodable record is moved to a null target.
+     * @invariants The record ID, anomaly ID and original source are preserved.
+     */
     boolean moveAnomaly(int recordId, AtlasCell target, AtlasAnomalyRecord.Chain chain) {
         AtlasAnomalyRecord record = anomalyRecord(recordId);
         if (record == null) {

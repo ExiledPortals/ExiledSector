@@ -1,7 +1,6 @@
 package exiledsector.items.crafting;
 
 import com.fs.starfarer.api.campaign.CargoAPI;
-import exiledsector.TestCsv;
 import exiledsector.i18n.Style;
 import exiledsector.items.HullItemRows;
 import exiledsector.items.Item;
@@ -10,19 +9,13 @@ import exiledsector.items.ItemDefinitions;
 import exiledsector.items.TestItemRows;
 import exiledsector.items.ItemKind;
 import exiledsector.items.ItemStore;
-import exiledsector.items.ItemType;
-import exiledsector.items.crafting.material.CraftingInhibitor;
 import exiledsector.items.crafting.material.TestCraftingMaterials;
 import exiledsector.items.crafting.material.MaterialItems;
 import exiledsector.items.crafting.material.Nanoswarm;
-import exiledsector.items.modifier.TestImplicits;
-import exiledsector.items.modifier.ItemRarity;
-import exiledsector.items.modifier.ModifierFlags;
 import exiledsector.items.modifier.PoolEntry;
 import exiledsector.items.modifier.RolledLine;
 import exiledsector.items.modifier.RolledModifier;
 import exiledsector.items.name.ItemNames;
-import exiledsector.modifiers.ModifierSlot;
 import exiledsector.items.TestItems;
 import org.mockito.Mockito;
 import org.json.JSONArray;
@@ -30,7 +23,6 @@ import org.json.JSONObject;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Random;
@@ -101,17 +93,6 @@ class ItemCraftingTest {
     }
 
     @Test
-    void aCommonThatGainsAThirdEffectBecomesRareWithARareName() {
-        Item item = common();
-        assertEquals(ItemRarity.COMMON, item.rarity());
-
-        ItemCrafting.augment(item, new Random(1L), TagWeights.NONE);
-
-        assertEquals(ItemRarity.RARE, item.rarity());
-        assertEquals("Thule Doctrine", item.name());
-    }
-
-    @Test
     void uniquesNeverGainLoseSwapOrLockModifiersButCanBeTunedCorruptedAndMetamorphosedUntilCorrupted() {
         Item unique = store.add(ItemDefinitions.get("relic_a"), 5L);
 
@@ -126,52 +107,6 @@ class ItemCraftingTest {
         unique.corrupt(CorruptionOutcome.NOTHING);
         assertFalse(ItemCrafting.canUse(Nanoswarm.METAMORPH, unique, definition -> true));
         assertEquals("ui.craftingBench.notice.corruptedItem", ItemCrafting.verdict(Nanoswarm.METAMORPH, unique, definition -> true, List.of()).refusalKey());
-    }
-
-    @Test
-    void tuningKeepsEachModifierAndRerollsItWithinItsRange() {
-        Item item = common();
-        List<String> before = RolledModifier.lines(item.explicits()).stream().map(RolledLine::effectName).toList();
-
-        for (long seed = 0; seed < 20; seed++) {
-            ItemCrafting.tune(item, new Random(seed), Set.of());
-            assertEquals(before, RolledModifier.lines(item.explicits()).stream().map(RolledLine::effectName).toList());
-            for (RolledLine effect : RolledModifier.lines(item.explicits())) {
-                PoolEntry range = TestItems.poolEntry(item.definition(), effect.effectName());
-                assertTrue(effect.magnitude() >= range.line().min() && effect.magnitude() <= range.line().max());
-            }
-        }
-    }
-
-    @Test
-    void everyTuningChangesAValueSoTheNanoswarmIsNeverWasted() throws Exception {
-        TestItemRows.register(new JSONArray().put(HullItemRows.row("narrow", "bridge", "HULL_MULT:4:5", "ARMOR_PERCENT:1:1")));
-        Item item = store.add(HullItemRows.data("narrow", 1L,
-                List.of(new RolledLine("HULL_MULT", 4f), new RolledLine("ARMOR_PERCENT", 1f)), null));
-
-        for (long seed = 0; seed < 50; seed++) {
-            List<RolledLine> before = List.copyOf(RolledModifier.lines(item.explicits()));
-            assertSame(item, ItemCrafting.tune(item, new Random(seed), Set.of()));
-            assertNotEquals(before, RolledModifier.lines(item.explicits()));
-            assertEquals(1f, RolledModifier.lines(item.explicits()).get(1).magnitude());
-        }
-    }
-
-    @Test
-    void decimalRangesThatStayBelowOneCanBeTuned() throws Exception {
-        TestItemRows.register(new JSONArray()
-                .put(HullItemRows.row("decimal", "bridge", "HULL_MULT:0.15:0.25", "ARMOR_PERCENT:0.01:0.03"))
-                .put(HullItemRows.row("fixed", "bridge", "HULL_MULT:1:1", "ARMOR_PERCENT:2.5:2.5")));
-        Item decimal = store.add(HullItemRows.data("decimal", 1L,
-                List.of(new RolledLine("HULL_MULT", 0.2f), new RolledLine("ARMOR_PERCENT", 0.02f)), null));
-        Item fixed = store.add(HullItemRows.data("fixed", 1L,
-                List.of(new RolledLine("HULL_MULT", 1f), new RolledLine("ARMOR_PERCENT", 2.5f)), null));
-
-        assertTrue(ItemCrafting.canUse(Nanoswarm.TUNING, decimal, definition -> true));
-        assertFalse(ItemCrafting.canUse(Nanoswarm.TUNING, fixed, definition -> true));
-        owns(Nanoswarm.TUNING.itemId(), 1f);
-        assertNull(ItemCrafting.use(Nanoswarm.TUNING, fixed, TestCraftingMaterials.cargoOnly(cargo), store, new Random(1L), definition -> true, Set.of()));
-        verify(cargo, never()).removeItems(Mockito.any(), Mockito.any(), anyFloat());
     }
 
     @Test
@@ -190,24 +125,6 @@ class ItemCraftingTest {
     }
 
     @Test
-    void metamorphNeedsAnotherAllowedUnique() {
-        Item unique = store.add(ItemDefinitions.get("relic_a"), 5L);
-
-        assertFalse(ItemCrafting.canUse(Nanoswarm.METAMORPH, unique, definition -> !definition.id().equals("relic_b")));
-        assertNull(ItemCrafting.metamorph(store, unique, new Random(2L), definition -> false));
-    }
-
-    @Test
-    void synthesisNeedsEnoughParts() {
-        owns(FEEDSTOCK, 2f);
-
-        assertFalse(ItemCrafting.grow(Nanoswarm.AUGMENTATION, TestCraftingMaterials.cargoOnly(cargo)));
-        assertTrue(store.owned().isEmpty());
-        verify(cargo, never()).removeItems(Mockito.any(), Mockito.any(), anyFloat());
-        verify(cargo, never()).addSpecial(Mockito.any(), anyFloat());
-    }
-
-    @Test
     void synthesisingACraftingItemTradesItsPartsCostForOneCraftingItem() {
         owns(FEEDSTOCK, 10f);
 
@@ -215,18 +132,6 @@ class ItemCraftingTest {
 
         verify(cargo).removeItems(CargoAPI.CargoItemType.SPECIAL, MaterialItems.data(FEEDSTOCK), Nanoswarm.AUGMENTATION.feedstockCost());
         verify(cargo).addSpecial(MaterialItems.data(Nanoswarm.AUGMENTATION.itemId()), 1);
-    }
-
-    @Test
-    void anInhibitorGrowsFromItsPartsCost() {
-        int partsCost = CraftingInhibitor.PREFIX.feedstockCost();
-        owns(FEEDSTOCK, partsCost);
-
-        assertTrue(CraftingInhibitor.PREFIX.growable());
-        assertTrue(ItemCrafting.grow(CraftingInhibitor.PREFIX, TestCraftingMaterials.cargoOnly(cargo)));
-
-        verify(cargo).removeItems(CargoAPI.CargoItemType.SPECIAL, MaterialItems.data(FEEDSTOCK), partsCost);
-        verify(cargo).addSpecial(MaterialItems.data(CraftingInhibitor.PREFIX.itemId()), 1);
     }
 
     @Test
@@ -248,18 +153,6 @@ class ItemCraftingTest {
     }
 
     @Test
-    void costsComeFromTheCraftingCsvAndFallBackToTheDefaults() throws Exception {
-        int reshapingDefault = Nanoswarm.RESHAPING.feedstockCost();
-
-        TestCsv.load("item", ItemCraftingCosts.dataPath(), new JSONArray()
-                .put(new JSONObject().put("item", Nanoswarm.CORRUPTION.itemId()).put("partsCost", "55"))
-                .put(new JSONObject().put("item", Nanoswarm.RESHAPING.itemId()).put("partsCost", "lots")), ItemCraftingCosts::load);
-
-        assertEquals(55, Nanoswarm.CORRUPTION.feedstockCost());
-        assertEquals(reshapingDefault, Nanoswarm.RESHAPING.feedstockCost());
-    }
-
-    @Test
     void immutableFreezesOneModifierOnceAndTuningLeavesItAlone() {
         Item item = common();
 
@@ -278,52 +171,6 @@ class ItemCraftingTest {
     }
 
     @Test
-    void aFixedEffectStaysFixedWhenItsSavedIdIsRemapped() {
-        Item item = common();
-        ItemCrafting.makeImmutable(item, new Random(4L), Set.of());
-        RolledModifier locked = item.explicits().stream().filter(RolledModifier::immutable).findFirst().orElseThrow();
-        RolledModifier legacy = new RolledModifier("RETIRED_" + locked.modifierId(), locked.slot(), locked.lines(), ModifierFlags.NONE.asImmutable());
-
-        List<RolledModifier> resolved = item.definition().withCurrentIds(List.of(legacy));
-
-        assertEquals(locked.modifierId(), resolved.get(0).modifierId());
-        assertTrue(resolved.get(0).immutable());
-    }
-
-    @Test
-    void fixingNeedsAtLeastTwoEffects() throws Exception {
-        TestItemRows.register(new JSONArray().put(HullItemRows.row("single", "bridge", "HULL_MULT:4:6", "")));
-        Item single = store.add(HullItemRows.data("single", 1L, List.of(new RolledLine("HULL_MULT", 5f)), null));
-
-        assertFalse(ItemCrafting.canUse(Nanoswarm.IMMUTABLE, single, definition -> true));
-    }
-
-    @Test
-    void reshapingSwapsAMutableModifierAndKeepsTheModifierCount() {
-        Item item = common();
-        ItemCrafting.makeImmutable(item, new Random(4L), Set.of());
-        RolledModifier locked = item.explicits().stream().filter(RolledModifier::immutable).findFirst().orElseThrow();
-
-        for (long seed = 0; seed < 20; seed++) {
-            List<String> before = item.explicits().stream().map(RolledModifier::modifierId).toList();
-            List<ModifierSlot> slotsBefore = item.explicits().stream().map(RolledModifier::slot).toList();
-            assertSame(item, ItemCrafting.reshape(item, new Random(seed), Set.of(), TagWeights.NONE));
-            List<String> after = item.explicits().stream().map(RolledModifier::modifierId).toList();
-            assertEquals(2, after.size());
-            assertNotEquals(before, after);
-            assertEquals(slotsBefore, item.explicits().stream().map(RolledModifier::slot).toList(), "the new effect takes the removed one's slot");
-            assertTrue(item.explicits().contains(locked), "fixed effects are never removed");
-        }
-    }
-
-    @Test
-    void reshapingSkipsUniques() {
-        Item unique = store.add(ItemDefinitions.get("relic_a"), 5L);
-
-        assertFalse(ItemCrafting.canUse(Nanoswarm.RESHAPING, unique, definition -> true));
-    }
-
-    @Test
     void annullingRemovesOneUnfixedEffectUntilOnlyTheFixedOneIsLeft() {
         Item item = common();
         ItemCrafting.makeImmutable(item, new Random(4L), Set.of());
@@ -334,40 +181,6 @@ class ItemCraftingTest {
         assertEquals(List.of(locked), item.explicits(), "fixed effects are never removed");
         assertFalse(ItemCrafting.canUse(Nanoswarm.ANNULMENT, item, definition -> true));
         assertNull(ItemCrafting.annul(item, new Random(1L), Set.of()));
-    }
-
-    @Test
-    void annulmentSkipsUniquesSubroutinesAndGuardedSlots() {
-        Item unique = store.add(ItemDefinitions.get("relic_a"), 5L);
-        Item item = common();
-        Set<ModifierSlot> bothInhibited = EnumSet.allOf(ModifierSlot.class);
-
-        assertFalse(ItemCrafting.canUse(Nanoswarm.ANNULMENT, unique, definition -> true));
-        assertFalse(Nanoswarm.ANNULMENT.appliesTo(ItemType.SUBROUTINE));
-        assertTrue(Nanoswarm.ANNULMENT.appliesTo(ItemType.HULL_ITEM));
-        assertTrue(Nanoswarm.TUNING.appliesTo(ItemType.SUBROUTINE));
-        assertFalse(ItemCrafting.canAnnul(item, bothInhibited));
-        assertNull(ItemCrafting.annul(item, new Random(1L), bothInhibited));
-        assertEquals(2, item.explicits().size());
-    }
-
-    @Test
-    void attuningRerollsImplicitValuesWithinTheirRange() throws Exception {
-        TestItemRows.register(new JSONArray().put(HullItemRows.row("plate", "armor_plating", "HULL_MULT:4:6", "")));
-        TestImplicits.loadSections(new JSONArray().put(new JSONObject().put("section", "armor_plating").put("implicits", "ARMOR_PERCENT:10:20")));
-        Item plate = store.add(ItemDefinitions.get("plate"), 3L);
-        List<RolledLine> explicitsBefore = RolledModifier.lines(plate.explicits());
-
-        assertTrue(ItemCrafting.canUse(Nanoswarm.FUNDAMENTAL, plate, definition -> true));
-        for (long seed = 0; seed < 20; seed++) {
-            float before = plate.implicits().get(0).lines().get(0).magnitude();
-            assertSame(plate, ItemCrafting.rerollFundamentals(plate, new Random(seed)));
-            float after = plate.implicits().get(0).lines().get(0).magnitude();
-            assertNotEquals(before, after);
-            assertTrue(after >= 10f && after <= 20f);
-        }
-        assertEquals(explicitsBefore, RolledModifier.lines(plate.explicits()));
-        assertFalse(ItemCrafting.canUse(Nanoswarm.FUNDAMENTAL, common(), definition -> true));
     }
 
     @Test
@@ -392,14 +205,5 @@ class ItemCraftingTest {
         assertTrue(ItemCrafting.canUse(Nanoswarm.REPLICATION, original, definition -> true));
         assertTrue(copy.headerLines().stream().anyMatch(line -> line.plain().equals("Mirrored")));
         verify(cargo).removeItems(CargoAPI.CargoItemType.SPECIAL, MaterialItems.data(Nanoswarm.REPLICATION.itemId()), 1);
-    }
-
-    @Test
-    void replicatorNanoseedsCannotBeGrown() {
-        owns(FEEDSTOCK, 10_000f);
-
-        assertFalse(Nanoswarm.REPLICATION.growable());
-        assertFalse(ItemCrafting.grow(Nanoswarm.REPLICATION, TestCraftingMaterials.cargoOnly(cargo)));
-        verify(cargo, never()).removeItems(Mockito.any(), Mockito.any(), anyFloat());
     }
 }

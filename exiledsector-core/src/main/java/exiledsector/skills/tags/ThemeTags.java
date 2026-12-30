@@ -99,6 +99,13 @@ public final class ThemeTags {
         return withAncestors(tag).stream().skip(1).filter(listedTags::contains).toList();
     }
 
+    /*
+     * @sps theme-tags.display-name
+     * @what Translate the theme tag's prefixed name key as plain text.
+     * @params tag - Tag identifier appended to the name prefix.
+     * @returns The localized label or the catalogue's bracketed missing key.
+     * @sideEffects The catalogue caches templates and logs newly encountered missing keys.
+     */
     public static String displayName(String tag) {
         return Translation.text(NAME_KEY_PREFIX + tag);
     }

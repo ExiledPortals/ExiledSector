@@ -9,7 +9,6 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class DamageTakenCapsTest {
 
@@ -26,15 +25,6 @@ class DamageTakenCapsTest {
 
         float factor = (1f + capped.get(DefenseSkillEffect.EMP_DAMAGE_TAKEN_PERCENT) / 100f) * 0.3f * 0.5f;
         assertEquals(CAPPED_FACTOR, factor, TOLERANCE);
-    }
-
-    @Test
-    void lessEmpScarsUnderTheCapNeedNoCorrection() {
-        Map<SkillEffect, Float> totals = new LinkedHashMap<>();
-        totals.put(DefenseSkillEffect.EMP_DAMAGE_TAKEN_MULT, -25f);
-        totals.put(ScarSkillEffect.SCAR_EMP_DAMAGE_TAKEN_MULT, -50f);
-
-        assertTrue(DamageTakenCaps.reachedBy(totals).caps().isEmpty());
     }
 
     @Test

@@ -15,6 +15,12 @@ public final class TaperedBonus {
         this.modId = modId;
     }
 
+    /*
+     * @sps tapered-bonus.start
+     * @what Start or restart the countdown used to scale the bonus on subsequent updates.
+     * @params taperSeconds - Duration in seconds to use for both the full and remaining taper time.
+     * @sideEffects Resets the countdown without applying a modifier to the ship stats.
+     */
     public void start(float taperSeconds) {
         taper.start(taperSeconds);
     }

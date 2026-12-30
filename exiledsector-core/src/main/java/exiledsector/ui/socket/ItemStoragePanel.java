@@ -547,6 +547,13 @@ public final class ItemStoragePanel extends HoloPanel {
         return advancedSearchRoom != null;
     }
 
+    /*
+     * @sps item-storage.typing
+     * @what Tell the overlay whether storage search is handling text input.
+     * @params none
+     * @returns True when the search field has focus or the advanced search pane reports typing.
+     * @sideEffects none
+     */
     public boolean isTyping() {
         return (searchField != null && searchField.hasFocus()) || (advancedSearchPane != null && advancedSearchPane.isTyping());
     }

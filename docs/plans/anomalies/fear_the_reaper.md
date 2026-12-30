@@ -1,8 +1,10 @@
-# Anomaly: Fear the Reaper
+# Fear the Reaper
 
-Every hostile fleet in the system has refitted for one doctrine: their small and medium missile slots carry Reaper torpedoes, and these Reapers track their targets.
+> Proposal · Refit enemy missile slots with tracking Reapers.
 
-Status: proposed 2026-11-02 (community suggestion; working name kept). Not built. See `overview.md` for the shared framework.
+Hostile chart fleets would carry tracking Reaper torpedoes in their small and medium missile slots. The existing Torpedo Doctrine chart modifier does not implement this refit.
+
+Status: proposed 2026-11-02 (community suggestion; working name kept). Not built. See the [anomaly overview](overview.md) for the current registry and shared hooks.
 
 ## How it plays
 
@@ -12,7 +14,7 @@ The anomaly adds no fleets and no terrain; it changes the fleets the chart alrea
 
 ## The refit
 
-Each hostile chart fleet in the system, bosses and anomaly fleets included, is refitted when it is generated and again after each inflation, the same hook `ChartEnemyInflationListener` uses to re-add the chart's hidden hull mod. In each ship's variant, every small or medium pure missile slot, and every small or medium hybrid slot currently holding a missile weapon, is refitted, whatever the OP cost, since a chart fleet's refit only needs to work in combat. Small slots get the tracking Reaper (vanilla `reaper`, small) and medium slots the tracking Typhoon (vanilla `typhoon`, the medium Reaper launcher, same `reaper_torp` projectile). Large missile slots, built-in weapons and modules' built-ins stay as they are.
+Refit hostile fleets, including bosses and anomaly fleets, on generation and reinflation. [ChartEnemyInflationListener](../../../exiledsector-star-charts/src/main/java/exiledsector/charts/effect/ChartEnemyInflationListener.java) currently reinstalls enemy effects and officer scars. The refit would need its own hook. In each ship's variant, every small or medium pure missile slot, and every small or medium hybrid slot currently holding a missile weapon, is refitted, whatever the OP cost, since a chart fleet's refit only needs to work in combat. Small slots get the tracking Reaper (vanilla `reaper`, small) and medium slots the tracking Typhoon (vanilla `typhoon`, the medium Reaper launcher, same `reaper_torp` projectile). Large missile slots, built-in weapons and modules' built-ins stay as they are.
 
 ## The tracking Reapers
 
@@ -20,11 +22,11 @@ Custom weapons, never vanilla's `reaper` or `typhoon` (a file at a vanilla path 
 
 ## Rewards
 
-The anomaly's `effects` column carries an existing loot line, more weapons dropped (`CHART_WEAPON_PERCENT`, placeholder), so a Reaper system drops more missile launchers. Optional: real Reapers and Reaper blueprints weighted up in that system's weapon loot.
+The anomaly's `effects` column carries an existing loot line, `CHART_WEAPON_PERCENT`. This increases weapon and strikecraft wing quantity across the whole pool. A missile-specific reward needs a separate rule. Optional: real Reapers and Reaper blueprints weighted up in that system's weapon loot.
 
 ## With other anomalies
 
-Combines with everything. With Minelaying (`../chart_drawbacks/enemy_minelaying.md`) and Minefield it makes a missile-PD-heavy system; that's intended stacking, not an exclusion.
+Combines with everything. With Minelaying ([proposal](../chart_drawbacks/enemy_minelaying.md)) and [Minefield](minefield.md) it makes a missile-PD-heavy system; that's intended stacking, not an exclusion.
 
 ## Checks before building
 

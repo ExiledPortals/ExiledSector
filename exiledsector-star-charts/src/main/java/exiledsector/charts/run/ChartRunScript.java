@@ -88,6 +88,14 @@ public class ChartRunScript implements EveryFrameScript {
         }
     }
 
+    /*
+     * @sps chart-run.match-station-modes
+     * @what Synchronize chart station modes on the first location reading and when the player crosses the system boundary.
+     * @params system - Chart system to update, or null to skip the reading.
+     * @params inside - Whether the player is in that system.
+     * @sideEffects Updates tagged fleets through ChartStations and remembers the applied location state.
+     * @post A missing system or repeated state leaves the cached state and fleets untouched.
+     */
     private void matchStationModes(StarSystemAPI system, boolean inside) {
         if (system != null && !Boolean.valueOf(inside).equals(stationModeInside)) {
             ChartStations.matchStationModeTo(system, inside);

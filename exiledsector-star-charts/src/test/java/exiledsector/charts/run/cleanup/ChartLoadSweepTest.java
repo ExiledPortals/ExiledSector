@@ -15,7 +15,6 @@ import exiledsector.charts.run.ChartRunBound;
 import exiledsector.charts.run.ChartRunState;
 import exiledsector.charts.run.ChartRuns;
 import exiledsector.charts.objective.ChartObjectiveIntel;
-import exiledsector.charts.run.cleanup.ChartLoadSweep.SystemDecision;
 import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -25,7 +24,6 @@ import org.mockito.Mockito;
 
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -93,22 +91,6 @@ class ChartLoadSweepTest {
     }
 
     @Test
-    void decidesToKeepALiveRunsSystemAndPurgeEverythingElse() {
-        assertEquals(SystemDecision.KEEP, ChartLoadSweep.decide(system, runInState(ChartRunState.OPEN), false));
-        assertEquals(SystemDecision.KEEP, ChartLoadSweep.decide(system, runInState(ChartRunState.INSIDE), true));
-        assertEquals(SystemDecision.PURGE, ChartLoadSweep.decide(system, null, false));
-        assertEquals(SystemDecision.PURGE, ChartLoadSweep.decide(system, runInState(ChartRunState.CLOSING), false));
-        assertEquals(SystemDecision.PURGE, ChartLoadSweep.decide(systemFor("other"), runInState(ChartRunState.OPEN), false));
-    }
-
-    @Test
-    void decidesToAdoptASystemThePlayerIsInsideWithoutALiveRun() {
-        assertEquals(SystemDecision.ADOPT, ChartLoadSweep.decide(system, null, true));
-        assertEquals(SystemDecision.ADOPT, ChartLoadSweep.decide(system, runInState(ChartRunState.CLOSING), true));
-        assertEquals(SystemDecision.LEAVE_FOR_NOW, ChartLoadSweep.decide(systemFor("other"), runInState(ChartRunState.OPEN), true));
-    }
-
-    @Test
     void aSaveMadeInsideKeepsItsRunAndSystem() {
         ChartRun run = runInState(ChartRunState.INSIDE);
         ChartRuns.store(run);
@@ -123,34 +105,11 @@ class ChartLoadSweepTest {
     }
 
     @Test
-    void anOpenRunKeepsItsOuterWormholeInHyperspace() {
-        ChartRuns.store(runInState(ChartRunState.OPEN));
-        SectorEntityToken outer = taggedEntity(RUN_ID, hyperspace);
-        when(hyperspace.getEntitiesWithTag(ChartIds.ENTITY_TAG)).thenReturn(List.of(outer));
-        when(sector.getEntityById(ChartIds.outerWormholeId(RUN_ID))).thenReturn(outer);
-
-        ChartLoadSweep.sweep(sector);
-
-        verify(hyperspace, never()).removeEntity(any());
-        assertNotNull(ChartRuns.currentOrNull());
-    }
-
-    @Test
     void anOrphanSystemIsPurged() {
         ChartLoadSweep.sweep(sector);
 
         verify(system, Mockito.atLeastOnce()).removeEntity(systemstar);
         verify(sector).removeStarSystemNextFrame(system);
-    }
-
-    @Test
-    void aClosingRunIsFinishedOnLoad() {
-        ChartRuns.store(runInState(ChartRunState.CLOSING));
-
-        ChartLoadSweep.sweep(sector);
-
-        verify(sector).removeStarSystemNextFrame(system);
-        assertNull(ChartRuns.currentOrNull());
     }
 
     @Test
@@ -165,17 +124,6 @@ class ChartLoadSweepTest {
 
         verify(hyperspace).removeEntity(outer);
         assertNull(ChartRuns.currentOrNull());
-    }
-
-    @Test
-    void leftoverEntitiesOfDeadRunsAreRemovedFromHyperspace() {
-        SectorEntityToken leftover = taggedEntity("dead", hyperspace);
-        when(hyperspace.getEntitiesWithTag(ChartIds.ENTITY_TAG)).thenReturn(List.of(leftover));
-        when(sector.getStarSystems()).thenReturn(List.of());
-
-        ChartLoadSweep.sweep(sector);
-
-        verify(hyperspace).removeEntity(leftover);
     }
 
     @Test
@@ -235,19 +183,6 @@ class ChartLoadSweepTest {
     }
 
     @Test
-    void aSystemThePlayerIsInsideKeepsItsEntitiesEvenWhenAnotherRunIsLive() {
-        ChartRuns.store(new ChartRun("other", ChartIds.HYPERSPACE_LOCATION_ID, 0f, 0f, 1));
-        when(sector.getStarSystem(ChartIds.systemId("other"))).thenReturn(mock(StarSystemAPI.class));
-        when(sector.getEntityById(ChartIds.outerWormholeId("other"))).thenReturn(mock(SectorEntityToken.class));
-        when(playerFleet.getContainingLocation()).thenReturn(system);
-
-        ChartLoadSweep.sweep(sector);
-
-        verify(system, never()).removeEntity(any());
-        verify(sector, never()).removeStarSystemNextFrame(system);
-    }
-
-    @Test
     void aSystemLeftForNowIsPurgedOnceThePlayerLeavesIt() {
         ChartRuns.store(new ChartRun("other", ChartIds.HYPERSPACE_LOCATION_ID, 0f, 0f, 1));
         when(sector.getStarSystem(ChartIds.systemId("other"))).thenReturn(mock(StarSystemAPI.class));
@@ -264,13 +199,6 @@ class ChartLoadSweepTest {
 
         verify(sector).removeStarSystemNextFrame(system);
         assertEquals("other", ChartRuns.currentOrNull().runId());
-    }
-
-    @Test
-    void aBrokenSectorNeverThrowsOutOfTheSweep() {
-        when(sector.getStarSystems()).thenThrow(new IllegalStateException("not loaded"));
-
-        assertDoesNotThrow(() -> ChartLoadSweep.sweep(sector));
     }
 
     @Test

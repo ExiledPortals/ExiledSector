@@ -60,6 +60,13 @@ function descriptionNote(described: DescribedModifierLines | undefined): string 
   return `${described.error ?? described.message ?? 'In-game descriptions are unavailable'} Retrying in a few seconds; until then lines show their effect ids.`;
 }
 
+/*
+ * @sps descriptions.plain-text
+ * @what Strip recognized style tags from a modifier description for display or search.
+ * @params markup - In-game description text.
+ * @sideEffects none
+ * @returns The text without opening or closing good, bad, hl, hullmod and node tags. Other markup is preserved.
+ */
 export function plainText(markup: string): string {
   return markup.replace(MARKUP_TAG, '');
 }

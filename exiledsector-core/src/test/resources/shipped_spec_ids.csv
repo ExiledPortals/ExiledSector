@@ -64,6 +64,7 @@ data/campaign/commodities.csv,exiledSector_augmentation_kernel
 data/campaign/commodities.csv,exiledSector_recalibration_kernel
 data/campaign/commodities.csv,exiledSector_socketable_parts
 data/campaign/commodities.csv,exiledSector_transposition_kernel
+data/campaign/abilities.csv,exiledSector_mobile_gateway
 data/campaign/abilities.csv,exiledSector_outer_reach_atlas
 data/campaign/industries.csv,exiledSector_phase_displacement_gate
 data/campaign/industries.csv,exiledSector_wormhole_gateway

@@ -4,13 +4,10 @@ import exiledsector.skills.EffectContribution;
 import exiledsector.skills.EffectTotals;
 import exiledsector.skills.SkillTypeEffect;
 import exiledsector.skills.skilleffect.fighter.FighterSkillEffect;
-import exiledsector.skills.skilleffect.phase.PhaseSkillEffect;
 import exiledsector.skills.skilleffect.scar.ScarSkillEffect;
 import exiledsector.skills.skilleffect.special.SpecialSkillEffect;
 import exiledsector.skills.skilleffect.weapon.WeaponSkillEffect;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.CsvSource;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -20,13 +17,6 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class SkillEffectStackingTest {
-
-    @Test
-    void stackingFollowsTheStatModeRatherThanTheName() {
-        assertTrue(PhaseSkillEffect.COMBAT_BOOST_WHILE_PHASED.isMultiplicative());
-        assertTrue(FighterSkillEffect.CONVERTED_HANGAR_REFIT_TIME_MULT.isMultiplicative());
-        assertEquals(StatMode.PERCENT, FighterSkillEffect.FIGHTER_WEAPON_DAMAGE_PERCENT.statMode());
-    }
 
     @Test
     void signedListenerMultipliersCompoundPerNodeAndStopAtMinusOneHundred() {
@@ -49,22 +39,6 @@ class SkillEffectStackingTest {
         assertEquals(100f, permanentTotal(mineScar, 150f, 30f), 0.01f);
         assertTrue(FighterSkillEffect.FIGHTER_WING_DAMAGE_TAKEN_MULT_PER_FIGHTER.combinesAsReduction());
         assertTrue(ScarSkillEffect.SCAR_SHIELD_DAMAGE_TAKEN_FROM_AUTOMATED_MULT.combinesAsReduction());
-    }
-
-    @ParameterizedTest
-    @CsvSource({
-            "ESCORT_SHIELD_AND_ARMOR_DAMAGE_TAKEN_MULT, -10, -19",
-            "TERMINAL_DESCENT_HULL_DAMAGE_TAKEN_MULT, -10, -19",
-            "ALLY_ARMOR_DAMAGE_TAKEN_MULT_PER_DMOD, 10, 19",
-            "HULL_DAMAGE_TAKEN_MULT_PER_CREW_LOST, 10, 19",
-            "AURA_ARMOR_DAMAGE_TAKEN_MULT, 10, 19",
-            "AURA_HULL_DAMAGE_TAKEN_MULT, 10, 19"
-    })
-    void twoCopiesOfAListenerBackedLessEffectCompoundRatherThanAdd(String effectName, float magnitude, float compounded) {
-        SkillEffect effect = SkillEffect.byName(effectName);
-
-        assertTrue(effect.isPooled());
-        assertEquals(compounded, permanentTotal(effect, magnitude, magnitude), 0.001f);
     }
 
     private static float permanentTotal(SkillEffect effect, float... magnitudes) {

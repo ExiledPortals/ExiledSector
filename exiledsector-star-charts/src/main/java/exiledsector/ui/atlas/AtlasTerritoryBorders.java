@@ -203,6 +203,14 @@ final class AtlasTerritoryBorders {
         }
     }
 
+    /*
+     * @sps atlas-border.depths
+     * @what Sample the depth lens at each complete coordinate pair.
+     * @params lens - Source of depth values for border vertices.
+     * @params points - Interleaved x and y values. A trailing unpaired value is ignored.
+     * @returns A new array with one depth per pair in input order.
+     * @sideEffects none
+     */
     private static float[] depthsOf(DepthLens lens, float[] points) {
         float[] depths = new float[points.length / 2];
         for (int point = 0; point < depths.length; point++) {

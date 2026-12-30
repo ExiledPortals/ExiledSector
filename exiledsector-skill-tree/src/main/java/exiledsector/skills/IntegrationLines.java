@@ -205,6 +205,14 @@ public final class IntegrationLines {
         return line.text().spans().stream().anyMatch(span -> overlaps(span.start(), span.end(), start, end) && isDownside(line, span.style()));
     }
 
+    /*
+     * @sps integration-lines.downside
+     * @what Classify a style as detrimental using the line's preferred direction.
+     * @params line - Description indicating whether lower values are preferable.
+     * @params style - Span style to classify.
+     * @returns True for GOOD on lower-is-better lines or BAD on other lines.
+     * @sideEffects none
+     */
     private static boolean isDownside(DescriptionLine line, Style style) {
         return style == (line.lowerIsBetter() ? Style.GOOD : Style.BAD);
     }

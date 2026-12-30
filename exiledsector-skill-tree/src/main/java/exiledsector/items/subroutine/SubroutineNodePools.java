@@ -20,6 +20,12 @@ public final class SubroutineNodePools {
     private static final Logger LOG = Logger.getLogger(SubroutineNodePools.class);
     private static final Map<SubroutineKind, Function<ItemDefinition, Collection<String>>> POOLS_BY_KIND = new ConcurrentHashMap<>();
 
+    /*
+     * @sps subroutine-pools.constructor
+     * @what Restrict subroutine pool registration and node selection to the class's static API.
+     * @params none
+     * @sideEffects none
+     */
     private SubroutineNodePools() {
     }
 

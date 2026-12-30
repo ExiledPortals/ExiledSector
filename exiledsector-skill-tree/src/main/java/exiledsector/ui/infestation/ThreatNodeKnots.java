@@ -68,6 +68,14 @@ final class ThreatNodeKnots {
         }
     }
 
+    /*
+     * @sps threat-knots.layout
+     * @what Generate orbit, lunge and size parameters for each infested node's fragments.
+     * @params geometry - Layout supplying nodes, their size flags and seeds.
+     * @returns An unmodifiable list in node and fragment order, with counts based on node size and total node count.
+     * @invariants Identical ordered node seeds and sizes yield the same fragment parameters.
+     * @sideEffects none
+     */
     private static List<KnotFragment> layout(InfestedGeometry geometry) {
         List<KnotFragment> laidOut = new ArrayList<>();
         int nodeCount = geometry.nodes().size();

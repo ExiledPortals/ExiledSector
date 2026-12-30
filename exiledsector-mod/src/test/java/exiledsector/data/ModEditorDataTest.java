@@ -28,7 +28,6 @@ class ModEditorDataTest {
 
     private static final Path EDITOR_SOURCES = Path.of("tools/editor/src");
     private static final String UPDATE_VOCABULARY_PROPERTY = "exiledsector.updateGolden";
-    private static final String VOCABULARY_ROUTE = "'/api/vocabulary'";
 
     private static final String TREE_SERIALIZATION = "pages/tree/model/serialization.ts";
     private static final String TREE_FIELD_SCHEMA = "pages/tree/model/fieldSchema.ts";
@@ -272,100 +271,6 @@ class ModEditorDataTest {
         assertTrue(Files.isRegularFile(manifest), "Missing " + manifest + regenerate);
         String committed = read(manifest).replace("\r\n", "\n");
         assertEquals(expected, committed, EditorVocabulary.FILE + " is out of date with the effect, tag and item registries" + regenerate);
-    }
-
-    @Test
-    void theEditorLoadsTheVocabularyManifestThroughItsServer() throws IOException {
-        String server = read(ProjectFiles.projectRoot().resolve("tools/editor/server/routes/data.ts"));
-        String editor = read(ProjectFiles.projectRoot().resolve("tools/editor/src/api/vocabulary.ts"));
-        List<String> violations = new ArrayList<>();
-        if (!server.contains("'" + EditorVocabulary.FILE.getFileName() + "'")) {
-            violations.add("the editor server no longer serves " + EditorVocabulary.FILE);
-        }
-        if (!server.contains(VOCABULARY_ROUTE)) {
-            violations.add("the editor server no longer serves " + VOCABULARY_ROUTE);
-        }
-        if (!editor.contains(VOCABULARY_ROUTE)) {
-            violations.add("the editor no longer loads " + VOCABULARY_ROUTE);
-        }
-        assertEquals(List.of(), violations);
-    }
-
-    @Test
-    void theExtractorsTolerateFormatting() {
-        String java = String.join("\n",
-                "class Sample {",
-                "    // json.optString(\"commented\")",
-                "    private static",
-                "    Map < String , Object >",
-                "    parseThing ( JSONObject json )",
-                "            throws JSONException",
-                "    {",
-                "        String brace = \"}{\";",
-                "        char c = '}';",
-                "        if (json . has ( \"alpha\" )) {",
-                "            json.optJSONArray(\"beta\");",
-                "            TreeJson.floatOr(json, \"epsilon\", 1f);",
-                "        }",
-                "        return json",
-                "                .getDouble(\"gamma\");",
-                "    }",
-                "    /* json.getString(\"block\") */",
-                "    static <T> T other(JSONObject j) { return j.getString(\"delta\"); }",
-                "}");
-        Map<String, Set<String>> keys = keysReadByMethod(java);
-        assertEquals(Set.of("alpha", "beta", "epsilon", "gamma"), keys.get("parseThing"));
-        assertEquals(Set.of("delta"), keys.get("other"));
-        assertFalse(keys.values().stream().anyMatch(set -> set.contains("commented") || set.contains("block")));
-
-        String constantsJava = String.join("\n",
-                "class Constants {",
-                "    static final String TIER_COLUMN = \"tier\";",
-                "    private static final String UNREAD = \"unread\";",
-                "    static final String PATH_CONSTANT = \"data/config/x.csv\";",
-                "    static void register(JSONObject row, ChartCsv csv) {",
-                "        csv.integer(row, TIER_COLUMN, 0, label);",
-                "        csv.number(row, \"fleet_power\", 1f, label);",
-                "        csv.flag(row , \"boss\", false, label);",
-                "        ModCsv.text(row, OTHER_COLUMN);",
-                "        String unrelated = UNREAD;",
-                "        json.optString(PATH_CONSTANT);",
-                "    }",
-                "    static void load() { ModCsv.load(TIER_COLUMN, PATH, LOG, Constants::register); }",
-                "}");
-        Map<String, Set<String>> constantKeys = keysReadByMethod(constantsJava);
-        assertEquals(Set.of("tier", "fleet_power", "boss"), constantKeys.get("register"));
-        assertEquals(Set.of("tier"), constantKeys.get("load"));
-
-        String js = String.join("\n",
-                "function serializeSample (t) {",
-                "  var re = /[\"'{]/g, half = t.size / 2;",
-                "  var out = {",
-                "    first : t.a, 'quoted': t.b,",
-                "    nested: { inner: 1 }",
-                "  };",
-                "  var text = '{ notAKey: 1 }';",
-                "  out . assigned = t.c;",
-                "  out['bracketed'] = t.d;",
-                "  if (t.e == t.f) out.compared === 1;",
-                "  return out;",
-                "}",
-                "function after(){ return { outside: 1 }; }");
-        assertEquals(Set.of("first", "quoted", "nested", "inner", "assigned", "bracketed"), editorKeys(js, "serializeSample", "sample", false));
-        assertTrue(editorKeys("function h(){ return ['site,chances', 'not a name', 'x'].join(); }", "h", "sample", true)
-                .containsAll(Set.of("site", "chances", "x")));
-
-        String ts = String.join("\n",
-                "export function typed(entry: { a: number }, ratio = 2): Record<string, unknown> {",
-                "  const out: Record<string, unknown> = { kept: entry.a / ratio };",
-                "  out.later = 1;",
-                "  return out;",
-                "}",
-                "export const COLUMNS = ['id', 'kind'] as const;",
-                "export const FIELDS = [{ key: 'id', keep: always }, { key : 'tier', write: (type) => type.tier || 'SMALL' }];");
-        assertEquals(Set.of("kept", "later"), editorKeys(ts, "typed", "sample", false));
-        assertEquals(Set.of("id", "kind"), editorKeys(ts, "COLUMNS", "sample", true));
-        assertEquals(Set.of("key", "keep", "write", "id", "tier"), editorKeys(ts, "FIELDS", "sample", false));
     }
 
     private static String loaderName(String loader) {

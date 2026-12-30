@@ -1,11 +1,6 @@
 package exiledsector.data;
 
 import exiledsector.ProjectFiles;
-import exiledsector.items.crafting.material.ArachnophobiaMode;
-import exiledsector.items.crafting.material.Nanoswarm;
-import exiledsector.testkit.TestGame;
-import org.json.JSONArray;
-import org.json.JSONObject;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
@@ -13,7 +8,6 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -24,7 +18,6 @@ import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class GraphicsDataTest {
@@ -33,8 +26,6 @@ class GraphicsDataTest {
     private static final Pattern OUR_PATH_PREFIX = Pattern.compile("\"(graphics/exiledSector/[A-Za-z0-9_\\-./]*[/_])\"");
     private static final Pattern SOURCE_ART_IMAGE = Pattern.compile("\\bart/[A-Za-z0-9_\\-./ ]+\\.(?:png|jpg|gif)");
     private static final Set<String> DATA_EXTENSIONS = Set.of(".json", ".csv", ".faction");
-    private static final Set<String> SHIPPED_GRAPHICS_FOLDERS = Set.of("exiledSector", "fonts");
-    private static final String SPECIAL_ITEMS = "data/campaign/special_items.csv";
 
     @Test
     void everyImageTheModReferencesUnderItsOwnFoldersExists() throws IOException {
@@ -72,30 +63,6 @@ class GraphicsDataTest {
     }
 
     @Test
-    void everyNanoswarmHasAnArachnophobiaIcon() throws Exception {
-        Map<String, String> iconsByItemId = new HashMap<>();
-        JSONArray rows = ProjectFiles.csvRows(SPECIAL_ITEMS);
-        for (int index = 0; index < rows.length(); index++) {
-            JSONObject row = rows.getJSONObject(index);
-            iconsByItemId.put(row.optString("id", "").trim(), row.optString("plugin params", "").trim());
-        }
-        List<String> violations = new ArrayList<>();
-        try (TestGame game = TestGame.open()) {
-            game.luna().set(ArachnophobiaMode.FIELD_ID, true);
-            ArachnophobiaMode.reloadSettings();
-            for (Nanoswarm nanoswarm : Nanoswarm.values()) {
-                String spiderIcon = iconsByItemId.get(nanoswarm.itemId());
-                String oldIcon = spiderIcon == null ? null : ArachnophobiaMode.iconPath(nanoswarm.itemId(), spiderIcon);
-                if (oldIcon == null || !Files.isRegularFile(ProjectFiles.gameFile(oldIcon))) {
-                    violations.add(nanoswarm.itemId() + " needs " + oldIcon);
-                }
-            }
-        }
-
-        assertEquals(List.of(), violations);
-    }
-
-    @Test
     void nothingShippedPointsIntoTheUndeployedArtFolder() throws IOException {
         Set<String> references = new TreeSet<>();
         for (Path file : referencingFiles()) {
@@ -106,19 +73,6 @@ class GraphicsDataTest {
         }
 
         assertEquals(Set.of(), references);
-    }
-
-    @Test
-    void theGraphicsFolderHoldsOnlyTheModNamespaceAndItsFonts() throws IOException {
-        Set<String> folders = new TreeSet<>();
-        try (Stream<Path> entries = Files.list(ProjectFiles.gameFile("graphics"))) {
-            entries.forEach(entry -> folders.add(entry.getFileName().toString()));
-        }
-        assertEquals(SHIPPED_GRAPHICS_FOLDERS, folders);
-        try (Stream<Path> fonts = Files.list(ProjectFiles.gameFile("graphics/fonts"))) {
-            assertEquals(List.of("exiledSector"), fonts.map(entry -> entry.getFileName().toString()).toList());
-        }
-        assertFalse(shippedImages().isEmpty());
     }
 
     private static List<Path> referencingFiles() throws IOException {

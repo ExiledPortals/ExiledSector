@@ -1,8 +1,10 @@
 $ErrorActionPreference = "Stop"
 $editorDir = Join-Path $PSScriptRoot "editor"
-$nodeDir = "C:\Program Files\nodejs"
-if ((Test-Path (Join-Path $nodeDir "node.exe")) -and -not (Get-Command node -ErrorAction SilentlyContinue)) {
-    $env:Path = "$nodeDir;$env:Path"
+if ($env:ProgramFiles -and -not (Get-Command node -ErrorAction SilentlyContinue)) {
+    $nodeDir = Join-Path $env:ProgramFiles "nodejs"
+    if (Test-Path -LiteralPath (Join-Path $nodeDir "node.exe") -PathType Leaf) {
+        $env:Path = "$nodeDir;$env:Path"
+    }
 }
 if (-not (Get-Command npm -ErrorAction SilentlyContinue)) {
     throw "Node.js is not installed. Install it with: winget install OpenJS.NodeJS.LTS"

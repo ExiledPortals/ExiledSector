@@ -59,6 +59,14 @@ public final class ShipTreeLookup {
                 variant, StatBaseline.of(variant), NpcTreeTag.roleId(NpcTreeTag.find(variant)));
     }
 
+    /*
+     * @sps ship-tree-lookup.player-fleet
+     * @what Check fleet ownership before choosing the ship's tree.
+     * @params member - Fleet member whose current fleet data should be inspected.
+     * @pre The member is non-null.
+     * @returns True only for the player fleet, false if fleet data or the fleet itself is absent.
+     * @sideEffects none
+     */
     private static boolean isInPlayerFleet(FleetMemberAPI member) {
         FleetDataAPI fleetData = member.getFleetData();
         CampaignFleetAPI fleet = fleetData == null ? null : fleetData.getFleet();

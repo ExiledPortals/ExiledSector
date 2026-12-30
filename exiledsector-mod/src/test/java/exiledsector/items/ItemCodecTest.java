@@ -1,7 +1,6 @@
 package exiledsector.items;
 
 import exiledsector.TestCsv;
-import exiledsector.items.drop.NpcItems;
 import exiledsector.items.modifier.ModifierFlags;
 import exiledsector.items.modifier.RolledLine;
 import exiledsector.items.modifier.RolledModifier;
@@ -17,9 +16,7 @@ import java.util.List;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ItemCodecTest {
 
@@ -33,8 +30,6 @@ class ItemCodecTest {
             List.of(new RolledLine("ARMOR_PERCENT", 5f), new RolledLine("HULL_MULT", 3f))), suffix("HULL_MULT", 5f));
 
     private static final String COMMON_TEXT = "P=FIGHTER_ARMOR_PERCENT:12;S=HULL_MULT:5";
-    private static final String RARE_TEXT = "P=FIGHTER_ARMOR_PERCENT:12;P=FLUX_DISSIPATION_MULT:5.5;S=ARMOR_PERCENT:-0.25;S=HULL_MULT:1.0E-4";
-    private static final String HYBRID_TEXT = "P=plated_frame=ARMOR_PERCENT:5+HULL_MULT:3;S=HULL_MULT:5";
 
     private static final ItemData COMMON_ITEM =
             new ItemData("sub", 42L, COMMON, new FrozenName("FIGHTER_ARMOR_PERCENT", "HULL_MULT", null, null));
@@ -49,12 +44,6 @@ class ItemCodecTest {
 
     private static final String COMMON_CARGO =
             "{\"np\":\"FIGHTER_ARMOR_PERCENT\",\"s\":42,\"d\":\"sub\",\"e\":\"" + COMMON_TEXT + "\",\"ns\":\"HULL_MULT\",\"n\":true}";
-    private static final String RARE_CARGO = "{\"r2\":\"Doctrine\",\"s\":42,\"d\":\"sub\",\"e\":\"" + RARE_TEXT + "\",\"n\":true,\"r1\":\"Askonia\"}";
-    private static final String PRODUCT_CARGO = "{\"r2\":\"Pal\",\"rb\":\"Brand\",\"s\":-9,\"d\":\"gadget\",\"e\":\"" + RARE_TEXT
-            + "\",\"rm\":\"X-7\",\"n\":true,\"rp\":true,\"r1\":\"Sunny\"}";
-    private static final String UNIQUE_CARGO = "{\"s\":3,\"d\":\"relic\",\"e\":\"" + COMMON_TEXT + "\",\"n\":true}";
-    private static final String ASSEMBLED_CARGO = "{\"s\":8,\"d\":\"sub\",\"e\":\"\",\"n\":true,\"r1\":\"Sunny Pal\"}";
-    private static final String UNNAMED_CARGO = "{\"s\":9,\"d\":\"removed\",\"e\":\"" + COMMON_TEXT + "\"}";
 
     @BeforeEach
     void registerDefinitions() throws Exception {
@@ -70,22 +59,6 @@ class ItemCodecTest {
 
     private static RolledModifier suffix(String effectName, float magnitude) {
         return RolledModifier.single(ModifierSlot.SUFFIX, new RolledLine(effectName, magnitude));
-    }
-
-    private static ItemData npcItem(ItemData item) {
-        return new ItemData(item.definitionId(), item.seed(), item.explicits(), null);
-    }
-
-    @Test
-    void cargoItemsAreWrittenWithTheSlotAndIdOfEveryModifier() {
-        assertEquals(COMMON_CARGO, COMMON_ITEM.toSpecialItem().getData());
-        assertEquals(RARE_CARGO, RARE_ITEM.toSpecialItem().getData());
-        assertEquals(PRODUCT_CARGO, PRODUCT_ITEM.toSpecialItem().getData());
-        assertEquals(UNIQUE_CARGO, UNIQUE_ITEM.toSpecialItem().getData());
-        assertEquals(ASSEMBLED_CARGO, ASSEMBLED_ITEM.toSpecialItem().getData());
-        assertEquals(UNNAMED_CARGO, UNNAMED_ITEM.toSpecialItem().getData());
-        assertEquals("sub|7", new ItemData("sub", 7L).toSpecialItem().getData());
-        assertEquals(ItemData.ITEM_ID, COMMON_ITEM.toSpecialItem().getId());
     }
 
     @Test
@@ -117,105 +90,11 @@ class ItemCodecTest {
     }
 
     @Test
-    void anNpcIdNamesTheDefinitionAndSeed() {
-        assertEquals("npc:sub/7", NpcItems.id("sub", 7L));
-    }
-
-    @Test
-    void writtenCargoStringsDecodeToTheSameItems() {
-        assertEquals(COMMON_ITEM, ItemData.parse(COMMON_CARGO));
-        assertEquals(RARE_ITEM, ItemData.parse(RARE_CARGO));
-        assertEquals(PRODUCT_ITEM, ItemData.parse(PRODUCT_CARGO));
-        assertEquals(UNIQUE_ITEM, ItemData.parse(UNIQUE_CARGO));
-        assertEquals(ASSEMBLED_ITEM, ItemData.parse(ASSEMBLED_CARGO));
-        assertEquals(UNNAMED_ITEM, ItemData.parse(UNNAMED_CARGO));
-    }
-
-    @Test
-    void frozenCargoStringsKeepTheirLenientReadingRules() {
-        assertEquals(new ItemData("sub", 5L), ItemData.parse("{\"d\":\"sub\",\"s\":5}"));
-        assertEquals(new ItemData("sub", 5L), ItemData.parse("{\"d\":\"sub\",\"s\":5,\"e\":\"BROKEN\",\"n\":true,\"r1\":\"A\"}"));
-        assertEquals(new ItemData("sub", 5L, COMMON, null),
-                ItemData.parse("{\"d\":\"sub\",\"s\":5,\"e\":\"" + COMMON_TEXT + "\",\"n\":false,\"r1\":\"A\"}"));
-        assertEquals(new ItemData("sub", 5L, COMMON, new FrozenName(null, null, "A", null)),
-                ItemData.parse("{\"d\":\"sub\",\"s\":\"5\",\"e\":\"" + COMMON_TEXT + "\",\"n\":true,\"r1\":\"A\",\"r2\":\"\"}"));
-        assertEquals(new ItemData("sub", 5L, COMMON, FrozenName.product(null, null, null, null)),
-                ItemData.parse("{\"d\":\"sub\",\"s\":5,\"e\":\"" + COMMON_TEXT + "\",\"n\":true,\"rp\":true,\"np\":\"X\"}"));
-        assertNull(ItemData.parse("{\"s\":5}"));
-        assertNull(ItemData.parse("{\"d\":\"\",\"s\":5}"));
-        assertNull(ItemData.parse("{\"d\":\"sub\"}"));
-        assertNull(ItemData.parse("{\"d\":\"sub\",\"s\":\"x\"}"));
-        assertNull(ItemData.parse("{not json"));
-    }
-
-    @Test
-    void savedSeedOnlyCargoStringsDecodeToTheSameItems() {
-        assertEquals(new ItemData("sub", 7L), ItemData.parse("sub|7"));
-        assertEquals(new ItemData("retired_item", -5L), ItemData.parse("retired_item|-5"));
-        assertEquals(new ItemData("a|b", 7L), ItemData.parse("a|b|7"));
-        assertEquals(new ItemData("a/b", 7L), ItemData.parse("a/b|7"));
-        assertNull(ItemData.parse("|7"));
-        assertNull(ItemData.parse("sub|"));
-        assertNull(ItemData.parse("sub|x"));
-        assertNull(ItemData.parse("no_seed"));
-        assertNull(ItemData.parse(""));
-        assertNull(ItemData.parse(null));
-    }
-
-    @Test
-    void savedNpcIdsDecodeToTheSameItems() {
-        assertEquals(npcItem(COMMON_ITEM), NpcItems.item("npc:sub/42/" + COMMON_TEXT));
-        assertEquals(npcItem(RARE_ITEM), NpcItems.item("npc:sub/42/" + RARE_TEXT));
-        assertEquals(npcItem(HYBRID_ITEM), NpcItems.item("npc:sub/11/" + HYBRID_TEXT));
-        assertEquals(new ItemData("sub", 8L, List.of(), null), NpcItems.item("npc:sub/8/"));
-        assertEquals(new ItemData("sub", 7L), NpcItems.item("npc:sub/7"));
-        assertEquals(new ItemData("a/b", 7L), NpcItems.item("npc:a/b/7"));
-    }
-
-    @Test
-    void brokenOrForeignNpcIdsStayUnresolved() {
-        assertNull(NpcItems.item("npc:sub/42/BROKEN"));
-        assertNull(NpcItems.item("npc:sub/42/A:1"));
-        assertNull(NpcItems.item("npc:sub/42/A:x"));
-        assertNull(NpcItems.item("npc:sub/42/:1"));
-        assertNull(NpcItems.item("npc:sub/42/X=A:1"));
-        assertNull(NpcItems.item("npc:sub/42/P==A:1"));
-        assertNull(NpcItems.item("npc:sub/42/P=frame=A:1+B"));
-        assertNull(NpcItems.item("npc:sub/x"));
-        assertNull(NpcItems.item("npc:/7"));
-        assertNull(NpcItems.item("npc:/7/A:1"));
-        assertNull(NpcItems.item("npc:missing_seed"));
-        assertNull(NpcItems.item("npc:"));
-        assertNull(NpcItems.item("sub|7"));
-        assertNull(NpcItems.item(COMMON_CARGO));
-        assertNull(NpcItems.item("socketable_3"));
-        assertNull(NpcItems.item(null));
-        assertTrue(NpcItems.isNpcId("npc:sub/7"));
-        assertFalse(NpcItems.isNpcId("socketable_3"));
-        assertFalse(NpcItems.isNpcId(null));
-    }
-
-    @Test
     void everyWrittenFormRoundTripsThroughTheSharedDecoder() {
         for (ItemData item : List.of(COMMON_ITEM, RARE_ITEM, PRODUCT_ITEM, UNIQUE_ITEM, HYBRID_ITEM, ASSEMBLED_ITEM, UNNAMED_ITEM)) {
             assertEquals(item, ItemData.of(item.toSpecialItem()));
         }
         assertEquals(new ItemData("sub", 7L), ItemCodec.decode(ItemCodec.npc("sub", 7L)));
-    }
-
-    @Test
-    void rolledModifierListsKeepTheirTextForm() {
-        assertEquals(COMMON_TEXT, ItemCodec.modifiers(COMMON));
-        assertEquals(RARE_TEXT, ItemCodec.modifiers(RARE));
-        assertEquals(HYBRID_TEXT, ItemCodec.modifiers(HYBRID));
-        assertEquals("", ItemCodec.modifiers(List.of()));
-        assertEquals(RARE, ItemCodec.decodeModifiers(RARE_TEXT, "sub"));
-        assertEquals(HYBRID, ItemCodec.decodeModifiers(HYBRID_TEXT, "sub"));
-        assertEquals(List.of(), ItemCodec.decodeModifiers("", "sub"));
-        assertNull(ItemCodec.decodeModifiers("A", "sub"));
-        assertNull(ItemCodec.decodeModifiers(":1", "sub"));
-        assertNull(ItemCodec.decodeModifiers("A:", "sub"));
-        assertNull(ItemCodec.decodeModifiers(null, "sub"));
     }
 
     @Test

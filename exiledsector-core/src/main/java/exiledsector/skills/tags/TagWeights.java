@@ -14,6 +14,14 @@ public final class TagWeights {
 
     private final List<Map<String, Float>> multipliersByTagPerSource;
 
+    /*
+     * @sps tag-weights.sources
+     * @what Capture the ordered sources used to calculate tag weights.
+     * @params multipliersByTagPerSource - One tag-to-multiplier map per source.
+     * @sideEffects Stores an unmodifiable snapshot of the list on this instance.
+     * @post The maps themselves remain shared with the caller.
+     * @throws NullPointerException - The list or any source map is null.
+     */
     private TagWeights(List<Map<String, Float>> multipliersByTagPerSource) {
         this.multipliersByTagPerSource = List.copyOf(multipliersByTagPerSource);
     }

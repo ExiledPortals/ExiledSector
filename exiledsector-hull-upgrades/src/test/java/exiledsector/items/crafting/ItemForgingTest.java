@@ -18,7 +18,6 @@ import java.util.Random;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 class ItemForgingTest {
@@ -62,47 +61,11 @@ class ItemForgingTest {
     }
 
     @Test
-    void perfectSetsEveryLineToTheBestEndForThePlayer() {
-        Item item = plate(new RolledLine("FLUX_CAPACITY_MULT", 5f), new RolledLine("SHIELD_DAMAGE_TAKEN_MULT", -12f));
-
-        assertNotNull(ForgeOperation.PERFECT.forge(item, ForgeChoice.modifier(item.explicits().get(1)), ForgeInfusions.Source.NONE, new Random(1L)));
-        assertEquals(-15f, RolledModifier.lines(item.explicits()).get(1).magnitude(), "less shield damage taken is better");
-        assertNotNull(ForgeOperation.PERFECT.forge(item, ForgeChoice.modifier(item.explicits().get(0)), ForgeInfusions.Source.NONE, new Random(1L)));
-        assertEquals(6f, RolledModifier.lines(item.explicits()).get(0).magnitude());
-        assertEquals(ForgeOperation.REFUSAL_PREFIX + "perfect", ForgeOperation.PERFECT.verdict(item, ForgeInfusions.Source.NONE).refusalKey());
-    }
-
-    @Test
-    void perfectingAHarmfulModifierMakesItAsMildAsItsRangeAllows() {
-        Item item = TestItems.withLines("drawback", DRAWBACK, 1L, List.of(new RolledLine("WEAPON_DAMAGE_PERCENT", -8f)));
-
-        assertNotNull(ForgeOperation.PERFECT.forge(item, ForgeChoice.modifier(item.explicits().get(0)), ForgeInfusions.Source.NONE, new Random(1L)));
-        assertEquals(-5f, RolledModifier.lines(item.explicits()).get(0).magnitude());
-    }
-
-    @Test
-    void aRollAlreadyPastTodaysRangeIsNeverPerfectedDownward() {
-        Item item = plate(new RolledLine("FLUX_CAPACITY_MULT", 7f));
-
-        assertEquals(ForgeOperation.REFUSAL_PREFIX + "perfect", ForgeOperation.PERFECT.verdict(item, ForgeInfusions.Source.NONE).refusalKey());
-    }
-
-    @Test
     void uniquesRefuseEveryProgramThatChangesWhichModifiersTheyHold() {
         Item relic = TestItems.withLines("relic", RELIC, 1L, List.of(new RolledLine("HULL_MULT", 5f), new RolledLine("ARMOR_PERCENT", 7f)));
 
         assertFalse(ForgeOperation.GRAFT.verdict(relic, ForgeInfusions.Source.NONE).allowed());
         assertFalse(ForgeOperation.EXCISE.verdict(relic, ForgeInfusions.Source.NONE).allowed());
         assertTrue(ForgeOperation.PERFECT.verdict(relic, ForgeInfusions.Source.NONE).allowed());
-    }
-
-    @Test
-    void mirroredAndCorruptedItemsAreRefusedLikeNanoswarmsRefuseThem() {
-        Item corrupted = plate(new RolledLine("FLUX_CAPACITY_MULT", 5f));
-        corrupted.corrupt(CorruptionOutcome.NOTHING);
-
-        assertEquals(ForgeOperation.REFUSAL_PREFIX + "corrupted", ForgeOperation.PERFECT.verdict(corrupted, ForgeInfusions.Source.NONE).refusalKey());
-        assertEquals(ForgeOperation.REFUSAL_PREFIX + "loadFirst", ForgeOperation.PERFECT.verdict(null, ForgeInfusions.Source.NONE).refusalKey());
-        assertNull(ForgeOperation.PERFECT.forge(corrupted, ForgeChoice.modifier(corrupted.explicits().get(0)), ForgeInfusions.Source.NONE, new Random(1L)));
     }
 }

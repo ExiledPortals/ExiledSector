@@ -106,6 +106,13 @@ final class DawnstarRewiringListener extends ShipCombatListener implements Advan
         }
     }
 
+    /*
+     * @sps dawnstar.first-beam
+     * @what Look up the first beam reported by a weapon.
+     * @params weapon - Weapon supplying the current beam list.
+     * @returns The first element, or null if the list is absent or empty.
+     * @sideEffects none
+     */
     private static BeamAPI firstBeam(WeaponAPI weapon) {
         List<BeamAPI> beams = weapon.getBeams();
         return beams == null || beams.isEmpty() ? null : beams.get(0);

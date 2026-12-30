@@ -150,6 +150,13 @@ public class SkillTreeHullMod extends BaseHullMod implements HullModFleetEffect 
         return rules;
     }
 
+    /*
+     * @sps skill-tree.swapped-system
+     * @what Find the first ship system swap in resolved tree order.
+     * @params resolvedTree - Tree whose effect entries supply potential replacements.
+     * @returns The first non-null system ID or null if no effect supplies one.
+     * @sideEffects none
+     */
     static String swappedSystem(ResolvedTree resolvedTree) {
         for (ResolvedTree.Entry entry : resolvedTree.entries()) {
             String systemId = entry instanceof ResolvedTree.EffectEntry effectEntry ? SystemSwapBacking.systemOf(effectEntry.effect()) : null;
@@ -191,13 +198,23 @@ public class SkillTreeHullMod extends BaseHullMod implements HullModFleetEffect 
         ShipEffectSources.all().forEach(source -> source.afterShipCreation(ship, resolvedTree));
     }
 
+    /*
+     * @sps skill-tree.vanilla-second-pass
+     * @what Run the second ship creation pass for each resolved vanilla hull mod, using its own ID.
+     * @params ship - Ship whose skill effects are being applied.
+     * @params id - The engine's skill tree hull mod ID, unused when forwarding.
+     * @pre The ship and its mutable stats are available.
+     * @sideEffects Resolves the tree and lets its vanilla hull mods modify the ship in entry order.
+     * @throws RuntimeException - A failure in a delegated hull mod propagates to the caller.
+     */
+    @Override
     public void applyEffectsAfterShipCreation2ndPass(ShipAPI ship, String id) {
         ResolvedTree resolvedTree = treeFor(ship);
         if (resolvedTree == null) return;
 
         for (ResolvedTree.Entry entry : resolvedTree.entries()) {
             if (entry instanceof ResolvedTree.VanillaEntry vanillaEntry) {
-                HullModSecondPass.apply(vanillaEntry.effect(), ship, vanillaEntry.hullModId());
+                vanillaEntry.effect().applyEffectsAfterShipCreation2ndPass(ship, vanillaEntry.hullModId());
             }
         }
     }

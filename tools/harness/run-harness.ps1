@@ -3,7 +3,7 @@ param(
     [string]$Save,
     [string]$Resolution = "1920x1080",
     [int]$TimeoutSeconds = 600,
-    [string]$GameDir = "E:\Dev\Starsector Installs\Starsector",
+    [string]$GameDir = $env:STARSECTOR_HOME,
     [string]$Group,
     [string]$Case,
     [string]$Tag,
@@ -15,6 +15,7 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
+$GameDir = & "$PSScriptRoot\..\game-dir.ps1" -GameDir $GameDir
 if ($Record) { . (Join-Path $PSScriptRoot "recording.ps1") }
 
 $maxWidth = 1920
@@ -64,7 +65,7 @@ if (-not $newGame) {
     $saveName = Split-Path $saveSource -Leaf
     $oldestLoadableVersion = [version]"0.10.0"
     $descriptor = [System.IO.File]::ReadAllText((Join-Path $saveSource "descriptor.xml"))
-    if ($descriptor -match '(?s)<id>exiledSector</id>.*?<versionInfo[^>]*>\s*<major>(\d+)</major>\s*<minor>(\d+)</minor>\s*<patch>(\d+)</patch>') {
+    if ($descriptor -match '(?s)<id>exiledSector</id>.*?<versionInfo[^>]*>\s*<major>(\d+)</major>\s*<minor>(\d+)</minor>\s*<patch>(\d+)(?:-RC\d+)?</patch>') {
         $savedWith = [version]"$($Matches[1]).$($Matches[2]).$($Matches[3])"
         if ($savedWith -lt $oldestLoadableVersion) {
             Write-Warning "$saveName was saved with Exiled Sector $savedWith; saves older than $oldestLoadableVersion no longer load."

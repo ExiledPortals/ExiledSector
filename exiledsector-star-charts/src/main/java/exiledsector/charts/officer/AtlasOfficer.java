@@ -315,6 +315,15 @@ public record AtlasOfficer(int recordId, String factionId, long nameSeed, long p
         return Long.parseLong(text, Character.MAX_RADIX);
     }
 
+    /*
+     * @sps atlas-officer.sorted-pairs
+     * @what Encode an officer's scar data in stable key order for saving.
+     * @params pairs - Scar counts or D-mod associations keyed by ID.
+     * @pre Keys and values must respect the save format's separators because entries are not escaped.
+     * @sideEffects none
+     * @returns Pairs in ascending string key order, or an empty string for an empty map.
+     * @throws NullPointerException - The map or a key is null.
+     */
     private static String sortedPairs(Map<String, ?> pairs) {
         return TextCodec.encodeMap(new TreeMap<>(pairs), LIST_SEPARATOR, COUNT_SEPARATOR);
     }

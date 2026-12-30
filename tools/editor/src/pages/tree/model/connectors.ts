@@ -45,6 +45,15 @@ export function snapCurveToStraightIfClose(document: TreeDocument, a: string, b:
   }
 }
 
+/*
+ * @sps connectors.is-hidden
+ * @what Check whether the editor hides a connector regardless of endpoint order.
+ * @params document - Tree data containing the hidden connector pairs.
+ * @params a - First endpoint node ID.
+ * @params b - Second endpoint node ID.
+ * @returns True if a stored pair has the same canonical curve key.
+ * @sideEffects none
+ */
 export function isConnectorHidden(document: Pick<TreeDocument, 'hiddenConnectors'>, a: string, b: string): boolean {
   const key = curveKey(a, b);
   return document.hiddenConnectors.some((pair) => curveKey(pair.a, pair.b) === key);

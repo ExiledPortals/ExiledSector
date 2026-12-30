@@ -23,6 +23,12 @@ public final class ItemDefinitions {
     private static final AtomicReference<Map<String, ItemDefinition>> BY_ID = new AtomicReference<>(Map.of());
     private static final Map<ItemType, Map<String, ItemDefinition>> OWN_TYPES_BY_TYPE = new ConcurrentHashMap<>();
 
+    /*
+     * @sps item-definitions.constructor
+     * @what Keep the static item definition registry from being instantiated by callers.
+     * @params none
+     * @sideEffects none
+     */
     private ItemDefinitions() {
     }
 

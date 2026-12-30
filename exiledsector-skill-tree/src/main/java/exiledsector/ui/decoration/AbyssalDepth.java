@@ -46,6 +46,13 @@ record AbyssalDepth(float directionX, float directionY, float fadeStart, float f
                 mainTreeReach + gap * FADE_END_SHARE_OF_GAP);
     }
 
+    /*
+     * @sps abyssal-depth.shade
+     * @what Derive slipstream visibility from the gap between the main tree and the abyssal nodes.
+     * @params nodes - Skill nodes with positions in tree coordinates and volume assignments.
+     * @sideEffects none
+     * @returns A visibility function for the computed fade, or SlipstreamShade.NONE if there are no abyssal nodes, no direction to their centre or no positive gap.
+     */
     static SlipstreamShade shadeOf(Collection<SkillNode> nodes) {
         AbyssalDepth abyssalDepth = of(nodes);
         return abyssalDepth == null ? SlipstreamShade.NONE : abyssalDepth::visibilityAt;

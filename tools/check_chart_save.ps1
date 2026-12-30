@@ -1,5 +1,5 @@
 param(
-    [string]$SavesDir = "E:\Dev\Starsector Installs\Starsector\saves",
+    [string]$SavesDir = (Join-Path (& "$PSScriptRoot\game-dir.ps1") "saves"),
     [string]$SaveName = ""
 )
 

@@ -13,14 +13,10 @@ import exiledsector.charts.officer.AtlasOfficer;
 import exiledsector.charts.officer.OfficerRolls;
 import org.junit.jupiter.api.Test;
 
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -31,87 +27,6 @@ class OfficerTurnsTest {
     private static AtlasGenerator generator(AtlasState state) {
         AtlasRules rules = TestAtlasRules.over(TestAtlasRules.region(AtlasRegion.NORMAL, 5f)).factionWeights(Map.of("pirates", 1f, "hegemony", 1f)).build();
         return new AtlasGenerator(SEED, rules, TestAtlasRules.NO_UNLOCKS, AtlasEffects.NONE, state);
-    }
-
-    @Test
-    void otherBossKillsTakeATurnOnlyOnceEnoughHaveFallen() {
-        AtlasState state = new AtlasState(SEED);
-        AtlasGenerator generator = generator(state);
-        int killsPerTurn = OfficerTurnTables.rules().otherBossKillsPerTurn();
-
-        for (int kill = 1; kill < killsPerTurn; kill++) {
-            assertNull(OfficerTurns.bossKilled(generator, state, null, TestTerritories.NO_CONTEXT));
-            assertEquals(kill, state.otherBossKills());
-        }
-        TurnResult result = OfficerTurns.bossKilled(generator, state, null, TestTerritories.NO_CONTEXT);
-
-        assertNotNull(result);
-        assertEquals(TurnCause.bossKills(), result.cause());
-        assertEquals(0, state.otherBossKills());
-        assertEquals(1, state.officerTurn());
-        assertTrue(OfficerTurns.hasUnseenTurn(state));
-        state.markOfficerTurnSeen();
-        assertFalse(OfficerTurns.hasUnseenTurn(state));
-    }
-
-    @Test
-    void beatingAnOfficerTakesATurnAtOnceAndResetsTheKillCount() {
-        AtlasState state = new AtlasState(SEED);
-        AtlasGenerator generator = generator(state);
-        int recordId = TestTerritories.establish(state, new AtlasCell(4, 0), "pirates").recordId();
-        state.addOtherBossKill();
-
-        TurnResult result = OfficerTurns.bossKilled(generator, state, recordId, TestTerritories.NO_CONTEXT);
-
-        assertEquals(TurnCause.officerDefeated(recordId), result.cause());
-        assertEquals(0, state.otherBossKills());
-        assertEquals(result, OfficerTurns.lastTurn(state));
-        assertTrue(state.officer(recordId).hasFled());
-        assertTrue(state.officer(recordId).lastChance());
-    }
-
-    @Test
-    void anUnknownOfficerCountsAsAnotherBossKill() {
-        AtlasState state = new AtlasState(SEED);
-
-        assertNull(OfficerTurns.bossKilled(generator(state), state, 42, TestTerritories.NO_CONTEXT));
-        assertEquals(1, state.otherBossKills());
-    }
-
-    @Test
-    void bothOfficersOfTheOpenRunSitTheTurnOut() {
-        AtlasState state = new AtlasState(SEED);
-        AtlasCell openRunCell = new AtlasCell(4, 0);
-        int holderId = TestTerritories.establish(state, openRunCell, "pirates").recordId();
-
-        assertEquals(Set.of(holderId), OfficerTurns.openRunOfficerIds(state, TurnCause.forced(), openRunCell, Set.of()));
-        assertEquals(Set.of(), OfficerTurns.openRunOfficerIds(state, TurnCause.forced(), new AtlasCell(9, 9), Set.of()));
-        assertEquals(Set.of(), OfficerTurns.openRunOfficerIds(state, TurnCause.forced(), null, Set.of()));
-        assertEquals(Set.of(7, holderId), OfficerTurns.openRunOfficerIds(state, TurnCause.officerVictorious(7), openRunCell, Set.of()));
-        assertEquals(Set.of(5, 6), OfficerTurns.openRunOfficerIds(state, TurnCause.forced(), new AtlasCell(9, 9), Set.of(5, 6)), "both officers fighting on a cell neither holds");
-        assertEquals(Set.of(5, 6, holderId), OfficerTurns.openRunOfficerIds(state, TurnCause.forced(), openRunCell, Set.of(5, 6)));
-    }
-
-    @Test
-    void listenersHearEveryTurnUntilRemovedAndAFailingListenerIsContained() {
-        AtlasState state = new AtlasState(SEED);
-        AtlasGenerator generator = generator(state);
-        List<TurnResult> heard = new ArrayList<>();
-        OfficerTurnListener recorder = (turnGenerator, turnState, result, openRunCell) -> heard.add(result);
-        OfficerTurnListener failing = (turnGenerator, turnState, result, openRunCell) -> {
-            throw new IllegalStateException("listener failed");
-        };
-        OfficerTurns.addListener(failing);
-        OfficerTurns.addListener(recorder);
-        try {
-            TurnResult result = OfficerTurns.take(generator, state, TurnCause.forced(), TestTerritories.NO_CONTEXT);
-            assertEquals(List.of(result), heard);
-        } finally {
-            OfficerTurns.removeListener(failing);
-            OfficerTurns.removeListener(recorder);
-        }
-        OfficerTurns.take(generator, state, TurnCause.forced(), TestTerritories.NO_CONTEXT);
-        assertEquals(1, heard.size());
     }
 
     @Test

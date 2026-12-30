@@ -1520,6 +1520,14 @@ public final class CraftingBenchPanel extends HoloPanel {
         showNotice(Translation.msg(noticeKey).arg("name", inhibitorName).arg("count", activeInhibitors.maxActive()).arg("tag", inhibitedTagName).text());
     }
 
+    /*
+     * @sps crafting-bench.inhibitor-on-key
+     * @what Choose the notice key for enabling a crafting inhibitor.
+     * @params inhibitor - Inhibitor being enabled.
+     * @pre The inhibitor is non-null.
+     * @returns The shared tag notice key for tag inhibitors, otherwise a key ending in the lowercase enum name.
+     * @sideEffects none
+     */
     static String inhibitorOnKey(CraftingInhibitor inhibitor) {
         return "ui.craftingBench.notice.inhibitorOn." + (inhibitor.inhibitsTag() ? "tag" : inhibitor.name().toLowerCase(Locale.ROOT));
     }

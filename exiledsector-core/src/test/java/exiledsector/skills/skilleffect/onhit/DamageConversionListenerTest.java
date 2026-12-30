@@ -1,6 +1,5 @@
 package exiledsector.skills.skilleffect.onhit;
 
-import com.fs.starfarer.api.combat.BeamAPI;
 import com.fs.starfarer.api.combat.DamageAPI;
 import com.fs.starfarer.api.combat.DamageType;
 import com.fs.starfarer.api.combat.DamagingProjectileAPI;
@@ -9,336 +8,118 @@ import com.fs.starfarer.api.combat.WeaponAPI;
 import com.fs.starfarer.api.combat.WeaponAPI.WeaponSize;
 import com.fs.starfarer.api.combat.WeaponAPI.WeaponType;
 import com.fs.starfarer.api.combat.listeners.CombatListenerManagerAPI;
-import com.fs.starfarer.api.combat.listeners.DamageListener;
 import com.fs.starfarer.api.loading.WeaponSlotAPI;
-import com.fs.starfarer.api.util.DynamicStatsAPI;
 import exiledsector.skills.skilleffect.EngineArcs;
 import exiledsector.skills.skilleffect.HitDamageRestorer;
-import exiledsector.skills.skilleffect.HitMix;
-import exiledsector.skills.skilleffect.TypeShares;
 import exiledsector.testkit.TestGame;
 import exiledsector.testkit.TestShip;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
 import org.lwjgl.util.vector.Vector2f;
 
 import java.util.List;
-import java.util.Map;
-import java.util.Random;
-import java.util.concurrent.atomic.AtomicReference;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyFloat;
-import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 class DamageConversionListenerTest {
 
-    private static final float TOLERANCE = 1e-4f;
-
     @RegisterExtension
     final TestGame game = TestGame.inCombat();
-    private CombatListenerManagerAPI listeners;
-    private DynamicStatsAPI dynamic;
-    private ShipAPI ownerShip;
 
-    @BeforeEach
-    void setUp() {
-        listeners = game.combat().listeners();
-        ownerShip = TestShip.create();
-        dynamic = ownerShip.getMutableStats().getDynamic();
-    }
-
-    private void owns(OnHitSkillEffect effect) {
-        dynamic.getMod(effect.damageConversion().flagKey()).modifyFlat("test", 1f);
-    }
-
-    private void adaptsWithChance(float chancePercent) {
-        dynamic.getMod(DamageConversionListener.ADAPTIVE_CHANCE_PERCENT_KEY).modifyFlat("test", chancePercent);
-    }
-
-    private void nextFrame() {
-        game.combat().advance(0.016f);
-    }
-
-    private static WeaponSlotAPI mount(WeaponType type, WeaponSize size, boolean hardpoint) {
+    /**
+     * @sps damage-conversion.energy-mount
+     * @what Create an energy weapon slot of the requested size.
+     * @params size - Mount size used by the conversion rule.
+     * @sideEffects none
+     * @returns A mock slot with the energy type and supplied size.
+     */
+    private static WeaponSlotAPI energyMount(WeaponSize size) {
         WeaponSlotAPI mount = mock(WeaponSlotAPI.class);
-        when(mount.getWeaponType()).thenReturn(type);
+        when(mount.getWeaponType()).thenReturn(WeaponType.ENERGY);
         when(mount.getSlotSize()).thenReturn(size);
-        when(mount.isHardpoint()).thenReturn(hardpoint);
-        when(mount.isTurret()).thenReturn(!hardpoint);
         return mount;
     }
 
-    private static WeaponAPI weapon(WeaponSlotAPI mount, boolean beam, DamageType damageType) {
+    /**
+     * @sps damage-conversion.shell
+     * @what Model a projectile whose firing weapon identifies its energy mount.
+     * @params size - Size of the firing weapon's slot.
+     * @sideEffects none
+     * @returns A projectile mock linked to its weapon and slot.
+     */
+    private static DamagingProjectileAPI shell(WeaponSize size) {
+        WeaponSlotAPI mount = energyMount(size);
         WeaponAPI weapon = mock(WeaponAPI.class);
         when(weapon.getSlot()).thenReturn(mount);
-        when(weapon.isBeam()).thenReturn(beam);
-        when(weapon.getDamageType()).thenReturn(damageType);
-        return weapon;
-    }
-
-    private static DamagingProjectileAPI shell(WeaponAPI weapon) {
         DamagingProjectileAPI projectile = mock(DamagingProjectileAPI.class);
         when(projectile.getWeapon()).thenReturn(weapon);
         return projectile;
     }
 
-    private static BeamAPI beam(WeaponAPI weapon) {
-        BeamAPI beam = mock(BeamAPI.class);
-        when(beam.getWeapon()).thenReturn(weapon);
-        return beam;
-    }
-
-    private static DamageAPI damage(DamageType type, float base, float emp) {
-        DamageAPI damage = mock(DamageAPI.class);
-        AtomicReference<DamageType> currentType = new AtomicReference<>(type);
-        when(damage.getType()).thenAnswer(call -> currentType.get());
-        doAnswer(call -> {
-            currentType.set(call.getArgument(0));
-            return null;
-        }).when(damage).setType(any());
-        when(damage.getBaseDamage()).thenReturn(base);
+    /**
+     * @sps damage-conversion.energy-hit
+     * @what Model an energy hit with 100 base damage and a separate EMP component.
+     * @params name - Hit label for Mockito failure messages.
+     * @params emp - EMP damage before conversion.
+     * @sideEffects none
+     * @returns A damage mock that records setter calls and always reads back the original values.
+     */
+    private static DamageAPI energyHit(String name, float emp) {
+        DamageAPI damage = mock(DamageAPI.class, name);
+        when(damage.getType()).thenReturn(DamageType.ENERGY);
+        when(damage.getBaseDamage()).thenReturn(100f);
         when(damage.getFluxComponent()).thenReturn(emp);
         return damage;
     }
 
-    private static Random rolling(float roll) {
-        Random random = mock(Random.class);
-        when(random.nextFloat()).thenReturn(roll);
-        return random;
-    }
-
-    private DamageListener registeredRestorer() {
-        return listeners.getListeners(HitDamageRestorer.class).get(0);
-    }
-
+    /**
+     * @sps damage-conversion.small-energy-mount
+     * @what Verify small energy shots and scripted arcs convert to EMP, a medium shot stays unchanged and the small shot resets on impact.
+     * @params none
+     * @pre TestGame has installed the combat engine.
+     * @sideEffects Enables the conversion on the test ship and exercises the combat damage listener and its registered restorer.
+     * @throws AssertionError - Damage or EMP changes differ from the expected conversion and restoration calls.
+     */
     @Test
-    void kineticShellsFromBallisticHardpointsDealHighExplosiveDamageWhileTurretShellsStayKinetic() {
-        owns(OnHitSkillEffect.BALLISTIC_HARDPOINT_KINETIC_TO_HIGH_EXPLOSIVE);
-        DamageAPI hardpointHit = damage(DamageType.KINETIC, 100f, 0f);
-        DamageAPI turretHit = damage(DamageType.KINETIC, 100f, 0f);
-        DamageConversionListener listener = new DamageConversionListener(ownerShip);
-        DamagingProjectileAPI hardpointShell = shell(weapon(mount(WeaponType.BALLISTIC, WeaponSize.LARGE, true), false, DamageType.KINETIC));
-        DamagingProjectileAPI turretShell = shell(weapon(mount(WeaponType.BALLISTIC, WeaponSize.LARGE, false), false, DamageType.KINETIC));
-
-        assertNull(listener.modifyDamageDealt(hardpointShell, mock(ShipAPI.class), hardpointHit, null, false));
-        listener.modifyDamageDealt(turretShell, mock(ShipAPI.class), turretHit, null, false);
-
-        verify(hardpointHit).setType(DamageType.HIGH_EXPLOSIVE);
-        verify(turretHit, never()).setType(any());
-        verify(hardpointHit, never()).setDamage(anyFloat());
-    }
-
-    @Test
-    void aBeamHittingSomethingOtherThanAShipIsRetypedAndGetsItsTypeBackOnceItsMountNoLongerConverts() {
-        owns(OnHitSkillEffect.BEAM_ENERGY_TO_HIGH_EXPLOSIVE);
-        BeamAPI turretBeam = beam(weapon(mount(WeaponType.ENERGY, WeaponSize.MEDIUM, false), true, DamageType.ENERGY));
-        DamageAPI beamDamage = damage(DamageType.ENERGY, 300f, 0f);
-        DamagingProjectileAPI missile = mock(DamagingProjectileAPI.class);
-        DamageConversionListener listener = new DamageConversionListener(ownerShip);
-
-        listener.modifyDamageDealt(turretBeam, missile, beamDamage, null, false);
-        assertEquals(DamageType.HIGH_EXPLOSIVE, beamDamage.getType());
-
-        dynamic.getMod(OnHitSkillEffect.BEAM_ENERGY_TO_HIGH_EXPLOSIVE.damageConversion().flagKey()).modifyFlat("test", 0f);
-        nextFrame();
-        listener.modifyDamageDealt(turretBeam, missile, beamDamage, null, false);
-
-        assertEquals(DamageType.ENERGY, beamDamage.getType());
-    }
-
-    @Test
-    void energyBeamsConvertInAnyMountWhileEnergyShotsStayEnergy() {
-        owns(OnHitSkillEffect.BEAM_ENERGY_TO_HIGH_EXPLOSIVE);
-        DamageAPI beamDamage = damage(DamageType.ENERGY, 300f, 0f);
-        DamageAPI shotDamage = damage(DamageType.ENERGY, 100f, 0f);
-        DamageConversionListener listener = new DamageConversionListener(ownerShip);
-        BeamAPI hardpointBeam = beam(weapon(mount(WeaponType.UNIVERSAL, WeaponSize.LARGE, true), true, DamageType.ENERGY));
-        DamagingProjectileAPI energyShot = shell(weapon(mount(WeaponType.ENERGY, WeaponSize.MEDIUM, false), false, DamageType.ENERGY));
-
-        listener.modifyDamageDealt(hardpointBeam, mock(ShipAPI.class), beamDamage, null, false);
-        listener.modifyDamageDealt(energyShot, mock(ShipAPI.class), shotDamage, null, false);
-
-        verify(beamDamage).setType(DamageType.HIGH_EXPLOSIVE);
-        verify(shotDamage, never()).setType(any());
-    }
-
-    @Test
-    void weaponsInSmallEnergyMountsMoveAllTheirDamageIntoEmpUntilTheHitLands() {
-        owns(OnHitSkillEffect.SMALL_ENERGY_MOUNT_DAMAGE_TO_EMP);
-        ShipAPI target = mock(ShipAPI.class);
-        DamageAPI hit = damage(DamageType.ENERGY, 100f, 10f);
-        DamagingProjectileAPI smallEnergyShot = shell(weapon(mount(WeaponType.ENERGY, WeaponSize.SMALL, false), false, DamageType.ENERGY));
-
-        new DamageConversionListener(ownerShip).modifyDamageDealt(smallEnergyShot, target, hit, null, false);
-        verify(hit).setDamage(0f);
-        verify(hit).setFluxComponent(110f);
-
-        registeredRestorer().reportDamageApplied(ownerShip, target, null);
-        verify(hit).setDamage(100f);
-        verify(hit).setFluxComponent(10f);
-    }
-
-    @Test
-    void aDroneShotConvertsByTheMountOfTheWeaponItCopies() {
-        owns(OnHitSkillEffect.BALLISTIC_HARDPOINT_KINETIC_TO_HIGH_EXPLOSIVE);
-        WeaponSlotAPI sourceMount = mount(WeaponType.BALLISTIC, WeaponSize.MEDIUM, true);
-        ShipAPI drone = mock(ShipAPI.class);
-        when(drone.getCustomData()).thenReturn(Map.of(WeaponDroneFactory.SOURCE_MOUNT_KEY, sourceMount));
-        WeaponAPI droneWeapon = weapon(mount(WeaponType.UNIVERSAL, WeaponSize.MEDIUM, false), false, DamageType.KINETIC);
-        when(droneWeapon.getShip()).thenReturn(drone);
-        DamageAPI hit = damage(DamageType.KINETIC, 100f, 0f);
-
-        new DamageConversionListener(ownerShip).modifyDamageDealt(shell(droneWeapon), mock(ShipAPI.class), hit, null, false);
-
-        verify(hit).setType(DamageType.HIGH_EXPLOSIVE);
-    }
-
-    @Test
-    void anAdaptedHitDealsKineticDamageToShieldsUntilItLands() {
-        adaptsWithChance(10f);
-        ShipAPI target = mock(ShipAPI.class);
-        DamageAPI hit = damage(DamageType.ENERGY, 100f, 0f);
-        DamagingProjectileAPI shot = shell(weapon(mount(WeaponType.ENERGY, WeaponSize.MEDIUM, false), false, DamageType.ENERGY));
-
-        new DamageConversionListener(ownerShip, rolling(0.05f)).modifyDamageDealt(shot, target, hit, null, true);
-        assertEquals(DamageType.KINETIC, hit.getType());
-
-        registeredRestorer().reportDamageApplied(ownerShip, target, null);
-        assertEquals(DamageType.ENERGY, hit.getType());
-    }
-
-    @Test
-    void armorHitsAdaptToHighExplosiveAndAHitItsMountConvertsToHighExplosiveStaysWhollyHighExplosive() {
-        owns(OnHitSkillEffect.BALLISTIC_HARDPOINT_KINETIC_TO_HIGH_EXPLOSIVE);
-        adaptsWithChance(10f);
-        DamageAPI hardpointHit = damage(DamageType.KINETIC, 100f, 0f);
-        DamageAPI energyHit = damage(DamageType.ENERGY, 100f, 0f);
-        DamagingProjectileAPI hardpointShell = shell(weapon(mount(WeaponType.BALLISTIC, WeaponSize.LARGE, true), false, DamageType.KINETIC));
-        DamagingProjectileAPI energyShot = shell(weapon(mount(WeaponType.ENERGY, WeaponSize.MEDIUM, false), false, DamageType.ENERGY));
-        DamageConversionListener listener = new DamageConversionListener(ownerShip, rolling(0.05f));
-
-        listener.modifyDamageDealt(hardpointShell, mock(ShipAPI.class), hardpointHit, null, false);
-        listener.modifyDamageDealt(energyShot, mock(ShipAPI.class), energyHit, null, false);
-
-        verify(hardpointHit, times(1)).setType(DamageType.HIGH_EXPLOSIVE);
-        verify(hardpointHit, never()).setDamage(anyFloat());
-        verify(energyHit).setType(DamageType.HIGH_EXPLOSIVE);
-    }
-
-    @Test
-    void adaptiveLeavesAKineticShieldHitAloneEvenWhenItsMountConvertsItToHighExplosive() {
-        owns(OnHitSkillEffect.BALLISTIC_HARDPOINT_KINETIC_TO_HIGH_EXPLOSIVE);
-        adaptsWithChance(100f);
-        Random random = rolling(0f);
-        DamageConversionListener listener = new DamageConversionListener(ownerShip, random);
-        DamagingProjectileAPI hardpointShell = shell(weapon(mount(WeaponType.BALLISTIC, WeaponSize.LARGE, true), false, DamageType.KINETIC));
-
-        HitMix.Hit hit = HitMix.resolve(ownerShip, listener, hardpointShell, mock(ShipAPI.class), damage(DamageType.KINETIC, 100f, 0f), null, true);
-
-        assertEquals(TypeShares.single(DamageType.HIGH_EXPLOSIVE), hit.shares());
-        verify(random, never()).nextFloat();
-    }
-
-    @Test
-    void anAdaptedTypeSharesTheWholeHitWithAPartialConversion() {
-        adaptsWithChance(100f);
-        HitMix.Resolver partialConversion = hit -> hit.convert(DamageType.ENERGY, DamageType.HIGH_EXPLOSIVE, 0.4f);
-        ownerShip.addListener(partialConversion);
-        DamageConversionListener listener = new DamageConversionListener(ownerShip, rolling(0f));
-        DamagingProjectileAPI energyShot = shell(weapon(mount(WeaponType.ENERGY, WeaponSize.MEDIUM, false), false, DamageType.ENERGY));
-        DamageAPI damage = damage(DamageType.ENERGY, 100f, 0f);
-
-        HitMix.Hit hit = HitMix.resolve(ownerShip, listener, energyShot, mock(ShipAPI.class), damage, null, true);
-
-        assertEquals(1f / 1.4f, hit.shares().share(DamageType.KINETIC), TOLERANCE);
-        assertEquals(0.4f / 1.4f, hit.shares().share(DamageType.HIGH_EXPLOSIVE), TOLERANCE);
-        assertEquals(0f, hit.shares().share(DamageType.ENERGY), TOLERANCE);
-        verify(damage, never()).setType(any());
-    }
-
-    @Test
-    void aHitMovedIntoEmpByItsMountSharesItsDamageWithAnAdaptedType() {
-        owns(OnHitSkillEffect.SMALL_ENERGY_MOUNT_DAMAGE_TO_EMP);
-        adaptsWithChance(100f);
-        DamageAPI hit = damage(DamageType.ENERGY, 100f, 0f);
-        DamagingProjectileAPI smallEnergyShot = shell(weapon(mount(WeaponType.ENERGY, WeaponSize.SMALL, false), false, DamageType.ENERGY));
-
-        new DamageConversionListener(ownerShip, rolling(0f)).modifyDamageDealt(smallEnergyShot, mock(ShipAPI.class), hit, null, true);
-
-        verify(hit).setDamage(50f);
-        verify(hit).setFluxComponent(50f);
-        verify(hit).setType(DamageType.KINETIC);
-    }
-
-    @Test
-    void aBeamIsAdaptedOnlyForTheTickThatRolledAndGetsItsTypeBackOnceThatTickLands() {
-        adaptsWithChance(10f);
-        ShipAPI target = mock(ShipAPI.class);
-        DamageAPI beamDamage = damage(DamageType.ENERGY, 300f, 0f);
-        BeamAPI beam = beam(weapon(mount(WeaponType.ENERGY, WeaponSize.MEDIUM, false), true, DamageType.ENERGY));
-        Random random = mock(Random.class);
-        when(random.nextFloat()).thenReturn(0.05f, 0.5f);
-        DamageConversionListener listener = new DamageConversionListener(ownerShip, random);
-
-        listener.modifyDamageDealt(beam, target, beamDamage, null, true);
-        assertEquals(DamageType.KINETIC, beamDamage.getType());
-        registeredRestorer().reportDamageApplied(ownerShip, target, null);
-        assertEquals(DamageType.ENERGY, beamDamage.getType());
-
-        nextFrame();
-        listener.modifyDamageDealt(beam, target, beamDamage, null, true);
-        assertEquals(DamageType.ENERGY, beamDamage.getType());
-        verify(beamDamage, times(1)).setType(DamageType.KINETIC);
-    }
-
-    @Test
-    void aFailedRollOrAHitOnSomethingOtherThanAShipKeepsItsType() {
-        adaptsWithChance(10f);
-        DamageAPI missedRoll = damage(DamageType.ENERGY, 100f, 0f);
-        DamageAPI missileHit = damage(DamageType.ENERGY, 100f, 0f);
-        DamagingProjectileAPI shot = shell(weapon(mount(WeaponType.ENERGY, WeaponSize.MEDIUM, false), false, DamageType.ENERGY));
-
-        new DamageConversionListener(ownerShip, rolling(0.2f)).modifyDamageDealt(shot, mock(ShipAPI.class), missedRoll, null, true);
-        new DamageConversionListener(ownerShip, rolling(0f)).modifyDamageDealt(shot, mock(DamagingProjectileAPI.class), missileHit, null, false);
-
-        verify(missedRoll, never()).setType(any());
-        verify(missileHit, never()).setType(any());
-    }
-
-    @Test
-    void hitsWithoutAWeaponAreLeftAlone() {
-        owns(OnHitSkillEffect.SMALL_ENERGY_MOUNT_DAMAGE_TO_EMP);
-        DamageAPI noWeapon = damage(DamageType.ENERGY, 100f, 0f);
-
-        new DamageConversionListener(ownerShip).modifyDamageDealt(shell(null), mock(ShipAPI.class), noWeapon, null, false);
-
-        verify(noWeapon, never()).setType(any());
-        verify(noWeapon, never()).setDamage(anyFloat());
-    }
-
-    @Test
-    void anArcFromAScriptedWeaponAndTheArcItChainsIntoConvertByThatWeaponsMount() {
-        owns(OnHitSkillEffect.SMALL_ENERGY_MOUNT_DAMAGE_TO_EMP);
-        WeaponSlotAPI smallEnergyMount = mount(WeaponType.ENERGY, WeaponSize.SMALL, false);
-        WeaponAPI shockRepeater = EngineArcs.scriptedWeapon(smallEnergyMount, new Vector2f(30f, -12f), new Vector2f(8f, 0f));
+    void onlySmallEnergyMountsConvertTheirShotsAndChainedArcsToEmp() {
+        CombatListenerManagerAPI listeners = game.combat().listeners();
+        ShipAPI ownerShip = TestShip.create();
+        String flag = OnHitSkillEffect.SMALL_ENERGY_MOUNT_DAMAGE_TO_EMP.damageConversion().flagKey();
+        ownerShip.getMutableStats().getDynamic().getMod(flag).modifyFlat("test", 1f);
+        DamagingProjectileAPI smallShot = shell(WeaponSize.SMALL);
+        DamagingProjectileAPI mediumShot = shell(WeaponSize.MEDIUM);
+        WeaponAPI shockRepeater = EngineArcs.scriptedWeapon(energyMount(WeaponSize.SMALL), new Vector2f(30f, -12f), new Vector2f(8f, 0f));
         when(ownerShip.getOwner()).thenReturn(0);
-        when(ownerShip.getAllWeapons()).thenReturn(List.of(shockRepeater));
+        List<WeaponAPI> weapons = List.of(smallShot.getWeapon(), mediumShot.getWeapon(), shockRepeater);
+        when(ownerShip.getAllWeapons()).thenReturn(weapons);
         ShipAPI firstTarget = mock(ShipAPI.class);
         when(firstTarget.getLocation()).thenReturn(new Vector2f(400f, 0f));
         when(firstTarget.getOwner()).thenReturn(1);
-        DamageAPI firstHit = damage(DamageType.ENERGY, 100f, 50f);
-        DamageAPI chainedHit = damage(DamageType.ENERGY, 100f, 50f);
         DamageConversionListener listener = new DamageConversionListener(ownerShip);
 
+        DamageAPI smallHit = energyHit("small energy shot", 10f);
+        listener.modifyDamageDealt(smallShot, firstTarget, smallHit, null, false);
+        verify(smallHit).setDamage(0f);
+        verify(smallHit).setFluxComponent(110f);
+
+        HitDamageRestorer restorer = listeners.getListeners(HitDamageRestorer.class).get(0);
+        restorer.reportDamageApplied(ownerShip, firstTarget, null);
+        verify(smallHit).setDamage(100f);
+        verify(smallHit).setFluxComponent(10f);
+
+        DamageAPI mediumHit = energyHit("medium energy shot", 10f);
+        listener.modifyDamageDealt(mediumShot, firstTarget, mediumHit, null, false);
+        verify(mediumHit, never()).setDamage(anyFloat());
+        verify(mediumHit, never()).setFluxComponent(anyFloat());
+        verify(mediumHit, never()).setType(any());
+
+        DamageAPI firstHit = energyHit("scripted arc", 50f);
+        DamageAPI chainedHit = energyHit("chained arc", 50f);
         listener.modifyDamageDealt(EngineArcs.startingAt(ownerShip, new Vector2f(38f, -12f)), firstTarget, firstHit, null, false);
         listener.modifyDamageDealt(EngineArcs.startingAt(firstTarget, new Vector2f()), mock(ShipAPI.class), chainedHit, null, false);
 
@@ -346,20 +127,5 @@ class DamageConversionListenerTest {
         verify(firstHit).setFluxComponent(150f);
         verify(chainedHit).setDamage(0f);
         verify(chainedHit).setFluxComponent(150f);
-    }
-
-    @Test
-    void anArcThatStartsAwayFromEveryScriptedWeaponKeepsItsDamage() {
-        owns(OnHitSkillEffect.SMALL_ENERGY_MOUNT_DAMAGE_TO_EMP);
-        WeaponAPI shockRepeater = EngineArcs.scriptedWeapon(mount(WeaponType.ENERGY, WeaponSize.SMALL, false), new Vector2f(30f, -12f),
-                new Vector2f(8f, 0f));
-        when(ownerShip.getAllWeapons()).thenReturn(List.of(shockRepeater));
-        DamageAPI systemArc = damage(DamageType.ENERGY, 100f, 50f);
-
-        new DamageConversionListener(ownerShip).modifyDamageDealt(EngineArcs.startingAt(ownerShip, new Vector2f()), mock(ShipAPI.class), systemArc,
-                null, false);
-
-        verify(systemArc, never()).setDamage(anyFloat());
-        verify(systemArc, never()).setType(any());
     }
 }

@@ -22,6 +22,13 @@ public final class ChartSites {
 
     public record Orbit(SectorEntityToken focus, float angle, float radius, float days) {
 
+        /*
+         * @sps chart-sites.orbit-position
+         * @what Compute the orbit point at the stored angle in degrees and radius.
+         * @params none
+         * @returns A new position relative to the current focus location or to the origin if the focus or location is missing.
+         * @sideEffects none
+         */
         public Vector2f position() {
             Vector2f centre = focus == null || focus.getLocation() == null ? new Vector2f() : focus.getLocation();
             return ChartGeometry.pointAround(centre, Math.toRadians(angle), radius);

@@ -25,6 +25,16 @@ function handleNamed(decoration: Decoration, name: string): DecorationHandle {
   return handle;
 }
 
+/*
+ * @sps decoration-test.handle-gap
+ * @what Measure the straight-line separation of two decoration handles.
+ * @params decoration - Decoration whose handles are queried.
+ * @params first - Name of the first handle.
+ * @params second - Name of the second handle.
+ * @returns Euclidean distance between the two handle positions.
+ * @sideEffects none
+ * @throws Error - Either name has no matching handle.
+ */
 function handleGap(decoration: Decoration, first: string, second: string): number {
   const firstHandle = handleNamed(decoration, first);
   const secondHandle = handleNamed(decoration, second);

@@ -1,60 +1,50 @@
-# Anomalies: overview
+# Star Chart anomalies
 
-An anomaly is anything a star chart system holds beyond its ordinary layout, fleets and POIs: a black hole, a magnetic storm, a Spatial Breach, a supply convoy. Anomalies merged the earlier chart expansions (events and mechanics on top of the fleets and POIs, like league content in Path of Exile maps) and phenomena (gameplay-changing terrain) into one concept (decided 2026-10-26). Each anomaly with its own design has a plan in this folder:
+> Open · 22 types are registered. Five encounter proposals remain.
 
-| Anomaly | Plan | Fights it adds |
-|---|---|---|
-| Relay Network (built) | `../completed/anomalies/relay_network.md` | none, escalates the systems it leads to |
-| Excavation Sites (built) | `../completed/anomalies/excavation_sites.md` | one optional per open shaft, frigates and destroyers only; collapsed shafts are a marine raid |
-| Faction Skirmish (built) | `../completed/anomalies/faction_skirmish_rework.md` | two officers' flagship fleets, both hostile |
-| Listening Post (built) | `../completed/anomalies/listening_post.md` | zero if you get in unseen, one if the alarm goes up |
-| Derelict Forge (built) | `../completed/anomalies/derelict_forge.md` | one, a Guardian and its drones guarding the forge |
-| Storm Front (built) | `../completed/anomalies/storm_front.md` | none, changes the fights the chart already has |
-| Spatial Breach (built) | `../completed/anomalies/spatial_breach.md` | none |
-| Supply Convoy (built) | `../completed/anomalies/supply_convoy.md` | zero or one, sized by where you strike; a raid if it delivers |
-| Anomalous Debris (built) | `../completed/anomalies/anomalous_debris.md` | optional, one per dormant fleet |
-| Remnant Nexus and Domain-era Mothership (built) | `../completed/anomalies/biome_stations.md` | the station, plus the few fleets it keeps launching until it dies |
-| Coronal Hypershunt (built) | `../completed/anomalies/coronal_hypershunt.md` | one, the Omega fleet guarding the hypershunt |
-| Minefield | `minefield.md` | none, mines strewn across the fights the chart already has |
-| Fear the Reaper | `fear_the_reaper.md` | none, refits the chart's fleets with tracking Reapers |
-| Mirrored Space | `mirrored_ranges.md` | none, mirrors weapon ranges in the fights the chart already has |
-| Scrap Armada | `scrap_armada.md` | none, gives the chart's fleets 5 d-mods and derelict crews |
-| Fire Ship Hangar (needs Secrets of the Frontier) | `fire_ship_hangar.md` | none, adds a capturable objective launching Dram fire ships to the fights the chart already has |
-| Abyssal Shipyard, Research Complex and Storm (built, Abyssal Rift only) | `../completed/anomalies/abyssal_rift.md` | one each for the Shipyard and the Research Complex, their guards; none for the Storm |
+Five anomaly ideas are still proposals. None has a row in [chart_anomalies.csv](../../../data/config/exiledSector/chart_anomalies.csv) or a registered implementation. The proposed names and numbers below are design notes.
 
-Black Hole, Neutron Star, Dense Nebula, Magnetic Storm and Stellar Flares are built and described in `../completed/atlas.md` (Regions, layouts and anomalies). An anomaly can roll on its own `atlas_anomaly_chances.csv` row instead of the shared anomaly chance. The Remnant Nexus and Domain-era Mothership never roll: a `biomes` column places each in exactly one system of every pocket of its biome (`../completed/anomalies/biome_stations.md`), and they are the one exception to "no anomaly spawns waves", kept to two or three fleets at a time.
+| Proposal | What it would change |
+|---|---|
+| [Minefield](minefield.md) | Add neutral mines to battles inside a marked area. |
+| [Fear the Reaper](fear_the_reaper.md) | Refit enemy missile slots with tracking Reapers. |
+| [Mirrored Space](mirrored_ranges.md) | Transform the base range of non-missile weapons on both sides. |
+| [Scrap Armada](scrap_armada.md) | Add d-mods and bonuses that depend on the actual number fitted. |
+| [Fire Ship Hangar](fire_ship_hangar.md) | Use Secrets of the Frontier's tactical expansion to place a capturable hangar that launches explosive Drams. |
 
-## Fights
+## What already ships
 
-Combat readiness makes back-to-back fleet battles miserable, so each anomaly keeps its own fights small: it adds pressure through the campaign layer (days, fuel, supplies, sensor profile, terrain, decisions), replaces a fight, or raises the stakes of a fight the chart already has. No anomaly spawns waves. A system can hold any number of anomalies, and fleets an anomaly adds may go past the chart's fleet limit, so stacking anomalies is how a system gets harder.
+The table groups the 22 registered anomalies by how they enter a chart. A mod requirement or region rule can make an individual entry unavailable.
 
-## How an anomaly plugs in
+| Source | Anomalies |
+|---|---|
+| Star or system replacement | Black Hole, Neutron Star, Dense Nebula, Coronal Hypershunt |
+| One landmark per qualifying biome pocket | Remnant Nexus, Domain-era Mothership, Abyssal Shipyard, Abyssal Research Complex |
+| Officer and territory state | Faction Skirmish, Holdouts |
+| Eligible for a roll when opening a chart | Magnetic Storm, Stellar Flares, Spatial Breach, Relay Network, Supply Convoy, Anomalous Debris, Excavation Sites, Storm Front, Derelict Forge, Depot (`listening_post`), Pre-Collapse Facility, Abyssal Storm |
 
-Each anomaly is one class behind `ChartAnomaly` (package `exiledsector.charts.anomaly`, with the `ChartAnomalies` registry; an anomaly with several classes gets a subpackage, such as `anomaly.breach` and `anomaly.skirmish`) and one row in `data/config/exiledSector/chart_anomalies.csv` (`id,weight,min_tier,max_tier,requires_mod,icon,insertable,excludes,effects,biomes,opening_chance,note`). An anomaly implements only the role interfaces it needs (`StarRule`, `LayoutShaper`, `ContentPlacer`, `RunParticipant`, `LootShaper`, `AtlasRule`), and `ChartAnomalies.with` hands out each role's anomalies in registry order. Generation runs in three stages:
+Pre-Collapse Facility needs Vaults of Knowledge. The three Abyssal entries require Random Assortment of Things. The Nexus and Mothership can replenish patrols until destroyed. The five proposals above change existing battles without adding another campaign engagement.
 
-1. Star: `primaryStar()` or `systemType()` replaces the star or the system type before layout (Black Hole, Neutron Star, Dense Nebula). These are locked to the atlas cell and can never be inserted.
-2. Shape: `shape(AnomalyLayoutSite)` adds terrain right after layout (Magnetic Storm, Stellar Flares).
-3. Content: `adjustPlan` may change the content plan first and `forcesStationBoss` asks for a station boss (Faction Skirmish); `generate(AnomalyContentSite)` places entities and fleets after the sites and fleets (Spatial Breach, the Black Hole's derelicts, the Neutron Star's research station). `AnomalyContentSite.addSite` places a `chart_poi.csv` site on a clear orbit with chart loot. Run state lives in `ChartRunState`, and `ChartRunCloser` removes it with the run tag, so the chart leaves no save trace.
+[SectorAnomalies](../../../exiledsector-star-charts/src/main/java/exiledsector/charts/anomaly/sector/SectorAnomalies.java) also supports Excavation Sites, Anomalous Debris and Spatial Breaches outside charts at tier 1. Their separate Star Charts settings default to **off**. Initial placement runs only for a new game. A later load removes disabled content. A collapsed breach can respawn in an eligible, previously unentered system.
 
-Run hooks let an anomaly join the shared run code without that code naming it: `dialogFor` and `battleFor` (asked in registry order by `ChartCampaignPlugin`, so an earlier anomaly claims a shared target first), `checkRun` on the run's one-second timer, `fleetGone`, `clearFrom` when the chart's effects leave a fleet, and `loadData`, `loadItems` and `preloadTextures` at game load. Loot hooks: `fleetItems` replaces a chart fleet's item roll, `extraFleetLoot` adds to it, `holdsBackBossUnique` withholds the guaranteed boss unique, `holdsPlayerBattle` with `battleLootMult` and `touchBattleLoot` change the loot of a battle fought inside the anomaly, and `siteChances` scales a salvage site's item chances.
+## Atlas and opening rules
 
-Atlas hooks have defaults: `atlasWeight` leans the node roll from the node's traits, and `fitsAt` says whether the anomaly can exist at a node at all. `atlasLines`, `confirmLines` and `entryChoices` add the anomaly's own tooltip lines, confirm lines and entry choices; `joinRunNode` stores what the run needs on the `AtlasRunNode` (its per-anomaly data map holds the Faction Skirmish fight and both officers), and `runCompleted` and `runClosed` act on the atlas when the run ends (the skirmish settling its fight, the relay chain moving on). `runFactionIds` lists run-only factions the anomaly dresses through `RunFactionDress`. Rewards go through the loot framework (`ChartLoot`, `ChartRewards`) so chart loot modifiers apply to them.
+- [AtlasAnomalies](../../../exiledsector-star-charts/src/main/java/exiledsector/charts/atlas/AtlasAnomalies.java) combines generated, inserted and derived anomalies. The cap is **nine** per system. `excludes` works in both directions, and two star replacements conflict. Spent systems keep their star and per-biome landmarks.
+- `AtlasOpening.openedRunNode` starts with the cell's effective anomalies, adds active Atlas Catalyst choices and then asks [OpeningAnomalies](../../../exiledsector-star-charts/src/main/java/exiledsector/charts/atlas/OpeningAnomalies.java) for run-only additions. It skips existing ids and regions with zero weight. A successful roll still has to fit, pass the insertion verdict and leave room under the cap.
+- Twelve entries have a base `opening_chance` of 0.08. [Atlas Tree nodes](../atlas_tree_nodes.md) already raise nine of those chances. Faction Skirmish requires an officer conflict and never rolls at opening. Star replacements and per-biome landmarks cannot roll at opening.
+- A world's ongoing events can affect future cells through [Atlas records](../atlas.md). Do not persist an opening-only roll as a change to the map.
 
-`effects` lists chart lines the anomaly adds to the run, such as a loot quantity bonus.
+## Adding an anomaly
 
-`excludes` lists anomalies that must never share a system with this one, for pairs that would interact badly. It works in both directions, and two star anomalies always exclude each other. Wherever two conflicting anomalies meet, the one already there wins: the node's own roll before inserted ones, and within one roll the lowest hash.
+Start with [ChartAnomaly and its role interfaces](../../../exiledsector-star-charts/src/main/java/exiledsector/charts/anomaly). Register an implementation in `ChartAnomalies` and a matching row in the CSV. Give multi-class anomalies their own package. Check which stages need to participate.
 
-Every anomaly follows the Foiler mods compatibility rules in `../completed/atlas.md`: no combat nebula tiles, custom terrain on `BaseTerrain`, textures preloaded.
+| Stage | Interface and responsibilities |
+|---|---|
+| Generation | `StarRule` selects the star or system type. `LayoutShaper` sets a planet minimum or adds terrain. `ContentPlacer` adjusts the plan and generates entities or fleets. |
+| Running system | `RunParticipant` provides interactions, battle creation, intel, checks and cleanup. Use the host's `AnomalyRun` for state that also works in the sector. |
+| Loot | `LootShaper` supplies fleet and boss loot, site chances, battle quantity and item shaping. Use `holdsPlayerBattle` and `engagementRecorded` for battles inside terrain. |
+| Atlas | `AtlasRule` controls eligibility and insertion, the displayed lines and choices, data carried into a run, and completion or closure effects. |
 
-A run's anomalies are its atlas system's (rolled by the cell or inserted) plus the ones its chart rolls as it opens (decided 2026-11-10, `OpeningAnomalies`). Each anomaly with an `opening_chance` (0.08 for every common anomaly; none for star anomalies, the Coronal Hypershunt or the anomalies placed per biome) rolls it once per opening, from the chart's seed, within the system's cap, conflicts, biome weights and `insertVerdict`. A rolled anomaly joins only that run, never the atlas, and the player sees it only once inside; a rolled Faction Skirmish has the player stay out. Atlas Tree nodes are to raise these chances (`../completed/atlas_skill_tree.md`). The old `CHART_<ANOMALY>_CHANCE` lines in the unbuilt plans stay dropped. An anomaly's own tuning lines are chart effects, carried by an atlas source (an anomaly's `effects` column, an atlas node's effects or the Atlas Tree), and follow `docs/tooltip_wording.md`.
+Use `effects` for tuning lines supplied by the anomaly. A separate opening chance line needs a corresponding `ChartModifier` and tree type. Check [tooltip wording](../../tooltip_wording.md) and the [live harness plan](../anomaly_harness_tests.md) before adding a case.
 
-Players can insert anomalies into atlas systems (`../completed/atlas.md`, Anomalies) with Atlas Catalysts (`../completed/anomalies/atlas_catalysts.md`).
-
-Excavation Sites, Anomalous Debris and the Spatial Breach also generate in the normal sector on a new game, always at tier 1, as a taste of Star Charts (built, `../completed/anomalies/sector_anomalies.md`).
-
-## Build order
-
-The atlas comes first. These steps sit inside `../completed/atlas.md`'s build order (its steps 2, 3c, 12 and 16).
-
-1. [x] Anomaly framework: `ChartAnomaly`, `chart_anomalies.csv`, the per-node roll, run requests, tooltip line, run state and cleanup, with one test anomaly that places nothing (`ChartAnomaliesTest.PlacesNothing`), plus inserted anomalies (`../completed/atlas.md` step 17). The icon column feeds the atlas marker icons (`AtlasMapCanvas`); the unused intel column was removed.
-2. [~] Anomalies one at a time, each to its own plan's build order. Built: Faction Skirmish, Relay Network, Supply Convoy, Anomalous Debris, Excavation Sites, Storm Front, Derelict Forge, Listening Post, the Remnant Nexus and Domain-era Mothership, and the Coronal Hypershunt.
+Keep campaign terrain on `BaseTerrain` or `BaseTiledTerrain` where appropriate. Avoid relying on combat nebula tiles that Terrain FX replaces. Preload textures used in combat and test cleanup after both successful and abandoned runs.

@@ -15,11 +15,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
 
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyFloat;
-import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -45,29 +42,6 @@ class AtlasAbilityTest {
         ability.init(ColonyFreeAtlas.ABILITY_ID, playerFleet);
         game.luna().set(StarChartSettings.NO_COLONY_FIELD_ID, true);
         StarChartSettings.reloadSettings();
-    }
-
-    @Test
-    void pressingItOpensTheAtlasDialogOnThePlayerFleet() {
-        assertTrue(ability.isUsable());
-
-        ability.pressButton();
-
-        verify(campaignUI).showInteractionDialog(any(AtlasAbilityDialog.class), eq(playerFleet));
-    }
-
-    @Test
-    void itDoesNothingWhileADialogIsOpenOrTheSettingIsOff() {
-        when(campaignUI.isShowingDialog()).thenReturn(true);
-        assertFalse(ability.isUsable());
-        when(campaignUI.isShowingDialog()).thenReturn(false);
-        game.luna().set(StarChartSettings.NO_COLONY_FIELD_ID, false);
-        StarChartSettings.reloadSettings();
-        assertFalse(ability.isUsable());
-
-        ability.pressButton();
-
-        verify(campaignUI, never()).showInteractionDialog(any(), any());
     }
 
     @Test

@@ -31,6 +31,14 @@ public final class ShipCardClickTarget extends BaseCustomUIPanelPlugin {
     private BooleanSupplier tooltipAllowed = () -> false;
     private boolean tooltipDismissed;
 
+    /*
+     * @sps ship-card-click-target.constructor
+     * @what Configure a ship card's interaction and selection state.
+     * @params clicked - Action to run on a live left-button press inside the card.
+     * @params live - Predicate controlling whether the card responds to presses and shows hover feedback.
+     * @params selected - Whether to draw the card with selection highlighting.
+     * @sideEffects Stores the callbacks and selection flag without invoking either callback.
+     */
     public ShipCardClickTarget(Runnable clicked, BooleanSupplier live, boolean selected) {
         this.clicked = clicked;
         this.live = live;

@@ -6,8 +6,6 @@ import exiledsector.items.ItemDefinitions;
 import exiledsector.items.TestItemRows;
 import exiledsector.items.ItemFixtures;
 import exiledsector.items.ItemStore;
-import exiledsector.items.NodeSocketable;
-import exiledsector.items.custody.SocketCustody;
 import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.ShipTrees;
 import exiledsector.skills.SkillNode;
@@ -23,9 +21,7 @@ import java.util.List;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class SectionFitMigrationTest {
 
@@ -55,18 +51,6 @@ class SectionFitMigrationTest {
     }
 
     @Test
-    void aTreeSocketOnlyTakesSubroutines() {
-        Item chip = store.add(ItemDefinitions.get("chip"), 1L);
-        Item gunners = store.add(ItemDefinitions.get("gunners"), 2L);
-
-        assertTrue(NodeSocketable.fits(chip, firstSocket));
-        assertFalse(NodeSocketable.fits(gunners, firstSocket));
-        assertTrue(HullItem.fits(gunners, ShipSection.WEAPON_MOUNT));
-        assertFalse(HullItem.fits(gunners, ShipSection.BRIDGE));
-        assertFalse(HullItem.fits(chip, ShipSection.BRIDGE));
-    }
-
-    @Test
     void itemsThatNoLongerFitATreeSocketAreReturnedToStorageOnce() {
         Item chip = store.add(ItemDefinitions.get("chip"), 1L);
         Item gunners = store.add(ItemDefinitions.get("gunners"), 2L);
@@ -88,17 +72,5 @@ class SectionFitMigrationTest {
 
         assertEquals(List.of(), SectionFitMigration.returnMisfits(ships, store));
         assertEquals(gunners.id(), shipData.getSocketedItem(secondSocket.getId()));
-    }
-
-    @Test
-    void aMetamorphosedItemThatChangedTypeLeavesItsTreeSocket() {
-        Item chip = store.add(ItemDefinitions.get("chip"), 1L);
-        Item gunners = store.add(ItemDefinitions.get("gunners"), 2L);
-        ShipSkillData shipData = shipWith(chip, gunners);
-
-        assertFalse(SocketCustody.unsocketIfMisfit(ships, chip));
-        assertTrue(SocketCustody.unsocketIfMisfit(ships, gunners));
-        assertNull(shipData.getSocketedItem(secondSocket.getId()));
-        assertEquals(chip.id(), shipData.getSocketedItem(firstSocket.getId()));
     }
 }

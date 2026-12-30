@@ -104,6 +104,15 @@ public final class ItemForging {
         return true;
     }
 
+    /*
+     * @sps item-forging.perfected
+     * @what Preview a modifier with each improvable variable line moved to its best roll for the item's tier.
+     * @params item - Source of the modifier definition, scaling context and effect preferences.
+     * @params rolled - Explicit modifier whose lines are candidates for improvement.
+     * @returns The original roll if its definition is missing, otherwise a mapped roll retaining fixed, unknown and unimproved lines.
+     * @sideEffects none
+     * @post The item's installed modifiers remain unchanged.
+     */
     private static RolledModifier perfected(Item item, RolledModifier rolled) {
         Modifier modifier = item.explicitModifier(rolled.modifierId());
         ScaleContext context = item.scaleContext(null);

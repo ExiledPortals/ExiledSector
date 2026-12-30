@@ -27,6 +27,7 @@ import exiledsector.charts.run.ChartTransverseJump;
 import exiledsector.charts.wormhole.ColonyFreeAtlas;
 import exiledsector.charts.wormhole.GatewayUpgradeRewards;
 import exiledsector.charts.wormhole.LimboBlueprintCache;
+import exiledsector.charts.wormhole.MobileGateway;
 import exiledsector.charts.wormhole.WormholeGateway;
 import exiledsector.compat.DiyPlanetsCompat;
 import exiledsector.compat.FoilerCompat;
@@ -134,6 +135,12 @@ public final class StarChartsDomain implements ExiledSectorDomain {
         });
     }
 
+    /*
+     * @sps star-charts-domain.register-settings
+     * @what Add every Star Chart option to the LunaLib settings.
+     * @params none
+     * @sideEffects Registers settings on the Star Charts tab.
+     */
     @Override
     public void registerSettings() {
         String chartsTab = StarChartSettings.settingsTab();
@@ -149,12 +156,27 @@ public final class StarChartsDomain implements ExiledSectorDomain {
         SettingsCreator.addBoolean(MOD_ID, StarChartSettings.NO_COLONY_FIELD_ID,
                 Translation.text("settings.starCharts.noColony.name"), Translation.text("settings.starCharts.noColony.tooltip"),
                 StarChartSettings.DEFAULT_NO_COLONY, chartsTab);
+        SettingsCreator.addInt(MOD_ID, StarChartSettings.MOBILE_GATEWAY_CREDITS_FIELD_ID,
+                Translation.text("settings.starCharts.mobileGatewayCredits.name"), Translation.text("settings.starCharts.mobileGatewayCredits.tooltip"),
+                StarChartSettings.DEFAULT_MOBILE_GATEWAY_CREDITS, 0, StarChartSettings.MAX_MOBILE_GATEWAY_CREDITS, chartsTab);
+        SettingsCreator.addInt(MOD_ID, StarChartSettings.MOBILE_GATEWAY_FUEL_FIELD_ID,
+                Translation.text("settings.starCharts.mobileGatewayFuel.name"), Translation.text("settings.starCharts.mobileGatewayFuel.tooltip"),
+                StarChartSettings.DEFAULT_MOBILE_GATEWAY_FUEL, 0, StarChartSettings.MAX_MOBILE_GATEWAY_CARGO, chartsTab);
+        SettingsCreator.addInt(MOD_ID, StarChartSettings.MOBILE_GATEWAY_SUPPLIES_FIELD_ID,
+                Translation.text("settings.starCharts.mobileGatewaySupplies.name"), Translation.text("settings.starCharts.mobileGatewaySupplies.tooltip"),
+                StarChartSettings.DEFAULT_MOBILE_GATEWAY_SUPPLIES, 0, StarChartSettings.MAX_MOBILE_GATEWAY_CARGO, chartsTab);
         SettingsCreator.addBoolean(MOD_ID, StarChartSettings.DEBUG_TOOLS_FIELD_ID,
                 Translation.text("settings.starCharts.debugTools.name"), Translation.text("settings.starCharts.debugTools.tooltip"),
                 StarChartSettings.DEFAULT_DEBUG_TOOLS, chartsTab);
         SectorAnomalies.registerSettings(chartsTab);
     }
 
+    /*
+     * @sps star-charts-domain.reload-settings
+     * @what Apply changed Star Chart settings.
+     * @params none
+     * @sideEffects Refreshes cached settings. In a campaign, also updates the gateway abilities and research.
+     */
     @Override
     public void reloadSettings() {
         StarChartSettings.reloadSettings();
@@ -196,6 +218,13 @@ public final class StarChartsDomain implements ExiledSectorDomain {
         loadingNewGame = newGame;
     }
 
+    /*
+     * @sps star-charts-domain.after-socket-custody
+     * @what Prepare Star Charts in a loaded or new campaign.
+     * @params none
+     * @pre The campaign sector exists.
+     * @sideEffects Clears old battle results, loads chart state, delivers gateway items while Star Charts are on and updates the gateway abilities.
+     */
     @Override
     public void afterSocketCustody() {
         ScarBattleResults.clear();
@@ -206,6 +235,7 @@ public final class StarChartsDomain implements ExiledSectorDomain {
             GatewayUpgradeRewards.onGameLoad(Global.getSector());
         }
         ColonyFreeAtlas.onGameLoad(Global.getSector());
+        MobileGateway.syncAbility(Global.getSector());
     }
 
     @Override

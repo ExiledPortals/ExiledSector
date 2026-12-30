@@ -102,6 +102,14 @@ public final class SleeperShips {
         return firstIndex < 0 || secondIndex < 0 ? SHIP_SIZES.size() : Math.abs(firstIndex - secondIndex);
     }
 
+    /*
+     * @sps sleeper-ships.candidates-of-faction-id
+     * @what Find eligible dormant fleet variants for a faction in the active sector.
+     * @params factionId - Faction identifier to resolve in the sector.
+     * @pre The game must provide a sector and settings for variant lookups.
+     * @sideEffects Reads the sector's faction and game variant definitions.
+     * @returns One candidate per distinct eligible role variant with hull size and recovery cost, or an empty list for an unknown faction.
+     */
     static List<Candidate> candidatesOf(String factionId) {
         FactionAPI faction = Global.getSector().getFaction(factionId);
         return faction == null ? List.of() : candidatesOf(faction, Global.getSettings());

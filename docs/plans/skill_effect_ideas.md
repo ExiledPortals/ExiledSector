@@ -1,25 +1,23 @@
 # Skill effect ideas
 
-Ideas for new skill effects and nodes, not yet designed or built. When one gets a real design, move it to its own plan in `docs/plans/` and link it here. Delete it from this list once it's built.
+> Proposal · Evaluate candidates for future nodes.
 
-Each idea notes the skill effect part it would most likely go in (`exiledsector/skills/skilleffect/<part>/`).
+These proposals remain unbuilt on Starsector 0.98.5a-RC10. The links point to existing mechanics in [core skill effects](../../exiledsector-core/src/main/java/exiledsector/skills/skilleffect/). Check [skill_types.json](../../data/skilltrees/skill_types.json) for effects assigned to nodes. Move a proposal to its own plan when its design is ready and remove it here once shipped.
 
-## Pull enemies in by ship mass
+## Pull enemies by mass
 
-A node that pulls nearby enemy ships toward this ship, scaled by ship mass: heavier ships pull harder, or lighter targets are pulled further. Part: `aura`.
+Pull nearby enemies toward the source ship. A heavier source could pull harder, or a lighter target could move farther. The [aura package](../../exiledsector-core/src/main/java/exiledsector/skills/skilleffect/aura/) already has `GravityDragField`, which changes local time flow. This proposal would move ships.
 
-## Bombers turn into Terminator drones
+## Turn spent bombers into Terminator drones
 
-A bomber that has fired its last missile behaves like a Terminator drone instead of flying home to rearm. Part: `fighter`.
+After firing its last missile, a bomber would behave like a Terminator drone instead of returning to rearm. The existing [BomberPayloadDetonation](../../exiledsector-core/src/main/java/exiledsector/skills/skilleffect/fighter/BomberPayloadDetonation.java) acts on bombers that still carry payload. The new behaviour would start when the payload is gone.
 
-## Fighters at the start of a battle
+## Give fighters an opening advantage
 
-For the first 120 seconds of a battle, fighters have unlimited engagement range and more top speed. Part: `fighter`, or `battle` if it reads the battle clock.
+For the first 120 seconds of battle, strikecraft would have unlimited engagement range and higher top speed. Use [FighterSkillEffect](../../exiledsector-core/src/main/java/exiledsector/skills/skilleffect/fighter/FighterSkillEffect.java) for carrier bonuses. Decide how a late deployment shares the battle clock. The existing `OpeningVolley` tracks time since an individual ship deployed.
 
-## More from Heartless stacks
+## Expand Heartless stacks
 
-Today Heartless stacks come only from ships destroyed nearby (`NearbyDestructionHeartless`), and spend on armor, mobility, radiation EMP and Live Munitions (`HeartlessStacks`, `LiveMunitionsListener`, in `special`). Ideas:
+[NearbyDestructionHeartless](../../exiledsector-core/src/main/java/exiledsector/skills/skilleffect/special/NearbyDestructionHeartless.java) grants a stack per nearby wreck, excluding fighters and attached modules. [HeartlessStacks](../../exiledsector-core/src/main/java/exiledsector/skills/skilleffect/special/HeartlessStacks.java) has a default cap of five. Configured effects can restore or increase armor, reduce mobility, trigger radiation EMP or increase flux dissipation. `LiveMunitionsListener` uses the count for missile bonuses and crew risk. These effects leave stacks in place.
 
-- more ways to gain stacks;
-- more effects per stack;
-- spending stacks when the ship system is used, for a stronger system activation.
+Ideas still open include new ways to earn stacks, further per-stack bonuses and spending stacks to strengthen a ship system activation.

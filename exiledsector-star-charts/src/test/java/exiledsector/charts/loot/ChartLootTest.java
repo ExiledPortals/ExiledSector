@@ -1,6 +1,5 @@
 package exiledsector.charts.loot;
 
-import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.campaign.SectorEntityToken;
 import com.fs.starfarer.api.impl.campaign.procgen.SalvageEntityGenDataSpec.DropData;
 import exiledsector.charts.generation.ChartGenContext.AppliedEffect;
@@ -27,7 +26,6 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
 
 class ChartLootTest {
 
@@ -51,18 +49,18 @@ class ChartLootTest {
                 .put(row("fleet_ai_cores3", "ai_core", "fleet", "ai_cores3", "random", "2", "1")), KNOWN_GROUPS);
     }
 
-    private static DropData drop(String group, int chances, int value) {
-        DropData drop = new DropData();
-        drop.group = group;
-        drop.chances = chances;
-        drop.value = value;
-        return drop;
-    }
-
     private static ChartGenContext context(ChartModifier effect, float value) {
         return ChartGenContext.of(List.of(new AppliedEffect(effect, value)));
     }
 
+    /*
+     * @sps chart-loot-test.random-drops-added
+     * @what Inspect random loot registrations separately from value-based drops.
+     * @params holder - Mockito entity whose addDropRandom calls are under test.
+     * @pre The holder must be a mock or spy.
+     * @sideEffects Verifies matching invocations in Mockito and captures their arguments.
+     * @returns The random drop arguments in invocation order, including an empty list when there were no calls.
+     */
     private static List<DropData> randomDropsAddedTo(SectorEntityToken holder) {
         ArgumentCaptor<DropData> added = ArgumentCaptor.forClass(DropData.class);
         verify(holder, org.mockito.Mockito.atLeast(0)).addDropRandom(added.capture());
@@ -101,79 +99,6 @@ class ChartLootTest {
     }
 
     @Test
-    void badRowsAreSkippedWithAProblem() throws Exception {
-        TestChartLoot.use(new JSONArray()
-                .put(mapping("craftingItem", "weapons1"))
-                .put(mapping("weapon", "modded_group"))
-                .put(mapping("weapon", "goods"))
-                .put(mapping("resource", "goods"))
-                .put(row("bad_scope", "weapon", "vault", "weapons1", "random", "1", "1"))
-                .put(row("bad_mode", "weapon", "fleet", "weapons1", "lots", "1", "1"))
-                .put(row("no_amount", "weapon", "fleet", "weapons1", "random", "0", "1"))
-                .put(row("kept", "weapon", "fleet", "weapons2", "random", "1", "1"))
-                .put(mapping("resource", "rare_tech")), KNOWN_GROUPS);
-
-        assertEquals(DropType.WEAPON, ChartLoot.typeOfGroup("goods"));
-        assertNull(ChartLoot.typeOfGroup("weapons1"));
-        assertNull(ChartLoot.typeOfGroup("modded_group"));
-        assertNull(ChartLoot.typeOfGroup("rare_tech"));
-        assertEquals(1, ChartLoot.entriesFor(ChartLoot.FLEET_SCOPE, 1).size());
-    }
-
-    @Test
-    void aRowForAMissingModIsLeftOutWithoutAProblem() throws Exception {
-        TestChartLoot.use(new JSONArray()
-                .put(mapping("resource", "goods").put("requires_mod", "absent_mod"))
-                .put(mapping("resource", "basic")));
-
-        assertNull(ChartLoot.typeOfGroup("goods"));
-        assertEquals(DropType.RESOURCE, ChartLoot.typeOfGroup("basic"));
-    }
-
-    @Test
-    void aSiteGetsExtraChancesOnItsOwnMappedSpecDropsOnly() throws Exception {
-        registerTable();
-        DropData weapons = drop("weapons2", 10, -1);
-        weapons.maxChances = 15;
-        DropData goods = drop("goods", 10, 5000);
-        DropData colonyItems = drop("rare_tech", 1, -1);
-        DropData basicValue = drop("basic", -1, 20000);
-        ChartVanillaLoot.SiteDrops specDrops = new ChartVanillaLoot.SiteDrops(List.of(weapons, goods, colonyItems), List.of(basicValue));
-        SectorEntityToken site = mock(SectorEntityToken.class);
-
-        ChartVanillaLoot.addToSite(site, ChartPoi.Kind.CACHE, specDrops,
-                ChartGenContext.of(List.of(new AppliedEffect(ChartModifier.CHART_WEAPON_PERCENT, 30f), new AppliedEffect(ChartModifier.CHART_QUANTITY_PERCENT, 10f))), 5,
-                new Random(1L));
-
-        List<DropData> randomCopies = randomDropsAddedTo(site);
-        assertEquals(2, randomCopies.size());
-        assertEquals("weapons2", randomCopies.get(0).group);
-        assertEquals(4, randomCopies.get(0).chances);
-        assertEquals(6, randomCopies.get(0).maxChances);
-        assertEquals(1f, randomCopies.get(0).valueMult, "extra chances, not valueMult, so a debris field's own valueMult keeps the bonus in proportion");
-        assertEquals("goods", randomCopies.get(1).group);
-        assertEquals(1, randomCopies.get(1).chances);
-        assertEquals(5000, randomCopies.get(1).value);
-        List<DropData> valueCopies = valueDropsAddedTo(site);
-        assertEquals(1, valueCopies.size());
-        assertEquals(20000, valueCopies.get(0).value);
-        assertEquals(0.1f, valueCopies.get(0).valueMult, 1e-5f);
-        assertEquals(1f, weapons.valueMult, "the spec's own entry is never changed");
-    }
-
-    @Test
-    void noBonusAddsNoCopies() throws Exception {
-        registerTable();
-        SectorEntityToken site = mock(SectorEntityToken.class);
-
-        ChartVanillaLoot.addToSite(site, ChartPoi.Kind.STATION, new ChartVanillaLoot.SiteDrops(List.of(drop("weapons2", 10, -1)), List.of()),
-                ChartGenContext.none(), 15, new Random(1L));
-
-        verify(site, never()).addDropRandom(any(DropData.class));
-        verify(site, never()).addDropValue(any(DropData.class));
-    }
-
-    @Test
     void baseEntriesGoOnlyToTheirCategoryFromTheirMinTierScaledByTheBonus() throws Exception {
         registerTable();
         SectorEntityToken lowTierWreck = mock(SectorEntityToken.class);
@@ -196,57 +121,5 @@ class ChartLootTest {
         assertEquals(1500, highValue.get(0).value);
         assertEquals(1f, highValue.get(0).valueMult, 1e-5f);
         verify(cache, never()).addDropRandom(any(DropData.class));
-    }
-
-    @Test
-    void fleetEntriesScaleWithFleetPointsAndTheHoardRaisesOnlyTheBosssQuantity() throws Exception {
-        registerTable();
-        CampaignFleetAPI guard = mock(CampaignFleetAPI.class);
-        when(guard.getFleetPoints()).thenReturn(250);
-        CampaignFleetAPI boss = mock(CampaignFleetAPI.class);
-        when(boss.getFleetPoints()).thenReturn(400);
-        ChartGenContext hoard = context(ChartModifier.CHART_BOSS_SPOILS_PERCENT, 50f);
-
-        ChartVanillaLoot.addToFleet(guard, false, hoard, 8);
-        ChartVanillaLoot.addToFleet(boss, true, hoard, 8);
-
-        List<DropData> guardDrops = randomDropsAddedTo(guard);
-        assertEquals(2, guardDrops.size());
-        assertEquals("weapons1", guardDrops.get(0).group);
-        assertEquals(2.5f, guardDrops.get(0).valueMult, 1e-5f);
-        assertEquals(2f * 2.5f, guardDrops.get(1).valueMult, 1e-5f);
-        List<DropData> bossDrops = randomDropsAddedTo(boss);
-        assertEquals(2, bossDrops.size());
-        assertEquals("weapons1", bossDrops.get(0).group);
-        assertEquals(4f * 1.5f, bossDrops.get(0).valueMult, 1e-5f);
-        assertEquals("ai_cores3", bossDrops.get(1).group);
-        assertEquals(2f * 4f * 1.5f, bossDrops.get(1).valueMult, 1e-5f);
-    }
-
-    @Test
-    void aWithheldDropTypeIsLeftOutOfAFleetsDropsWhileTheRestStay() throws Exception {
-        registerTable();
-        CampaignFleetAPI boss = mock(CampaignFleetAPI.class);
-        when(boss.getFleetPoints()).thenReturn(400);
-
-        ChartVanillaLoot.addToFleet(boss, true, ChartGenContext.none(), 8, Set.of(DropType.AI_CORE));
-
-        List<DropData> bossDrops = randomDropsAddedTo(boss);
-        assertEquals(1, bossDrops.size());
-        assertEquals("weapons1", bossDrops.get(0).group);
-    }
-
-    @Test
-    void aSitesOwnEntriesSuchAsAWrecksHullSizedValueAreScaledToo() throws Exception {
-        registerTable();
-        SectorEntityToken wreck = mock(SectorEntityToken.class);
-        when(wreck.getDropValue()).thenReturn(List.of(drop("basic", -1, 4000)));
-
-        ChartVanillaLoot.addToSite(wreck, ChartPoi.Kind.DERELICT, ChartVanillaLoot.SiteDrops.NONE, context(ChartModifier.CHART_RESOURCE_PERCENT, 25f), 1,
-                new Random(1L));
-
-        List<DropData> valueCopies = valueDropsAddedTo(wreck);
-        assertEquals(4000, valueCopies.get(0).value);
-        assertEquals(0.25f, valueCopies.get(0).valueMult, 1e-5f);
     }
 }

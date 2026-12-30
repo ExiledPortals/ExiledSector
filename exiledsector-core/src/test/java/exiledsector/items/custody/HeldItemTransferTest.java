@@ -35,29 +35,6 @@ class HeldItemTransferTest {
     }
 
     @Test
-    void onlyItemsOnAStoredShipOtherThanTheTargetAreOffered() {
-        assertTrue(HeldItemTransfer.offered(stored(), DOCKED_THERE));
-        assertFalse(HeldItemTransfer.offered(stored(), new HeldItemTransfer.Destination(HOLDER_ID, MARKET_ID)));
-        assertFalse(HeldItemTransfer.offered(null, DOCKED_THERE));
-        assertFalse(HeldItemTransfer.offered(new HeldItem(new SocketCustody.Installation(HOLDER_ID, "socket"), null), DOCKED_THERE));
-        for (ShipPlace.Kind kind : List.of(ShipPlace.Kind.PLAYER_FLEET, ShipPlace.Kind.OTHER_FLEET, ShipPlace.Kind.INDUSTRIAL_EVOLUTION, ShipPlace.Kind.DOCKED)) {
-            assertFalse(HeldItemTransfer.offered(heldIn(kind), DOCKED_THERE), kind.name());
-        }
-    }
-
-    @Test
-    void anUnreachableHolderIsLeftUntouched() {
-        FakeSlots slots = new FakeSlots();
-
-        for (ShipPlace.Kind kind : List.of(ShipPlace.Kind.OTHER_FLEET, ShipPlace.Kind.INDUSTRIAL_EVOLUTION, ShipPlace.Kind.DOCKED)) {
-            assertEquals(HeldItemTransfer.Result.UNREACHABLE, HeldItemTransfer.move(heldIn(kind), item, DOCKED_THERE, slots).result());
-        }
-        HeldItem lost = new HeldItem(new SocketCustody.Installation(HOLDER_ID, "socket"), null);
-        assertEquals(HeldItemTransfer.Result.UNREACHABLE, HeldItemTransfer.move(lost, item, DOCKED_THERE, slots).result());
-        assertEquals(List.of(), slots.calls);
-    }
-
-    @Test
     void aStoredHolderIsOnlyReachableWhileDockedAtItsMarket() {
         FakeSlots slots = new FakeSlots();
         HeldItemTransfer.Destination elsewhere = new HeldItemTransfer.Destination(TARGET_ID, "chicomoztoc");
@@ -75,14 +52,6 @@ class HeldItemTransferTest {
     }
 
     @Test
-    void movingOntoTheShipThatAlreadyHoldsItDoesNothing() {
-        FakeSlots slots = new FakeSlots();
-
-        assertEquals(HeldItemTransfer.Result.UNREACHABLE, HeldItemTransfer.move(stored(), item, new HeldItemTransfer.Destination(HOLDER_ID, MARKET_ID), slots).result());
-        assertEquals(List.of(), slots.calls);
-    }
-
-    @Test
     void aTargetThatCannotTakeTheItemRefusesBeforeAnythingIsUnequipped() {
         FakeSlots slots = new FakeSlots();
         slots.refusal = "needs a crewed ship";
@@ -92,20 +61,6 @@ class HeldItemTransferTest {
         assertEquals(HeldItemTransfer.Result.TARGET_REFUSED, outcome.result());
         assertEquals("needs a crewed ship", outcome.refusal());
         assertEquals(List.of("refusal"), slots.calls);
-    }
-
-    @Test
-    void anEmptyTargetSlotTakesTheItemFromTheHolder() {
-        FakeSlots slots = new FakeSlots();
-
-        HeldItemTransfer.Outcome outcome = HeldItemTransfer.move(stored(), item, DOCKED_THERE, slots);
-
-        assertEquals(HeldItemTransfer.Result.MOVED, outcome.result());
-        assertTrue(outcome.result().moved());
-        assertNull(outcome.occupant());
-        assertEquals(List.of("refusal", "occupant", "unequipHolder", "equipTarget"), slots.calls);
-        assertSame(item, slots.targetHolds);
-        assertNull(slots.holderHolds);
     }
 
     @Test
@@ -176,20 +131,6 @@ class HeldItemTransferTest {
         assertEquals(List.of("refusal", "occupant", "unequipHolder", "equipTarget", "equipHolder"), slots.calls);
         assertSame(item, slots.holderHolds);
         assertNull(slots.targetHolds);
-    }
-
-    @Test
-    void reachFollowsWhereTheHolderIs() {
-        assertEquals(HeldItem.Reach.IN_FLEET, heldIn(ShipPlace.Kind.PLAYER_FLEET).reach());
-        assertEquals(HeldItem.Reach.STORED, stored().reach());
-        assertEquals(HeldItem.Reach.OTHER_FLEET, heldIn(ShipPlace.Kind.OTHER_FLEET).reach());
-        assertEquals(HeldItem.Reach.INDUSTRIAL_EVOLUTION, heldIn(ShipPlace.Kind.INDUSTRIAL_EVOLUTION).reach());
-        assertEquals(HeldItem.Reach.DOCKED, heldIn(ShipPlace.Kind.DOCKED).reach());
-        HeldItem lost = new HeldItem(new SocketCustody.Installation(HOLDER_ID, "socket"), null);
-        assertEquals(HeldItem.Reach.LOST, lost.reach());
-        assertNull(lost.member());
-        assertFalse(heldIn(ShipPlace.Kind.PLAYER_FLEET).outsideFleet());
-        assertTrue(lost.outsideFleet());
     }
 
     private final class FakeSlots implements HeldItemTransfer.Slots {

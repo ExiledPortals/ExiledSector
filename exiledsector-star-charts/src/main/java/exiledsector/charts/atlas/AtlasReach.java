@@ -40,6 +40,15 @@ public final class AtlasReach {
         return reachable;
     }
 
+    /*
+     * @sps atlas-reach.visible
+     * @what Find all cells within lane visibility of completed cells, the origin and non-void listening post reveals.
+     * @params generator - Atlas topology, special sites and current visibility effects.
+     * @params state - Completed cells, saved completion effects and revealed-lane flags.
+     * @returns A fresh set including the seed cells and neighbours reached before their lane budgets run out.
+     * @sideEffects May populate the generator's lane cache without recording discoveries in the atlas state.
+     * @invariants Each cell retains its greatest remaining range across overlapping reveals. Completed cells use the larger of their visibility and special-site radius, and listening posts supply three lanes.
+     */
     public static Set<AtlasCell> visible(AtlasGenerator generator, AtlasState state) {
         Map<AtlasCell, Integer> remaining = new HashMap<>();
         ArrayDeque<AtlasCell> frontier = new ArrayDeque<>();

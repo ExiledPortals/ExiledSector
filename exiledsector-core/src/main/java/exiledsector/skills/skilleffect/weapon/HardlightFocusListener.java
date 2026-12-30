@@ -18,6 +18,14 @@ final class HardlightFocusListener extends ShipCombatListener implements WeaponB
         super(ownerShip, MOD_ID_PREFIX);
     }
 
+    /*
+     * @sps hardlight-focus.range-percent
+     * @what Leave percentage range unchanged so Hardlight Focus can apply its range adjustment as a flat amount.
+     * @params ship - Ship being evaluated, unused for the percentage component.
+     * @params weapon - Weapon being evaluated, unused for the percentage component.
+     * @sideEffects none
+     * @returns Zero percent for every ship and weapon.
+     */
     @Override
     public float getWeaponBaseRangePercentMod(ShipAPI ship, WeaponAPI weapon) {
         return 0f;

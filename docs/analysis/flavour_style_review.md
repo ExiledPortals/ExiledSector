@@ -2,7 +2,7 @@
 
 All suggestions below were applied on 2026-10-27, in English and zh_CN, except where the user chose to keep the original text.
 
-Review of every node `flavour` in `data/skilltrees/skill_types.json` (92 of 216 types have one) and every `description` in `data/config/exiledSector/hull_items.csv` (59), against vanilla Starsector 0.98a writing. Vanilla corpus read: the story and anomaly rows of `rules.csv` (Galatia Academy, Ziggurat, Planetkiller, Gate Hauler, Kanta, salvage, ruins, abyssal hyperspace, AI cores, Onslaught Mk.I), the narrative strings in the abyss, Dweller and Shrouded Java classes, and `descriptions.csv`, `special_items.csv` and `hull_mods.csv`. Volume branches (Tania and others) were not reviewed beyond what is already merged into `parallel-work`.
+At the time of the review, the comparison covered every node `flavour` in `data/skilltrees/skill_types.json` (92 of 216 types have one) and every `description` in `data/config/exiledSector/hull_items.csv` (59), against vanilla Starsector 0.98a writing. Vanilla corpus read: the story and anomaly rows of `rules.csv` (Galatia Academy, Ziggurat, Planetkiller, Gate Hauler, Kanta, salvage, ruins, abyssal hyperspace, AI cores, Onslaught Mk.I), the narrative strings in the abyss, Dweller and Shrouded Java classes, and `descriptions.csv`, `special_items.csv` and `hull_mods.csv`. The counts and comparison corpus describe that review, not the current RC10 content totals.
 
 ## How vanilla writes this kind of text
 

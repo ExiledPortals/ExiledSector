@@ -29,6 +29,14 @@ public final class ChartStations {
         return fleet != null && (fleet.isStationMode() || fleet.hasTag(STATION_TAG));
     }
 
+    /*
+     * @sps chart-stations.match-mode
+     * @what Synchronize tagged chart stations with the player's presence in the system.
+     * @params chartSystem - Location to scan, or null to skip the update.
+     * @params playerInside - Whether the player is in the chart system.
+     * @sideEffects Calls setStationMode only for tagged fleets whose current mode differs.
+     * @post Tagged fleets use station mode unless the player is outside and the fleet belongs to a faction listed for raids.
+     */
     public static void matchStationModeTo(LocationAPI chartSystem, boolean playerInside) {
         if (chartSystem == null) {
             return;

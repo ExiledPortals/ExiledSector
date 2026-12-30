@@ -34,6 +34,13 @@ final class OrbitalPlaneCamera implements PlaneProjection {
         return cosTilt;
     }
 
+    /*
+     * @sps orbital-camera.tilted
+     * @what Decide whether rendering needs depth ordering across the orbital plane.
+     * @params none
+     * @returns True when depth increases along the plane's vertical axis.
+     * @sideEffects none
+     */
     boolean tilted() {
         return depthPerPlaneUnit > 0f;
     }

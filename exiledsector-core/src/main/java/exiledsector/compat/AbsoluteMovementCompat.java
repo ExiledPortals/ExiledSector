@@ -4,7 +4,6 @@ import com.fs.starfarer.api.combat.BaseEveryFrameCombatPlugin;
 import com.fs.starfarer.api.combat.CombatEngineAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.input.InputEventAPI;
-import org.apache.log4j.Level;
 import org.apache.log4j.Logger;
 
 import java.util.List;
@@ -16,10 +15,6 @@ public final class AbsoluteMovementCompat extends BaseEveryFrameCombatPlugin {
     public static final CompatTarget TARGET = new CompatTarget("Absolute Movement", List.of(MOD_ID), TESTED_VERSIONS,
             AbsoluteMovementCompat::missingFeatures);
     static final String MOVEMENT_PLUGIN_CLASS = "data.AbsoluteWASDCombatPlugin";
-    static final ApiMember GET_PLUGINS = ApiMember.instanceMethod("com.fs.starfarer.api.combat.CombatEngineAPI", "getPlugins", "java.util.List");
-    private static final OptionalApi ENGINE_PLUGINS = new OptionalApi(List.of(GET_PLUGINS), Logger.getLogger(AbsoluteMovementCompat.class),
-            Level.WARN, "[ExiledSector] Finding Absolute Movement's combat plugin failed, so it can steer the player ship while the AI flies it",
-            OptionalApi.RuntimeFailure.DISABLE);
     private static final PrivateField<Object> ABSOLUTE_MODE = PrivateField.named(MOVEMENT_PLUGIN_CLASS, "absoluteMode", boolean.class,
             "Absolute Movement's mode switch is unreachable, so it can steer the player ship while the AI flies it");
 
@@ -59,8 +54,27 @@ public final class AbsoluteMovementCompat extends BaseEveryFrameCombatPlugin {
         return playerShip != null && playerShip.getShipAI() != null;
     }
 
+    /*
+     * @sps absolute-movement.find-plugin
+     * @what Locate the Absolute Movement plugin by its runtime class name without loading the optional mod.
+     * @params engine - Combat engine supplying the current plugins, or null before initialization.
+     * @returns The first matching instance, or null when the plugin or plugin list is unavailable.
+     * @sideEffects Reads the engine's plugins and logs a warning if the lookup fails.
+     */
     private static Object findMovementPlugin(CombatEngineAPI engine) {
-        List<?> plugins = ENGINE_PLUGINS.call(api -> (List<?>) api.handle(GET_PLUGINS).invoke(engine), List.of());
+        if (engine == null) {
+            return null;
+        }
+        List<?> plugins;
+        try {
+            plugins = engine.getPlugins();
+        } catch (RuntimeException e) {
+            Logger.getLogger(AbsoluteMovementCompat.class).warn("[ExiledSector] Cannot check for Absolute Movement's combat plugin", e);
+            return null;
+        }
+        if (plugins == null) {
+            return null;
+        }
         for (Object plugin : plugins) {
             if (plugin != null && MOVEMENT_PLUGIN_CLASS.equals(plugin.getClass().getName())) {
                 return plugin;

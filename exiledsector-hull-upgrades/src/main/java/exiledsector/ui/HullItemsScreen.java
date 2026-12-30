@@ -219,6 +219,15 @@ final class HullItemsScreen extends BaseCustomUIPanelPlugin {
         }
     }
 
+    /*
+     * @sps hull-items-screen.show-ship
+     * @what Switch the open hull item editor to another ship or module and rebuild the active tab.
+     * @params shownMember - Fleet member selected in refit.
+     * @params shownVariant - Variant currently shown for that member.
+     * @pre The refit screen and hull item editor must already be initialized.
+     * @sideEffects Stops the tutorial and item placement, clears targeting and tooltips, releases portraits and rebuilds the layout and editors. May change the member ID to adopt a module or docked ship record.
+     * @post Reopens the upgrades, patterns or storage tab if active. Reopened storage accepts any item.
+     */
     private void showShip(FleetMemberAPI shownMember, ShipVariantAPI shownVariant) {
         tutorial.stop();
         sectionsDisplay.hideTooltip();

@@ -104,6 +104,15 @@ final class AtlasSpecialPlacer {
         return Map.copyOf(placed);
     }
 
+    /*
+     * @sps atlas-special-placer.place-chunk-specials
+     * @what Roll each eligible chunk special from the atlas seed and choose one allowed cell for each successful roll.
+     * @params chunkX - Horizontal chunk index.
+     * @params chunkY - Vertical chunk index.
+     * @params placed - Mutable placements keyed by packed cell coordinates, including earlier selections.
+     * @sideEffects Adds winners to the map or replaces competing placements with a lower roll, breaking ties by the smaller special ID.
+     * @invariants Fixed cells, void cells and cells inside the special's minimum distance are excluded. A losing special gets no second choice.
+     */
     private void placeChunkSpecials(int chunkX, int chunkY, Map<Long, PlacedSpecial> placed) {
         List<AtlasCell> cells = null;
         for (AtlasSpecial special : rules.specials()) {

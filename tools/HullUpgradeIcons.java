@@ -20,7 +20,7 @@ public final class HullUpgradeIcons {
     private static final int WORK_SIZE = 512;
     private static final int ICON_SIZE = 128;
     private static final int GRID_SPACING = 24;
-    private static final String DEFAULT_SHIPS_DIR = "E:/Dev/Starsector Installs/Starsector/starsector-core/graphics/ships";
+    private static final String SHIPS_DIR = "starsector-core/graphics/ships";
     private static final String DEFAULT_OUTPUT_DIR = "graphics/exiledSector/items/schematics";
     private static final String[] HULL_SIZES = {"frigate", "destroyer", "cruiser", "capital"};
     private static final String[] DEFAULT_SPRITES = {
@@ -42,9 +42,21 @@ public final class HullUpgradeIcons {
         this.tint = rarityColor.getRGBColorComponents(null);
     }
 
+    /**
+     * @sps hull-icons.main
+     * @what Render the logistics icon or the full hull schematic set and optional preview.
+     * @params args - Sprite paths, sprite and output directories, preview, logistics, overwrite or help options.
+     * @sideEffects Reads STARSECTOR_HOME and sprites, writes PNGs and progress messages, or prints help and exits.
+     * @throws IllegalArgumentException - Options are malformed or a relative sprite has no configured directory.
+     * @throws IOException - A sprite is unreadable, a protected icon already exists or image writing fails.
+     */
     public static void main(String[] args) throws IOException {
         Map<String, String> options = parseOptions(args);
-        File shipsDir = new File(options.getOrDefault("ships", DEFAULT_SHIPS_DIR));
+        File home = new File(System.getenv().getOrDefault("STARSECTOR_HOME", ""));
+        File shipsDir = home.isAbsolute() ? new File(home, SHIPS_DIR) : null;
+        if (options.containsKey("ships")) {
+            shipsDir = new File(options.get("ships"));
+        }
         File outputDir = new File(options.getOrDefault("out", DEFAULT_OUTPUT_DIR));
         boolean overwrite = options.containsKey("overwrite");
         outputDir.mkdirs();
@@ -116,17 +128,36 @@ public final class HullUpgradeIcons {
         return options;
     }
 
+    /**
+     * @sps hull-icons.usage
+     * @what Describe both hull icon generation modes and sprite lookup.
+     * @params none
+     * @returns Command syntax, sprite defaults and output locations.
+     * @sideEffects none
+     */
     private static String usage() {
         return "java tools/HullUpgradeIcons.java [--ships <dir>] [--out <dir>] [--frigate <sprite>] [--destroyer <sprite>]\n"
                 + "    [--cruiser <sprite>] [--capital <sprite>] [--preview <file.png>] [--overwrite]\n"
                 + "java tools/HullUpgradeIcons.java --logistics [--logistics-sprite <sprite>] [--ships <dir>] [--out <dir>] [--overwrite]\n"
-                + "Sprites are relative to --ships (default " + DEFAULT_SHIPS_DIR + ") or absolute.\n"
-                + "Defaults: " + String.join(", ", DEFAULT_SPRITES) + ". Output: " + DEFAULT_OUTPUT_DIR + ".\n"
-                + "--logistics writes only " + LOGISTICS_ICON + ": the " + LOGISTICS_SPRITE + " hull in story point green with one pip.";
+                + "Use absolute sprites, pass --ships or set STARSECTOR_HOME to read " + SHIPS_DIR + " under the game folder.\n"
+                + "The default sprites are " + String.join(", ", DEFAULT_SPRITES) + ". Output goes to " + DEFAULT_OUTPUT_DIR + ".\n"
+                + "--logistics writes only " + LOGISTICS_ICON + " using " + LOGISTICS_SPRITE + " in story point green with one pip.";
     }
 
+    /**
+     * @sps hull-icons.sprite
+     * @what Resolve a sprite against the configured ships directory unless the caller supplied an absolute path.
+     * @params shipsDir - Base folder for relative sprites, or null without a configured source.
+     * @params spritePath - Sprite filename or path supplied by the caller or sprite defaults.
+     * @returns The sprite file without testing whether it exists.
+     * @sideEffects none
+     * @throws IllegalArgumentException - A relative path requires a configured ships directory.
+     */
     private static File resolveSprite(File shipsDir, String spritePath) {
         File spriteFile = new File(spritePath);
+        if (!spriteFile.isAbsolute() && shipsDir == null) {
+            throw new IllegalArgumentException("Pass --ships <dir>, use absolute sprites or set STARSECTOR_HOME to the absolute game folder.");
+        }
         return spriteFile.isAbsolute() ? spriteFile : new File(shipsDir, spritePath);
     }
 

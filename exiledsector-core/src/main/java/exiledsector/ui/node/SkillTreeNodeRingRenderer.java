@@ -178,6 +178,17 @@ public final class SkillTreeNodeRingRenderer {
         return parsedColor(wormholeColors, node, "wormholeColor", node.getWormholeColor(), Color.WHITE);
     }
 
+    /*
+     * @sps node-ring.parsed-color
+     * @what Resolve a node's ring or wormhole color once per cache entry.
+     * @params cache - Mutable cache for the selected color field, keyed by node ID.
+     * @params node - Node supplying the cache key and diagnostic label.
+     * @params fieldName - Color property to identify in a warning.
+     * @params hex - Color text consulted only on a cache miss.
+     * @params fallback - Color used for missing or malformed text.
+     * @returns The cached color or the newly parsed color, including a fallback.
+     * @sideEffects Caches the result on a miss and logs a warning for malformed nonempty text.
+     */
     private static Color parsedColor(Map<String, Color> cache, TreeNode node, String fieldName, String hex, Color fallback) {
         Color color = cache.get(node.getId());
         if (color == null) {

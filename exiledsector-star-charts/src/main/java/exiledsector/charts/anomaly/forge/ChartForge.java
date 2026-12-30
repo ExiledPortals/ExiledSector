@@ -46,6 +46,14 @@ public final class ChartForge {
         return site == null ? null : site.liveRunFor(entity);
     }
 
+    /*
+     * @sps chart-forge.with-site
+     * @what Check that a candidate run lists the forge site's anomaly.
+     * @params run - Candidate chart run, possibly absent.
+     * @params site - Forge site whose anomaly ID must appear in the run.
+     * @returns The same run on a match, or null for a missing input or absent anomaly.
+     * @sideEffects none
+     */
     private static ChartRun withSite(ChartRun run, ForgeSite site) {
         return run != null && site != null && run.anomalyIds().contains(site.anomalyId()) ? run : null;
     }

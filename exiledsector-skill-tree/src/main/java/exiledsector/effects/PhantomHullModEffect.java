@@ -95,9 +95,18 @@ public final class PhantomHullModEffect extends BaseHullMod implements WrappingH
         }
     }
 
+    /*
+     * @sps phantom.vanilla-second-pass
+     * @what Forward the second creation pass unless the variant marks this hull mod as a phantom.
+     * @params ship - Ship checked for the phantom tag and passed to the wrapped effect.
+     * @params id - Hull mod ID supplied to the wrapped effect.
+     * @sideEffects The original effect can modify the ship when this installation is not a phantom.
+     * @throws RuntimeException - A failure in the wrapped effect propagates to the caller.
+     */
+    @Override
     public void applyEffectsAfterShipCreation2ndPass(ShipAPI ship, String id) {
         if (!isPhantom(ship)) {
-            HullModSecondPass.apply(originalEffect, ship, id);
+            originalEffect.applyEffectsAfterShipCreation2ndPass(ship, id);
         }
     }
 

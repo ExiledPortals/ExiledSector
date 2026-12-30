@@ -33,6 +33,12 @@ public final class ConvoyRules {
     static final float PULSE_REPEAT_DAYS = 0.15f;
     static final float PERCENT = 100f;
 
+    /*
+     * @sps convoy-rules.constructor
+     * @what Restrict construction of the static convoy rules utility to this class.
+     * @params none
+     * @sideEffects none
+     */
     private ConvoyRules() {
     }
 

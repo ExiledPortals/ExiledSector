@@ -87,6 +87,12 @@ public final class AnchorIconFx {
     private static final Logger LOG = Logger.getLogger(AnchorIconFx.class);
     private static final Map<String, String> CREST_PATHS = new HashMap<>();
 
+    /*
+     * @sps anchor-icon-fx.constructor
+     * @what Restrict construction of the static anchor icon effects helper to this class.
+     * @params none
+     * @sideEffects none
+     */
     private AnchorIconFx() {
     }
 

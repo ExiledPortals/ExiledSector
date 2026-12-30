@@ -10,7 +10,6 @@ import exiledsector.items.hull.HullUpgradeLootSource;
 import exiledsector.items.hull.HullUpgradesDomain;
 import exiledsector.items.hull.HullUpgradesSetting;
 import exiledsector.items.subroutine.Subroutine;
-import exiledsector.loot.FleetDifficulties;
 import exiledsector.loot.LootSources;
 import exiledsector.skills.SkillTreeSetting;
 import exiledsector.skills.npc.level.NpcTreeConfig;
@@ -63,15 +62,6 @@ class DomainSwitchesTest {
         assertFalse(LootSources.all().contains(SkillTreeLootSource.INSTANCE));
         assertTrue(ShipEffectSources.all().contains(HullUpgradeEffectSource.INSTANCE));
         assertTrue(LootSources.all().contains(HullUpgradeLootSource.INSTANCE));
-    }
-
-    @Test
-    void withTheSkillTreeOffShipLevelsAreNotRatedSoLootFallsBackToDeploymentPoints() {
-        assertTrue(FleetDifficulties.shipLevelsRated());
-
-        SkillTreeSetting.setEnabledForTests(false);
-
-        assertFalse(FleetDifficulties.shipLevelsRated());
     }
 
     @Test

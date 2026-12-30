@@ -62,6 +62,12 @@ public final class SkillTreeLootSource implements LootSource, FleetDifficulty, M
     private static final Object FLEET_FACTION_STATE = new Object();
     private static final Object SUBROUTINE_QUANTITY_FACTION_STATE = new Object();
 
+    /*
+     * @sps skill-tree-loot.constructor
+     * @what Construct the shared skill tree provider for battle loot, fleet difficulty and market stock.
+     * @params none
+     * @sideEffects none
+     */
     private SkillTreeLootSource() {
     }
 

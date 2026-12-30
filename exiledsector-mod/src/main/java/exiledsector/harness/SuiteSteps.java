@@ -157,6 +157,13 @@ final class SuiteSteps {
             return outcome;
         }
 
+        /*
+         * @sps suite-teardown.timeout
+         * @what Supply the harness time limit for cleaning up a suite case.
+         * @params none
+         * @returns The teardown timeout of 60 seconds.
+         * @sideEffects none
+         */
         @Override
         public float timeoutSeconds() {
             return TEARDOWN_TIMEOUT_SECONDS;

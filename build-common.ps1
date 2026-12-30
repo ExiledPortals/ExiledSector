@@ -1,36 +1,63 @@
 $ModRootFiles = @("mod_info.json", "ExiledSector.version", "LICENSE", "CREDITS.md")
 
+<#
+@sps build.maven-command
+@what Locate Maven on PATH, falling back to the launcher bundled with IntelliJ IDEA.
+@params none
+@returns The path to the selected Maven launcher.
+@sideEffects Reads the environment and installed application directories.
+@throws FileNotFoundException - Neither lookup finds a Maven launcher.
+#>
 function Get-MavenCommand {
-    $mvnCmd = Get-Command mvn -ErrorAction SilentlyContinue
+    $mvnCmd = Get-Command mvn -CommandType Application -ErrorAction SilentlyContinue
     if ($mvnCmd) {
         return $mvnCmd.Source
     }
-    $mvn = Get-ChildItem "C:\Program Files\JetBrains\IntelliJ IDEA*\plugins\maven-plugin\lib\maven3\bin\mvn.cmd" |
-        Select-Object -First 1 -ExpandProperty FullName
-    if (-not $mvn) {
-        throw "Could not find mvn on PATH or bundled with IntelliJ IDEA."
+    if ($env:ProgramFiles) {
+        $bundled = Join-Path $env:ProgramFiles "JetBrains\IntelliJ IDEA*\plugins\maven*\lib\maven3\bin\mvn.cmd"
+        $mvn = Get-ChildItem -Path $bundled -File -ErrorAction SilentlyContinue | Select-Object -First 1
+        if ($mvn) { return $mvn.FullName }
     }
-    if (-not $env:JAVA_HOME) {
-        $env:JAVA_HOME = "C:\Program Files\Java\jdk-17"
-    }
-    return $mvn
+    throw [IO.FileNotFoundException]::new("Could not find mvn on PATH or bundled with IntelliJ IDEA.")
 }
 
+<#
+@sps build.package
+@what Run Maven clean package under the checkout lock shared with scripts/verify.cjs.
+@params ProjectRoot - Maven checkout to build and lock.
+@sideEffects Creates a PID lock, temporarily changes location, and runs Maven, which can download dependencies and replace build products.
+@post Restores the previous location and releases the lock if it still belongs to this process.
+@throws FileNotFoundException - The Maven launcher is unavailable.
+@throws IOException - The lock already exists or cannot be written or read.
+@throws RuntimeException - The checkout cannot be entered or Maven fails.
+#>
 function Invoke-ModBuild {
     param([string]$ProjectRoot)
 
+    $ErrorActionPreference = "Stop"
     $mvn = Get-MavenCommand
-    $buildLock = Join-Path $ProjectRoot ".maven-build.lock"
-    Set-Content -LiteralPath $buildLock -Value $PID
-    Push-Location $ProjectRoot
+    $root = (Resolve-Path -LiteralPath $ProjectRoot).ProviderPath
+    $buildLock = Join-Path $root ".maven-build.lock"
+    # Acquire before the cleanup block so a failed claim cannot release another build's lock.
+    $lock = [IO.File]::Open($buildLock, [IO.FileMode]::CreateNew, [IO.FileAccess]::Write, [IO.FileShare]::Read)
     try {
-        & $mvn -q clean package
-        if ($LASTEXITCODE -ne 0) {
-            throw "Maven build failed."
+        $owner = [Text.Encoding]::ASCII.GetBytes([string]$PID)
+        $lock.Write($owner, 0, $owner.Length)
+        $lock.Flush()
+        Push-Location -LiteralPath $root
+        try {
+            & $mvn -q clean package
+            if ($LASTEXITCODE -ne 0) {
+                throw "Maven build failed."
+            }
+        } finally {
+            Pop-Location
         }
     } finally {
-        Pop-Location
-        Remove-Item -LiteralPath $buildLock -Force -ErrorAction SilentlyContinue
+        $lock.Dispose()
+        if ([IO.File]::Exists($buildLock) -and [IO.File]::ReadAllText($buildLock) -ceq [string]$PID) {
+            Remove-Item -LiteralPath $buildLock -Force
+        }
     }
 }
 

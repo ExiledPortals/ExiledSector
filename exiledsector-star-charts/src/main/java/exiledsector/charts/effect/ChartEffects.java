@@ -26,6 +26,13 @@ public final class ChartEffects implements ModifierEffects {
         return effect != null ? effect : ChartFactions.effectByName(effectName);
     }
 
+    /*
+     * @sps chart-effects.can-roll
+     * @what Apply the roll restriction of a recognized chart modifier.
+     * @params effectName - Effect name to look up, including supported aliases.
+     * @sideEffects none
+     * @returns The modifier's roll eligibility, or true for null and names outside the chart modifier enum.
+     */
     @Override
     public boolean canRoll(String effectName) {
         ChartModifier effect = ChartModifier.byNameOrNull(effectName);

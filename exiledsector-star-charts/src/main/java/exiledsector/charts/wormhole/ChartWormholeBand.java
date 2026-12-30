@@ -26,6 +26,18 @@ final class ChartWormholeBand {
     private float bandAngle = (float) Math.random() * 360f;
     private float waveAngle = (float) Math.random() * 360f;
 
+    /*
+     * @sps wormhole.band
+     * @what Set up one rotating, rippling ring of the wormhole.
+     * @params bandTexture - Shared sprite containing the band strip.
+     * @params bandWidth - Radial thickness of the strip.
+     * @params pixelsPerSegment - Target arc length used to divide the inner circumference into segments.
+     * @params innerRadius - Distance from the centre to the unperturbed inner edge.
+     * @params angularVelocity - Signed band rotation in degrees per second.
+     * @params maxFluctuation - Offset threshold beyond which a segment reverses direction. One step can overshoot it.
+     * @pre For rendering, use positive band width and segment length and an inner circumference that rounds to at least one segment.
+     * @sideEffects Stores the sprite and geometry and draws random starting angles for the band and wave.
+     */
     ChartWormholeBand(SpriteAPI bandTexture, float bandWidth, float pixelsPerSegment, float innerRadius, float angularVelocity,
             float maxFluctuation) {
         this.bandTexture = bandTexture;

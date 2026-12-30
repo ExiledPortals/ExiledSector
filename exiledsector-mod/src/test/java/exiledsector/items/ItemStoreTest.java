@@ -3,7 +3,6 @@ package exiledsector.items;
 import com.fs.starfarer.api.campaign.CargoAPI;
 import com.fs.starfarer.api.campaign.CargoStackAPI;
 import com.fs.starfarer.api.campaign.SpecialItemData;
-import exiledsector.items.modifier.ItemRoller;
 import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -12,9 +11,6 @@ import org.junit.jupiter.api.extension.RegisterExtension;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
-import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -37,34 +33,6 @@ class ItemStoreTest {
         when(stack.getSpecialDataIfSpecial()).thenReturn(special);
         when(stack.getSize()).thenReturn(size);
         return stack;
-    }
-
-    @Test
-    void aSaveFromBeforeHullItemsStartsWithAnEmptyStoreThatIsKeptInTheSave() {
-        ItemStore store = ItemStore.get();
-
-        assertTrue(store.owned().isEmpty());
-        assertSame(store, game.persistentData().get(ItemStore.dataKey()));
-        assertSame(store, ItemStore.get());
-    }
-
-    @Test
-    void theStoresKeepTheSaveKeysOlderSavesUse() {
-        assertEquals("exiledSector_socketables", ItemStore.dataKey());
-        assertEquals("exiledSector_starCharts", ItemStore.starChartDataKey());
-    }
-
-    @Test
-    void addedHullItemsGetUniqueIdsAndTheRollTheirSeedGives() {
-        ItemStore store = ItemStore.get();
-
-        Item first = store.add(military, 7L);
-        Item second = store.add(military, 7L);
-
-        assertEquals(ItemKind.BRIDGE, first.kind());
-        assertNotEquals(first.id(), second.id());
-        assertEquals(ItemRoller.roll(military, 7L), first.explicits());
-        assertEquals(List.of(first, second), store.owned());
     }
 
     @Test

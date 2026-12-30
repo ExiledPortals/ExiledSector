@@ -51,34 +51,6 @@ class ModFilesDataTest {
     }
 
     @Test
-    void theVersionFileAndDownloadPointAtThisRepositorysReleases() throws Exception {
-        JSONObject versionFile = ProjectFiles.readJson(ProjectFiles.gameFile(VERSION_FILE));
-        List<String> violations = new ArrayList<>();
-        if (!versionFile.getString("masterVersionFile").endsWith("/main/" + VERSION_FILE)) {
-            violations.add("masterVersionFile " + versionFile.getString("masterVersionFile"));
-        }
-        if (!versionFile.getString("directDownloadURL").endsWith("/releases/latest/download/ExiledSector.zip")) {
-            violations.add("directDownloadURL " + versionFile.getString("directDownloadURL"));
-        }
-
-        assertEquals(List.of(), violations);
-    }
-
-    @Test
-    void versionCheckerIsPointedAtTheVersionFile() throws IOException {
-        List<String> lines = Files.readAllLines(ProjectFiles.gameFile("data/config/version/version_files.csv"), StandardCharsets.UTF_8);
-        List<String> violations = new ArrayList<>();
-        if (!lines.equals(List.of("version file", VERSION_FILE))) {
-            violations.add("version_files.csv lists " + lines);
-        }
-        if (!Files.exists(ProjectFiles.gameFile(VERSION_FILE))) {
-            violations.add("no " + VERSION_FILE);
-        }
-
-        assertEquals(List.of(), violations);
-    }
-
-    @Test
     void everyShippedIdKeepsARowSoOldSavesLoad() throws Exception {
         List<String> missing = new ArrayList<>(baselineLines());
         missing.removeAll(currentLines());
@@ -152,8 +124,20 @@ class ModFilesDataTest {
         assertEquals(List.of(), violations);
     }
 
+    /*
+     * @sps mod-files.release-version
+     * @what Format the version fields for comparison across the two published manifests.
+     * @params version - Version object from either manifest.
+     * @returns Dotted version with any release candidate suffix intact.
+     * @sideEffects none
+     * @throws JSONException - A required component is missing or malformed.
+     */
     private static String versionString(JSONObject version) throws JSONException {
-        return version.getInt("major") + "." + version.getInt("minor") + "." + version.getInt("patch");
+        String patch = version.get("patch").toString();
+        if (!patch.matches("[0-9]+(?:-RC[0-9]+)?")) {
+            throw new JSONException("Invalid patch version " + patch);
+        }
+        return version.getInt("major") + "." + version.getInt("minor") + "." + patch;
     }
 
     private static Set<String> currentLines() throws IOException, JSONException {

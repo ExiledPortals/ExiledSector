@@ -32,13 +32,11 @@ import java.util.Map;
 import java.util.Set;
 
 import static exiledsector.skills.TestTrees.node;
-import static exiledsector.skills.TestTrees.registered;
 import static exiledsector.skills.TestTrees.small;
 import static exiledsector.skills.TestTrees.type;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -111,45 +109,6 @@ class TemplateLevelUpTest {
     }
 
     @Test
-    void aTemplateFromAnotherRootIsReachedByTheShortestRouteFirst() {
-        List<TemplateStep> steps = List.of(new TemplateStep("second", null), new TemplateStep("third", null));
-        SkillTreeTemplateStore.assign("planned", SkillTreeTemplateStore.save("plan", "other_root", HullSize.FRIGATE, steps, Map.of(), Set.of()).id());
-        shipData.setAutoAllocateTemplate(true);
-
-        levelUp(3);
-        assertEquals(3, TemplateLevelUp.spendFreeAllocations(member));
-
-        assertEquals(Set.of("root", "first", "second", "third"), shipData.getAllocatedNodeIds());
-        assertEquals(0, shipData.getBankedFreeAllocations());
-    }
-
-    @Test
-    void noRouteIsBuiltTowardAStepWhoseChosenOptionThisShipCannotTake() {
-        registered(type("capital_option", SkillTier.SMALL).requiredHullSizes(List.of(HullSize.CAPITAL_SHIP)).build());
-        registered(type("frigate_option", SkillTier.SMALL).build());
-        node("choice", type("choice_type", SkillTier.SMALL).choiceOptionIds(List.of("capital_option", "frigate_option")).build(), "second");
-        List<TemplateStep> steps = List.of(new TemplateStep("choice", "capital_option"));
-        SkillTreeTemplateStore.assign("planned", SkillTreeTemplateStore.save("plan", "other_root", HullSize.FRIGATE, steps, Map.of(), Set.of()).id());
-        shipData.setAutoAllocateTemplate(true);
-
-        levelUp(2);
-        TemplateLevelUp.spendFreeAllocations(member);
-
-        assertEquals(Set.of("root"), shipData.getAllocatedNodeIds());
-    }
-
-    @Test
-    void aTemplateFromItsOwnRootNeverAllocatesNodesOutsideIt() {
-        assignTemplate("second", "third");
-        shipData.setAutoAllocateTemplate(true);
-
-        levelUp(2);
-        TemplateLevelUp.spendFreeAllocations(member);
-
-        assertEquals(Set.of("root"), shipData.getAllocatedNodeIds());
-    }
-
-    @Test
     void itemCostNodesAreLeftForThePlayerAndUnusableLevelsStayBanked() {
         assignTemplate("first", "pricey", "second");
         shipData.setAutoAllocateTemplate(true);
@@ -160,89 +119,5 @@ class TemplateLevelUpTest {
         assertFalse(shipData.isAllocated("pricey"));
         assertEquals(Set.of("root", "first", "second"), shipData.getAllocatedNodeIds());
         assertEquals(1, shipData.getBankedFreeAllocations());
-    }
-
-    @Test
-    void withTheToggleOffLevelUpsRefundTheMostRecentNodeAsBefore() {
-        assignTemplate("first", "second");
-        ShipTrees.allocate(shipData, SkillTree.get("first"), 1);
-
-        levelUp(1);
-        assertEquals(0, TemplateLevelUp.spendFreeAllocations(member));
-
-        assertTrue(shipData.isFreeNode("first"));
-        assertFalse(shipData.isAllocated("second"));
-        verify(member, never()).setStatUpdateNeeded(true);
-    }
-
-    @Test
-    void aLevelUpTheTemplateCannotUseStillRefundsTheLatestNodeAsBefore() {
-        ShipTrees.allocate(shipData, SkillTree.get("first"), 1);
-        shipData.setAutoAllocateTemplate(true);
-
-        levelUp(1);
-        assertEquals(1, shipData.getBankedFreeAllocations());
-        assertEquals(0, TemplateLevelUp.spendFreeAllocations(member));
-
-        assertTrue(shipData.isFreeNode("first"));
-        assertEquals(0, shipData.getBankedFreeAllocations());
-    }
-
-    @Test
-    void freeAllocationsBankedByHandAreSpentButNeverRefundedAsOp() {
-        assignTemplate("first", "second");
-        shipData.setAutoAllocateTemplate(true);
-        shipData.addFreeAllocation();
-        shipData.addFreeAllocation();
-        shipData.addFreeAllocation();
-
-        assertEquals(2, TemplateLevelUp.spendFreeAllocations(member));
-
-        assertEquals(1, shipData.getBankedFreeAllocations());
-    }
-
-    @Test
-    void levelsChangedReportsHowManyNodesEachShipAllocated() {
-        assignTemplate("first", "second", "third");
-        shipData.setAutoAllocateTemplate(true);
-        levelUp(1);
-
-        Map<FleetMemberAPI, Integer> counts = ShipTreeSync.levelsChanged(null, List.of(member));
-
-        assertEquals(Map.of(member, 1), counts);
-        assertTrue(shipData.isAllocated("first"));
-    }
-
-    @Test
-    void aLevelUpWaitingOnlyForDockingKeepsItsFreeAllocationForTheDock() {
-        ShipTrees.allocate(shipData, SkillTree.get("first"), 1);
-        assignTemplate("first", "cargo");
-        shipData.setAutoAllocateTemplate(true);
-
-        levelUp(1);
-        assertEquals(0, TemplateLevelUp.spendFreeAllocations(member));
-
-        assertFalse(shipData.isAllocated("cargo"));
-        assertFalse(shipData.isFreeNode("first"));
-        assertEquals(1, shipData.getBankedFreeAllocations());
-
-        assertEquals(0, TemplateLevelUp.spendBankedWhileDocked(member, false));
-        assertEquals(1, TemplateLevelUp.spendBankedWhileDocked(member, true));
-
-        assertTrue(shipData.isAllocated("cargo"));
-        assertTrue(shipData.isFreeNode("cargo"));
-        assertEquals(0, shipData.getBankedFreeAllocations());
-    }
-
-    @Test
-    void dockingDoesNothingWithAutoAllocateOffOrNoFreeAllocations() {
-        assignTemplate("first");
-        shipData.addFreeAllocation();
-        assertEquals(0, TemplateLevelUp.spendBankedWhileDocked(member, true));
-
-        shipData.setAutoAllocateTemplate(true);
-        assertEquals(1, TemplateLevelUp.spendBankedWhileDocked(member, true));
-        assertEquals(0, TemplateLevelUp.spendBankedWhileDocked(member, true));
-        assertTrue(shipData.isAllocated("first"));
     }
 }

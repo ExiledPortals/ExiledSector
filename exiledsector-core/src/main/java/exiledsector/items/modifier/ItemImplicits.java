@@ -150,6 +150,14 @@ public final class ItemImplicits {
         return resolved;
     }
 
+    /*
+     * @sps item-implicits.matches-ids
+     * @what Check whether saved implicit rolls already use the current modifier IDs in definition order.
+     * @params implicits - Current implicit modifier definitions for the item kind.
+     * @params savedImplicits - Previously rolled implicit modifiers in saved order.
+     * @sideEffects none
+     * @returns True when both lists have the same length and corresponding IDs, regardless of rolled lines or values.
+     */
     private static boolean matchesIds(List<Modifier> implicits, List<RolledModifier> savedImplicits) {
         if (implicits.size() != savedImplicits.size()) {
             return false;

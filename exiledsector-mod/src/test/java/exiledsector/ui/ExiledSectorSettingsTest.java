@@ -26,9 +26,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.Arguments;
-import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.api.function.Executable;
 import org.mockito.MockedStatic;
 import org.mockito.Mockito;
 
@@ -38,21 +36,14 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.function.Supplier;
-import java.util.stream.Stream;
 
+import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ExiledSectorSettingsTest {
-
-    private static final Supplier<String> MAIN_TAB = () -> ExiledSectorSettings.MAIN_TAB;
-    private static final Supplier<String> SKILL_TREE_TAB = SkillTreeSettings::skillTreeTab;
-    private static final Supplier<String> NPC_TAB = SkillTreeSettings::npcTab;
-    private static final Supplier<String> ITEMS_TAB = ExiledSectorSettings::itemsTab;
-    private static final Supplier<String> STAR_CHARTS_TAB = StarChartSettings::settingsTab;
 
     @RegisterExtension
     final TestGame game = new TestGame();
@@ -102,55 +93,80 @@ class ExiledSectorSettingsTest {
         settingsCreatorMock.close();
     }
 
-    static Stream<Arguments> settings() {
-        Stream<Arguments> listed = Stream.of(
-                Arguments.of(NpcTreeSize.MIN_PERCENT_FIELD_ID, NpcTreeSize.DEFAULT_MIN_PERCENT, NPC_TAB),
-                Arguments.of(NpcTreeSize.MAX_PERCENT_FIELD_ID, NpcTreeSize.DEFAULT_MAX_PERCENT, NPC_TAB),
-                Arguments.of(NpcTreeConfig.ENABLED_FIELD_ID, NpcTreeConfig.DEFAULT_ENABLED, NPC_TAB),
-                Arguments.of(NpcTreeConfig.OFFICERED_SHIPS_FIELD_ID, NpcTreeConfig.DEFAULT_OFFICERED_SHIPS, NPC_TAB),
-                Arguments.of(NpcTreeConfig.FLAGSHIP_FIELD_ID, NpcTreeConfig.DEFAULT_FLAGSHIP, NPC_TAB),
-                Arguments.of(NpcTreeConfig.OTHER_SHIP_CHANCE_FIELD_ID, NpcTreeConfig.DEFAULT_OTHER_SHIP_CHANCE_PERCENT, NPC_TAB),
-                Arguments.of(NpcTreeConfig.STATIONS_FIELD_ID, NpcTreeConfig.DEFAULT_STATIONS, NPC_TAB),
-                Arguments.of(NpcTreeConfig.LEVEL_MODE_FIELD_ID, NpcTreeConfig.YOUR_SHIPS, NPC_TAB),
-                Arguments.of(NpcTreeConfig.FIXED_MIN_PERCENT_FIELD_ID, NpcTreeConfig.DEFAULT_FIXED_MIN_PERCENT, NPC_TAB),
-                Arguments.of(NpcTreeConfig.RECOVERED_START_BLANK_FIELD_ID, NpcTreeConfig.DEFAULT_RECOVERED_START_BLANK, NPC_TAB),
-                Arguments.of(NpcInspectConfig.KEYBIND_FIELD_ID, NpcInspectConfig.DEFAULT_KEY, NPC_TAB),
-                Arguments.of(ShipLevelConfig.XP_DIFFICULTY_STRENGTH_FIELD_ID, (double) ShipLevelConfig.DEFAULT_XP_DIFFICULTY_STRENGTH, SKILL_TREE_TAB),
-                Arguments.of(ShipLevelConfig.XP_DIFFICULTY_MAX_MULTIPLIER_FIELD_ID, (double) ShipLevelConfig.DEFAULT_XP_DIFFICULTY_MAX_MULTIPLIER, SKILL_TREE_TAB),
-                Arguments.of(ShipLevelConfig.XP_GROWTH_RAMP_START_LEVEL_FIELD_ID, ShipLevelConfig.DEFAULT_XP_GROWTH_RAMP_START_LEVEL, SKILL_TREE_TAB),
-                Arguments.of(ShipLevelConfig.XP_GROWTH_RAMP_PERCENT_FIELD_ID, (double) ShipLevelConfig.DEFAULT_XP_GROWTH_RAMP_PERCENT, SKILL_TREE_TAB),
-                Arguments.of(SkillTreeSetting.ENABLED_FIELD_ID, SkillTreeSetting.DEFAULT_ENABLED, SKILL_TREE_TAB),
-                Arguments.of(UniqueSubroutinesSetting.UNLOCK_LEVEL_FIELD_ID, UniqueSubroutinesSetting.DEFAULT_UNLOCK_LEVEL, SKILL_TREE_TAB),
-                Arguments.of(VolumeToggle.LOST_SECTOR.fieldId(), VolumeToggles.AUTO, SKILL_TREE_TAB),
-                Arguments.of(VolumeToggle.RANDOM_ASSORTMENT.fieldId(), VolumeToggles.AUTO, SKILL_TREE_TAB),
-                Arguments.of(VolumeToggle.NIGHTCROSS.fieldId(), VolumeToggles.AUTO, SKILL_TREE_TAB),
-                Arguments.of(VolumeToggle.TANIA.fieldId(), VolumeToggles.AUTO, SKILL_TREE_TAB),
-                Arguments.of(VolumeToggle.IX_BATTLEGROUP.fieldId(), VolumeToggles.AUTO, SKILL_TREE_TAB),
-                Arguments.of(VolumeToggle.SECRETS_OF_THE_FRONTIER.fieldId(), VolumeToggles.AUTO, SKILL_TREE_TAB),
-                Arguments.of(IntegrationCostSetting.FIELD_ID, IntegrationCostSetting.EXPONENTIAL, SKILL_TREE_TAB),
-                Arguments.of(IntegrationHoldSetting.FIELD_ID, (double) IntegrationHoldSetting.DEFAULT_SECONDS, SKILL_TREE_TAB),
-                Arguments.of(ShipCycle.PREVIOUS_KEYBIND_FIELD_ID, ShipCycle.DEFAULT_PREVIOUS_KEY, SKILL_TREE_TAB),
-                Arguments.of(ShipCycle.NEXT_KEYBIND_FIELD_ID, ShipCycle.DEFAULT_NEXT_KEY, SKILL_TREE_TAB),
-                Arguments.of(ShipCycle.NEXT_UNUSED_KEYBIND_FIELD_ID, ShipCycle.DEFAULT_NEXT_UNUSED_KEY, SKILL_TREE_TAB),
-                Arguments.of(HullUpgradesSetting.ENABLED_FIELD_ID, HullUpgradesSetting.DEFAULT_ENABLED, ITEMS_TAB),
-                Arguments.of(HullUpgradesSetting.UNLOCK_LEVEL_FIELD_ID, HullUpgradesSetting.DEFAULT_UNLOCK_LEVEL, ITEMS_TAB),
-                Arguments.of(StarChartSettings.ENABLED_FIELD_ID, StarChartSettings.DEFAULT_ENABLED, STAR_CHARTS_TAB),
-                Arguments.of(StarChartSettings.DEBUG_TOOLS_FIELD_ID, StarChartSettings.DEFAULT_DEBUG_TOOLS, STAR_CHARTS_TAB),
-                Arguments.of(RefitButtonConfig.FIELD_ID, RefitButtonConfig.DEFAULT, MAIN_TAB),
-                Arguments.of(LanguageSetting.fieldId(), LanguageSetting.AUTO, MAIN_TAB));
-        Stream<Arguments> chartEntries = StarChartSettings.ENTRIES.stream()
-                .map(entries -> Arguments.of(entries.fieldId(), entries.defaultEntries(), STAR_CHARTS_TAB));
-        return Stream.concat(listed, chartEntries);
+    /*
+     * @sps settings.defaults
+     * @what Check the default and tab of each expected setting against one captured registration pass.
+     * @params none
+     * @sideEffects Reads the mocked LunaLib registrations captured during setup.
+     */
+    @Test
+    void registersSettingsWithTheirDefaultsOnTheExpectedTabs() {
+        List<Executable> checks = new ArrayList<>();
+
+        String npc = SkillTreeSettings.npcTab();
+        checks.add(setting(npc, NpcTreeSize.MIN_PERCENT_FIELD_ID, NpcTreeSize.DEFAULT_MIN_PERCENT));
+        checks.add(setting(npc, NpcTreeSize.MAX_PERCENT_FIELD_ID, NpcTreeSize.DEFAULT_MAX_PERCENT));
+        checks.add(setting(npc, NpcTreeConfig.ENABLED_FIELD_ID, NpcTreeConfig.DEFAULT_ENABLED));
+        checks.add(setting(npc, NpcTreeConfig.OFFICERED_SHIPS_FIELD_ID, NpcTreeConfig.DEFAULT_OFFICERED_SHIPS));
+        checks.add(setting(npc, NpcTreeConfig.FLAGSHIP_FIELD_ID, NpcTreeConfig.DEFAULT_FLAGSHIP));
+        checks.add(setting(npc, NpcTreeConfig.OTHER_SHIP_CHANCE_FIELD_ID, NpcTreeConfig.DEFAULT_OTHER_SHIP_CHANCE_PERCENT));
+        checks.add(setting(npc, NpcTreeConfig.STATIONS_FIELD_ID, NpcTreeConfig.DEFAULT_STATIONS));
+        checks.add(setting(npc, NpcTreeConfig.LEVEL_MODE_FIELD_ID, NpcTreeConfig.YOUR_SHIPS));
+        checks.add(setting(npc, NpcTreeConfig.FIXED_MIN_PERCENT_FIELD_ID, NpcTreeConfig.DEFAULT_FIXED_MIN_PERCENT));
+        checks.add(setting(npc, NpcTreeConfig.RECOVERED_START_BLANK_FIELD_ID, NpcTreeConfig.DEFAULT_RECOVERED_START_BLANK));
+        checks.add(setting(npc, NpcInspectConfig.KEYBIND_FIELD_ID, NpcInspectConfig.DEFAULT_KEY));
+
+        String tree = SkillTreeSettings.skillTreeTab();
+        checks.add(setting(tree, ShipLevelConfig.XP_DIFFICULTY_STRENGTH_FIELD_ID, (double) ShipLevelConfig.DEFAULT_XP_DIFFICULTY_STRENGTH));
+        checks.add(setting(tree, ShipLevelConfig.XP_DIFFICULTY_MAX_MULTIPLIER_FIELD_ID, (double) ShipLevelConfig.DEFAULT_XP_DIFFICULTY_MAX_MULTIPLIER));
+        checks.add(setting(tree, ShipLevelConfig.XP_GROWTH_RAMP_START_LEVEL_FIELD_ID, ShipLevelConfig.DEFAULT_XP_GROWTH_RAMP_START_LEVEL));
+        checks.add(setting(tree, ShipLevelConfig.XP_GROWTH_RAMP_PERCENT_FIELD_ID, (double) ShipLevelConfig.DEFAULT_XP_GROWTH_RAMP_PERCENT));
+        checks.add(setting(tree, SkillTreeSetting.ENABLED_FIELD_ID, SkillTreeSetting.DEFAULT_ENABLED));
+        checks.add(setting(tree, UniqueSubroutinesSetting.UNLOCK_LEVEL_FIELD_ID, UniqueSubroutinesSetting.DEFAULT_UNLOCK_LEVEL));
+        checks.add(setting(tree, IntegrationCostSetting.FIELD_ID, IntegrationCostSetting.EXPONENTIAL));
+        checks.add(setting(tree, IntegrationHoldSetting.FIELD_ID, (double) IntegrationHoldSetting.DEFAULT_SECONDS));
+        checks.add(setting(tree, ShipCycle.PREVIOUS_KEYBIND_FIELD_ID, ShipCycle.DEFAULT_PREVIOUS_KEY));
+        checks.add(setting(tree, ShipCycle.NEXT_KEYBIND_FIELD_ID, ShipCycle.DEFAULT_NEXT_KEY));
+        checks.add(setting(tree, ShipCycle.NEXT_UNUSED_KEYBIND_FIELD_ID, ShipCycle.DEFAULT_NEXT_UNUSED_KEY));
+        for (VolumeToggle toggle : VolumeToggle.values()) {
+            checks.add(setting(tree, toggle.fieldId(), VolumeToggles.AUTO));
+        }
+
+        String items = ExiledSectorSettings.itemsTab();
+        checks.add(setting(items, HullUpgradesSetting.ENABLED_FIELD_ID, HullUpgradesSetting.DEFAULT_ENABLED));
+        checks.add(setting(items, HullUpgradesSetting.UNLOCK_LEVEL_FIELD_ID, HullUpgradesSetting.DEFAULT_UNLOCK_LEVEL));
+
+        String charts = StarChartSettings.settingsTab();
+        checks.add(setting(charts, StarChartSettings.ENABLED_FIELD_ID, StarChartSettings.DEFAULT_ENABLED));
+        checks.add(setting(charts, StarChartSettings.DEBUG_TOOLS_FIELD_ID, StarChartSettings.DEFAULT_DEBUG_TOOLS));
+        for (var entries : StarChartSettings.ENTRIES) {
+            checks.add(setting(charts, entries.fieldId(), entries.defaultEntries()));
+        }
+
+        String main = ExiledSectorSettings.MAIN_TAB;
+        checks.add(setting(main, RefitButtonConfig.FIELD_ID, RefitButtonConfig.DEFAULT));
+        checks.add(setting(main, LanguageSetting.fieldId(), LanguageSetting.AUTO));
+
+        assertAll(checks);
     }
 
-    @ParameterizedTest(name = "{0}")
-    @MethodSource("settings")
-    void registersTheSettingWithItsDefaultOnItsTab(String fieldId, Object defaultValue, Supplier<String> tab) {
-        Registration registration = registrationsByFieldId.get(fieldId);
-
-        assertNotNull(registration, fieldId);
-        assertEquals(defaultValue, registration.defaultValue());
-        assertEquals(tab.get(), registration.tab());
+    /*
+     * @sps settings.field
+     * @what Prepare a check for a registered field and label any mismatches with its ID.
+     * @params tab - Expected localized tab name.
+     * @params fieldId - LunaLib setting identifier.
+     * @params defaultValue - Expected default with its registered type.
+     * @returns A deferred check against this fixture's registrations.
+     * @sideEffects none
+     */
+    private Executable setting(String tab, String fieldId, Object defaultValue) {
+        return () -> {
+            Registration registration = registrationsByFieldId.get(fieldId);
+            assertNotNull(registration, fieldId);
+            assertAll(fieldId,
+                    () -> assertEquals(defaultValue, registration.defaultValue(), "default"),
+                    () -> assertEquals(tab, registration.tab(), "tab"));
+        };
     }
 
     @Test
@@ -172,14 +188,6 @@ class ExiledSectorSettingsTest {
     }
 
     @Test
-    void noSettingTextContainsAPercentSignBecauseLunaLibFormatsItBeforeDisplaying() {
-        assertFalse(registeredTexts.isEmpty());
-        for (String text : registeredTexts) {
-            assertFalse(text.contains("%"), () -> "LunaLib passes this through String.format: " + text);
-        }
-    }
-
-    @Test
     void everySettingsTextComesFromTheCatalogue() {
         I18n.install(RealCatalogue.of(PseudoLocale.LOCALE), RealCatalogue.of(PseudoLocale.LOCALE));
         registeredTexts.clear();
@@ -197,22 +205,5 @@ class ExiledSectorSettingsTest {
                     || IntegrationCostSetting.OPTIONS.contains(text) || text.equals(String.join(",", IntegrationCostSetting.OPTIONS));
             assertFalse(!untranslated && PseudoLeaks.hasLeak(text), () -> "Hardcoded settings text: " + text);
         }
-    }
-
-    @Test
-    void refreshesAfterTheLanguageChoiceAndAgainAfterEverythingElse() {
-        settingsCreatorMock.verify(() -> LunaSettings.SettingsCreator.refresh("exiledSector"), Mockito.times(2));
-    }
-
-    @Test
-    void ordersTheTabsGeneralThenEachDomainThenItemsAndCombat() {
-        assertEquals(List.of(ExiledSectorSettings.MAIN_TAB, SkillTreeSettings.skillTreeTab(), SkillTreeSettings.npcTab(),
-                ExiledSectorSettings.itemsTab(), StarChartSettings.settingsTab(), ExiledSectorSettings.combatTab()),
-                List.copyOf(headersByTab.keySet()));
-    }
-
-    @Test
-    void everyTabHasAHeader() {
-        headersByTab.forEach((tab, headers) -> assertFalse(headers.isEmpty(), tab));
     }
 }

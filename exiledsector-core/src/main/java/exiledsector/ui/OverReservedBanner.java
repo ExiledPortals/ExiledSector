@@ -24,6 +24,13 @@ public final class OverReservedBanner {
 
         float centreX();
 
+        /*
+         * @sps over-reserved-banner.placement-top
+         * @what Supply the upper edge used for both banner drawing and hit testing.
+         * @params none
+         * @sideEffects none
+         * @returns The top Y coordinate from which the banner extends downward.
+         */
         float top();
 
         float maxTextWidth();

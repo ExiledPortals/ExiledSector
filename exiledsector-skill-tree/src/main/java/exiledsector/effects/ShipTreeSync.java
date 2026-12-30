@@ -167,6 +167,15 @@ public final class ShipTreeSync {
         return ResearchStationNodes.sync(shipData, ResearchStationAccess.of(variant, shipData).isFree());
     }
 
+    /*
+     * @sps ship-tree-sync.fleet-level-floor
+     * @what Bring every fleet member below the current player-based ship level floor up to that level.
+     * @params fleet - Fleet whose member list supplies the ships to update.
+     * @pre The fleet must have accessible fleet data.
+     * @sideEffects Loads or creates records for a positive floor and levels eligible ships. Template allocations may refresh stats, return displaced wings to player cargo and announce the recovery.
+     * @post Requests a fleet sync if any ship gained a level.
+     * @invariants Ships already at or above the floor keep their levels.
+     */
     static void raiseToLevelFloor(CampaignFleetAPI fleet) {
         int levelFloor = currentLevelFloor();
         boolean changed = false;

@@ -364,6 +364,14 @@ final class SkillTreeNodeTooltipRenderer {
         return block != null && block.kind() == NodeEligibility.Kind.ITEM_COST ? null : refusalReason;
     }
 
+    /*
+     * @sps node-tooltip.station-access
+     * @what Resolve research station eligibility for the ship shown in the tooltip.
+     * @params skillData - Ship record used to evaluate blueprint access.
+     * @pre The renderer has a fleet member.
+     * @returns The access category determined by the variant, automation status and blueprint unlock.
+     * @sideEffects Reads the current variant and unlock state.
+     */
     private ResearchStationAccess stationAccess(ShipSkillData skillData) {
         return ResearchStationAccess.of(fleetMember.getVariant(), skillData);
     }

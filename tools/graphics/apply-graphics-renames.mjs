@@ -21,6 +21,14 @@ function git(...args) {
   execFileSync('git', args, { cwd: projectRoot, stdio: 'inherit' });
 }
 
+/**
+ * @sps graphics-renames.move-files
+ * @what Apply directory entries before files, skipping absent sources and directories that are empty or lack a trailing slash.
+ * @params renames - Rows with project-relative from and to paths, or DELETE as the destination, and an isFile flag.
+ * @pre Paths must be trusted and refer to the intended checkout. Git must be available.
+ * @sideEffects Reads the filesystem, creates destination parents for moves and runs git mv or git rm with inherited output, changing the working tree and index.
+ * @throws Error - A directory operation or Git command fails. Earlier changes remain in place.
+ */
 function moveFiles(renames) {
   const foldersFirst = [...renames.filter(({ isFile }) => !isFile), ...renames.filter(({ isFile }) => isFile)];
   for (const { from, to, isFile } of foldersFirst) {

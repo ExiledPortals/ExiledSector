@@ -49,6 +49,13 @@ final class ConsoleShips {
         return member.getShipName() + " (" + member.getHullSpec().getHullName() + ")";
     }
 
+    /*
+     * @sps console-ships.tree-changed
+     * @what Apply a console tree edit to the member's current variant.
+     * @params member - Fleet member whose tree has changed.
+     * @pre The member must have a current variant.
+     * @sideEffects Notifies the mod domains, invalidates phase field effects, refreshes stats and hull data, and may rebuild refit slots. Only player fleet members use available player cargo to recover displaced wings or weapons and announce returns.
+     */
     static void treeChanged(FleetMemberAPI member) {
         boolean inPlayerFleet = member.getFleetData() != null && member.getFleetData().getFleet() == PlayerFleet.orNull();
         ShipEditSession.applyChange(member, null, inPlayerFleet ? PlayerFleet.cargoOrNull() : null);

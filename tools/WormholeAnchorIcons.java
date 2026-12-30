@@ -13,7 +13,7 @@ import java.util.Map;
 
 public final class WormholeAnchorIcons {
 
-    private static final String DEFAULT_SOURCE = "E:/Dev/Starsector Installs/Starsector/starsector-core/graphics/icons/cargo/wormhole_anchor.png";
+    private static final String SOURCE_ICON = "starsector-core/graphics/icons/cargo/wormhole_anchor.png";
     private static final String DEFAULT_CSV = "data/config/exiledSector/wormhole_anchors.csv";
     private static final String DEFAULT_OUTPUT_DIR = "graphics/exiledSector/items/anchors";
     private static final String FILE_PREFIX = "wormhole_anchor_";
@@ -25,9 +25,21 @@ public final class WormholeAnchorIcons {
     private WormholeAnchorIcons() {
     }
 
+    /**
+     * @sps anchor-icons.main
+     * @what Recolour the supplied or installed wormhole anchor icon for each usable volume in the CSV.
+     * @params args - Source PNG, CSV, output directory, overwrite or help options.
+     * @sideEffects Reads the environment, CSV and source image, writes PNGs and progress messages, or prints help and exits.
+     * @throws IllegalArgumentException - Options or colors are invalid or no source or absolute game home is provided.
+     * @throws IOException - Reading, writing, output protection or the expected icon name check fails.
+     */
     public static void main(String[] args) throws IOException {
         Map<String, String> options = parseOptions(args);
-        File sourceFile = new File(options.getOrDefault("source", DEFAULT_SOURCE));
+        File home = new File(System.getenv().getOrDefault("STARSECTOR_HOME", ""));
+        if (!options.containsKey("source") && !home.isAbsolute()) {
+            throw new IllegalArgumentException("Pass --source <png> or set STARSECTOR_HOME to the absolute game folder.");
+        }
+        File sourceFile = options.containsKey("source") ? new File(options.get("source")) : new File(home, SOURCE_ICON);
         File csvFile = new File(options.getOrDefault("csv", DEFAULT_CSV));
         File outputDir = new File(options.getOrDefault("out", DEFAULT_OUTPUT_DIR));
         boolean overwrite = options.containsKey("overwrite");
@@ -57,10 +69,18 @@ public final class WormholeAnchorIcons {
         }
     }
 
+    /**
+     * @sps anchor-icons.usage
+     * @what Describe the wormhole anchor icon command and input options.
+     * @params none
+     * @returns Command syntax and paths used when the caller omits file options.
+     * @sideEffects none
+     */
     private static String usage() {
         return "java tools/WormholeAnchorIcons.java [--source <png>] [--csv <file>] [--out <dir>] [--overwrite]\n"
                 + "Recolours the purple glow of the vanilla wormhole anchor icon to each anchor's color column.\n"
-                + "Defaults: source " + DEFAULT_SOURCE + ", csv " + DEFAULT_CSV + ", output " + DEFAULT_OUTPUT_DIR + ".";
+                + "Supply --source or set STARSECTOR_HOME to read " + SOURCE_ICON + " from the game folder.\n"
+                + "The CSV defaults to " + DEFAULT_CSV + " and output goes to " + DEFAULT_OUTPUT_DIR + ".";
     }
 
     private static Map<String, String> parseOptions(String[] args) {

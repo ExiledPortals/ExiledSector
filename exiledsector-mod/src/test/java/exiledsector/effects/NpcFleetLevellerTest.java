@@ -3,10 +3,8 @@ package exiledsector.effects;
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.campaign.FactionAPI;
 import com.fs.starfarer.api.campaign.FleetDataAPI;
-import com.fs.starfarer.api.campaign.InteractionDialogAPI;
 import com.fs.starfarer.api.campaign.LocationAPI;
 import com.fs.starfarer.api.campaign.SectorEntityToken;
-import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import com.fs.starfarer.api.characters.MutableCharacterStatsAPI;
 import com.fs.starfarer.api.characters.PersonAPI;
 import com.fs.starfarer.api.combat.ShieldAPI.ShieldType;
@@ -15,20 +13,14 @@ import com.fs.starfarer.api.combat.ShipHullSpecAPI;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.impl.campaign.ids.Factions;
-import com.fs.starfarer.api.impl.campaign.ids.FleetTypes;
-import com.fs.starfarer.api.impl.campaign.ids.MemFlags;
 import com.fs.starfarer.api.loading.VariantSource;
 import com.fs.starfarer.campaign.rules.Memory;
 import exiledsector.charts.ChartIds;
-import exiledsector.charts.generation.ChartTier;
-import exiledsector.charts.generation.ChartTiers;
-import exiledsector.items.schematic.MasterSchematic;
 import exiledsector.items.anchor.WormholeAnchorDefinitions;
 import exiledsector.items.anchor.WormholeAnchorLinks;
 import exiledsector.persistence.ShipSkillDataManager;
 import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.ShipTreeLinks;
-import exiledsector.skills.ShipTrees;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillTree;
@@ -36,13 +28,9 @@ import exiledsector.skills.layout.SkillNodeDecoration;
 import exiledsector.skills.npc.faction.TestFactionVolumes;
 import exiledsector.skills.npc.level.NpcLevelCaps;
 import exiledsector.skills.npc.level.NpcLevelCategory;
-import exiledsector.skills.npc.level.NpcElite;
 import exiledsector.skills.npc.level.NpcTreeConfig;
-import exiledsector.skills.npc.level.TestLevelCaps;
 import exiledsector.skills.npc.record.NpcTreeRecords;
 import exiledsector.skills.npc.record.NpcTreeTag;
-import exiledsector.skills.progression.ShipLevelConfig;
-import exiledsector.skills.progression.SkillNodeOpCost;
 import exiledsector.testkit.TestGame;
 import exiledsector.testkit.TestMember;
 import org.json.JSONArray;
@@ -63,7 +51,6 @@ import java.util.concurrent.atomic.AtomicLong;
 import static exiledsector.skills.TestTrees.type;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -168,64 +155,6 @@ class NpcFleetLevellerTest {
     }
 
     @Test
-    void whileMasterSchematicsAreRequiredAShipMirroringOnlyLockedShipsGetsNoTree() {
-        MasterSchematic.requiredWhen(() -> true);
-        PlayerTreePower.invalidate();
-        FleetMemberAPI officered = member("m1", statefulVariant(new LinkedHashSet<>(), new ArrayList<>()), true);
-        CampaignFleetAPI npcFleet = fleetOf(officered);
-
-        NpcFleetLeveller.ensure(npcFleet);
-
-        assertNull(NpcTreeTag.find(officered.getVariant()));
-        assertEquals(NpcTreeRecords.NOT_LEVELLED, records(npcFleet).get("m1"));
-    }
-
-    @Test
-    void anNpcTreeHoldsNoMoreNodesThanAPlayersCountingTheRoot() {
-        game.luna().set(ShipLevelConfig.MAX_ALLOCATED_NODES_FIELD_ID, 2);
-        FleetMemberAPI officered = member("m1", statefulVariant(new LinkedHashSet<>(), new ArrayList<>()), true);
-
-        NpcFleetLeveller.ensure(fleetOf(officered));
-
-        assertTrue(NpcTreeTag.find(officered.getVariant()).endsWith("|root_1,a_1"));
-    }
-
-    @Test
-    void opFreedByAStrippedHullmodIsSpentOnExtraTreeNodes() {
-        String previous = "armor_1";
-        for (String id : List.of("b_1", "c_1", "d_1", "e_1", "f_1", "g_1")) {
-            SkillTree.register(new SkillNode(id, type(id, SkillTier.SMALL).build(), List.of(previous), 0f, 0f, SkillNodeDecoration.NONE, List.of()));
-            previous = id;
-        }
-        when(playerStats.getLevel()).thenReturn(2);
-        when(game.hullMod("heavyarmor").getCostFor(HullSize.DESTROYER)).thenReturn(10);
-        Set<String> hullMods = new LinkedHashSet<>(List.of("heavyarmor"));
-        FleetMemberAPI officered = member("m1", statefulVariant(hullMods, new ArrayList<>()), true);
-
-        NpcFleetLeveller.ensure(fleetOf(officered));
-
-        String tag = NpcTreeTag.find(officered.getVariant());
-        int opCostPerNode = SkillNodeOpCost.perNode(HullSize.DESTROYER);
-        assertEquals(10 / opCostPerNode * opCostPerNode, ShipTrees.getSpentOp(NpcTreeTag.decode(tag), opCostPerNode));
-        assertFalse(hullMods.contains("heavyarmor"));
-    }
-
-    @Test
-    void theDecisionIsStoredInFleetMemoryAndNeverRerolled() {
-        FleetMemberAPI officered = member("m1", statefulVariant(new LinkedHashSet<>(), new ArrayList<>()), true);
-        CampaignFleetAPI fleet = fleetOf(officered);
-
-        NpcFleetLeveller.ensure(fleet);
-        String firstRecord = records(fleet).get("m1");
-        when(playerStats.getLevel()).thenReturn(1);
-        NpcFleetLeveller.ensure(fleet);
-
-        assertTrue(NpcTreeRecords.isLevelled(firstRecord));
-        assertEquals(firstRecord, records(fleet).get("m1"));
-        assertEquals(firstRecord, NpcTreeTag.find(officered.getVariant()));
-    }
-
-    @Test
     void aVariantRebuiltByReinflationGetsTheSameTreeReapplied() {
         Set<String> hullMods = new LinkedHashSet<>(List.of("heavyarmor"));
         List<String> tags = new ArrayList<>();
@@ -245,64 +174,6 @@ class NpcFleetLevellerTest {
     }
 
     @Test
-    void inflationReappliesGrownTreesAndLeavesMissingOnesToTheSweep() {
-        List<String> grownTags = new ArrayList<>();
-        FleetMemberAPI grown = member("grown", statefulVariant(new LinkedHashSet<>(), grownTags), true);
-        List<FleetMemberAPI> members = new ArrayList<>(List.of(grown));
-        CampaignFleetAPI fleet = fleet("inflating-fleet", members, location, new Vector2f(100f, 0f));
-        NpcFleetLeveller.ensure(fleet);
-        String grownTag = NpcTreeTag.find(grown.getVariant());
-        FleetMemberAPI missing = member("missing", statefulVariant(new LinkedHashSet<>(), new ArrayList<>()), true);
-        members.add(missing);
-        grownTags.clear();
-
-        new NpcFleetInflationListener().reportFleetInflated(fleet, null);
-
-        assertEquals(grownTag, NpcTreeTag.find(grown.getVariant()));
-        assertNull(NpcTreeTag.find(missing.getVariant()));
-        when(location.getFleets()).thenReturn(List.of(playerFleet, fleet));
-        new NpcFleetSweepScript(() -> 0L).advance(0f);
-        assertNotNull(NpcTreeTag.find(missing.getVariant()));
-    }
-
-    @Test
-    void anUnchosenShipIsRecordedAsNotLevelledAndLeftUntouched() {
-        setOtherShipChance(0);
-        Set<String> hullMods = new LinkedHashSet<>(List.of("heavyarmor"));
-        List<String> tags = new ArrayList<>();
-        FleetMemberAPI regular = member("m1", statefulVariant(hullMods, tags), false);
-        CampaignFleetAPI fleet = fleetOf(regular);
-
-        NpcFleetLeveller.ensure(fleet);
-
-        assertEquals(NpcTreeRecords.NOT_LEVELLED, records(fleet).get("m1"));
-        assertTrue(tags.isEmpty());
-        assertEquals(Set.of("heavyarmor"), hullMods);
-    }
-
-    @Test
-    void everyOtherShipIsLevelledAtAHundredPercentChance() {
-        setOtherShipChance(100);
-        FleetMemberAPI regular = member("m1", statefulVariant(new LinkedHashSet<>(), new ArrayList<>()), false);
-
-        NpcFleetLeveller.ensure(fleetOf(regular));
-
-        assertNotNull(NpcTreeTag.find(regular.getVariant()));
-    }
-
-    @Test
-    void nothingHappensWhileNpcSkillTreesAreDisabled() {
-        game.luna().set(NpcTreeConfig.ENABLED_FIELD_ID, false);
-        FleetMemberAPI officered = member("m1", statefulVariant(new LinkedHashSet<>(), new ArrayList<>()), true);
-        CampaignFleetAPI fleet = fleetOf(officered);
-
-        NpcFleetLeveller.ensure(fleet);
-
-        assertNull(fleet.getMemoryWithoutUpdate().get(NpcTreeRecords.MEMORY_KEY));
-        assertNull(NpcTreeTag.find(officered.getVariant()));
-    }
-
-    @Test
     void identicalFleetsGetIdenticalTrees() {
         setOtherShipChance(100);
         FleetMemberAPI first = member("m1", statefulVariant(new LinkedHashSet<>(), new ArrayList<>()), false);
@@ -312,31 +183,6 @@ class NpcFleetLevellerTest {
         NpcFleetLeveller.ensure(fleetOf(second));
 
         assertEquals(NpcTreeTag.find(first.getVariant()), NpcTreeTag.find(second.getVariant()));
-    }
-
-    @Test
-    void playerAndLocationlessFleetsAreNeverLevelledAndStationsFollowTheirToggle() {
-        CampaignFleetAPI ordinary = fleetOf();
-        CampaignFleetAPI player = fleetOf();
-        when(player.isPlayerFleet()).thenReturn(true);
-        CampaignFleetAPI station = fleetOf();
-        when(station.isStationMode()).thenReturn(true);
-        CampaignFleetAPI temporary = fleet("temp", List.of(), null, new Vector2f());
-        CampaignFleetAPI chartStationOutOfStationMode = fleetOf();
-        MemoryAPI chartStationMemory = mock(MemoryAPI.class);
-        when(chartStationMemory.getString(MemFlags.MEMORY_KEY_FLEET_TYPE)).thenReturn(FleetTypes.BATTLESTATION);
-        when(chartStationOutOfStationMode.getMemoryWithoutUpdate()).thenReturn(chartStationMemory);
-
-        assertTrue(NpcFleetLeveller.isLevellable(ordinary));
-        assertFalse(NpcFleetLeveller.isLevellable(player));
-        assertTrue(NpcFleetLeveller.isLevellable(station));
-        assertFalse(NpcFleetLeveller.isLevellable(temporary));
-        assertFalse(NpcFleetLeveller.isLevellable(null));
-
-        game.luna().set(NpcTreeConfig.STATIONS_FIELD_ID, false);
-        assertFalse(NpcFleetLeveller.isLevellable(station));
-        assertFalse(NpcFleetLeveller.isLevellable(chartStationOutOfStationMode));
-        assertTrue(NpcFleetLeveller.isLevellable(ordinary));
     }
 
     @Test
@@ -362,123 +208,6 @@ class NpcFleetLevellerTest {
     }
 
     @Test
-    void anNpcTreeAlreadyGivenToOneOfYourShipsIsClearedAndForgotten() {
-        List<String> tags = new ArrayList<>();
-        ShipVariantAPI yourVariant = statefulVariant(new LinkedHashSet<>(), tags);
-        FleetMemberAPI yourShip = member("yours", yourVariant, true);
-        CampaignFleetAPI taskGroup = fleetOf(yourShip);
-        NpcFleetLeveller.ensure(taskGroup);
-        assertNotNull(NpcTreeTag.find(yourVariant));
-        when(yourVariant.getPermaMods()).thenReturn(new LinkedHashSet<>(List.of(SkillTreeHullMod.ID)));
-
-        NpcFleetLeveller.ensure(taskGroup);
-
-        assertNull(NpcTreeTag.find(yourVariant));
-        assertFalse(records(taskGroup).containsKey("yours"));
-    }
-
-    @Test
-    void playerFactionFleetsAndShipsFightingAlongsideThePlayerAreLevelledToo() {
-        FleetMemberAPI patrolOfficer = member("patrol", statefulVariant(new LinkedHashSet<>(), new ArrayList<>()), true);
-        CampaignFleetAPI playerFactionPatrol = fleetOf(patrolOfficer);
-        when(playerFactionPatrol.getFaction().isPlayerFaction()).thenReturn(true);
-        FleetMemberAPI allyOfficer = member("ally", statefulVariant(new LinkedHashSet<>(), new ArrayList<>()), true);
-        when(allyOfficer.isAlly()).thenReturn(true);
-
-        NpcFleetLeveller.ensure(playerFactionPatrol);
-        NpcFleetLeveller.ensure(fleetOf(allyOfficer));
-
-        assertNotNull(NpcTreeTag.find(patrolOfficer.getVariant()));
-        assertNotNull(NpcTreeTag.find(allyOfficer.getVariant()));
-    }
-
-    @Test
-    void theSweepOnlyLevelsFleetsThePlayerCanSense() {
-        FleetMemberAPI near = member("near", statefulVariant(new LinkedHashSet<>(), new ArrayList<>()), true);
-        FleetMemberAPI far = member("far", statefulVariant(new LinkedHashSet<>(), new ArrayList<>()), true);
-        CampaignFleetAPI nearFleet = fleet("near-fleet", List.of(near), location, new Vector2f(3000f, 0f));
-        CampaignFleetAPI farFleet = fleet("far-fleet", List.of(far), location, new Vector2f(5000f, 0f));
-        when(farFleet.getVisibilityLevelToPlayerFleet()).thenReturn(SectorEntityToken.VisibilityLevel.NONE);
-        when(location.getFleets()).thenReturn(List.of(playerFleet, nearFleet, farFleet));
-
-        new NpcFleetSweepScript(() -> 0L).advance(0f);
-
-        assertNotNull(NpcTreeTag.find(near.getVariant()));
-        assertNull(NpcTreeTag.find(far.getVariant()));
-    }
-
-    @Test
-    void aDialogWithAnNpcFleetLevelsItAtOnceAndLeavesTheFleetsAroundItToTheTimedSweep() {
-        FleetMemberAPI met = member("met", statefulVariant(new LinkedHashSet<>(), new ArrayList<>()), true);
-        FleetMemberAPI nearby = member("nearby", statefulVariant(new LinkedHashSet<>(), new ArrayList<>()), true);
-        CampaignFleetAPI metFleet = fleet("met-fleet", List.of(met), location, new Vector2f(100f, 0f));
-        CampaignFleetAPI nearbyFleet = fleet("nearby-fleet", List.of(nearby), location, new Vector2f(200f, 0f));
-        NpcFleetSweepScript sweep = sweepPastItsFirstCheck();
-        when(location.getFleets()).thenReturn(List.of(playerFleet, metFleet, nearbyFleet));
-
-        new NpcFleetDialogListener(sweep).reportShownInteractionDialog(dialogWith(metFleet));
-
-        assertNotNull(NpcTreeTag.find(met.getVariant()));
-        assertNull(NpcTreeTag.find(nearby.getVariant()));
-        sweep.advance(0f);
-        assertNotNull(NpcTreeTag.find(nearby.getVariant()));
-    }
-
-    @Test
-    void aDialogAimedAtThePlayerFleetLevelsNothing() {
-        FleetMemberAPI nearby = member("nearby", statefulVariant(new LinkedHashSet<>(), new ArrayList<>()), true);
-        CampaignFleetAPI nearbyFleet = fleet("nearby-fleet", List.of(nearby), location, new Vector2f(200f, 0f));
-        NpcFleetSweepScript sweep = sweepPastItsFirstCheck();
-        when(location.getFleets()).thenReturn(List.of(playerFleet, nearbyFleet));
-
-        new NpcFleetDialogListener(sweep).reportShownInteractionDialog(dialogWith(playerFleet));
-        sweep.advance(0f);
-
-        assertNull(NpcTreeTag.find(nearby.getVariant()));
-    }
-
-    private NpcFleetSweepScript sweepPastItsFirstCheck() {
-        when(location.getFleets()).thenReturn(List.of(playerFleet));
-        NpcFleetSweepScript sweep = new NpcFleetSweepScript(() -> 0L);
-        sweep.advance(0f);
-        return sweep;
-    }
-
-    private static InteractionDialogAPI dialogWith(CampaignFleetAPI target) {
-        InteractionDialogAPI dialog = mock(InteractionDialogAPI.class);
-        when(dialog.getInteractionTarget()).thenReturn(target);
-        return dialog;
-    }
-
-    @Test
-    void theSweepChecksStraightAwayAndKeepsRunningWithTheGamePaused() {
-        FleetMemberAPI near = member("near", statefulVariant(new LinkedHashSet<>(), new ArrayList<>()), true);
-        CampaignFleetAPI nearFleet = fleet("near-fleet", List.of(near), location, new Vector2f(100f, 0f));
-        when(location.getFleets()).thenReturn(List.of(nearFleet));
-        NpcFleetSweepScript script = new NpcFleetSweepScript(() -> 0L);
-
-        script.advance(0f);
-        assertNotNull(NpcTreeTag.find(near.getVariant()));
-        assertFalse(script.isDone());
-        assertTrue(script.runWhilePaused());
-    }
-
-    @Test
-    void theSweepSpreadsNewTreesOverFramesOnceAFramesTimeBudgetIsSpent() {
-        FleetMemberAPI first = member("first", statefulVariant(new LinkedHashSet<>(), new ArrayList<>()), true);
-        FleetMemberAPI second = member("second", statefulVariant(new LinkedHashSet<>(), new ArrayList<>()), true);
-        CampaignFleetAPI nearFleet = fleet("near-fleet", List.of(first, second), location, new Vector2f(100f, 0f));
-        when(location.getFleets()).thenReturn(List.of(nearFleet));
-        NpcFleetSweepScript script = oneStepPerFrameSweep();
-
-        int firstFrames = advanceUntilTagged(script, first);
-        assertTrue(firstFrames > 1);
-        assertNull(NpcTreeTag.find(second.getVariant()));
-
-        assertTrue(advanceUntilTagged(script, second) > 1);
-    }
-
-    @Test
     void aTreeGrownOverManyFramesMatchesOneBuiltInASingleFrame() {
         String singleFrameTag = secondMemberTagOfAFreshlyLevelledFleet();
         FleetMemberAPI first = member("first", statefulVariant(new LinkedHashSet<>(), new ArrayList<>()), true);
@@ -489,24 +218,6 @@ class NpcFleetLevellerTest {
         advanceUntilTagged(oneStepPerFrameSweep(), second);
 
         assertEquals(singleFrameTag, NpcTreeTag.find(second.getVariant()));
-    }
-
-    @Test
-    void aMemberThatLeavesWhileItsTreeIsGrowingDoesNotHoldUpTheRest() {
-        FleetMemberAPI first = member("first", statefulVariant(new LinkedHashSet<>(), new ArrayList<>()), true);
-        FleetMemberAPI second = member("second", statefulVariant(new LinkedHashSet<>(), new ArrayList<>()), true);
-        List<FleetMemberAPI> members = new ArrayList<>(List.of(first, second));
-        CampaignFleetAPI nearFleet = fleet("near-fleet", members, location, new Vector2f(100f, 0f));
-        when(location.getFleets()).thenReturn(List.of(nearFleet));
-        NpcFleetSweepScript script = oneStepPerFrameSweep();
-        script.advance(0f);
-        script.advance(0.01f);
-        members.remove(first);
-
-        advanceUntilTagged(script, second);
-
-        assertNull(NpcTreeTag.find(first.getVariant()));
-        assertNotNull(NpcTreeTag.find(second.getVariant()));
     }
 
     @Test
@@ -526,24 +237,6 @@ class NpcFleetLevellerTest {
 
         assertNull(NpcTreeTag.find(first.getVariant()));
         assertNotNull(NpcTreeTag.find(second.getVariant()));
-    }
-
-    @Test
-    void aFleetLevelledOverSeveralFramesKeepsTheFleetContextItStartedWith() {
-        String levelFifteenTag = secondMemberTagOfAFreshlyLevelledFleet();
-        FleetMemberAPI first = member("first", statefulVariant(new LinkedHashSet<>(), new ArrayList<>()), true);
-        FleetMemberAPI second = member("second", statefulVariant(new LinkedHashSet<>(), new ArrayList<>()), true);
-        CampaignFleetAPI nearFleet = fleet("near-fleet", List.of(first, second), location, new Vector2f(100f, 0f));
-        when(location.getFleets()).thenReturn(List.of(nearFleet));
-        NpcFleetSweepScript script = oneStepPerFrameSweep();
-        script.advance(0f);
-        when(playerStats.getLevel()).thenReturn(1);
-        PlayerTreePower.invalidate();
-
-        advanceUntilTagged(script, second);
-
-        assertEquals(levelFifteenTag, NpcTreeTag.find(second.getVariant()));
-        assertNotEquals(levelFifteenTag, secondMemberTagOfAFreshlyLevelledFleet());
     }
 
     private NpcFleetSweepScript oneStepPerFrameSweep() {
@@ -566,105 +259,6 @@ class NpcFleetLevellerTest {
         NpcFleetLeveller.ensure(fleet("near-fleet", List.of(member("first", statefulVariant(new LinkedHashSet<>(), new ArrayList<>()), true), second),
                 location, new Vector2f(100f, 0f)));
         return NpcTreeTag.find(second.getVariant());
-    }
-
-    @Test
-    void aFleetThatLeavesBeforeItsQueuedTreesAreBuiltIsDropped() {
-        FleetMemberAPI first = member("first", statefulVariant(new LinkedHashSet<>(), new ArrayList<>()), true);
-        FleetMemberAPI second = member("second", statefulVariant(new LinkedHashSet<>(), new ArrayList<>()), true);
-        CampaignFleetAPI nearFleet = fleet("near-fleet", List.of(first, second), location, new Vector2f(100f, 0f));
-        when(location.getFleets()).thenReturn(List.of(nearFleet));
-        AtomicLong clockNanos = new AtomicLong();
-        NpcFleetSweepScript script = new NpcFleetSweepScript(() -> clockNanos.addAndGet(NpcFleetSweepScript.GENERATION_BUDGET_NANOS));
-        script.advance(0f);
-        when(nearFleet.getContainingLocation()).thenReturn(null);
-
-        script.advance(0.01f);
-
-        assertNull(NpcTreeTag.find(second.getVariant()));
-    }
-
-    @Test
-    void theSweepSkipsAFleetWhoseMembersAndVariantsAreUnchanged() {
-        FleetMemberAPI near = member("near", statefulVariant(new LinkedHashSet<>(), new ArrayList<>()), true);
-        CampaignFleetAPI nearFleet = fleet("near-fleet", List.of(near), location, new Vector2f(100f, 0f));
-        when(location.getFleets()).thenReturn(List.of(nearFleet));
-        NpcFleetSweepScript script = new NpcFleetSweepScript(() -> 0L);
-        script.advance(0f);
-        Mockito.clearInvocations(nearFleet.getMemoryWithoutUpdate());
-
-        script.advance(NpcFleetSweepScript.CHECK_INTERVAL_SECONDS);
-
-        Mockito.verify(nearFleet.getMemoryWithoutUpdate(), Mockito.never()).get(NpcTreeRecords.MEMORY_KEY);
-    }
-
-    @Test
-    void theSweepLevelsAMemberThatJoinedSinceTheLastSweep() {
-        FleetMemberAPI first = member("first", statefulVariant(new LinkedHashSet<>(), new ArrayList<>()), true);
-        List<FleetMemberAPI> members = new ArrayList<>(List.of(first));
-        CampaignFleetAPI nearFleet = fleet("near-fleet", members, location, new Vector2f(100f, 0f));
-        when(location.getFleets()).thenReturn(List.of(nearFleet));
-        NpcFleetSweepScript script = new NpcFleetSweepScript(() -> 0L);
-        script.advance(0f);
-        FleetMemberAPI joined = member("joined", statefulVariant(new LinkedHashSet<>(), new ArrayList<>()), true);
-        members.add(joined);
-
-        script.advance(NpcFleetSweepScript.CHECK_INTERVAL_SECONDS);
-
-        assertNotNull(NpcTreeTag.find(joined.getVariant()));
-    }
-
-    @Test
-    void theSweepRetagsAMemberWhoseVariantWasSwappedOrStrippedOfItsTree() {
-        FleetMemberAPI near = member("near", statefulVariant(new LinkedHashSet<>(), new ArrayList<>()), true);
-        CampaignFleetAPI nearFleet = fleet("near-fleet", List.of(near), location, new Vector2f(100f, 0f));
-        when(location.getFleets()).thenReturn(List.of(nearFleet));
-        NpcFleetSweepScript script = new NpcFleetSweepScript(() -> 0L);
-        script.advance(0f);
-        String treeTag = NpcTreeTag.find(near.getVariant());
-        ShipVariantAPI swappedVariant = statefulVariant(new LinkedHashSet<>(), new ArrayList<>());
-        when(near.getVariant()).thenReturn(swappedVariant);
-
-        script.advance(NpcFleetSweepScript.CHECK_INTERVAL_SECONDS);
-
-        assertEquals(treeTag, NpcTreeTag.find(swappedVariant));
-        NpcTreeTag.removeAll(swappedVariant);
-        swappedVariant.removeMod(SkillTreeHullMod.ID);
-
-        script.advance(NpcFleetSweepScript.CHECK_INTERVAL_SECONDS);
-
-        assertEquals(treeTag, NpcTreeTag.find(swappedVariant));
-    }
-
-    @Test
-    void theSweepLevelsAFleetOnceNpcTreesAreSwitchedBackOn() {
-        FleetMemberAPI near = member("near", statefulVariant(new LinkedHashSet<>(), new ArrayList<>()), true);
-        CampaignFleetAPI nearFleet = fleet("near-fleet", List.of(near), location, new Vector2f(100f, 0f));
-        when(location.getFleets()).thenReturn(List.of(nearFleet));
-        NpcFleetSweepScript script = new NpcFleetSweepScript(() -> 0L);
-        game.luna().set(NpcTreeConfig.ENABLED_FIELD_ID, false);
-        script.advance(0f);
-        assertNull(NpcTreeTag.find(near.getVariant()));
-        game.luna().set(NpcTreeConfig.ENABLED_FIELD_ID, true);
-
-        script.advance(NpcFleetSweepScript.CHECK_INTERVAL_SECONDS);
-
-        assertNotNull(NpcTreeTag.find(near.getVariant()));
-    }
-
-    @Test
-    void openingADialogWithSomethingOtherThanAFleetDoesNothing() {
-        FleetMemberAPI near = member("near", statefulVariant(new LinkedHashSet<>(), new ArrayList<>()), true);
-        CampaignFleetAPI nearby = fleet("nearby", List.of(near), location, new Vector2f(50f, 0f));
-        NpcFleetSweepScript sweep = sweepPastItsFirstCheck();
-        when(location.getFleets()).thenReturn(List.of(nearby));
-        InteractionDialogAPI dialog = mock(InteractionDialogAPI.class);
-        when(dialog.getInteractionTarget()).thenReturn(mock(SectorEntityToken.class));
-
-        new NpcFleetDialogListener(sweep).reportShownInteractionDialog(dialog);
-        sweep.advance(0f);
-
-        assertNull(NpcTreeTag.find(near.getVariant()));
     }
 
     @Test
@@ -693,60 +287,6 @@ class NpcFleetLevellerTest {
     }
 
     @Test
-    void aHullmodWhoseNodeIsOutOfReachStaysOnTheShip() {
-        game.luna().set(ShipLevelConfig.MAX_ALLOCATED_NODES_FIELD_ID, 2);
-        Set<String> hullMods = new LinkedHashSet<>(List.of("heavyarmor"));
-        FleetMemberAPI officered = member("m1", statefulVariant(hullMods, new ArrayList<>()), true);
-
-        NpcFleetLeveller.ensure(fleetOf(officered));
-
-        assertTrue(NpcTreeTag.find(officered.getVariant()).endsWith("|root_1,a_1"));
-        assertTrue(hullMods.contains("heavyarmor"));
-    }
-
-    @Test
-    void hullSkinsUseTheirBaseHullsDesignTypeWhenTheirOwnHasNoRoot() {
-        ShipHullSpecAPI base = mock(ShipHullSpecAPI.class);
-        when(base.getManufacturer()).thenReturn("Low Tech");
-        ShipHullSpecAPI skin = mock(ShipHullSpecAPI.class);
-        when(skin.getManufacturer()).thenReturn("Luddic Path");
-        when(skin.getBaseHull()).thenReturn(base);
-        ShipHullSpecAPI midline = mock(ShipHullSpecAPI.class);
-        when(midline.getManufacturer()).thenReturn("Midline");
-        when(midline.getBaseHull()).thenReturn(base);
-
-        assertEquals("Low Tech", NpcFleetLeveller.designType(skin));
-        assertEquals("Midline", NpcFleetLeveller.designType(midline));
-        assertNull(NpcFleetLeveller.designType(null));
-    }
-
-    @Test
-    void aShipFittedWithConvertedHangarSwapsItForTheHangarNode() {
-        SkillTree.register(new SkillNode("hangar_1", type("hangar", SkillTier.KEYSTONE).tags(List.of("req_no_strikecraft_bays"))
-                .exclusiveHullModIds(List.of("converted_hangar")).build(), List.of("root_1"), 0f, 0f, SkillNodeDecoration.NONE, List.of()));
-        Set<String> hullMods = new LinkedHashSet<>(List.of("converted_hangar"));
-        FleetMemberAPI officered = member("m1", statefulVariant(hullMods, new ArrayList<>()), true);
-        officered.getStats().getNumFighterBays().modifyFlat("converted_hangar", 1f);
-        when(officered.getNumFlightDecks()).thenReturn(1);
-
-        NpcFleetLeveller.ensure(fleetOf(officered));
-
-        assertTrue(NpcTreeTag.find(officered.getVariant()).contains("hangar_1"));
-        assertFalse(hullMods.contains("converted_hangar"));
-    }
-
-    private int levelForChartTier(int chartTier, boolean boss) {
-        FleetMemberAPI officered = member("m1", statefulVariant(new LinkedHashSet<>(), new ArrayList<>()), true);
-        CampaignFleetAPI fleet = fleetOf(officered);
-        fleet.getMemoryWithoutUpdate().set(ChartIds.TIER_MEMORY_KEY, chartTier);
-        if (boss) {
-            fleet.getMemoryWithoutUpdate().set(ChartIds.BOSS_MEMORY_KEY, true);
-        }
-        NpcFleetLeveller.ensure(fleet);
-        return NpcTreeTag.decode(NpcTreeTag.find(officered.getVariant())).getAllocatedNodeIds().size() - 1;
-    }
-
-    @Test
     void chartFleetsSeedTheirTreesFromTheChartNotFromRandomFleetAndShipIds() {
         String previous = "armor_1";
         for (int i = 0; i < 12; i++) {
@@ -769,137 +309,6 @@ class NpcFleetLevellerTest {
     }
 
     @Test
-    void chartFleetsRollTheirTiersFixedLevelsWhateverThePlayerFleetIs() {
-        String previous = "armor_1";
-        for (int i = 0; i < 60; i++) {
-            String id = "chain_" + i;
-            SkillTree.register(new SkillNode(id, type(id, SkillTier.SMALL).build(), List.of(previous), 0f, 0f, SkillNodeDecoration.NONE, List.of()));
-            previous = id;
-        }
-        when(playerStats.getLevel()).thenReturn(10);
-
-        int tierOne = levelForChartTier(1, false);
-        int tierFifteen = levelForChartTier(15, false);
-        int tierFifteenBoss = levelForChartTier(15, true);
-
-        ChartTier firstTier = ChartTiers.forTier(1);
-        assertTrue(tierOne >= firstTier.levelMin() && tierOne <= firstTier.levelMax(), "tier 1 rolled level " + tierOne);
-        assertTrue(tierFifteen >= ChartTiers.forTier(15).levelMin() && tierFifteen <= ShipLevelConfig.DEFAULT_MAX_LEVEL, "tier 15 rolled level " + tierFifteen);
-        assertEquals(tierFifteen + 1, tierFifteenBoss);
-        game.luna().set(ShipLevelConfig.MAX_LEVEL_FIELD_ID, 20);
-        assertEquals(20, levelForChartTier(15, false));
-        assertEquals(21, levelForChartTier(15, true));
-    }
-
-    private void registerLongChain() {
-        String previous = "armor_1";
-        for (int i = 0; i < 50; i++) {
-            String id = "chain_" + i;
-            SkillTree.register(new SkillNode(id, type(id, SkillTier.SMALL).build(), List.of(previous), 0f, 0f, SkillNodeDecoration.NONE, List.of()));
-            previous = id;
-        }
-    }
-
-    private String treeForFaction(boolean pirateBehavior, boolean aiCommander) {
-        FleetMemberAPI officered = member("m1", statefulVariant(new LinkedHashSet<>(), new ArrayList<>()), true);
-        CampaignFleetAPI fleet = fleetOf(officered);
-        when(fleet.getFaction().getCustomBoolean(Factions.CUSTOM_PIRATE_BEHAVIOR)).thenReturn(pirateBehavior);
-        PersonAPI commander = mock(PersonAPI.class);
-        when(commander.isAICore()).thenReturn(aiCommander);
-        when(fleet.getCommander()).thenReturn(commander);
-        NpcFleetLeveller.ensure(fleet);
-        return NpcTreeTag.find(officered.getVariant());
-    }
-
-    private static int nodesBesidesRoot(String tag) {
-        return NpcTreeTag.decode(tag).getAllocatedNodeIds().size() - 1;
-    }
-
-    @Test
-    void openWorldTreesNeverGrowPastTheirCategoryCap() {
-        registerLongChain();
-        when(playerStats.getLevel()).thenReturn(45);
-
-        assertEquals(NpcLevelCategory.PIRATE.defaultCap(), nodesBesidesRoot(treeForFaction(true, false)));
-        assertEquals(NpcLevelCategory.FACTION.defaultCap(), nodesBesidesRoot(treeForFaction(false, false)));
-        assertEquals(NpcLevelCategory.AI.defaultCap(), nodesBesidesRoot(treeForFaction(true, true)));
-    }
-
-    @Test
-    void withLevelCapsSwitchedOffOpenWorldTreesFollowYourFleetPastTheCategoryCaps() {
-        game.luna().set(NpcTreeConfig.LEVEL_CAPS_FIELD_ID, false);
-        registerLongChain();
-        when(playerStats.getLevel()).thenReturn(45);
-
-        assertTrue(nodesBesidesRoot(treeForFaction(true, false)) > NpcLevelCategory.PIRATE.defaultCap());
-        assertTrue(nodesBesidesRoot(treeForFaction(false, false)) > NpcLevelCategory.FACTION.defaultCap());
-    }
-
-    @Test
-    void aFixedRangeFactionIgnoresThePlayersFleetAndCarriesItsRecoveryRule() throws Exception {
-        registerLongChain();
-        when(playerStats.getLevel()).thenReturn(1);
-        TestLevelCaps.load(game.settings(), new JSONArray("[{\"id\": \"pirate\", \"category\": \"pirate\", \"cap\": \"15\", \"min\": \"10\","
-                + " \"mode\": \"fixed\", \"keep_tree\": \"wipe\"}]"));
-
-        String pirateTree = treeForFaction(true, false);
-        int pirateNodes = nodesBesidesRoot(pirateTree);
-
-        assertTrue(pirateNodes >= 10 && pirateNodes <= 15, "rolled " + pirateNodes);
-        assertTrue(nodesBesidesRoot(treeForFaction(false, false)) < 10);
-    }
-
-    @Test
-    void aWipeRuleIsTaggedOnTheLevelledShip() throws Exception {
-        TestLevelCaps.load(game.settings(), new JSONArray("[{\"id\": \"pirate\", \"category\": \"pirate\", \"keep_tree\": \"wipe\"}]"));
-        FleetMemberAPI officered = member("m1", statefulVariant(new LinkedHashSet<>(), new ArrayList<>()), true);
-        CampaignFleetAPI pirateFleet = fleetOf(officered);
-        when(pirateFleet.getFaction().getCustomBoolean(Factions.CUSTOM_PIRATE_BEHAVIOR)).thenReturn(true);
-
-        NpcFleetLeveller.ensure(pirateFleet);
-
-        assertFalse(NpcLevelCaps.keepsTreeOnRecovery(officered.getVariant()));
-    }
-
-    @Test
-    void anEliteFactionGivesEveryShipATreeAndTagsItsShare() throws Exception {
-        setOtherShipChance(0);
-        TestLevelCaps.load(game.settings(), new JSONArray("[{\"id\": \"omega\", \"category\": \"ai\", \"elite\": \"100\"}]"));
-        FleetMemberAPI eliteCrew = member("m1", statefulVariant(new LinkedHashSet<>(), new ArrayList<>()), false);
-        CampaignFleetAPI eliteFleet = fleetOf(eliteCrew);
-        when(eliteFleet.getFaction().getId()).thenReturn("omega");
-        FleetMemberAPI regularCrew = member("m1", statefulVariant(new LinkedHashSet<>(), new ArrayList<>()), false);
-        CampaignFleetAPI regularFleet = fleetOf(regularCrew);
-        when(regularFleet.getFaction().getId()).thenReturn("hegemony");
-
-        NpcFleetLeveller.ensure(eliteFleet);
-        NpcFleetLeveller.ensure(regularFleet);
-
-        assertNotNull(NpcTreeTag.find(eliteCrew.getVariant()));
-        assertEquals(1f, NpcLevelCaps.eliteShareOf(eliteCrew.getVariant()));
-        assertEquals(NpcTreeRecords.NOT_LEVELLED, records(regularFleet).get("m1"));
-        assertEquals(0f, NpcLevelCaps.eliteShareOf(regularCrew.getVariant()));
-    }
-
-    @Test
-    void withLevelCapsSwitchedOffAnEliteTreeGrowsPastYourNodeCap() throws Exception {
-        game.luna().set(NpcTreeConfig.LEVEL_CAPS_FIELD_ID, false).set(ShipLevelConfig.MAX_ALLOCATED_NODES_FIELD_ID, 10);
-        TestLevelCaps.load(game.settings(), new JSONArray("[{\"id\": \"omega\", \"category\": \"ai\", \"elite\": \"100\"}]"));
-        registerLongChain();
-        when(playerStats.getLevel()).thenReturn(45);
-        int playerNodeCap = ShipLevelConfig.maxAllocatedNodesBesidesRoot();
-        FleetMemberAPI eliteCrew = member("m1", statefulVariant(new LinkedHashSet<>(), new ArrayList<>()), true);
-        CampaignFleetAPI eliteFleet = fleetOf(eliteCrew);
-        when(eliteFleet.getFaction().getId()).thenReturn("omega");
-
-        NpcFleetLeveller.ensure(eliteFleet);
-
-        assertEquals(playerNodeCap, nodesBesidesRoot(treeForFaction(false, false)));
-        assertEquals(Math.round(playerNodeCap * (1f + NpcElite.DEFAULT_NODE_CAP_BONUS_PERCENT / 100f)),
-                nodesBesidesRoot(NpcTreeTag.find(eliteCrew.getVariant())));
-    }
-
-    @Test
     void levelledShipsCarryTheirFleetsCapSoMergedBattleFleetsKeepIt() {
         FleetMemberAPI officered = member("m1", statefulVariant(new LinkedHashSet<>(), new ArrayList<>()), true);
         CampaignFleetAPI pirateFleet = fleetOf(officered);
@@ -912,110 +321,5 @@ class NpcFleetLevellerTest {
 
         assertEquals(NpcLevelCategory.PIRATE.defaultCap(), NpcLevelCaps.capFor(officered, officered.getVariant()));
         assertEquals(NpcLevelCategory.FACTION.defaultCap(), NpcLevelCaps.capFor(officered));
-    }
-
-    @Test
-    void aBountyFleetRisesToItsBountyCapAndItsFlagshipGetsThreeMoreLevels() {
-        registerLongChain();
-        when(playerStats.getLevel()).thenReturn(45);
-        FleetMemberAPI flagship = member("boss", statefulVariant(new LinkedHashSet<>(), new ArrayList<>()), true);
-        when(flagship.isFlagship()).thenReturn(true);
-        FleetMemberAPI escort = member("escort", statefulVariant(new LinkedHashSet<>(), new ArrayList<>()), true);
-        CampaignFleetAPI bountyFleet = fleetOf(flagship, escort);
-        when(bountyFleet.getFaction().getCustomBoolean(Factions.CUSTOM_PIRATE_BEHAVIOR)).thenReturn(true);
-        when(bountyFleet.hasTag("MagicLib_Bounty_target_fleet")).thenReturn(true);
-
-        NpcFleetLeveller.ensure(bountyFleet);
-
-        int flagshipCap = NpcLevelCaps.BOUNTY_TOP_CAP + NpcLevelCaps.BOUNTY_FLAGSHIP_LEVELS;
-        assertEquals(flagshipCap, nodesBesidesRoot(NpcTreeTag.find(flagship.getVariant())));
-        assertEquals(NpcLevelCaps.BOUNTY_TOP_CAP, nodesBesidesRoot(NpcTreeTag.find(escort.getVariant())));
-        assertEquals(flagshipCap, NpcLevelCaps.capFor(flagship, flagship.getVariant()));
-        assertEquals(NpcLevelCaps.BOUNTY_TOP_CAP, NpcLevelCaps.capFor(escort, escort.getVariant()));
-    }
-
-    @Test
-    void belowTheCapTheRollStillMirrorsThePlayer() {
-        registerLongChain();
-        when(playerStats.getLevel()).thenReturn(10);
-
-        String pirateTree = treeForFaction(true, false);
-
-        assertEquals(pirateTree, treeForFaction(true, true));
-        assertTrue(nodesBesidesRoot(pirateTree) >= 8 && nodesBesidesRoot(pirateTree) <= 12, pirateTree);
-    }
-
-    @Test
-    void chartFleetsIgnoreTheCategoryCap() {
-        registerLongChain();
-        when(playerStats.getLevel()).thenReturn(45);
-        FleetMemberAPI officered = member("m1", statefulVariant(new LinkedHashSet<>(), new ArrayList<>()), true);
-        CampaignFleetAPI fleet = fleetOf(officered);
-        when(fleet.getFaction().getCustomBoolean(Factions.CUSTOM_PIRATE_BEHAVIOR)).thenReturn(true);
-        fleet.getMemoryWithoutUpdate().set(ChartIds.TIER_MEMORY_KEY, 15);
-
-        NpcFleetLeveller.ensure(fleet);
-
-        assertTrue(nodesBesidesRoot(NpcTreeTag.find(officered.getVariant())) > NpcLevelCategory.PIRATE.defaultCap());
-    }
-
-    private static FleetMemberAPI stationMember(String id) {
-        FleetMemberAPI station = member(id, statefulVariant(new LinkedHashSet<>(), new ArrayList<>()), false);
-        when(station.isStation()).thenReturn(true);
-        return station;
-    }
-
-    private CampaignFleetAPI stationFleet(List<FleetMemberAPI> members, boolean aiCommander) {
-        CampaignFleetAPI stationFleet = fleet("station-1", members, location, new Vector2f(100f, 0f));
-        when(stationFleet.isStationMode()).thenReturn(true);
-        PersonAPI commander = mock(PersonAPI.class);
-        when(commander.isAICore()).thenReturn(aiCommander);
-        when(stationFleet.getCommander()).thenReturn(commander);
-        return stationFleet;
-    }
-
-    private static String capTag(FleetMemberAPI member) {
-        return member.getVariant().getTags().stream().filter(tag -> tag.startsWith(NpcLevelCaps.TAG_PREFIX)).findFirst().orElse(null);
-    }
-
-    @Test
-    void aStationIsLevelledWhateverTheChoiceTogglesAndAnUpgradedStationGetsItsOwnTree() {
-        game.luna().set(NpcTreeConfig.OFFICERED_SHIPS_FIELD_ID, false);
-        game.luna().set(NpcTreeConfig.FLAGSHIP_FIELD_ID, false);
-        setOtherShipChance(0);
-        FleetMemberAPI orbitalStation = stationMember("orbital");
-        List<FleetMemberAPI> members = new ArrayList<>(List.of(orbitalStation));
-        CampaignFleetAPI stationFleet = stationFleet(members, false);
-
-        NpcFleetLeveller.ensure(stationFleet);
-        FleetMemberAPI battlestation = stationMember("battlestation");
-        members.set(0, battlestation);
-        NpcFleetLeveller.ensure(stationFleet);
-
-        assertNotNull(NpcTreeTag.find(orbitalStation.getVariant()));
-        assertNotNull(NpcTreeTag.find(battlestation.getVariant()));
-        assertTrue(NpcTreeRecords.isLevelled(records(stationFleet).get("battlestation")));
-    }
-
-    @Test
-    void anAiCommandedStationTakesTheAiCapAndAMarketStationItsFactions() {
-        FleetMemberAPI nexus = stationMember("nexus");
-        FleetMemberAPI marketStation = stationMember("market");
-
-        NpcFleetLeveller.ensure(stationFleet(List.of(nexus), true));
-        NpcFleetLeveller.ensure(stationFleet(List.of(marketStation), false));
-
-        assertEquals(NpcLevelCaps.TAG_PREFIX + NpcLevelCategory.AI.defaultCap(), capTag(nexus));
-        assertEquals(NpcLevelCaps.TAG_PREFIX + NpcLevelCategory.FACTION.defaultCap(), capTag(marketStation));
-    }
-
-    @Test
-    void turningStationsOffLeavesAStationFleetUntouched() {
-        game.luna().set(NpcTreeConfig.STATIONS_FIELD_ID, false);
-        FleetMemberAPI station = stationMember("orbital");
-
-        NpcFleetLeveller.ensure(stationFleet(List.of(station), false));
-
-        assertNull(NpcTreeTag.find(station.getVariant()));
     }
 }

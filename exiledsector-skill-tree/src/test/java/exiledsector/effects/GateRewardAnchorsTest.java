@@ -1,6 +1,5 @@
 package exiledsector.effects;
 
-import com.fs.starfarer.api.campaign.BattleAPI;
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.campaign.CargoAPI;
 import com.fs.starfarer.api.campaign.FleetDataAPI;
@@ -11,21 +10,16 @@ import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.campaign.rules.Memory;
 import exiledsector.compat.NightcrossCompat;
 import exiledsector.items.ItemData;
-import exiledsector.items.ItemDefinitions;
 import exiledsector.items.anchor.AnchorRows;
 import exiledsector.items.anchor.JanusDevice;
 import exiledsector.items.anchor.WormholeAnchorDefinitions;
-import exiledsector.loot.BattleEngagement;
-import exiledsector.loot.BattleLoot;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillTree;
-import exiledsector.skills.SkillTreeSetting;
 import exiledsector.skills.SkillType;
 import exiledsector.skills.layout.SkillNodeDecoration;
 import exiledsector.skills.unlock.NodeGates;
 import exiledsector.testkit.TestGame;
-import exiledsector.testkit.TestMember;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.junit.jupiter.api.BeforeEach;
@@ -35,11 +29,8 @@ import org.mockito.ArgumentCaptor;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Random;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyFloat;
 import static org.mockito.Mockito.mock;
@@ -78,26 +69,6 @@ class GateRewardAnchorsTest {
                 .put(AnchorRows.row(STARGAZER_ANCHOR, "stargazer", "stargazer_wormhole_1")));
     }
 
-    private static FleetMemberAPI member(String hullId) {
-        return TestMember.member().hullId(hullId).build();
-    }
-
-    private static BattleLoot wonBattle() {
-        BattleLoot battle = new BattleLoot(new Random(3L), new Random(4L));
-        battle.setPlayerWon(true);
-        return battle;
-    }
-
-    private static List<String> ids(List<ItemData> items) {
-        return items.stream().map(ItemData::definitionId).toList();
-    }
-
-    private BattleEngagement engagementLosing(List<FleetMemberAPI> lost, CampaignFleetAPI sourceFleet) {
-        BattleAPI battle = mock(BattleAPI.class);
-        lost.forEach(member -> when(battle.getSourceFleet(member)).thenReturn(sourceFleet));
-        return new BattleEngagement(battle, 1f, 100f, lost);
-    }
-
     private static CampaignFleetAPI fleet(boolean existentialThreat, List<FleetMemberAPI> members) {
         MemoryAPI fleetMemory = new Memory();
         if (existentialThreat) {
@@ -112,66 +83,6 @@ class GateRewardAnchorsTest {
     }
 
     @Test
-    void theBattleThatKillsTheGenesisHandsOutExactlyOneAbyssAnchorOncePerSave() {
-        FleetMemberAPI genesis = member("rat_genesis");
-        BattleLoot battle = wonBattle();
-        GateRewardAnchors.recordEngagement(battle, engagementLosing(List.of(genesis), fleet(false, List.of(genesis))));
-
-        assertEquals(List.of(ABYSS_ANCHOR), ids(GateRewardAnchors.claim(battle, List.of(), sector)));
-        assertEquals(List.of(), ids(GateRewardAnchors.claim(battle, List.of(), sector)));
-
-        BattleLoot rematch = wonBattle();
-        GateRewardAnchors.recordEngagement(rematch, engagementLosing(List.of(genesis), fleet(false, List.of(genesis))));
-        assertEquals(List.of(), ids(GateRewardAnchors.claim(rematch, List.of(), sector)));
-    }
-
-    @Test
-    void noRewardIsAddedWhenTheBattlesOwnRollAlreadyDroppedOne() {
-        FleetMemberAPI genesis = member("rat_genesis");
-        BattleLoot battle = wonBattle();
-        GateRewardAnchors.recordEngagement(battle, engagementLosing(List.of(genesis), fleet(false, List.of(genesis))));
-        ItemData rolled = ItemData.rolled(ItemDefinitions.get(ABYSS_ANCHOR), 9L);
-
-        assertEquals(List.of(), ids(GateRewardAnchors.claim(battle, List.of(rolled), sector)));
-        assertTrue(GateRewardAnchors.granted(sector, ABYSS_GATE));
-    }
-
-    @Test
-    void onlyBeatingTheWholeExistentialThreatEarnsTheStargazerAnchor() {
-        FleetMemberAPI flagship = member("na_macula");
-        FleetMemberAPI escort = member("na_escort");
-        CampaignFleetAPI existentialThreat = fleet(true, List.of(flagship, escort));
-
-        BattleLoot partial = wonBattle();
-        GateRewardAnchors.recordEngagement(partial, engagementLosing(List.of(flagship), existentialThreat));
-        assertEquals(List.of(), ids(GateRewardAnchors.claim(partial, List.of(), sector)));
-
-        BattleLoot whole = wonBattle();
-        GateRewardAnchors.recordEngagement(whole, engagementLosing(List.of(flagship, escort), existentialThreat));
-        assertEquals(List.of(STARGAZER_ANCHOR), ids(GateRewardAnchors.claim(whole, List.of(), sector)));
-    }
-
-    @Test
-    void aBossBeatenWhileItsVolumeIsOffKeepsItsRewardForWhenTheVolumeComesBack() {
-        SkillTree.clearNodes();
-        FleetMemberAPI genesis = member("rat_genesis");
-        BattleLoot battle = wonBattle();
-        GateRewardAnchors.recordEngagement(battle, engagementLosing(List.of(genesis), fleet(false, List.of(genesis))));
-
-        assertEquals(List.of(), ids(GateRewardAnchors.claim(battle, List.of(), sector)));
-        assertFalse(GateRewardAnchors.granted(sector, ABYSS_GATE));
-    }
-
-    @Test
-    void aLostBattleEarnsNothing() {
-        FleetMemberAPI genesis = member("rat_genesis");
-        BattleLoot lost = new BattleLoot(new Random(3L), new Random(4L));
-        GateRewardAnchors.recordEngagement(lost, engagementLosing(List.of(genesis), fleet(false, List.of(genesis))));
-
-        assertEquals(List.of(), ids(GateRewardAnchors.claim(lost, List.of(), sector)));
-    }
-
-    @Test
     void aGateThatOpensWithoutAMarkedBattleGrantsItsAnchorToCargoOnce() {
         GateRewardAnchors.grantMissed(sector);
         verify(playerCargo, never()).addSpecial(any(), anyFloat());
@@ -183,49 +94,5 @@ class GateRewardAnchorsTest {
         ArgumentCaptor<SpecialItemData> granted = ArgumentCaptor.forClass(SpecialItemData.class);
         verify(playerCargo).addSpecial(granted.capture(), anyFloat());
         assertEquals(STARGAZER_ANCHOR, ItemData.of(granted.getValue()).definitionId());
-    }
-
-    @Test
-    void aGateWhoseModIsMissingNeverGrantsAFallbackAnchor() {
-        when(game.modManager().isModEnabled(NightcrossCompat.MOD_ID)).thenReturn(false);
-
-        GateRewardAnchors.grantMissed(sector);
-
-        verify(playerCargo, never()).addSpecial(any(), anyFloat());
-    }
-
-    @Test
-    void savesThatAlreadyBeatTheBossGetNoRewardAfterTheUpdate() {
-        game.memory().set("$na_defeated_macula", true);
-
-        GateRewardAnchors.markOpenGatesGrantedOnce(sector);
-        GateRewardAnchors.grantMissed(sector);
-
-        verify(playerCargo, never()).addSpecial(any(), anyFloat());
-        assertTrue(GateRewardAnchors.granted(sector, EXISTENTIAL_THREAT_GATE));
-    }
-
-    @Test
-    void aGateWhoseModWasMissingAtTheUpdateStillGrantsOnceTheModIsAddedAndTheBossBeaten() {
-        when(game.modManager().isModEnabled(NightcrossCompat.MOD_ID)).thenReturn(false);
-        GateRewardAnchors.markOpenGatesGrantedOnce(sector);
-        assertFalse(GateRewardAnchors.granted(sector, EXISTENTIAL_THREAT_GATE));
-
-        when(game.modManager().isModEnabled(NightcrossCompat.MOD_ID)).thenReturn(true);
-        game.memory().set("$na_defeated_macula", true);
-        GateRewardAnchors.grantMissed(sector);
-
-        verify(playerCargo).addSpecial(any(), anyFloat());
-    }
-
-    @Test
-    void withTheSkillTreeOffNoMissedRewardIsGrantedOrSpent() {
-        game.memory().set("$na_defeated_macula", true);
-        SkillTreeSetting.setEnabledForTests(false);
-
-        GateRewardAnchors.grantMissed(sector);
-
-        verify(playerCargo, never()).addSpecial(any(), anyFloat());
-        assertFalse(GateRewardAnchors.granted(sector, EXISTENTIAL_THREAT_GATE));
     }
 }

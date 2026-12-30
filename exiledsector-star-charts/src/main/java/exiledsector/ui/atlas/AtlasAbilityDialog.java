@@ -3,7 +3,7 @@ package exiledsector.ui.atlas;
 import exiledsector.CurrentDialog;
 import exiledsector.ui.BaseDialogPlugin;
 
-final class AtlasAbilityDialog extends BaseDialogPlugin {
+public final class AtlasAbilityDialog extends BaseDialogPlugin {
 
     private boolean opened;
     private boolean dismissed;

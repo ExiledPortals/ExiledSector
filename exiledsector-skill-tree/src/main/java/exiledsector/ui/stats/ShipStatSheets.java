@@ -452,6 +452,14 @@ public final class ShipStatSheets {
         return mode == StatMode.FLAT ? Combine.FLAT : Combine.OTHER;
     }
 
+    /*
+     * @sps ship-stat-sheets.matches
+     * @what Decide whether a contribution belongs directly under a displayed effect in the stat breakdown.
+     * @params lineEffect - Effect represented by the displayed line.
+     * @params contributed - Effect supplied by a source.
+     * @sideEffects none
+     * @returns True for identical references, or for scoped weapon effects of the same family and mode when the line's scope is the contribution's scope or one of its ancestors.
+     */
     private static boolean matches(SkillEffect lineEffect, SkillEffect contributed) {
         if (lineEffect == contributed) {
             return true;

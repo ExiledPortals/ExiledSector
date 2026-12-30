@@ -84,6 +84,13 @@ final class PlasmaAggregatorListener extends ShipCombatListener implements Advan
         }
     }
 
+    /*
+     * @sps plasma-aggregator.sustained-beam-refund
+     * @what Calculate the flat dissipation bonus for tracked sustained beams that are firing.
+     * @params fluxShare - Fraction of each firing beam's flux cost to refund.
+     * @sideEffects none
+     * @returns The sum of firing costs times the fraction, or zero when no tracked beam is firing.
+     */
     private float sustainedBeamRefund(float fluxShare) {
         float refund = 0f;
         for (WeaponAPI beam : sustainedBeams) {

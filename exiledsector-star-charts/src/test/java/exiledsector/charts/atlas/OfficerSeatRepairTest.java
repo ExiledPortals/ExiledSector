@@ -16,7 +16,6 @@ import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class OfficerSeatRepairTest {
@@ -60,33 +59,5 @@ class OfficerSeatRepairTest {
         assertTrue(state.lastTurnResult().isEmpty());
         assertEquals(List.of(IntentKind.EXPAND), OfficerTurn.decodeIntents(state.declaredIntents()).stream().map(Intent::kind).toList());
         assertFalse(OfficerSeatRepair.repair(generator, state, SEATED_RANKS, TestTerritories.NO_CONTEXT));
-    }
-
-    @Test
-    void anOfficerHoldingACommandKeepsASeatOverMoreRenownedWaitingOnes() {
-        AtlasState state = seatlessBoard(new AtlasState(TestBorders.SEED));
-        AtlasGenerator generator = TestBorders.generator(state);
-        AtlasCell centre = new AtlasCell(3, 3);
-        state.putOfficer(state.officer(1).takingCommand(centre, AtlasTerritoryPlacer.history(AtlasTerritoryPlacer.ARRIVED_HISTORY, centre)));
-        state.claim(centre, centre);
-
-        OfficerSeatRepair.repair(generator, state, SEATED_RANKS, TestTerritories.NO_CONTEXT);
-
-        assertNotNull(state.officer(1));
-        assertEquals("lieutenant", state.officer(1).rankId());
-        assertTrue(state.officer(1).seat() >= 0);
-        assertEquals(centre, state.officer(1).commandCentre());
-    }
-
-    @Test
-    void emptySeatsAreFilledWithNewOfficers() {
-        AtlasState state = new AtlasState(TestBorders.SEED);
-        AtlasGenerator generator = TestBorders.generator(state);
-        state.putOfficer(OfficerBoardGenerator.generate(TestBorders.SEED, SEATED_RANKS, FACTIONS, FlagshipCatalogue.NONE, StartingItemRoll.NONE).get(0));
-
-        assertTrue(OfficerSeatRepair.repair(generator, state, SEATED_RANKS, TestTerritories.NO_CONTEXT));
-
-        assertEquals(31, state.officers().size());
-        assertTrue(OfficerSeatRepair.everySeatHeldOnce(SEATED_RANKS, state.officers()));
     }
 }

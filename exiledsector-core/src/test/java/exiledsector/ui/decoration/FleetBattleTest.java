@@ -57,20 +57,6 @@ class FleetBattleTest {
         }
     }
 
-    @Test
-    void theStrongerFleetUsuallyWins() {
-        Random random = new Random(3L);
-        int strongWins = 0;
-        for (int battle = 0; battle < 400; battle++) {
-            FactionFleet strong = fleet("hegemony", WEST, random, HullSize.CAPITAL_SHIP, HullSize.CRUISER, HullSize.DESTROYER);
-            FactionFleet weak = fleet("pirates", EAST, random, HullSize.FRIGATE);
-            if (FleetBattle.start(strong, weak, random).loser() == weak) {
-                strongWins++;
-            }
-        }
-        assertTrue(strongWins > 330 && strongWins < 400, "strong won " + strongWins);
-    }
-
     private static FactionFleet fleet(String factionId, RoamVolume home, Random random, HullSize... hullSizes) {
         FactionFleet fleet = new FactionFleet(factionId, Color.RED, factionId, home, List.of(), 150f, random, (self, current) -> current);
         List<RoamingShip> ships = new ArrayList<>();

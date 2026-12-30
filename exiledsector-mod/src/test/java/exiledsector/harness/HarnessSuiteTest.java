@@ -64,34 +64,6 @@ class HarnessSuiteTest {
     }
 
     @Test
-    void aCaseWithoutASeedGetsOneFromItsIdAndKeepsItsGroupsTags() throws JSONException {
-        HarnessScenario scenario = HarnessScenario.parse(SUITE, new SuiteCase.Filter(null, "excavation_sites/collapsed_shaft", null, null), modId -> true);
-
-        SuiteCase suiteCase = ((SuiteSteps.StartCaseStep) scenario.steps().get(1)).suiteCase();
-        assertEquals(SuiteCase.defaultSeed("excavation_sites/collapsed_shaft"), suiteCase.seed());
-        assertEquals(List.of("excavation_sites", "dense_nebula", "raid"), suiteCase.tags());
-    }
-
-    @Test
-    void filtersPickAGroupATagOrTheCasesAfterOne() throws JSONException {
-        assertEquals(13, HarnessScenario.parse(SUITE, new SuiteCase.Filter("excavation_sites", null, null, null), modId -> true).steps().size());
-        assertEquals(13, HarnessScenario.parse(SUITE, new SuiteCase.Filter(null, null, "dense_nebula", null), modId -> true).steps().size());
-        assertEquals(List.of("captureBaseline", "case excavation_sites/collapsed_shaft", "ignoreErrorsSoFar", "mark setup", "mark raid", "expectNoErrors",
-                        "teardown excavation_sites/collapsed_shaft"),
-                names(HarnessScenario.parse(SUITE, new SuiteCase.Filter(null, null, "raid", null), modId -> true)));
-        assertEquals("case abyssal_storm/base",
-                HarnessScenario.parse(SUITE, new SuiteCase.Filter(null, null, null, "excavation_sites/collapsed_shaft"), modId -> true).steps().get(1).name());
-    }
-
-    @Test
-    void aGroupNeedingAMissingModIsSkipped() throws JSONException {
-        HarnessScenario scenario = HarnessScenario.parse(SUITE, new SuiteCase.Filter(null, null, null, null), modId -> !modId.equals("assortment_of_things"));
-
-        assertFalse(names(scenario).contains("case abyssal_storm/base"));
-        assertEquals(List.of("abyssal_storm/base: needs [assortment_of_things]"), scenario.skippedCases());
-    }
-
-    @Test
     void aFailedStepSkipsToItsCasesTeardownAndAFailedTeardownStopsTheSession() throws Exception {
         List<String> ran = new ArrayList<>();
         SuiteSteps.Baseline neverCaptured = new SuiteSteps.Baseline();

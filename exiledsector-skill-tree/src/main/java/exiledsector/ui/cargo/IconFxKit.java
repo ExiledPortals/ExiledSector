@@ -59,6 +59,14 @@ final class IconFxKit {
         return (float) Math.exp(-offset * offset);
     }
 
+    /*
+     * @sps icon-fx.wave
+     * @what Locate the moving light along the icon border relative to its flash.
+     * @params cycle - Animation phase in turns.
+     * @params key - Phase at which the flash peaks.
+     * @sideEffects none
+     * @returns A path distance of two at the flash, advancing 2.8 units per turn and wrapping 0.2 turns after the flash.
+     */
     static float wave(float cycle, float key) {
         float lead = cycle - key;
         lead -= (float) Math.floor(lead + 0.8f);

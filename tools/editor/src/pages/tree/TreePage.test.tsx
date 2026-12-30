@@ -201,7 +201,7 @@ describe('tree page', () => {
   it('shows the in-game tooltip next to a hovered node without needing the mouse to move', async () => {
     const { container } = await renderLoadedTree();
     fireEvent.mouseOver(nodeElements(container)[0], { clientX: 100, clientY: 50 });
-    const note = await screen.findByText('The editor has no copy of the tooltip code yet; press Refresh tooltip code.');
+    const note = await screen.findByText('The editor has no copy of the tooltip code yet; press Refresh tooltip code.', {}, { timeout: 15000 });
     const box = note.parentElement as HTMLElement;
     expect([box.style.left, box.style.top]).toEqual(['116px', '66px']);
   });

@@ -9,6 +9,13 @@ import exiledsector.i18n.Translation;
 
 public interface RunParticipant extends ChartAnomaly {
 
+    /*
+     * @sps run-participant.intel-text
+     * @what Supply an optional anomaly line for chart run intel.
+     * @params run - Current anomaly run, unused by the default implementation.
+     * @returns Null by default so no line is contributed.
+     * @sideEffects none
+     */
     default String intelText(AnomalyRun run) {
         return null;
     }

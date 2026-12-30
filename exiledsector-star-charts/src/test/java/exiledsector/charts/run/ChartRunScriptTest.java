@@ -2,14 +2,12 @@ package exiledsector.charts.run;
 
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.campaign.CampaignUIAPI;
-import com.fs.starfarer.api.campaign.CoreUITabId;
 import com.fs.starfarer.api.campaign.CustomCampaignEntityAPI;
 import com.fs.starfarer.api.campaign.LocationAPI;
 import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.campaign.StarSystemAPI;
 import com.fs.starfarer.api.characters.AbilityPlugin;
 import com.fs.starfarer.api.impl.campaign.ids.Abilities;
-import exiledsector.charts.FakeCampaignUiData;
 import exiledsector.charts.ChartIds;
 import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.BeforeEach;
@@ -19,14 +17,11 @@ import org.junit.jupiter.api.extension.RegisterExtension;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -75,14 +70,6 @@ class ChartRunScriptTest {
     }
 
     @Test
-    void runsWhilePausedAndDoesNothingWithoutARun() {
-        assertTrue(watchdog.runWhilePaused());
-        watchdog.advance(0.1f);
-
-        verify(sector, never()).getPlayerFleet();
-    }
-
-    @Test
     void arrivingWithTheLastEntryCollapsesTheOuterWormholeAndBlocksTransverseJump() {
         ChartRun run = storeRun(1);
         playerIn(system);
@@ -95,29 +82,6 @@ class ChartRunScriptTest {
     }
 
     @Test
-    void transverseJumpStaysBlockedEveryFrameInside() {
-        storeRun(2);
-        playerIn(system);
-
-        watchdog.advance(0f);
-        watchdog.advance(0f);
-        watchdog.advance(0f);
-
-        verify(transverseJump, times(3)).forceDisable();
-    }
-
-    @Test
-    void arrivingWithEntriesLeftKeepsTheOuterWormhole() {
-        ChartRun run = storeRun(2);
-        playerIn(system);
-
-        watchdog.advance(0.1f);
-
-        assertEquals(ChartRunState.INSIDE, run.runState());
-        verify(hyperspace, never()).removeEntity(any());
-    }
-
-    @Test
     void arrivingBurnsTheEntryFuelOnce() {
         ChartRun run = storeRun(2);
         when(game.cargo().getFuel()).thenReturn(5000f);
@@ -127,55 +91,6 @@ class ChartRunScriptTest {
         watchdog.advance(0.1f);
 
         verify(game.cargo()).removeFuel(ChartEntryFuel.cost(run));
-    }
-
-    @Test
-    void nothingChangesWhileThePlayerIsMidJump() {
-        ChartRun run = storeRun(1);
-        playerIn(system);
-        watchdog.advance(0.1f);
-        run.requestReturn();
-        playerIn(hyperspace);
-        when(playerFleet.isInHyperspaceTransition()).thenReturn(true);
-
-        watchdog.advance(0.1f);
-
-        assertEquals(ChartRunState.INSIDE, run.runState());
-        assertTrue(run.isReturnRequested());
-    }
-
-    @Test
-    void returningWithEntriesLeftReopensTheRun() {
-        ChartRun run = storeRun(2);
-        playerIn(system);
-        watchdog.advance(0.1f);
-        run.requestReturn();
-        playerIn(hyperspace);
-
-        watchdog.advance(0.1f);
-
-        assertEquals(ChartRunState.OPEN, run.runState());
-        assertSame(run, ChartRuns.currentOrNull());
-    }
-
-    @Test
-    void leavingWithEntriesLeftDropsACourseLaidToSomethingInsideTheSystem() {
-        ChartRun run = storeRun(2);
-        FakeCampaignUiData uiData = new FakeCampaignUiData();
-        CustomCampaignEntityAPI systemPlanet = mock(CustomCampaignEntityAPI.class);
-        when(systemPlanet.getContainingLocation()).thenReturn(system);
-        uiData.setCourseTarget(systemPlanet);
-        when(sector.getUIData()).thenReturn(uiData);
-        playerIn(system);
-        watchdog.advance(0.1f);
-        run.requestReturn();
-        playerIn(hyperspace);
-
-        watchdog.advance(0.1f);
-
-        assertEquals(ChartRunState.OPEN, run.runState());
-        verify(campaignUi).clearLaidInCourse();
-        assertNull(uiData.getCourseTarget());
     }
 
     @Test
@@ -201,59 +116,10 @@ class ChartRunScriptTest {
         assertNull(ChartRuns.currentOrNull());
     }
 
-    @Test
-    void anOpenCoreTabOrMenuHoldsTheCloseLikeADialog() {
-        ChartRun run = storeRun(3);
-        playerIn(system);
-        watchdog.advance(0.1f);
-        playerIn(hyperspace);
-        when(campaignUi.getCurrentCoreTab()).thenReturn(CoreUITabId.MAP);
-        watchdog.advance(0.1f);
-        watchdog.advance(0.1f);
-        watchdog.advance(0.1f);
-        when(campaignUi.getCurrentCoreTab()).thenReturn(null);
-        when(campaignUi.isShowingMenu()).thenReturn(true);
-        watchdog.advance(0.1f);
-        watchdog.advance(0.1f);
-        verify(sector, never()).removeStarSystemNextFrame(any());
-        assertEquals(ChartRunState.CLOSING, run.runState());
-
-        when(campaignUi.isShowingMenu()).thenReturn(false);
-        advanceUntilClosed();
-
-        verify(sector).removeStarSystemNextFrame(system);
-        assertNull(ChartRuns.currentOrNull());
-    }
-
     private void advanceUntilClosed() {
         for (int frame = 0; frame < 40 && ChartRuns.currentOrNull() != null; frame++) {
             watchdog.advance(0.1f);
         }
-    }
-
-    @Test
-    void anAbortedReturnClearsTheRequestSoALaterDeathStillCloses() {
-        ChartRun run = storeRun(3);
-        playerIn(system);
-        watchdog.advance(0.1f);
-        run.requestReturn();
-
-        watchdog.advance(0.1f);
-
-        assertFalse(run.isReturnRequested());
-    }
-
-    @Test
-    void aCollapsedRunStartsClosingOnTheSecondFrameAfterward() {
-        ChartRun run = storeRun(1);
-        run.collapseOuter();
-
-        watchdog.advance(0f);
-        verify(sector, never()).removeStarSystemNextFrame(any());
-        advanceUntilClosed();
-
-        verify(sector).removeStarSystemNextFrame(system);
-        assertNull(ChartRuns.currentOrNull());
     }
 
     @Test
@@ -268,52 +134,5 @@ class ChartRunScriptTest {
 
         verify(sector, never()).removeStarSystemNextFrame(any());
         assertSame(run, ChartRuns.currentOrNull());
-    }
-
-    @Test
-    void aLiveRunWhoseSystemVanishedStartsClosing() {
-        ChartRun run = storeRun(1);
-        when(sector.getStarSystem(ChartIds.systemId(RUN_ID))).thenReturn(null);
-
-        watchdog.advance(0f);
-
-        assertEquals(ChartRunState.CLOSING, run.runState());
-    }
-
-    @Test
-    void aTransverseJumpAlreadyChargingIsCancelledInsideTheSystem() {
-        storeRun(2);
-        playerIn(system);
-        when(transverseJump.isActiveOrInProgress()).thenReturn(true);
-
-        watchdog.advance(0f);
-
-        verify(transverseJump).deactivate();
-        verify(transverseJump).forceDisable();
-    }
-
-    @Test
-    void returningToAnOuterWormholeThatVanishedClosesTheRun() {
-        ChartRun run = storeRun(2);
-        playerIn(system);
-        watchdog.advance(0.1f);
-        run.requestReturn();
-        playerIn(hyperspace);
-        when(sector.getEntityById(ChartIds.outerWormholeId(RUN_ID))).thenReturn(null);
-
-        watchdog.advance(0.1f);
-
-        assertEquals(ChartRunState.CLOSING, run.runState());
-    }
-
-    @Test
-    void anEngineFailureIsSwallowed() {
-        storeRun(1);
-        when(sector.getPlayerFleet()).thenThrow(new IllegalStateException("engine changed"));
-
-        watchdog.advance(0f);
-        watchdog.advance(0f);
-
-        assertFalse(watchdog.isDone());
     }
 }

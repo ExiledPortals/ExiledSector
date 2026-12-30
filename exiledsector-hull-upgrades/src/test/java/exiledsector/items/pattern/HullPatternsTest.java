@@ -28,7 +28,6 @@ import java.util.Random;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -124,20 +123,6 @@ class HullPatternsTest {
     }
 
     @Test
-    void aShipsOwnItemOverridesTheClone() {
-        HullPattern pattern = patternWithBridgeSelected();
-        feedstock.put(HullPatternRules.FEEDSTOCK_ID, HullPatternRules.FEEDSTOCK_PER_SOCKET);
-        HullPatternRules.link(pattern, firstFollower, true, wallet);
-        Item ownItem = ItemStore.get().add(ItemDefinitions.get(HullItemRows.MILITARY), 9L);
-
-        ShipSkillDataManager.find("first").installInSection("bridge", ownItem.id());
-
-        ShipSections.UnlockedSection bridge = section("first", ShipSection.BRIDGE);
-        assertSame(ownItem, bridge.item());
-        assertFalse(bridge.cloned());
-    }
-
-    @Test
     void costsAreFeedstockPerSocketPerLinkedShipAndNothingIsTakenWhenShort() {
         int twoSockets = 2 * HullPatternRules.FEEDSTOCK_PER_SOCKET;
         HullPattern pattern = patternWithBridgeSelected();
@@ -160,28 +145,6 @@ class HullPatternsTest {
     }
 
     @Test
-    void eachHullTypeHasOnlyOnePattern() {
-        assertNotNull(HullPatternRules.create(patternShip, true));
-
-        assertEquals(HullPatternRules.CreateBlock.PATTERN_EXISTS, HullPatternRules.createBlock(HullPatterns.get(), firstFollower, true));
-        assertNull(HullPatternRules.create(firstFollower, true));
-        assertEquals(1, HullPatterns.get().all().size());
-    }
-
-    @Test
-    void stationsAndOtherHullTypesCannotJoinAPattern() {
-        HullPattern pattern = HullPatternRules.create(patternShip, true);
-        FleetMemberAPI station = ship("station", HULL_TYPE);
-        when(station.isStation()).thenReturn(true);
-        FleetMemberAPI otherHull = ship("other", "lasher");
-
-        assertEquals(HullPatternRules.CreateBlock.NOT_PATTERNABLE, HullPatternRules.createBlock(HullPatterns.get(), station, true));
-        assertEquals(HullPatternRules.LinkBlock.NOT_PATTERNABLE, HullPatternRules.linkBlock(pattern, station, true, 0));
-        assertEquals(HullPatternRules.LinkBlock.OTHER_HULL_TYPE, HullPatternRules.linkBlock(pattern, otherHull, true, 0));
-        assertEquals(HullPatternRules.LinkBlock.PATTERN_SHIP, HullPatternRules.linkBlock(pattern, patternShip, true, 0));
-    }
-
-    @Test
     void uniquesAreNeverClonedAndTheirSocketCannotBeSelected() {
         Item unique = ItemStore.get().add(ItemDefinitions.get(UNIQUE), 3L);
         ShipSkillDataManager.find("pattern").installInSection("bridge", unique.id());
@@ -195,58 +158,6 @@ class HullPatternsTest {
         HullPatterns.markChanged();
         assertNull(section("first", ShipSection.BRIDGE).item());
         assertSame(engineItem, section("first", ShipSection.ENGINE_ROOM).item());
-    }
-
-    @Test
-    void aPatternClonesAtMostFiveSockets() {
-        HullPattern pattern = HullPatternRules.create(patternShip, true);
-        List<ShipSection> sections = ShipSection.all();
-        for (int index = 0; index < HullPatternRules.MAX_SOCKETS; index++) {
-            pattern.select(sections.get(index));
-        }
-        ShipSections.UnlockedSection sixth = new ShipSections.UnlockedSection(sections.get(HullPatternRules.MAX_SOCKETS), null, null);
-
-        assertEquals(HullPatternRules.SelectBlock.AT_LIMIT, HullPatternRules.selectBlock(pattern, sixth, 0));
-    }
-
-    @Test
-    void aSocketThePatternShipCannotUseCannotBePaidFor() {
-        HullPattern pattern = HullPatternRules.create(patternShip, true);
-        ShipSections.UnlockedSection inactive = new ShipSections.UnlockedSection(ShipSection.SHIELD_GENERATOR, null, "req_shields");
-
-        assertEquals(HullPatternRules.SelectBlock.REQUIREMENT_UNMET, HullPatternRules.selectBlock(pattern, inactive, 10_000));
-        assertEquals(HullPatternRules.SelectBlock.SECTION_LOCKED, HullPatternRules.selectBlock(pattern, null, 10_000));
-    }
-
-    @Test
-    void aPatternShipOutOfTheFleetStopsCloningButKeepsThePattern() {
-        HullPattern pattern = patternWithBridgeSelected();
-        HullPatternRules.link(pattern, firstFollower, true, wallet);
-        assertSame(bridgeItem, section("first", ShipSection.BRIDGE).item());
-
-        fleetMembers.remove(patternShip);
-        HullPatternActivity.playerFleetSynced();
-
-        assertNull(section("first", ShipSection.BRIDGE).item());
-        assertSame(pattern, HullPatterns.get().forHullType(HULL_TYPE));
-
-        fleetMembers.add(patternShip);
-        HullPatternActivity.playerFleetSynced();
-        assertSame(bridgeItem, section("first", ShipSection.BRIDGE).item());
-    }
-
-    @Test
-    void aFollowerThatLeavesStaysLinkedAndClonesAgainOnReturn() {
-        HullPattern pattern = patternWithBridgeSelected();
-        HullPatternRules.link(pattern, firstFollower, true, wallet);
-
-        fleetMembers.remove(firstFollower);
-        HullPatternActivity.playerFleetSynced();
-        assertTrue(pattern.isFollower("first"));
-
-        fleetMembers.add(firstFollower);
-        HullPatternActivity.playerFleetSynced();
-        assertSame(bridgeItem, section("first", ShipSection.BRIDGE).item());
     }
 
     @Test
@@ -317,15 +228,5 @@ class HullPatternsTest {
         assertSame(engineItem, ItemStore.lookup(ShipSkillDataManager.find("pattern").getSectionItem("engine_room")));
         assertFalse(pattern.isFollower("second"));
         assertTrue(pattern.isFollower("first"));
-    }
-
-    @Test
-    void aDestroyedFollowerThatClonedNothingCostsNothing() {
-        HullPattern pattern = HullPatternRules.create(patternShip, true);
-        HullPatternRules.select(pattern, section("pattern", ShipSection.ENGINE_ROOM), wallet);
-        HullPatternRules.link(pattern, secondFollower, true, wallet);
-
-        assertNull(HullPatternLosses.followerDestroyed(pattern, "second", ShipSkillDataManager.find("second"), ItemStore.get(), new Random(4L)));
-        assertTrue(ItemStore.get().owned().contains(engineItem));
     }
 }

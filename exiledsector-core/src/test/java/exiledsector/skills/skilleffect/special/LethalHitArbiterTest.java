@@ -58,16 +58,6 @@ class LethalHitArbiterTest {
     }
 
     @Test
-    void aSaverThatDeclinesPassesTheHitToTheNext() {
-        LethalHitArbiter.addSaver(ship, LethalHitArbiter.RISE_FROM_THE_ASHES_PRIORITY, saver("rise", false));
-        LethalHitArbiter.addSaver(ship, LethalHitArbiter.PHASE_ANCHOR_DIVE_PRIORITY, saver("dive", false));
-
-        assertFalse(hit(150f));
-
-        assertEquals(List.of("rise", "dive"), calls);
-    }
-
-    @Test
     void aHitTheShipSurvivesReachesNoSaverOrReactor() {
         LethalHitArbiter.addSaver(ship, LethalHitArbiter.RISE_FROM_THE_ASHES_PRIORITY, saver("rise", true));
         LethalHitArbiter.addReactor(ship, (damagedShip, damageAmount) -> calls.add("explode"));

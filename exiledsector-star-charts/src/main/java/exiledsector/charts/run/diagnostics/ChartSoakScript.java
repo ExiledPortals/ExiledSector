@@ -70,6 +70,15 @@ public class ChartSoakScript implements EveryFrameScript {
         return true;
     }
 
+    /*
+     * @sps chart-soak.advance
+     * @what Advance the chart soak by one campaign frame, doing nothing after completion.
+     * @params amount - Elapsed time, ignored because cleanup timeouts count frames.
+     * @pre An active soak requires a live campaign sector.
+     * @sideEffects May open a chart system and request collapse, track cleanup, update counts or finish by logging and sending a census report. Logs runtime or linkage failures and attempts a failure report.
+     * @throws RuntimeException - Failure handling itself fails while logging, taking the census or delivering the report.
+     * @throws LinkageError - A required game class or member is unavailable during failure handling.
+     */
     @Override
     public void advance(float amount) {
         if (done) {

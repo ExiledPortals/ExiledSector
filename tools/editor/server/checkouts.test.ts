@@ -27,12 +27,12 @@ function makeCheckout(name: string, treeText: string): string {
 beforeEach(() => {
   tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'editor-checkouts-'));
   mainRoot = makeCheckout('ExiledSector', '{"nodes":[{"id":"main"}]}');
-  branchRoot = makeCheckout('ExiledSector-parallel-work', '{"nodes":[{"id":"branch"}]}');
+  branchRoot = makeCheckout('feature-checkout', '{"nodes":[{"id":"branch"}]}');
   writeTestFile(branchRoot, 'tools/editor/src/App.tsx', 'export const app = 2;\n');
   paths = { projectRoot: mainRoot, vanillaCoreDir: path.join(tempDir, 'vanilla-core') };
   checkouts = [
     { root: mainRoot, branch: 'main', main: true },
-    { root: branchRoot, branch: 'parallel-work', main: false },
+    { root: branchRoot, branch: 'feature/x', main: false },
   ];
   app = createEditorServer({
     paths,
@@ -55,18 +55,19 @@ async function treeNodeId(): Promise<string> {
 
 describe('worktree list', () => {
   it('reads branches and detached heads, marks the first as main and skips bare or prunable entries', () => {
+    const detachedRoot = path.join(mainRoot, 'worktrees', 'probe');
     const porcelain = [
-      'worktree E:/Dev/ExiledSector\nHEAD abc\nbranch refs/heads/main',
-      'worktree E:/Dev/ExiledSector-parallel-work\nHEAD def\nbranch refs/heads/feature/x',
-      'worktree E:/Dev/ExiledSector/.claude/worktrees/probe\nHEAD 123\ndetached',
-      'worktree E:/Gone\nHEAD 456\nbranch refs/heads/gone\nprunable gitdir file points to non-existent location',
+      'worktree ' + mainRoot + '\nHEAD abc\nbranch refs/heads/main',
+      'worktree ' + branchRoot + '\nHEAD def\nbranch refs/heads/feature/x',
+      'worktree ' + detachedRoot + '\nHEAD 123\ndetached',
+      'worktree ' + path.join(tempDir, 'gone') + '\nHEAD 456\nbranch refs/heads/gone\nprunable gitdir file points to non-existent location',
       '',
     ].join('\n\n');
 
     expect(parseWorktreeList(porcelain)).toEqual([
-      { root: path.resolve('E:/Dev/ExiledSector'), branch: 'main', main: true },
-      { root: path.resolve('E:/Dev/ExiledSector-parallel-work'), branch: 'feature/x', main: false },
-      { root: path.resolve('E:/Dev/ExiledSector/.claude/worktrees/probe'), branch: null, main: false },
+      { root: mainRoot, branch: 'main', main: true },
+      { root: branchRoot, branch: 'feature/x', main: false },
+      { root: detachedRoot, branch: null, main: false },
     ]);
   });
 });
@@ -93,7 +94,7 @@ describe('checkout switching', () => {
     expect(body.current).toBe(mainRoot);
     expect(body.checkouts).toEqual([
       { root: mainRoot, branch: 'main', main: true, name: 'ExiledSector', current: true, editorMatches: true },
-      { root: branchRoot, branch: 'parallel-work', main: false, name: 'ExiledSector-parallel-work', current: false, editorMatches: false },
+      { root: branchRoot, branch: 'feature/x', main: false, name: 'feature-checkout', current: false, editorMatches: false },
     ]);
   });
 
@@ -133,7 +134,7 @@ describe('checkout switching', () => {
 
   it('builds against the main checkout libs when a worktree has none', () => {
     writeTestFile(mainRoot, 'libs/starfarer.api.jar', '');
-    const worktreePaths = { ...paths, projectRoot: path.join(mainRoot, '.claude', 'worktrees', 'probe'), mainCheckoutRoot: mainRoot };
+    const worktreePaths = { ...paths, projectRoot: path.join(mainRoot, 'worktrees', 'probe'), mainCheckoutRoot: mainRoot };
 
     expect(libsDir(worktreePaths)).toBe(path.join(mainRoot, 'libs'));
     writeTestFile(worktreePaths.projectRoot, 'libs/starfarer.api.jar', '');

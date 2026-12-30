@@ -1,33 +1,28 @@
-# Chart drawback: Improvised (Converted Hangar penalties)
+# Improvised hangars
 
-Every ship in the player fleet suffers vanilla Converted Hangar's penalties while in the chart system, whether or not it has the hull mod. No chart line targets carrier fleets yet; this one does, and it hits a carrier harder the more fighter OP it fields.
+> Proposal · Apply Converted Hangar penalties across the fleet.
 
-Status: proposed 2026-11-02 (community suggestion). Not built.
+**Unbuilt community proposal, 2026-11-02.** The proposed red-tier prefix `CHART_IMPROVISED_HANGARS` (`high=1`) would apply penalties to the player's carriers throughout a chart run, even without the hull mod.
 
-## Effect
+## Balance reference
 
-One red-tier prefix line, `CHART_IMPROVISED_HANGARS` (`high=1`, name Improvised), a flag like Inert. While the system's lines are active, each player fleet ship gets vanilla `ConvertedHangar`'s penalties (`starfarer.api.jar`, 0.98a), counted over all of its fitted wings rather than only the converted bay's:
+The original draft used 1 deployment point per 5 wing OP. Starsector 0.98.5a-RC10 uses **1 per 6 OP**. Take the following RC10 `ConvertedHangar` values as starting points for balance.
 
-- Fighter refit time 50% longer (`getFighterRefitTimeMult` x1.5), and the replacement rate falls 1.5 times faster and recovers 1.5 times slower (`replacement_rate_decrease_mult` and `replacement_rate_increase_mult` x1/1.5).
-- Rearm time 40% of base refit time longer (`fighter_rearm_time_extra_fraction_of_base_refit_time_mod` +0.4).
-- 20 more minimum crew (`getMinCrewMod` +20).
-- Deployment points and supplies to recover up by 1 per 5 OP of fitted wings, rounded up (`deployment_points_mod`, `getSuppliesToRecover`), with CR per deployment raised in proportion (`getCRPerDeploymentPercent` x(1 + DP added / supplies to recover)).
+- Multiply fighter refit time by 1.5. Apply `1 / 1.5` to both `replacement_rate_decrease_mult` and `replacement_rate_increase_mult`.
+- Add 0.4 of base refit time to rearming through `fighter_rearm_time_extra_fraction_of_base_refit_time_mod`.
+- Add 20 minimum crew.
+- Add `max(1, ceil(wing OP / 6))` to deployment points and supplies to recover. For a positive base recovery cost, multiply CR per deployment by `1 + added DP / base supplies to recover`.
 
-Placeholder magnitudes copy vanilla's and await balancing like every other line.
+Count every fitted wing with `FighterWingSpecAPI.getOpCost(stats)` over `getVariant().getFittedWings()`. Vanilla's `ConvertedHangar.getFighterOPCost` skips native bays, so pass the full sum to `computeDPModifier` instead. See `FighterSkillEffect.STRIKECRAFT_OP_DEPLOYMENT_COST_FLAT` for the DP, supplies and CR adjustments.
 
-## Where it lives
+## Decisions to make
 
-`ChartGenContext.improviseHangars()` sets the flag, `ChartPlayerModifiers` carries it beside `shipSystemsDisabled`, and `ChartPlayerModifiers.applyToShip` (reached through `ChartFleetConditionSource`, so before ship creation) adds the penalties under the chart's `MOD_ID`. A small `ChartHangarPenalties` class in `charts.effect` holds the numbers and the wing OP sum (`FighterWingSpecAPI.getOpCost(stats)` over `getVariant().getFittedWings()`). The DP and supply penalties are deployment-time stats, so they must be in place when the refit and deployment screens read them; `PlayerFleetStats.markForStatUpdate` on entering and leaving already covers that for `DEPLOYMENT_COST`.
+- Should empty carriers and bayless ships pay the minimum DP and crew? The initial proposal exempts ships without fitted wings.
+- Should the penalties stack with a fitted Converted Hangar and ignore its skill-tree waivers? The initial proposal says yes to both. The existing `CONVERTED_HANGAR_*` effects use the shared `WaivedPenalty` record and `Stats.CONVERTED_HANGAR_NO_*` keys.
 
-## Open questions
+## Integration
 
-1. Bayless ships. Vanilla's minimum of 1 DP and the 20 crew land on every ship. Proposed: apply the DP and crew penalties only to ships with at least one fitted wing, so the line stays about carriers; the refit penalties already do nothing without bays.
-2. Waivers. Our tree has nodes that waive Converted Hangar penalties through `Stats.CONVERTED_HANGAR_NO_*` (`FighterSkillEffect.WaivedPenalty`). Proposed: the chart penalties ignore those waivers, since they belong to the hull mod and not the chart; a ship with real Converted Hangar takes both.
-3. Built-in carriers with `converted_hangar` already fitted: proposed to stack (the chart is a drawback on top).
-
-## Build order
-
-1. [ ] `CHART_IMPROVISED_HANGARS` in `ChartModifier`, `star_chart_modifiers.csv` row, the flag through `ChartGenContext`, `ChartPlayerModifiers` (set, clear) and `ChartRunScript`.
-2. [ ] `ChartHangarPenalties` applied in `ChartPlayerModifiers.applyToShip`; fighters need nothing extra since the stats live on the carrier.
-3. [ ] Strings (en and zh_CN draft) following `docs/tooltip_wording.md`, for example "Ships in your fleet suffer <bad>Converted Hangar</bad>'s penalties in the system"; `tools/editor_vocabulary.json` if the editor lists chart lines.
-4. [ ] Tests in `ChartFleetConditionsTest` (penalties on a player ship with wings, none on another fleet's, DP from wing OP, the bayless rule); `docs/docs.md` "Chart system rules" sentence.
+- Add a flag to `ChartModifier` and `ChartGenContext`. The proposed `charts.effect.ChartHangarPenalties` would apply before ship creation through [ChartPlayerModifierSource](../../../exiledsector-star-charts/src/main/java/exiledsector/charts/effect/ChartPlayerModifierSource.java) and [ChartPlayerModifiers.applyToShip](../../../exiledsector-star-charts/src/main/java/exiledsector/charts/effect/ChartPlayerModifiers.java), using `MOD_ID`.
+- Handle entry and exit in `ChartRunEffects.apply` and `lift`. Today `applyToShip` requires nonempty fleet multipliers, and `set` marks the player fleet for a stat update only when those multipliers change. A standalone flag must also trigger both paths. Check a run with this line alone, a carrier with native bays, another fleet and the refit and deployment screens after leaving.
+- Update [chart data](../../../data/config/exiledSector/) in `star_chart_modifiers.csv`, `star_charts.csv` and `star_chart_prefix_rewards.csv`. Refresh `tools/editor_vocabulary.json` via `EditorVocabulary`.
+- Add [tooltip text](../../tooltip_wording.md) to both `starCharts` catalogues and update the [Star Charts guide](../../docs.md#star-charts). For the wing-only rule, use `Ships in your fleet with fitted wings suffer <bad>Converted Hangar</bad>'s penalties in the system.`

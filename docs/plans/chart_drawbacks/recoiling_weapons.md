@@ -1,31 +1,21 @@
-# Chart drawback: Recoiling (weapons shove their ships backwards)
+# Recoiling weapons
 
-Every shot from a player-side weapon kicks its ship backwards while fighting in the chart system, and the smaller the hull, the harder the kick. Frigates firing a big gun get thrown around; capitals only drift.
+> Proposal · Push ships back when they fire.
 
-Status: proposed 2026-11-02 (community suggestion: "All weapons cause insane recoil", meaning a physical kick). Not built.
+**Unbuilt community proposal, 2026-11-02.** The suggestion “All weapons cause insane recoil” would become a red-tier prefix, `CHART_WEAPON_RECOIL_FLAT` (`high=1`). A shot would push the firing ship opposite its weapon's facing. Turrets could shove a ship sideways through a broadside. A forward hardpoint would slow its charge.
 
-## Effect
+## Proposed kick
 
-One red-tier prefix line, `CHART_WEAPON_RECOIL_FLAT` (name Recoiling, placeholder `high=1`, a strength multiplier on the base kick). Each shot pushes the firing ship opposite to the weapon's facing, adding to `ship.getVelocity()`:
+`kick = 30 su/s × weapon size factor × line strength / hull size factor`
 
-`kick = base kick x weapon size factor / hull size factor x line strength`
+Use 1, 2 and 4 for small, medium and large weapons. Use 1, 2, 3 and 4 for frigates through capitals. At strength 1, a large gun would give a frigate 120 su/s of recoil and a capital 30 su/s. All numbers are provisional.
 
-Placeholders: base kick 30 su/s, weapon size factor small 1 / medium 2 / large 4, hull size factor frigate 1 / destroyer 2 / cruiser 3 / capital 4. A large gun on a frigate kicks it 120 su/s per shot; the same gun on a capital, 30. Recoil alone never pushes a ship past its top speed (the kick is cut so the backwards component stays under it). Beams push continuously instead, at the same strength spread over each second of firing. Missiles don't kick. Fighters don't either, so a carrier's wings stay usable.
+Add the kick to `ship.getVelocity()` along the firing axis without spin. Limit the backward component to the ship's top speed. Continuous beams would apply one kick per second, scaled by frame time. Exclude missiles and fighters. The initial proposal covers the player's side and exempts phased ships. Confirm whether allied fleets and phased weapons should follow those rules.
 
-Turrets kick along wherever they point, so a broadside turns into sideways drift, and hardpoints always kick straight back, slowing a ship firing forward. Only the push along the weapon's line is applied, no spin.
+## Implementation and checks
 
-## Where it lives
-
-`ChartRecoilPlugin` in `charts.effect`, registered in `data/config/settings.json` beside `ChartMisfirePlugin`, on only in campaign battles while `ChartPlayerModifiers.weaponRecoil()` is above zero. The API has no per-shot event for every weapon, so it watches each armed weapon's cooldown on player-side ships: a jump from near zero to full means a shot (burst weapons count each burst as one shot, scaled by burst size). It reuses `ChartMisfirePlugin`'s once-a-second weapon list refresh, so per frame it reads one cooldown per weapon. The kick formula and shot detection are static helpers for tests.
-
-## Open questions
-
-1. Player side only, like the other red-tier lines. Proposed yes.
-2. Whether ships that are phased still kick. Proposed no, they can't fire anyway.
-
-## Build order
-
-1. [ ] `CHART_WEAPON_RECOIL_FLAT` in `ChartModifier`, `star_chart_modifiers.csv` row, the strength through `ChartGenContext`, `ChartPlayerModifiers` (set, clear) and `ChartRunScript`.
-2. [ ] `ChartRecoilPlugin` with shot detection and the kick formula.
-3. [ ] Strings (en and zh_CN draft) following `docs/tooltip_wording.md`, for example "Weapons on your side <bad>shove their ship backwards</bad> when fired in the system, harder on smaller hulls".
-4. [ ] Tests for the helpers; `docs/docs.md` "Chart system rules" sentence.
+- Add the strength to `ChartModifier`, `ChartGenContext.battleRules()` and [ChartBattleRules](../../../exiledsector-star-charts/src/main/java/exiledsector/charts/effect/ChartBattleRules.java), including `NONE` and `isActive()`. `ChartRunEffects` already installs and clears rules through `ChartPlayerModifiers`.
+- Register a proposed `charts.effect.ChartRecoilPlugin` beside `ChartMisfirePlugin` in [settings.json](../../../data/config/settings.json). Gate it with `ChartCombatPlugins.isCampaignBattle` and the active `ChartPlayerModifiers.battleRules()` value. Follow the one-second weapon roster refresh in [ChartMisfirePlugin](../../../exiledsector-star-charts/src/main/java/exiledsector/charts/effect/ChartMisfirePlugin.java).
+- On 0.98.5a-RC10, try detecting a shot from `WeaponAPI.getCooldownRemaining()` rising from near zero. Validate the timing in combat before relying on it. Count a burst once and scale by burst size. Check sustained beams, burst beams, fast guns, speed caps and sideways kicks.
+- Update [chart data](../../../data/config/exiledSector/) in `star_chart_modifiers.csv`, `star_charts.csv` and `star_chart_prefix_rewards.csv`. Refresh `tools/editor_vocabulary.json` via `EditorVocabulary`.
+- Add [tooltip text](../../tooltip_wording.md) to both `starCharts` catalogues and update the [Star Charts guide](../../docs.md#star-charts). Draft wording is `Weapons on your side <bad>shove their ship backwards</bad> when fired in the system, harder on smaller hulls.`

@@ -63,6 +63,14 @@ public final class Motes {
         return mote;
     }
 
+    /*
+     * @sps motes.live-list
+     * @what Retrieve the combat's mutable tracking list for one mote launcher.
+     * @params engine - Combat engine that owns the per-ship tracking map.
+     * @params source - Launching ship, keyed by identity in the map created here.
+     * @sideEffects Installs a tracking map in engine custom data if absent or of the wrong type and creates an empty list for a new source.
+     * @returns The stored list itself, including any expired motes the caller has yet to prune.
+     */
     private static List<MissileAPI> liveMotesOf(CombatEngineAPI engine, ShipAPI source) {
         Map<ShipAPI, List<MissileAPI>> bySource = CombatData.getOrCreate(engine, CUSTOM_DATA_KEY, Map.class, IdentityHashMap::new);
         return bySource.computeIfAbsent(source, ignored -> new ArrayList<>());

@@ -57,6 +57,15 @@ public final class HullPatternClones {
         return source == null ? null : source.stamp();
     }
 
+    /*
+     * @sps hull-pattern-clones.active-source
+     * @what Resolve the pattern ship's data and unlocked sections for a follower.
+     * @params pattern - Pattern identifying the ship that supplies the cloned items.
+     * @pre Campaign save data must be accessible.
+     * @sideEffects May initialize the persistent ship data store and the player fleet member cache.
+     * @returns A clone source, or null if the pattern ship lacks saved skill data or active sections cannot be resolved.
+     * @throws NullPointerException - The pattern is null.
+     */
     static Source activeSource(HullPattern pattern) {
         ShipSkillData patternData = ShipSkillDataManager.find(pattern.patternShipId());
         List<ShipSections.UnlockedSection> patternSections = patternData == null ? null : HullPatternActivity.activePatternSections(pattern);

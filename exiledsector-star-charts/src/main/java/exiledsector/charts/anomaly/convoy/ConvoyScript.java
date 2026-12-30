@@ -212,6 +212,14 @@ public final class ConvoyScript extends AnomalyRunScript implements FleetEventLi
         }
     }
 
+    /*
+     * @sps convoy.fleet-despawn
+     * @what Handle a convoy fleet leaving the campaign, ignoring fleets without a matching convoy ID.
+     * @params fleet - Despawning fleet, used for its ID and battle loss location.
+     * @params reason - Destruction in battle records zero remaining freighter points. Other reasons mark undelivered convoys lost.
+     * @params param - Additional engine event data, unused.
+     * @sideEffects Updates convoy state and redirects any remaining fleet to its exit. Battle losses in an active run can advance drop seeds, deliver supplies and spawn cargo pods.
+     */
     @Override
     public void reportFleetDespawnedToListener(CampaignFleetAPI fleet, FleetDespawnReason reason, Object param) {
         ConvoyState convoy = convoyFlying(fleet);

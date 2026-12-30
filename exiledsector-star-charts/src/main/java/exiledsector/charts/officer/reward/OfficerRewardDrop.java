@@ -26,6 +26,15 @@ public final class OfficerRewardDrop {
     private OfficerRewardDrop() {
     }
 
+    /*
+     * @sps officer-reward-drop.roll-for-run
+     * @what Convert carried rewards into loot using the chart run's tier and drop modifiers.
+     * @params carried - Reward entries with their kinds, IDs and base counts.
+     * @params run - Source chart run, or null for rewards outside a run.
+     * @params random - Random source for quantity rounding, item seeds and chart rolls.
+     * @sideEffects May refresh the chart context cache, reads item definitions and drop eligibility, and advances the random source as rolls require.
+     * @returns Rolled items and combined material counts, or Loot.NONE if nothing remains after skipping unknown item definitions.
+     */
     public static Loot roll(List<CarriedItem> carried, ChartRun run, Random random) {
         return roll(carried, ChartLootContext.of(run), random);
     }

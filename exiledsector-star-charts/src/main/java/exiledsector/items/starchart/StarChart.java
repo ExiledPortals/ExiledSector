@@ -85,6 +85,13 @@ public final class StarChart extends Item {
             return CorruptionOdds.shared(CorruptionOutcome.STAR_CHART_OUTCOMES);
         }
 
+        /*
+         * @sps star-chart.tiered
+         * @what Identify star charts as items with tiers.
+         * @params none
+         * @returns Always true.
+         * @sideEffects none
+         */
         @Override
         public boolean tiered() {
             return true;

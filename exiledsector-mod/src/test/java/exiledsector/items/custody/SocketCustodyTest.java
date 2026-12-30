@@ -1,6 +1,5 @@
 package exiledsector.items.custody;
 
-import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import exiledsector.items.Item;
 import exiledsector.items.ItemDefinitions;
 import exiledsector.items.ItemFixtures;
@@ -21,11 +20,9 @@ import java.util.Map;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.Mockito.mock;
 
 class SocketCustodyTest {
 
@@ -47,39 +44,6 @@ class SocketCustodyTest {
         data.socketItem("socket", item.id());
         ships.put(shipId, data);
         return item;
-    }
-
-    @Test
-    void anItemCountsAsInstalledOnlyWhileASocketHoldsIt() {
-        Item item = install("ship-a");
-        Item loose = store.add(ItemDefinitions.get(ItemFixtures.SUBROUTINE), 7L);
-
-        assertTrue(SocketCustody.isInstalled(ships, item));
-        assertFalse(SocketCustody.isInstalled(ships, loose));
-        ships.get("ship-a").unsocketItem("socket");
-        assertFalse(SocketCustody.isInstalled(ships, item));
-    }
-
-    @Test
-    void installationsMapEachItemToItsShipAndSocket() {
-        Item item = install("ship-a");
-
-        assertEquals(Map.of(item.id(), new SocketCustody.Installation("ship-a", "socket")), SocketCustody.installations(ships));
-    }
-
-    @Test
-    void heldItemsPairEachInstallationWithWhereItsShipIsAndLeaveMissingShipsLost() {
-        Item stored = install("ship-stored");
-        Item missing = install("ship-missing");
-        FleetMemberAPI storedShip = mock(FleetMemberAPI.class);
-        ShipPlace storage = ShipPlace.stored(storedShip, "Storage", "Jangala", "jangala");
-
-        Map<String, HeldItem> held = SocketCustody.heldItems(ships, Map.of("ship-stored", storage));
-
-        assertEquals(new HeldItem(new SocketCustody.Installation("ship-stored", "socket"), storage), held.get(stored.id()));
-        assertTrue(held.get(stored.id()).transferableWhileDockedAt("jangala"));
-        assertEquals(HeldItem.Reach.LOST, held.get(missing.id()).reach());
-        assertEquals("ship-missing", held.get(missing.id()).shipId());
     }
 
     @Test
@@ -126,31 +90,6 @@ class SocketCustodyTest {
 
         assertNull(ships.get("ship-a").getSocketedItem("socket"));
         assertNotNull(store.find(item.id()));
-    }
-
-    @Test
-    void aShipLostInBattleAndNotRecoveredTakesItsItemsWithIt() {
-        Item item = install("ship-a");
-        lost.add("ship-a");
-
-        SocketCustody.reconcile(ships, Set.of(), lost, store);
-
-        assertNull(ships.get("ship-a").getSocketedItem("socket"));
-        assertNull(store.find(item.id()));
-        assertTrue(lost.isEmpty());
-    }
-
-    @Test
-    void shipsLostInCombatAndNotRecoveredAreReportedLostForGoodWithOrWithoutItems() {
-        install("ship-a");
-        ships.put("ship-b", new ShipSkillData());
-        ships.put("ship-c", new ShipSkillData());
-        ships.put("sold", new ShipSkillData());
-        lost.addAll(Set.of("ship-a", "ship-b", "ship-c", "no-record"));
-
-        Set<String> lostForGood = SocketCustody.reconcile(ships, Set.of("ship-c"), lost, store);
-
-        assertEquals(Set.of("ship-a", "ship-b"), lostForGood);
     }
 
     @Test

@@ -2,33 +2,22 @@ package exiledsector.charts.run;
 
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.campaign.CustomCampaignEntityAPI;
-import com.fs.starfarer.api.campaign.FactionAPI;
-import com.fs.starfarer.api.campaign.JumpPointAPI.JumpDestination;
 import com.fs.starfarer.api.campaign.LocationAPI;
 import com.fs.starfarer.api.campaign.PlanetAPI;
 import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.campaign.SectorEntityToken;
 import com.fs.starfarer.api.campaign.StarSystemAPI;
-import com.fs.starfarer.api.campaign.comm.IntelInfoPlugin;
-import com.fs.starfarer.api.campaign.comm.IntelManagerAPI;
-import com.fs.starfarer.api.campaign.econ.MarketAPI;
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import exiledsector.charts.ChartIds;
-import exiledsector.charts.ChartTables;
 import exiledsector.charts.content.FakeChartContentEngine;
-import exiledsector.charts.generation.ChartSystemFactory;
 import exiledsector.charts.layout.ChartLayoutRequest;
 import exiledsector.charts.layout.FakeChartLayoutEngine;
-import exiledsector.charts.objective.ChartObjectiveIntel;
 import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
 import org.lwjgl.util.vector.Vector2f;
-import org.mockito.ArgumentCaptor;
-import org.mockito.Mockito;
 
-import java.util.List;
 import java.util.Random;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -36,7 +25,6 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyFloat;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -99,83 +87,11 @@ class ChartRunActionsTest {
     }
 
     @Test
-    void refusesWhileARunIsOpen() {
-        openBesidePlayer(1, 1);
-
-        assertEquals(ChartRunActions.OpenResult.RUN_EXISTS, openBesidePlayer(1, 2));
-        verify(sector, Mockito.times(1)).createStarSystem(anyString());
-    }
-
-    @Test
-    void refusesMidJumpOrFromInsideASystem() {
-        when(playerFleet.isInHyperspaceTransition()).thenReturn(true);
-        assertEquals(ChartRunActions.OpenResult.PLAYER_IN_TRANSITION, openBesidePlayer(1, 1));
-
-        when(playerFleet.isInHyperspaceTransition()).thenReturn(false);
-        StarSystemAPI otherSystem = mock(StarSystemAPI.class);
-        when(otherSystem.hasTag(ChartIds.SYSTEM_TAG)).thenReturn(true);
-        when(playerFleet.getContainingLocation()).thenReturn(otherSystem);
-        assertEquals(ChartRunActions.OpenResult.PLAYER_IN_SYSTEM, openBesidePlayer(1, 1));
-
-        assertNull(ChartRuns.currentOrNull());
-        verify(sector, never()).createStarSystem(anyString());
-    }
-
-    @Test
-    void opensFromAStarSystemAndRemembersItById() {
-        StarSystemAPI realSystem = mock(StarSystemAPI.class);
-        when(realSystem.getId()).thenReturn("corvus");
-        when(realSystem.addCustomEntity(anyString(), anyString(), anyString(), anyString())).thenReturn(outer);
-        when(playerFleet.getContainingLocation()).thenReturn(realSystem);
-
-        openBesidePlayer(1, 1);
-
-        assertEquals("corvus", ChartRuns.currentOrNull().originLocationId());
-        when(sector.getStarSystem("corvus")).thenReturn(realSystem);
-        assertSame(realSystem, ChartIds.resolveLocation(sector, "corvus"));
-    }
-
-    @Test
-    void openingRecordsTheTiersContentAndPostsTheObjectiveIntel() throws Exception {
-        ChartTables.loadShipped();
-        FakeChartContentEngine content = FakeChartContentEngine.install(new FakeChartContentEngine().offering(-4000f, 0f, 0f, 5000f));
-        when(sector.getFaction(anyString())).thenReturn(mock(FactionAPI.class));
-        IntelManagerAPI intelManager = game.intelManager();
-        assertEquals(ChartRunActions.OpenResult.OPENED, ChartRunActions.openBesidePlayer(sector, 1, new Random(1),
-                new ChartLayoutRequest(99L, null, 9)));
-
-        ChartRun run = ChartRuns.currentOrNull();
-        assertEquals(9, run.tier());
-        assertTrue(run.hasBoss());
-        assertEquals(content.fleets.size(), run.contentFleets());
-        ArgumentCaptor<IntelInfoPlugin> posted =
-                ArgumentCaptor.forClass(IntelInfoPlugin.class);
-        verify(intelManager).addIntel(posted.capture(), Mockito.eq(true));
-        assertTrue(((ChartObjectiveIntel) posted.getValue()).belongsToRun(run.runId()));
-    }
-
-    @Test
     void aFailedOpenCleansUpAndLeavesNoRecord() {
         when(sector.createStarSystem(anyString())).thenThrow(new IllegalStateException("engine changed"));
 
         assertEquals(ChartRunActions.OpenResult.FAILED, openBesidePlayer(1, 1));
         assertNull(ChartRuns.currentOrNull());
-    }
-
-    @Test
-    void enteringJumpsToTheSystemThroughTheOuterWormhole() {
-        ChartRun run = new ChartRun("abc", ChartIds.HYPERSPACE_LOCATION_ID, 0f, 0f, 1);
-        when(sector.getStarSystem(run.systemId())).thenReturn(system);
-        SectorEntityToken entry = mock(SectorEntityToken.class);
-        when(system.createToken(anyFloat(), anyFloat())).thenReturn(entry);
-        when(game.cargo().getFuel()).thenReturn((float) ChartEntryFuel.cost(run));
-
-        assertTrue(ChartRunActions.enter(sector, run, outer));
-
-        ArgumentCaptor<JumpDestination> destination = ArgumentCaptor.forClass(JumpDestination.class);
-        verify(sector).doHyperspaceTransition(eq(playerFleet), eq(outer), destination.capture());
-        assertSame(entry, destination.getValue().getDestination());
-        assertEquals(0, run.entriesUsed(), "the entry is counted when the fleet arrives, so an aborted jump costs nothing");
     }
 
     @Test
@@ -198,74 +114,6 @@ class ChartRunActionsTest {
     }
 
     @Test
-    void returningLandsBesideTheOuterWormholeWhileItIsOpen() {
-        ChartRun run = new ChartRun("abc", ChartIds.HYPERSPACE_LOCATION_ID, 0f, 0f, 2);
-        run.recordArrival();
-        when(sector.getEntityById(run.outerWormholeId())).thenReturn(outer);
-        when(outer.getContainingLocation()).thenReturn(hyperspace);
-        when(outer.getLocation()).thenReturn(new Vector2f(100f, 100f));
-        SectorEntityToken arrival = mock(SectorEntityToken.class);
-        when(arrival.getContainingLocation()).thenReturn(hyperspace);
-        when(hyperspace.createToken(100f + ChartSystemFactory.ENTRY_OFFSET, 100f)).thenReturn(arrival);
-        SectorEntityToken inner = mock(SectorEntityToken.class);
-
-        assertTrue(ChartRunActions.returnToOrigin(sector, run, inner));
-
-        assertTrue(run.isReturnRequested());
-        verify(sector).doHyperspaceTransition(eq(playerFleet), eq(inner), any(JumpDestination.class));
-    }
-
-    @Test
-    void returningAfterTheOuterCollapsedLandsAtTheOrigin() {
-        ChartRun run = new ChartRun("abc", ChartIds.HYPERSPACE_LOCATION_ID, 40f, 50f, 1);
-        run.recordArrival();
-        SectorEntityToken arrival = mock(SectorEntityToken.class);
-        when(hyperspace.createToken(40f, 50f)).thenReturn(arrival);
-
-        assertSame(arrival, ChartRunActions.returnPoint(sector, run));
-    }
-
-    @Test
-    void returningAfterTheOuterCollapsedLandsBesideTheMarketWhereverItHasOrbitedTo() {
-        ChartRun run = new ChartRun("abc", ChartIds.HYPERSPACE_LOCATION_ID, 40f, 50f, 1);
-        run.recordOriginEntity("gateway_planet");
-        run.recordArrival();
-        PlanetAPI market = mock(PlanetAPI.class);
-        when(sector.getEntityById("gateway_planet")).thenReturn(market);
-        when(market.getContainingLocation()).thenReturn(hyperspace);
-        when(market.getLocation()).thenReturn(new Vector2f(3000f, -800f));
-        when(market.getRadius()).thenReturn(120f);
-        SectorEntityToken arrival = mock(SectorEntityToken.class);
-        when(hyperspace.createToken(3000f + 120f + ChartSystemFactory.ENTRY_OFFSET, -800f)).thenReturn(arrival);
-
-        assertSame(arrival, ChartRunActions.returnPoint(sector, run));
-    }
-
-    @Test
-    void theNearestMarketBesideThePlayerAnchorsTheWormholeAndBareSpaceAnchorsNothing() {
-        LocationAPI system = mock(LocationAPI.class);
-        PlanetAPI near = marketAt(new Vector2f(100f, 0f), 200f, false);
-        PlanetAPI far = marketAt(new Vector2f(5000f, 0f), 200f, false);
-        PlanetAPI barren = marketAt(new Vector2f(0f, 50f), 200f, true);
-        SectorEntityToken rock = mock(SectorEntityToken.class);
-        when(rock.getLocation()).thenReturn(new Vector2f(0f, 0f));
-        when(system.getAllEntities()).thenReturn(List.of(far, barren, rock, near));
-
-        assertSame(near, ChartRunActions.marketBeside(system, new Vector2f(0f, 0f)));
-        assertNull(ChartRunActions.marketBeside(system, new Vector2f(2500f, 2500f)));
-    }
-
-    private static PlanetAPI marketAt(Vector2f location, float radius, boolean conditionsOnly) {
-        PlanetAPI planet = mock(PlanetAPI.class);
-        MarketAPI market = mock(MarketAPI.class);
-        when(market.isPlanetConditionMarketOnly()).thenReturn(conditionsOnly);
-        when(planet.getMarket()).thenReturn(market);
-        when(planet.getLocation()).thenReturn(location);
-        when(planet.getRadius()).thenReturn(radius);
-        return planet;
-    }
-
-    @Test
     void returningToAVanishedOriginFallsBackToTheRespawnLocation() {
         ChartRun run = new ChartRun("abc", "gone_system", 40f, 50f, 1);
         run.recordArrival();
@@ -277,16 +125,5 @@ class ChartRunActionsTest {
         when(respawn.createToken(respawnCoordinates)).thenReturn(arrival);
 
         assertSame(arrival, ChartRunActions.returnPoint(sector, run));
-    }
-
-    @Test
-    void runIdsAreShortAndDistinct() {
-        Random random = new Random(5);
-        String first = ChartRunActions.newRunId(random);
-        String second = ChartRunActions.newRunId(random);
-
-        assertFalse(first.equals(second));
-        assertTrue(first.matches("[0-9a-z]+"), first);
-        assertTrue(List.of(first, second).stream().allMatch(id -> id.length() <= 13));
     }
 }

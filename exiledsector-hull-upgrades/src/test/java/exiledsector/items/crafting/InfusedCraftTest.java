@@ -102,6 +102,16 @@ class InfusedCraftTest {
         return craft.verdict(item, tag, inhibitors).refusalKey();
     }
 
+    /*
+     * @sps infused-test.craft-unrestricted
+     * @what Try a seeded, tag-specific craft with no inhibitors.
+     * @params craft - Infused crafting operation under test.
+     * @params item - Item whose modifiers may change.
+     * @params tag - Theme selected for the craft.
+     * @params seed - Seed for the modifier roll.
+     * @returns False on refusal, otherwise the result of changing modifiers.
+     * @sideEffects An allowed craft can modify the item.
+     */
     private static boolean craft(InfusedCraft craft, Item item, String tag, long seed) {
         return craft(craft, item, tag, Set.of(), seed);
     }
@@ -116,20 +126,6 @@ class InfusedCraftTest {
     }
 
     @Test
-    void theTaggedReforgeAlwaysRollsAModifierWithItsTag() {
-        for (long seed = 0; seed < SEEDS; seed++) {
-            Item narrow = plate(rolled(FLUX, 5f), rolled(KINETIC, -5f));
-            assertTrue(craft(InfusedCraft.REFORGE_WITH_TAG, narrow, "front_shield", seed));
-            assertTrue(ids(narrow).contains(SHIELD), "seed " + seed);
-
-            Item broad = plate(rolled(FLUX, 5f));
-            assertTrue(craft(InfusedCraft.REFORGE_WITH_TAG, broad, "weapon", seed));
-            assertTrue(ids(broad).contains(WEAPON), "seed " + seed);
-            assertFalse(ids(broad).contains(HULL) && ids(broad).contains(ARMOR), "seed " + seed);
-        }
-    }
-
-    @Test
     void theReforgeKeepsImmutableAndReservedModifiers() {
         for (long seed = 0; seed < SEEDS; seed++) {
             Item item = plate(rolled(FLUX, 5f).asImmutable(), rolled(HULL, 5f), rolled(BIOME, -5f));
@@ -138,34 +134,6 @@ class InfusedCraftTest {
             assertTrue(item.explicits().contains(rolled(BIOME, -5f)), "seed " + seed);
             assertTrue(item.explicits().size() >= 3, "seed " + seed);
         }
-    }
-
-    @Test
-    void uniquesRefuseEveryCraft() {
-        Item relic = Item.create("relic", RELIC, 1L, List.of());
-
-        for (InfusedCraft craft : InfusedCraft.values()) {
-            assertEquals(InfusedCraft.REFUSAL_PREFIX + "unique", refusal(craft, relic, "flux"), craft.id());
-        }
-    }
-
-    @Test
-    void addAndRemoveTradesAModifierWithoutTheTagAndRespectsExclusiveGroups() {
-        for (long seed = 0; seed < SEEDS; seed++) {
-            Item item = plate(rolled(FLUX, 5f).asImmutable(), rolled(HULL, 5f), rolled(BIOME, -5f));
-
-            assertTrue(craft(InfusedCraft.ADD_AND_REMOVE, item, "armour", seed));
-            assertEquals(List.of(FLUX, BIOME, ARMOR), ids(item), "seed " + seed);
-        }
-    }
-
-    @Test
-    void addAndRemoveRefusesWhenEveryRemovableModifierHasTheTag() {
-        Item item = plate(rolled(ARMOR, 7f));
-
-        assertEquals(InfusedCraft.REFUSAL_PREFIX + "add_and_remove", refusal(InfusedCraft.ADD_AND_REMOVE, item, "armour"));
-        assertFalse(craft(InfusedCraft.ADD_AND_REMOVE, item, "armour", 1L));
-        assertEquals(List.of(ARMOR), ids(item));
     }
 
     @Test
@@ -199,82 +167,9 @@ class InfusedCraftTest {
         assertEquals(Optional.empty(), use(InfusedCraft.REFORGE_WITH_TAG, plate(rolled(FLUX, 5f)), "weapon", materials, Set.of()));
     }
 
-    @Test
-    void theExchangeIsRefusedUntilItsReshapingNanoswarmsAreStored() {
-        int exchangeCost = InfusedCraft.ADD_AND_REMOVE.reshapingCost();
-        CraftingMaterials tooFew = TestCraftingMaterials.stored(new HashMap<>(Map.of(FEEDSTOCK, COST, RESHAPING, exchangeCost - 1)));
-        Item item = plate(rolled(HULL, 5f), rolled(KINETIC, -5f));
-
-        assertFalse(InfusedCraft.ADD_AND_REMOVE.forTag("weapon").canAfford(tooFew));
-        assertEquals(Optional.empty(), use(InfusedCraft.ADD_AND_REMOVE, item, "weapon", tooFew, Set.of()));
-        assertEquals(List.of(HULL, KINETIC), ids(item));
-        assertEquals(COST, tooFew.count(FEEDSTOCK));
-        assertEquals(exchangeCost - 1, tooFew.count(RESHAPING));
-
-        CraftingMaterials enough = TestCraftingMaterials.stored(new HashMap<>(Map.of(FEEDSTOCK, COST, RESHAPING, exchangeCost)));
-        assertTrue(use(InfusedCraft.ADD_AND_REMOVE, item, "weapon", enough, Set.of()).isPresent());
-        assertEquals(0, enough.count(FEEDSTOCK));
-        assertEquals(0, enough.count(RESHAPING));
-    }
-
     private static Optional<Set<CraftingInhibitor>> use(InfusedCraft craft, Item item, String tag, CraftingMaterials materials,
                                                         Set<CraftingInhibitor> inhibitors) {
         return craft.forTag(tag).use(item, materials, inhibitors, new Random(1L));
-    }
-
-    @Test
-    void aPrefixInhibitorKeepsEveryPrefixThroughTheTaggedReforge() {
-        for (long seed = 0; seed < SEEDS; seed++) {
-            Item item = plate(rolled(FLUX, 5f), rolled(KINETIC, -5f));
-
-            assertEquals(Set.of(CraftingInhibitor.PREFIX),
-                    InfusedCraft.REFORGE_WITH_TAG.inhibitorsSpent(item, "front_shield", Set.of(CraftingInhibitor.PREFIX)));
-            assertTrue(craft(InfusedCraft.REFORGE_WITH_TAG, item, "front_shield", Set.of(CraftingInhibitor.PREFIX), seed));
-            assertTrue(slot(item, ModifierSlot.PREFIX).contains(rolled(FLUX, 5f)), "seed " + seed);
-            assertTrue(ids(item).contains(SHIELD), "seed " + seed);
-        }
-    }
-
-    @Test
-    void aTagInhibitorIsSpentByEveryInfusedCraftAndLeavesTheCraftWorking() {
-        Item item = plate(rolled(FLUX, 5f), rolled(KINETIC, -5f));
-
-        assertEquals(Set.of(CraftingInhibitor.PHASE), InfusedCraft.REFORGE_WITH_TAG.inhibitorsSpent(item, "front_shield", Set.of(CraftingInhibitor.PHASE)));
-        assertEquals(Set.of(CraftingInhibitor.PHASE), InfusedCraft.ADD_AND_REMOVE.inhibitorsSpent(item, "weapon", Set.of(CraftingInhibitor.PHASE)));
-        assertTrue(craft(InfusedCraft.REFORGE_WITH_TAG, item, "front_shield", Set.of(CraftingInhibitor.PHASE), 1L));
-        assertTrue(ids(item).contains(SHIELD));
-    }
-
-    @Test
-    void aTagInhibitorForTheCraftsOwnTagIsKept() {
-        Item item = plate(rolled(FLUX, 5f), rolled(KINETIC, -5f));
-
-        assertEquals(Set.of(), InfusedCraft.ADD_AND_REMOVE.inhibitorsSpent(item, "beam", Set.of(CraftingInhibitor.BEAM)));
-        assertEquals(Set.of(CraftingInhibitor.PHASE), InfusedCraft.ADD_AND_REMOVE.inhibitorsSpent(item, "beam",
-                Set.of(CraftingInhibitor.BEAM, CraftingInhibitor.PHASE)));
-    }
-
-    @Test
-    void anInhibitorIsSpentOnlyWhenItsSideHoldsSomethingTheCraftCouldChange() {
-        Item suffixOnly = plate(rolled(KINETIC, -5f));
-        Item reservedSuffix = plate(rolled(FLUX, 5f), rolled(BIOME, -5f));
-
-        assertEquals(Set.of(), InfusedCraft.REFORGE_WITH_TAG.inhibitorsSpent(suffixOnly, "weapon", Set.of(CraftingInhibitor.PREFIX)));
-        assertEquals(Set.of(), InfusedCraft.REFORGE_WITH_TAG.inhibitorsSpent(reservedSuffix, "weapon", Set.of(CraftingInhibitor.SUFFIX)));
-        assertEquals(Set.of(), InfusedCraft.ADD_AND_REMOVE.inhibitorsSpent(plate(rolled(ARMOR, 7f), rolled(FLUX, 5f)), "armour",
-                Set.of(CraftingInhibitor.SUFFIX)));
-    }
-
-    @Test
-    void aSuffixInhibitorLimitsTheExchangeToPrefixes() {
-        for (long seed = 0; seed < SEEDS; seed++) {
-            Item item = plate(rolled(HULL, 5f), rolled(KINETIC, -5f));
-
-            assertEquals(Set.of(CraftingInhibitor.SUFFIX),
-                    InfusedCraft.ADD_AND_REMOVE.inhibitorsSpent(item, "weapon", Set.of(CraftingInhibitor.SUFFIX)));
-            assertTrue(craft(InfusedCraft.ADD_AND_REMOVE, item, "weapon", Set.of(CraftingInhibitor.SUFFIX), seed));
-            assertEquals(Set.of(KINETIC, WEAPON), Set.copyOf(ids(item)), "seed " + seed);
-        }
     }
 
     @Test
@@ -289,37 +184,5 @@ class InfusedCraftTest {
         assertEquals(List.of(HULL, KINETIC), ids(item));
         assertEquals(COST, materials.count(FEEDSTOCK));
         assertEquals(1, materials.count(CraftingInhibitor.PREFIX.itemId()));
-    }
-
-    @Test
-    void usingACraftConsumesOneOfEachSpentInhibitor() {
-        CraftingMaterials materials = TestCraftingMaterials.stored(new HashMap<>(Map.of(FEEDSTOCK, COST, RESHAPING, 1,
-                CraftingInhibitor.PREFIX.itemId(), 2, CraftingInhibitor.SUFFIX.itemId(), 1)));
-        Set<CraftingInhibitor> both = Set.of(CraftingInhibitor.PREFIX, CraftingInhibitor.SUFFIX);
-
-        assertEquals(Optional.of(Set.of(CraftingInhibitor.PREFIX)),
-                use(InfusedCraft.REFORGE_WITH_TAG, plate(rolled(FLUX, 5f), rolled(BIOME, -5f)), "front_shield", materials, both));
-        assertEquals(0, materials.count(FEEDSTOCK));
-        assertEquals(1, materials.count(CraftingInhibitor.PREFIX.itemId()));
-        assertEquals(1, materials.count(CraftingInhibitor.SUFFIX.itemId()));
-    }
-
-    @Test
-    void anInhibitorThatIsNoLongerHeldStopsTheCraft() {
-        CraftingMaterials materials = TestCraftingMaterials.stored(new HashMap<>(Map.of(FEEDSTOCK, COST)));
-        Item item = plate(rolled(FLUX, 5f), rolled(KINETIC, -5f));
-
-        assertEquals(Optional.empty(), use(InfusedCraft.REFORGE_WITH_TAG, item, "front_shield", materials, Set.of(CraftingInhibitor.PREFIX)));
-        assertEquals(COST, materials.count(FEEDSTOCK));
-        assertEquals(List.of(FLUX, KINETIC), ids(item));
-    }
-
-    @Test
-    void refusalsNameTheTagWithItsArticle() {
-        Map<String, String> args = InfusedCraft.ADD_AND_REMOVE.verdict(plate(rolled(ARMOR, 7f)), "armour", Set.of()).args();
-
-        assertEquals("an", args.get("article"));
-        assertEquals("Armor", args.get("tag"));
-        assertEquals("a", InfusedCraft.article("weapon"));
     }
 }

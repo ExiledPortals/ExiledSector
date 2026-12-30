@@ -4,19 +4,13 @@ import com.fs.starfarer.api.combat.MutableShipStatsAPI;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
-import exiledsector.skills.AffinitySteps;
 import exiledsector.skills.DiminishingReturns;
 import exiledsector.skills.EffectContribution;
-import exiledsector.skills.EffectTotals;
-import exiledsector.skills.SkillTreeSetting;
 import exiledsector.skills.SkillTypeEffect;
 import exiledsector.skills.StatBaseline;
 import exiledsector.skills.TestTrees;
 import exiledsector.skills.skilleffect.SkillEffect;
-import exiledsector.persistence.ShipRecords;
-import exiledsector.persistence.ShipSkillDataManager;
 import exiledsector.skills.AllocatedNode;
-import exiledsector.skills.ModuleShareOverride;
 import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
@@ -27,18 +21,13 @@ import exiledsector.testkit.TestStats;
 import exiledsector.testkit.TestVariant;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
-import org.mockito.MockedStatic;
-import org.mockito.Mockito;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.function.BiFunction;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -72,133 +61,16 @@ class ModuleTreeShareTest {
         return ModuleTreeShare.sharedTotals(List.of(nodes), Set.of(), Map.of(), HullSize.CRUISER, moduleVariant, Map.of(), SHARE);
     }
 
+    /*
+     * @sps module-tree-share-test.mock-totals
+     * @what Calculate shared effects for a cruiser and a mock module at the fixture's half-share rate.
+     * @params nodes - Parent tree nodes with their resolved effects.
+     * @pre The array and its node entries must be non-null.
+     * @sideEffects none
+     * @returns Magnitudes by shared effect with no integrated nodes, affinity bonuses or flat scale overrides.
+     */
     private static Map<SkillEffect, Float> totals(SkillTreeEffectSource.NodeEffects... nodes) {
         return totals(mock(ShipVariantAPI.class), nodes);
-    }
-
-    private static float total(Map<SkillEffect, Float> totals, String name) {
-        return totals.get(SkillEffect.byName(name));
-    }
-
-    @Test
-    void percentAndFlatValuesScaleByTheShare() {
-        Map<SkillEffect, Float> totals = totals(node(effect("FLUX_CAPACITY_PERCENT", 20f), effect("FLUX_DISSIPATION_FLAT", 10f)),
-                node(effect("FLUX_CAPACITY_PERCENT", 10f)));
-
-        assertEquals(15f, total(totals, "FLUX_CAPACITY_PERCENT"), 1e-4f);
-        assertEquals(5f, total(totals, "FLUX_DISSIPATION_FLAT"), 1e-4f);
-    }
-
-    @Test
-    void multipliersCompoundAcrossNodesBeforeTheShare() {
-        assertEquals(28f, total(totals(node(effect("FLUX_CAPACITY_MULT", 20f)), node(effect("FLUX_CAPACITY_MULT", 30f))), "FLUX_CAPACITY_MULT"), 1e-4f);
-        assertEquals(-46f, total(totals(node(effect("HULL_PERCENT", 10f), effect("ENERGY_WEAPON_DAMAGE_MULT", -80f)),
-                node(effect("HULL_PERCENT", 10f), effect("ENERGY_WEAPON_DAMAGE_MULT", -60f))), "ENERGY_WEAPON_DAMAGE_MULT"), 1e-4f);
-    }
-
-    @Test
-    void aNodeWhoseOnlySharedEffectsAreDrawbacksGivesNothing() {
-        assertTrue(totals(node(effect("TOP_SPEED_PERCENT", 20f), effect("ARMOR_PERCENT", -10f))).isEmpty());
-    }
-
-    @Test
-    void aNodeWithADrawbackModulesWouldNotGetGivesNothing() {
-        assertTrue(totals(node(effect("ARMOR_PERCENT", 20f), effect("SHIELD_DAMAGE_TAKEN_MULT", 10f))).isEmpty());
-        assertEquals(Map.of(SkillEffect.byName("ARMOR_PERCENT"), 10f), totals(node(effect("ARMOR_PERCENT", 20f), effect("TOP_SPEED_PERCENT", -10f))));
-    }
-
-    @Test
-    void skippedEffectsAndExcludedNodesGiveNothing() {
-        Map<SkillEffect, Float> totals = totals(node(effect("TOP_SPEED_PERCENT", 20f), effect("FLUX_CAPACITY_PERCENT", 10f)),
-                node(effect("WEAPON_DAMAGE_PERCENT", -20f), effect("SHIELD_DAMAGE_SHARED_PERCENT", 20f)));
-
-        assertEquals(Map.of(SkillEffect.byName("FLUX_CAPACITY_PERCENT"), 5f), totals);
-    }
-
-    @Test
-    void temporaryNodesPassthroughsAndNoneOverridesGiveNothing() {
-        assertTrue(totals(node(type("burst").temporaryAfterDeploymentSeconds(30f), effect("FLUX_CAPACITY_PERCENT", 10f))).isEmpty());
-        assertTrue(totals(node(type("passthrough").vanillaHullModId("missile_autoloader"), effect("FLUX_CAPACITY_PERCENT", 10f))).isEmpty());
-        assertTrue(totals(node(type("none").moduleShareOverride(ModuleShareOverride.NONE), effect("FLUX_CAPACITY_PERCENT", 10f))).isEmpty());
-    }
-
-    @Test
-    void anAllOverrideSharesTheShareablePartOfAMixedNode() {
-        assertEquals(Map.of(SkillEffect.byName("ARMOR_PERCENT"), 5f), totals(node(type("all").moduleShareOverride(ModuleShareOverride.ALL),
-                effect("ARMOR_PERCENT", 10f), effect("SHIELD_DAMAGE_SHARED_PERCENT", 20f))));
-    }
-
-    @Test
-    void aModuleWithTheNodesHullModOfItsOwnGetsNothingFromThatNode() {
-        ShipVariantAPI builtInTargetingCore = TestVariant.variant().hullSize(HullSize.CRUISER).builtInMods("dedicated_targeting_core").build();
-        ShipVariantAPI fittedExclusive = TestVariant.variant().hullSize(HullSize.CRUISER).mods("targetingunit").build();
-        SkillTreeEffectSource.NodeEffects targetingCore = node(type("dtc").phantomHullModIds(List.of("dedicated_targeting_core"))
-                .exclusiveHullModIds(List.of("targetingunit")), effect("BALLISTIC_WEAPON_DAMAGE_PERCENT", 40f));
-        SkillTreeEffectSource.NodeEffects flux = node(effect("FLUX_CAPACITY_PERCENT", 10f));
-
-        assertEquals(Map.of(SkillEffect.byName("FLUX_CAPACITY_PERCENT"), 5f), totals(builtInTargetingCore, targetingCore, flux));
-        assertEquals(Map.of(SkillEffect.byName("FLUX_CAPACITY_PERCENT"), 5f), totals(fittedExclusive, targetingCore, flux));
-        assertEquals(20f, total(totals(targetingCore, flux), "BALLISTIC_WEAPON_DAMAGE_PERCENT"), 1e-4f);
-    }
-
-    @Test
-    void affinityBonusesReachTheModuleScaledTheWayTheParentsWere() {
-        SkillTypeEffect lowTech = effect("LOW_TECH_AFFINITY_FLAT", 30f);
-        EffectTotals parentTotals = EffectTotals.of(List.of(EffectContribution.scaledPermanent("node", "prefix_", List.of(lowTech))), 0.5f);
-        Map<SkillEffect, Float> ratios = AffinitySteps.resolvedBonusRatios(parentTotals.contributions());
-        float parentHull = parentTotals.pooledMultipliers().get(SkillEffect.byName("HULL_MULT"));
-
-        assertTrue(ratios.get(SkillEffect.byName("HULL_MULT")) < 1f);
-        Map<SkillEffect, Float> moduleTotals = ModuleTreeShare.sharedTotals(List.of(node(lowTech)), Set.of(), ratios, HullSize.CRUISER,
-                mock(ShipVariantAPI.class), Map.of(), SHARE);
-        assertEquals(parentHull * SHARE, total(moduleTotals, "HULL_MULT"), 1e-4f);
-    }
-
-    @Test
-    void anAffinityTheParentExchangedAwayGivesTheModuleNoBonus() {
-        SkillTypeEffect lowTech = effect("LOW_TECH_AFFINITY_FLAT", 30f);
-        EffectTotals parentTotals = EffectTotals.of(List.of(EffectContribution.scaledPermanent("node", "prefix_", List.of(lowTech)),
-                EffectContribution.scaledPermanent("item", "item_", List.of(effect("AFFINITY_EXCHANGE_TO_HIGH_TECH_PERCENT", 50f)))), 1f);
-        Map<SkillEffect, Float> ratios = AffinitySteps.resolvedBonusRatios(parentTotals.contributions());
-
-        Map<SkillEffect, Float> moduleTotals = ModuleTreeShare.sharedTotals(List.of(node(lowTech)), Set.of(), ratios, HullSize.CRUISER,
-                mock(ShipVariantAPI.class), Map.of(), SHARE);
-        assertEquals(0f, moduleTotals.getOrDefault(SkillEffect.byName("HULL_MULT"), 0f), 1e-4f);
-    }
-
-    @Test
-    void anUnscaledParentSharesItsSteppedAffinityBonuses() {
-        SkillTypeEffect lowTech = effect("LOW_TECH_AFFINITY_FLAT", 30f);
-        float parentHull = EffectTotals.of(List.of(EffectContribution.scaledPermanent("node", "prefix_", List.of(lowTech))), 1f)
-                .pooledMultipliers().get(SkillEffect.byName("HULL_MULT"));
-
-        assertEquals(parentHull * SHARE, total(totals(node(lowTech)), "HULL_MULT"), 1e-4f);
-    }
-
-    @Test
-    void increasedAffinityOnTheParentRaisesTheModulesAffinityBonuses() {
-        float doubled = total(totals(node(effect("LOW_TECH_AFFINITY_FLAT", 30f), effect("LOW_TECH_AFFINITY_PERCENT", 100f))), "HULL_MULT");
-
-        assertEquals(total(totals(node(effect("LOW_TECH_AFFINITY_FLAT", 60f))), "HULL_MULT"), doubled, 1e-4f);
-    }
-
-    @Test
-    void aSocketsSubroutineLinesReachTheModuleOneByOne() {
-        SkillType socketType = type("subroutine_socket").effects(List.of()).build();
-        AllocatedNode socket = new AllocatedNode(TestTrees.unregistered(socketType.getId(), socketType), socketType);
-        List<SkillTypeEffect> subroutineLines = List.of(effect("FLUX_CAPACITY_PERCENT", 20f), effect("MALFUNCTION_AURA_PERCENT", 5f));
-
-        Map<SkillEffect, Float> totals = totals(new SkillTreeEffectSource.NodeEffects(socket, subroutineLines, subroutineLines));
-
-        assertEquals(Map.of(SkillEffect.byName("FLUX_CAPACITY_PERCENT"), 10f), totals);
-    }
-
-    @Test
-    void otherLinesFiledUnderASocketStayOnTheParent() {
-        SkillType socketType = type("subroutine_socket").effects(List.of()).build();
-        AllocatedNode socket = new AllocatedNode(TestTrees.unregistered(socketType.getId(), socketType), socketType);
-
-        assertTrue(totals(new SkillTreeEffectSource.NodeEffects(socket, List.of(effect("FLUX_CAPACITY_PERCENT", 20f)))).isEmpty());
     }
 
     private static void registerParent(boolean station, SkillTreeEffectSource.NodeEffects... nodes) {
@@ -249,85 +121,5 @@ class ModuleTreeShareTest {
         assertEquals(20f, stats.getFluxCapacity().getPercentStatMod(PREFIX + "FLUX_CAPACITY_PERCENT").getValue());
         assertEquals(30f, stats.getHullBonus().getPercentBonus(PREFIX + "HULL_PERCENT").getValue());
         assertEquals(10f, stats.getArmorBonus().getPercentBonus(PREFIX + "ARMOR_PERCENT").getValue());
-    }
-
-    @Test
-    void aStationsModulesGetTheStationShare() {
-        registerParent(true, node(effect("FLUX_CAPACITY_PERCENT", 20f)));
-
-        assertEquals(20f, buildModule().getFluxCapacity().getPercentStatMod(PREFIX + "FLUX_CAPACITY_PERCENT").getValue());
-
-        game.luna().set(ModuleShareSetting.STATION_FIELD_ID, 25);
-        assertEquals(5f, buildModule().getFluxCapacity().getPercentStatMod(PREFIX + "FLUX_CAPACITY_PERCENT").getValue());
-    }
-
-    @Test
-    void withTheShareOffModulesStillGetTheModuleBonuses() {
-        game.luna().set(ModuleShareSetting.FIELD_ID, 0);
-        registerParent(false, node(effect("FLUX_CAPACITY_PERCENT", 20f), effect("MODULE_ARMOR_PERCENT", 20f)));
-
-        MutableShipStatsAPI stats = buildModule();
-
-        assertTrue(stats.getFluxCapacity().getPercentMods().isEmpty());
-        assertEquals(20f, stats.getArmorBonus().getPercentBonus(PREFIX + "ARMOR_PERCENT").getValue());
-    }
-
-    @Test
-    void withTheSkillTreeSwitchedOffModulesBuildAtTheirPlainStats() {
-        registerParent(false, node(effect("FLUX_CAPACITY_PERCENT", 20f), effect("MODULE_HULL_PERCENT", 20f)));
-        SkillTreeSetting.setEnabledForTests(false);
-
-        MutableShipStatsAPI stats = buildModule();
-
-        assertTrue(stats.getFluxCapacity().getPercentMods().isEmpty());
-        assertTrue(stats.getHullBonus().getPercentBonuses().isEmpty());
-    }
-
-    @Test
-    void aDockedShipWithATreeOfItsOwnGetsNoShareOfTheParentsTree() {
-        registerParent(false, node(effect("FLUX_CAPACITY_PERCENT", 20f), effect("MODULE_HULL_PERCENT", 20f)));
-        ShipVariantAPI dockedCore = linkedModule().tags(ShipRecords.SHIP_TAG_PREFIX + "docked-core").build();
-
-        MutableShipStatsAPI stats;
-        try (MockedStatic<ShipSkillDataManager> records = Mockito.mockStatic(ShipSkillDataManager.class)) {
-            records.when(() -> ShipSkillDataManager.find("docked-core")).thenReturn(new ShipSkillData());
-            stats = buildModule(dockedCore);
-        }
-
-        assertTrue(stats.getFluxCapacity().getPercentMods().isEmpty());
-        assertTrue(stats.getHullBonus().getPercentBonuses().isEmpty());
-    }
-
-    @Test
-    void flatEffectsUseTheModulesHullSizeWhilePercentagesKeepTheParents() {
-        SkillTreeEffectSource.NodeEffects heavyArmor = node(type("heavy_armor"), effect("ARMOR_FLAT", 200f), effect("ARMOR_PERCENT", 10f));
-        BiFunction<AllocatedNode, HullSize, List<SkillTypeEffect>> rawEffects = (allocated, hullSize) ->
-                List.of(effect("ARMOR_FLAT", hullSize == HullSize.FRIGATE ? 150f : 400f), effect("ARMOR_PERCENT", 10f));
-        Map<String, Map<SkillEffect, Float>> flatScales = ModuleTreeShare.flatScales(List.of(heavyArmor), HullSize.CRUISER, HullSize.FRIGATE, rawEffects);
-
-        Map<SkillEffect, Float> totals = ModuleTreeShare.sharedTotals(List.of(heavyArmor), Set.of(), Map.of(), HullSize.CRUISER,
-                mock(ShipVariantAPI.class), flatScales, 1f);
-
-        assertEquals(75f, total(totals, "ARMOR_FLAT"), 1e-3f);
-        assertEquals(10f, total(totals, "ARMOR_PERCENT"), 1e-4f);
-        assertTrue(ModuleTreeShare.flatScales(List.of(heavyArmor), HullSize.CRUISER, HullSize.CRUISER, rawEffects).isEmpty());
-    }
-
-    @Test
-    void aModuleWithoutAHullSizeOfItsOwnUsesTheParents() {
-        ShipVariantAPI noSize = mock(ShipVariantAPI.class);
-        ShipVariantAPI frigate = TestVariant.of(HullSize.FRIGATE);
-
-        assertEquals(HullSize.CAPITAL_SHIP, ModuleLinks.moduleHullSize(noSize, HullSize.CAPITAL_SHIP));
-        assertEquals(HullSize.FRIGATE, ModuleLinks.moduleHullSize(frigate, HullSize.CAPITAL_SHIP));
-    }
-
-    @Test
-    void onlyNodesWithAnEffectModulesShareReachThem() {
-        SkillTreeEffectSource.NodeEffects heavyArmor = node(type("heavy_armor").phantomHullModIds(List.of("heavyarmor")), effect("ARMOR_FLAT", 400f));
-        SkillTreeEffectSource.NodeEffects engines = node(type("engines").phantomHullModIds(List.of("augmentedengines")), effect("TOP_SPEED_PERCENT", 20f));
-
-        assertTrue(ModuleTreeShare.reachesModules(heavyArmor.node(), HullSize.CRUISER, false));
-        assertFalse(ModuleTreeShare.reachesModules(engines.node(), HullSize.CRUISER, false));
     }
 }

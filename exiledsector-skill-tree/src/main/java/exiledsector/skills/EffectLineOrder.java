@@ -8,6 +8,12 @@ import java.util.List;
 
 final class EffectLineOrder {
 
+    /*
+     * @sps effect-line-order.constructor
+     * @what Restrict construction of the static effect ordering utility to this class.
+     * @params none
+     * @sideEffects none
+     */
     private EffectLineOrder() {
     }
 

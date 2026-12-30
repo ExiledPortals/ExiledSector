@@ -28,6 +28,14 @@ public final class NpcFactionVolumes {
         VOLUME_BY_FACTION.load();
     }
 
+    /*
+     * @sps npc-faction-volumes.parse
+     * @what Resolve each faction ID to its assigned vanilla faction volume for NPC builds.
+     * @params rows - CSV rows as JSON objects, or null for an empty table.
+     * @sideEffects Logs a warning for each nonblank faction whose volume is unrecognized.
+     * @returns An unmodifiable faction-to-volume map. Blank faction IDs and invalid volumes are skipped and the last valid row for each faction wins.
+     * @throws JSONException - An array entry cannot be read as a JSON object.
+     */
     private static Map<String, String> parseTable(JSONArray rows) throws JSONException {
         Map<String, String> loaded = new HashMap<>();
         CsvRows.forEachIdRow(rows, FACTION_COLUMN, (faction, row) -> {

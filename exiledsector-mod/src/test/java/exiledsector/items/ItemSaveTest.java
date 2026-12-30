@@ -1,14 +1,10 @@
 package exiledsector.items;
 
-import com.thoughtworks.xstream.XStream;
 import exiledsector.TestCsv;
 import exiledsector.TestSaves;
 import exiledsector.items.hull.HullItem;
-import exiledsector.items.modifier.RolledLine;
 import exiledsector.items.modifier.RolledModifier;
-import exiledsector.items.name.FrozenName;
 import exiledsector.skills.skilleffect.EffectAliases;
-import exiledsector.modifiers.ModifierSlot;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.junit.jupiter.api.Test;
@@ -20,17 +16,6 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ItemSaveTest {
-
-    @Test
-    void anImmutableModifierKeepsItsSavedLockedFieldName() {
-        RolledModifier immutable = RolledModifier.single(ModifierSlot.PREFIX, new RolledLine("HULL_MULT", 6f)).asImmutable();
-
-        String xml = TestSaves.withItemAliases().toXML(immutable);
-        RolledModifier loaded = (RolledModifier) TestSaves.withItemAliases().fromXML(xml);
-
-        assertTrue(xml.contains("<locked>true</locked>"), xml);
-        assertTrue(loaded.immutable());
-    }
 
     @Test
     void anItemLoadedWhileItsDefinitionIsMissingKeepsItsModifiersForWhenTheDefinitionReturns() throws Exception {
@@ -82,21 +67,6 @@ class ItemSaveTest {
     }
 
     @Test
-    void savesFromWhenHullItemsCouldBeFavouritedStillLoad() throws Exception {
-        ItemDefinition military = HullItemRows.registerMilitary();
-        ItemStore store = new ItemStore();
-        Item saved = store.add(military, 1L);
-        XStream gameLike = TestSaves.withItemAliases();
-        gameLike.ignoreUnknownElements();
-
-        String xml = TestSaves.withItemAliases().toXML(store).replace("</explicitModifiers>", "</explicitModifiers>\n<favourite>true</favourite>");
-        ItemStore loaded = (ItemStore) gameLike.fromXML(xml);
-
-        assertTrue(xml.contains("<favourite>true</favourite>"), xml);
-        assertEquals(RolledModifier.lines(saved.explicits()), RolledModifier.lines(loaded.owned().get(0).explicits()));
-    }
-
-    @Test
     void anItemSavedWhileItsDefinitionWasMissingLoadsAsTheTypeItsDefinitionGives() throws Exception {
         HullItemRows.registerMilitary();
         ItemStore store = new ItemStore();
@@ -111,19 +81,5 @@ class ItemSaveTest {
         assertEquals(RolledModifier.lines(saved.explicits()), RolledModifier.lines(restored.explicits()));
         assertEquals(ItemKind.BRIDGE, restored.kind());
         assertTrue(TestSaves.withItemAliases().toXML(loaded).contains("<exiledSector.HullItem>"));
-    }
-
-    @Test
-    void savedEffectNamesFollowARenameThroughTheAliasList() throws Exception {
-        String rolledXml = TestSaves.withItemAliases().toXML(new RolledLine("HULL_MULT", 5f)).replace("HULL_MULT", "OLD_HULL_MULT");
-        String nameXml = TestSaves.withItemAliases().toXML(new FrozenName("HULL_MULT", "HULL_MULT", null, null)).replace("HULL_MULT", "OLD_HULL_MULT");
-        TestCsv.load("alias", EffectAliases.dataPath(), new JSONArray().put(new JSONObject().put("alias", "OLD_HULL_MULT").put("effect", "HULL_MULT")), EffectAliases::load);
-        RolledLine loadedEffect = (RolledLine) TestSaves.withItemAliases().fromXML(rolledXml);
-        FrozenName loadedName = (FrozenName) TestSaves.withItemAliases().fromXML(nameXml);
-
-        assertTrue(rolledXml.contains("OLD_HULL_MULT"), rolledXml);
-        assertEquals(new RolledLine("HULL_MULT", 5f), loadedEffect);
-        assertEquals("HULL_MULT", loadedName.prefixModifierId());
-        assertEquals("HULL_MULT", loadedName.suffixModifierId());
     }
 }

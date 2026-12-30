@@ -40,6 +40,15 @@ public final class UnitSphere {
         GL11.glPopMatrix();
     }
 
+    /*
+     * @sps unit-sphere.compile-and-draw
+     * @what Draw the textured unit sphere under the caller's transform and record a reusable display list when possible.
+     * @params none
+     * @pre The rendering thread must have a current OpenGL context.
+     * @sideEffects Issues sphere drawing commands and may allocate and compile a display list.
+     * @returns The newly compiled list token, or null if a list is already being built or no token is issued.
+     * @invariants Only ends a list started here, even if drawing throws.
+     */
     private GLListManager.GLListToken compileAndDraw() {
         GLListManager.GLListToken token = GLListManager.buildingList ? null : GLListManager.beginList();
         try {

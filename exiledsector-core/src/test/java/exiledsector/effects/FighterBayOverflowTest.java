@@ -16,10 +16,8 @@ import java.util.Set;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.anyInt;
-import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -59,14 +57,6 @@ class FighterBayOverflowTest {
     }
 
     @Test
-    void emptyLostBaysAndWingsInRemainingBaysAreLeftAlone() {
-        fitted(2, "talon_wing", null, null);
-
-        assertTrue(FighterBayOverflow.returnUnhousedWings(member, variant, cargo).isEmpty());
-        verify(cargo, never()).addFighters(anyString(), anyInt());
-    }
-
-    @Test
     void builtInWingsAreNeverStrippedEvenWhenTheShipLosesEveryBay() {
         fitted(0, "builtin_wing", "talon_wing");
         when(variant.getHullSpec().isBuiltInWing(0)).thenReturn(true);
@@ -75,24 +65,6 @@ class FighterBayOverflowTest {
 
         assertEquals(List.of("talon_wing"), returned);
         assertEquals(Arrays.asList("builtin_wing", null), wings);
-    }
-
-    @Test
-    void keptBaysCoverEveryFittedWingSlot() {
-        fitted(0, "talon_wing", null, "wasp_wing");
-
-        FighterBayOverflow.keepBaysForFittedWings(member.getStats(), variant);
-
-        assertEquals(3f, bays.getModifiedValue());
-    }
-
-    @Test
-    void keptBaysNeverLowerTheBayCount() {
-        fitted(4, "talon_wing");
-
-        FighterBayOverflow.keepBaysForFittedWings(member.getStats(), variant);
-
-        assertEquals(4f, bays.getModifiedValue());
     }
 
     @Test

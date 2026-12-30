@@ -1,0 +1,23 @@
+{
+  "Ships and equipment": [
+    "Affinity choices replaced generic attribute nodes. Integration spends story points for extra node effects. Granted nodes have their own marker.",
+    "Added the Explorarium volume, More HullMods nodes and automated-ship flavour text. Story and Janus gates control anchor access.",
+    "Auras reserve flux once per distinct aura. Mixed damage resolves as one hit. Modules inherit effects during creation and NPC stations scale with progression.",
+    "Refit Schematics expand section capacity. Optional Master Schematics gate ship trees. Hull patterns share a fit across ships and handle recovery.",
+    "Added faction uniques, advanced storage search, tiered corruption effects, second corruptions and Contraband Modspec Caches.",
+    "Battle drops scale with defeated deployment points. A continuous crafting rarity curve replaced discrete drop bands."
+  ],
+  "Atlas and encounters": [
+    "The Wormhole Tech Blueprint unlocks gateway access. The Atlas has faction territories, officer turns and a skill tree drawn as a star system.",
+    "The Mobile Gateway ability places one movable gateway in any star system for credits, fuel and supplies. It opens charts up to tier 5 without a colony or blueprint.",
+    "[Biome loot](../../data/config/exiledSector/biome_modifiers.csv) adds 100 modifiers across ten regions, including the optional Abyssal Rift from Random Assortment of Things.",
+    "Added anomaly-specific rewards and 13 Atlas Catalysts. Officer battles drive Faction Skirmishes. Remnant Nexuses and Domain motherships guard biome pockets.",
+    "Excavation Sites hide vaults, Anomalous Debris conceals fleets and Spatial Breaches grow and collapse. Each can also appear in the regular sector through an opt-in setting.",
+    "Relay Networks move to new systems when activated. Convoys carry interceptable cargo. Depot pickets guard a vault. Derelict Forges modify equipment.",
+    "Storm Fronts affect battles. Neutron stars have research encounters. Coronal Hypershunts add a rare Domain site."
+  ],
+  "Maintenance": [
+    "Code and adversarial reviews identified fixes across domains. Shared helpers reduced duplication and chart code is grouped by lifecycle stage.",
+    "The build and tools target RC10. The Java suite focuses on consequential regressions. [SPS](../../SPS_STANDARD.md) and the searchable inventory support code review."
+  ]
+}

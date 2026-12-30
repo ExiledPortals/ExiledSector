@@ -12,6 +12,12 @@ class TestResizeObserver {
     this.callback([], this);
   }
 
+  /*
+   * @sps test-resize-observer.unobserve
+   * @what Accept observer cleanup calls in tests without tracking or removing targets.
+   * @params none
+   * @sideEffects none
+   */
   unobserve(): void {
     return;
   }

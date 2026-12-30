@@ -81,6 +81,13 @@ public final class DepthLens {
         out[Y] = Fade.lerp(eyeY, flatY, speed);
     }
 
+    /*
+     * @sps depth-lens.speed
+     * @what Compute the parallax multiplier for displacement from the eye.
+     * @params depth - Signed depth of the point before applying lens strength.
+     * @sideEffects none
+     * @returns One plus the depth adjustment, capped at MOST_PARALLAX in either direction.
+     */
     public float speed(float depth) {
         return 1f + Math.max(-MOST_PARALLAX, Math.min(MOST_PARALLAX, depth * strength * PARALLAX_SHARE));
     }

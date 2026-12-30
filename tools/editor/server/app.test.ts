@@ -453,7 +453,7 @@ describe('describe', () => {
   it('keeps the copies of different checkouts apart', () => {
     const copiesDir = path.join(projectRoot, 'copies');
     const mainCopies = checkoutSnapshotsDir(copiesDir, path.join(projectRoot, 'ExiledSector'));
-    expect(mainCopies).not.toBe(checkoutSnapshotsDir(copiesDir, path.join(projectRoot, 'ExiledSector-parallel-work')));
+    expect(mainCopies).not.toBe(checkoutSnapshotsDir(copiesDir, path.join(projectRoot, 'feature-checkout')));
     expect(mainCopies).toBe(checkoutSnapshotsDir(copiesDir, path.join(projectRoot, 'exiledsector')));
   });
 

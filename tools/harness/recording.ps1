@@ -40,6 +40,15 @@ function Get-ClientArea([IntPtr]$window) {
     [pscustomobject]@{ X = $origin.X; Y = $origin.Y; Width = $client.Right - $client.Left; Height = $client.Bottom - $client.Top }
 }
 
+<#
+@sps harness.wait-game-window
+@what Poll the game's main window until its client area has positive width.
+@params GameProcess - Started game process to refresh and inspect.
+@params TimeoutSeconds - Time budget in seconds. A nonpositive value skips polling.
+@returns The first qualifying handle, or IntPtr.Zero on timeout or process exit.
+@sideEffects Refreshes process information, queries the window and sleeps 250 ms between attempts.
+@pre GameProcess is associated with a started local process.
+#>
 function Wait-GameWindow([System.Diagnostics.Process]$GameProcess, [int]$TimeoutSeconds) {
     $deadline = (Get-Date).AddSeconds($TimeoutSeconds)
     while ((Get-Date) -lt $deadline -and -not $GameProcess.HasExited) {

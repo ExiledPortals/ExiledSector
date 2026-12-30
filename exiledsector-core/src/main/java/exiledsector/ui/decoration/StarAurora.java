@@ -112,6 +112,13 @@ public final class StarAurora {
             return sideAlpha(side, angle);
         }
 
+        /*
+         * @sps star-aurora.shorten
+         * @what Supply the renderer's uniform aurora shortening multiplier.
+         * @params angle - Sample angle, ignored because shortening is uniform.
+         * @sideEffects none
+         * @returns SHORTEN_MULT at every angle.
+         */
         @Override
         public float getAuroraShortenMult(float angle) {
             return SHORTEN_MULT;

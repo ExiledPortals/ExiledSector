@@ -40,6 +40,14 @@ final class RepairCoordinatorListener extends AuraSourceListener {
         return auraRange(RepairCoordinatorField.RANGE);
     }
 
+    /*
+     * @sps repair-coordinator.work-on
+     * @what Record the ally and armor cell selected for repair.
+     * @params ally - Ship whose armor grid contains the cell.
+     * @params cellX - Column in the armor grid.
+     * @params cellY - Row in the armor grid.
+     * @sideEffects Replaces the listener's target ship and cell coordinates without repairing the cell.
+     */
     void workOn(ShipAPI ally, int cellX, int cellY) {
         repairTarget = ally;
         repairCellX = cellX;

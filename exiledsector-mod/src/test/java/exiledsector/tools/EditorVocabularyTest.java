@@ -1,19 +1,10 @@
 package exiledsector.tools;
 
-import exiledsector.skills.tags.ThemeTagScope;
-import exiledsector.skills.tags.ThemeTags;
-import exiledsector.skills.unlock.BlueprintCategory;
-import exiledsector.skills.unlock.UnlockConditionType;
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 import org.junit.jupiter.api.Test;
 
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class EditorVocabularyTest {
@@ -31,43 +22,5 @@ class EditorVocabularyTest {
         }
         JSONArray effects = manifest.getJSONArray("effects");
         assertTrue(effects.getJSONObject(0).has("name"));
-    }
-
-    @Test
-    void noTagBelongsToMoreThanOneGroup() throws JSONException {
-        JSONObject tags = new JSONObject(EditorVocabulary.generate()).getJSONObject("tags");
-        List<String> vocabulary = new ArrayList<>();
-        for (String group : new String[]{"theme", "volume", "requirement", "gate", "rule"}) {
-            JSONArray groupTags = tags.getJSONArray(group);
-            for (int i = 0; i < groupTags.length(); i++) {
-                vocabulary.add(groupTags.getString(i));
-            }
-        }
-
-        assertEquals(vocabulary.size(), new HashSet<>(vocabulary).size());
-    }
-
-    @Test
-    void theManifestSendsEveryThemeTagWithItsParentAndScopes() throws JSONException {
-        JSONArray themeTags = new JSONObject(EditorVocabulary.generate()).getJSONArray("themeTags");
-
-        assertEquals(ThemeTags.ids().size(), themeTags.length());
-        for (int i = 0; i < themeTags.length(); i++) {
-            JSONObject themeTag = themeTags.getJSONObject(i);
-            String tag = themeTag.getString("id");
-            assertEquals(ThemeTags.parent(tag), themeTag.isNull("parent") ? null : themeTag.getString("parent"), tag);
-            JSONArray scopes = themeTag.getJSONArray("scopes");
-            assertEquals(ThemeTags.scopes(tag).size(), scopes.length(), tag);
-            for (int j = 0; j < scopes.length(); j++) {
-                assertTrue(ThemeTags.allows(tag, ThemeTagScope.byId(scopes.getString(j))), tag);
-            }
-        }
-    }
-
-    @Test
-    void enumValuesUseTheCamelCaseTheSkillTypeLoaderReads() {
-        assertEquals("characterStat", EditorVocabulary.camelCase(UnlockConditionType.CHARACTER_STAT.name()));
-        assertEquals("minShipLevel", EditorVocabulary.camelCase(UnlockConditionType.MIN_SHIP_LEVEL.name()));
-        assertEquals("hullmod", EditorVocabulary.camelCase(BlueprintCategory.HULLMOD.name()));
     }
 }

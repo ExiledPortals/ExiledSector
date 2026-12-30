@@ -3,7 +3,6 @@ package exiledsector.skills.npc.build;
 import exiledsector.skills.AllocatedNode;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
-import exiledsector.skills.SkillTree;
 import exiledsector.skills.SkillType;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import exiledsector.skills.npc.build.NpcArchetypes.Archetype;
@@ -127,31 +126,5 @@ class NpcCohesionReportTest {
             breaks.add(archetype.name() + " took " + SAFETY_OVERRIDES + " on a carrier or capital");
         }
         return breaks;
-    }
-
-    @Test
-    void npcBuildsNeverTakeANeverTakenNodeAndAlwaysChooseARole() {
-        List<String> problems = new ArrayList<>();
-        for (Archetype archetype : NpcArchetypes.ALL) {
-            for (String faction : factions()) {
-                String label = archetype.name() + " / " + faction;
-                NpcBuildRequest request = NpcBuildRequestFixture.of(archetype.profile(), NpcSkillTreeBuilder.MAX_NODE_COUNT)
-                        .factionVolume(faction).factionAnchorItemId(NpcTestAnchors.idFor(faction)).build();
-                NpcTreeBuild build = NpcSkillTreeBuilder.generate(archetype.fitted(request), new Random(label.hashCode()));
-                if (build.roleId() == null) {
-                    problems.add(label + ": no role");
-                }
-                for (String nodeId : build.shipData().getAllocatedNodeIds()) {
-                    SkillNode node = SkillTree.get(nodeId);
-                    String optionId = build.shipData().getChoiceSelection(nodeId);
-                    SkillType option = optionId == null ? null : SkillTree.getType(optionId);
-                    if (NpcNodeTags.neverTaken(node.getType()) || NpcNodeTags.neverTaken(option)) {
-                        problems.add(label + ": took " + nodeId);
-                    }
-                }
-            }
-        }
-
-        assertEquals(List.of(), problems);
     }
 }

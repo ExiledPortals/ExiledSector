@@ -47,6 +47,14 @@ public final class SmoothZoom {
         zoomTarget = Math.max(minZoom, Math.min(maxZoom, zoom));
     }
 
+    /*
+     * @sps smooth-zoom.advance
+     * @what Ease the current zoom toward its target by exponentially reducing their logarithmic distance.
+     * @params amount - Elapsed time in seconds.
+     * @pre Both zoom levels must be positive and elapsed time nonnegative for convergence.
+     * @sideEffects Updates the current zoom while leaving the target unchanged.
+     * @post Snaps to the target when the remaining absolute log distance falls below the snap threshold.
+     */
     public void advance(float amount) {
         if (currentZoom == zoomTarget) {
             return;

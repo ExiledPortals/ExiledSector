@@ -120,6 +120,14 @@ public final class AtlasProgress {
         }
     }
 
+    /*
+     * @sps atlas-progress.closed
+     * @what Resolve atlas consequences when a chart run closes, including an unfinished objective.
+     * @params sector - Campaign containing the atlas, or null if unavailable.
+     * @params run - Closing run, which may be absent or have no atlas node.
+     * @sideEffects For atlas runs, notifies anomaly rules and attempts commission handover. An unfinished objective marks the cell failed and its anomalies spent. Failures may be logged.
+     * @post Missing sector, run or atlas node leaves atlas progress unchanged.
+     */
     public static void closed(SectorAPI sector, ChartRun run) {
         boolean atlasRun = sector != null && run != null && run.atlasNode() != null;
         if (atlasRun) {

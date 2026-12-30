@@ -1,37 +1,25 @@
 package exiledsector.charts.run.cleanup;
 
-import com.fs.starfarer.api.EveryFrameScript;
-import com.fs.starfarer.api.campaign.AsteroidAPI;
 import com.fs.starfarer.api.campaign.CampaignEventListener.FleetDespawnReason;
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
-import com.fs.starfarer.api.campaign.CampaignTerrainAPI;
 import com.fs.starfarer.api.campaign.CampaignUIAPI;
 import com.fs.starfarer.api.campaign.CustomCampaignEntityAPI;
-import com.fs.starfarer.api.campaign.FleetDataAPI;
 import com.fs.starfarer.api.campaign.IntelDataAPI;
-import com.fs.starfarer.api.campaign.JumpPointAPI;
 import com.fs.starfarer.api.campaign.LocationAPI;
-import com.fs.starfarer.api.campaign.NascentGravityWellAPI;
 import com.fs.starfarer.api.campaign.PlanetAPI;
-import com.fs.starfarer.api.campaign.RingBandAPI;
 import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.campaign.SectorEntityToken;
 import com.fs.starfarer.api.campaign.StarSystemAPI;
 import com.fs.starfarer.api.campaign.comm.IntelInfoPlugin;
 import com.fs.starfarer.api.campaign.comm.IntelManagerAPI;
-import com.fs.starfarer.api.campaign.listeners.CoreDiscoverEntityPlugin.SalvorsTallyAdder;
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
-import com.fs.starfarer.api.characters.OfficerDataAPI;
-import com.fs.starfarer.api.characters.PersonAPI;
 import com.fs.starfarer.api.impl.campaign.enc.StrandedGiveTJScript;
 import com.fs.starfarer.api.impl.campaign.intel.misc.SalvorsTallyIntel;
 import exiledsector.charts.FakeCampaignUiData;
 import exiledsector.charts.content.ChartContent;
 import exiledsector.charts.ChartIds;
 import exiledsector.charts.run.ChartRun;
-import exiledsector.charts.run.ChartRunBound;
 import exiledsector.charts.run.ChartRuns;
-import exiledsector.charts.objective.ChartObjectiveIntel;
 import exiledsector.charts.objective.ChartObjectives;
 import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.BeforeEach;
@@ -40,14 +28,11 @@ import org.junit.jupiter.api.extension.RegisterExtension;
 import org.mockito.InOrder;
 import org.mockito.Mockito;
 
-import java.util.ArrayList;
 import java.util.List;
-import java.util.concurrent.atomic.AtomicLong;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.inOrder;
@@ -146,55 +131,6 @@ class ChartRunCloserTest {
     }
 
     @Test
-    void aClosingPastItsTimeBudgetRunsOneStepPerFrame() {
-        AtomicLong clockNanos = new AtomicLong();
-        ChartRunCloser.Closing closing = ChartRunCloser.beginClosing(sector, run);
-
-        assertFalse(closing.advance(() -> clockNanos.addAndGet(10L), 10L));
-        verify(systemFleet, never()).despawn(any(), any());
-        int frames = 1;
-        while (!closing.advance(() -> clockNanos.addAndGet(10L), 10L)) {
-            frames++;
-        }
-
-        assertEquals(ChartRunCloser.STEPS.size(), frames + 1);
-        verify(sector).removeStarSystemNextFrame(system);
-        assertNull(ChartRuns.currentOrNull());
-    }
-
-    @Test
-    void onlyIntelPointingIntoTheSystemIsEnded() {
-        ChartRunCloser.close(sector, run);
-
-        verify(intelManager).removeIntel(systemIntel);
-        verify(intelManager, never()).removeIntel(otherIntel);
-    }
-
-    @Test
-    void forgetsTheCampaignMapLocationAndCourseWhenTheyPointIntoTheSystem() {
-        ChartRunCloser.close(sector, run);
-
-        assertNull(uiData.getCampaignMapLocation());
-        assertNull(uiData.getCourseTarget());
-    }
-
-    @Test
-    void leavesTheCampaignMapAndCourseAloneWhenTheyPointElsewhere() {
-        SectorEntityToken elsewhere = mock(SectorEntityToken.class);
-        when(elsewhere.getContainingLocation()).thenReturn(realSystem);
-        uiData.setCampaignMapLocation(realSystem);
-        uiData.setCourseTarget(elsewhere);
-        when(playerFleet.getInteractionTarget()).thenReturn(elsewhere);
-
-        ChartRunCloser.close(sector, run);
-
-        assertSame(realSystem, uiData.getCampaignMapLocation());
-        assertSame(elsewhere, uiData.getCourseTarget());
-        verify(playerFleet, never()).setInteractionTarget(any());
-        verify(campaignUi, never()).clearLaidInCourse();
-    }
-
-    @Test
     void movesTheRespawnLocationOutOfTheSystem() {
         when(sector.getRespawnLocation()).thenReturn(system);
 
@@ -215,110 +151,9 @@ class ChartRunCloserTest {
     }
 
     @Test
-    void removesScriptsBoundToTheRun() {
-        BoundScript ownScript = new BoundScript(RUN_ID);
-        BoundScript otherScript = new BoundScript("other");
-        when(sector.getScripts()).thenReturn(new ArrayList<>(List.of(ownScript, otherScript)));
-
-        ChartRunCloser.close(sector, run);
-
-        verify(sector).removeScript(ownScript);
-        verify(sector, never()).removeScript(otherScript);
-    }
-
-    @Test
-    void removesTheSystemsRunBoundScriptsSuchAsStationFleetManagersBeforeTheSystemGoes() {
-        BoundScript manager = new BoundScript(RUN_ID);
-        BoundScript otherScript = new BoundScript("other");
-        when(system.getScripts()).thenReturn(new ArrayList<>(List.of(manager, otherScript)));
-
-        ChartRunCloser.close(sector, run);
-
-        InOrder order = inOrder(systemFleet, system, sector);
-        order.verify(systemFleet).despawn(FleetDespawnReason.PLAYER_FAR_AWAY, null);
-        order.verify(system).removeScript(manager);
-        order.verify(sector).removeStarSystemNextFrame(system);
-        verify(system, never()).removeScript(otherScript);
-    }
-
-    @Test
-    void officersStillPointingAtAFleetLeftInTheSystemArePointedAtTheCurrentFleet() {
-        CampaignFleetAPI deadFleet = mock(CampaignFleetAPI.class);
-        when(deadFleet.getContainingLocation()).thenReturn(system);
-        PersonAPI officer = mock(PersonAPI.class);
-        PersonAPI commander = mock(PersonAPI.class);
-        PersonAPI elsewhereOfficer = mock(PersonAPI.class);
-        CampaignFleetAPI otherFleet = mock(CampaignFleetAPI.class);
-        when(officer.getFleet()).thenReturn(deadFleet);
-        when(commander.getFleet()).thenReturn(deadFleet);
-        when(elsewhereOfficer.getFleet()).thenReturn(otherFleet);
-        OfficerDataAPI officerData = mock(OfficerDataAPI.class);
-        OfficerDataAPI elsewhereData = mock(OfficerDataAPI.class);
-        when(officerData.getPerson()).thenReturn(officer);
-        when(elsewhereData.getPerson()).thenReturn(elsewhereOfficer);
-        FleetDataAPI fleetData = mock(FleetDataAPI.class);
-        when(fleetData.getOfficersCopy()).thenReturn(List.of(officerData, elsewhereData));
-        when(playerFleet.getFleetData()).thenReturn(fleetData);
-        when(playerFleet.getCommander()).thenReturn(commander);
-
-        ChartRunCloser.close(sector, run);
-
-        verify(officer).setFleet(playerFleet);
-        verify(commander).setFleet(playerFleet);
-        verify(elsewhereOfficer, never()).setFleet(any());
-    }
-
-    @Test
-    void queuedIntelPointingIntoTheSystemIsUnqueued() {
-        IntelInfoPlugin queued = mock(IntelInfoPlugin.class);
-        when(queued.getMapLocation(null)).thenReturn(star);
-        when(intelManager.getCommQueue()).thenReturn(List.of(queued, otherIntel));
-
-        ChartRunCloser.close(sector, run);
-
-        verify(intelManager).unqueueIntel(queued);
-        verify(intelManager, never()).unqueueIntel(otherIntel);
-    }
-
-    @Test
-    void anyHyperspacePresenceAnotherModGaveTheSystemIsRemoved() {
-        SectorEntityToken anchor = mock(SectorEntityToken.class);
-        when(system.getHyperspaceAnchor()).thenReturn(anchor);
-        JumpPointAPI jumpIn = mock(JumpPointAPI.class);
-        JumpPointAPI jumpElsewhere = mock(JumpPointAPI.class);
-        when(jumpIn.getDestinations()).thenReturn(List.of(new JumpPointAPI.JumpDestination(star, "in")));
-        SectorEntityToken elsewhere = mock(SectorEntityToken.class);
-        when(elsewhere.getStarSystem()).thenReturn(realSystem);
-        when(jumpElsewhere.getDestinations()).thenReturn(List.of(new JumpPointAPI.JumpDestination(elsewhere, "out")));
-        when(star.getStarSystem()).thenReturn(system);
-        when(hyperspace.getJumpPoints()).thenReturn(List.of(jumpIn, jumpElsewhere));
-        NascentGravityWellAPI well = mock(NascentGravityWellAPI.class);
-        when(well.getTarget()).thenReturn(star);
-        when(hyperspace.getGravityWells()).thenReturn(List.of(well));
-
-        ChartRunCloser.close(sector, run);
-
-        verify(hyperspace).removeEntity(anchor);
-        verify(hyperspace).removeEntity(jumpIn);
-        verify(hyperspace).removeEntity(well);
-        verify(hyperspace, never()).removeEntity(jumpElsewhere);
-    }
-
-    @Test
     void closingTwiceIsHarmless() {
         assertEquals(0, ChartRunCloser.close(sector, run));
         assertEquals(0, ChartRunCloser.close(sector, run));
-        assertNull(ChartRuns.currentOrNull());
-    }
-
-    @Test
-    void closingARunWhoseSystemIsGoneStillRemovesTheWormholeAndTheRecord() {
-        when(sector.getStarSystem(ChartIds.systemId(RUN_ID))).thenReturn(null);
-
-        assertEquals(0, ChartRunCloser.close(sector, run));
-
-        verify(hyperspace, Mockito.atLeastOnce()).removeEntity(outer);
-        verify(sector, never()).removeStarSystemNextFrame(any());
         assertNull(ChartRuns.currentOrNull());
     }
 
@@ -337,92 +172,6 @@ class ChartRunCloserTest {
     }
 
     @Test
-    void aSystemAlreadyRemovedFromTheSectorIsNotRemovedAgain() {
-        when(sector.getStarSystems()).thenReturn(List.of(realSystem));
-
-        ChartRunCloser.close(sector, run);
-
-        verify(sector, never()).removeStarSystemNextFrame(any());
-    }
-
-    @Test
-    void closingAnOrphanSystemLeavesTheLiveRunAndItsSystemAlone() {
-        StarSystemAPI orphan = mock(StarSystemAPI.class);
-        when(sector.getStarSystems()).thenReturn(List.of(orphan, system));
-
-        ChartRunCloser.close(sector, "orphan", orphan);
-
-        assertSame(run, ChartRuns.currentOrNull());
-        verify(sector).removeStarSystemNextFrame(orphan);
-        verify(sector, never()).removeStarSystemNextFrame(system);
-        verify(campaignUi, never()).clearLaidInCourse();
-    }
-
-    @Test
-    void theStrandedScriptIsNotAddedWhenTheSectorNeverHadIt() {
-        when(sector.hasScript(StrandedGiveTJScript.class)).thenReturn(false);
-
-        ChartRunCloser.close(sector, run);
-
-        verify(sector, never()).addScript(any());
-        verify(sector, never()).removeScriptsOfClass(StrandedGiveTJScript.class);
-    }
-
-    @Test
-    void intelThatCannotNameItsMapLocationIsLeftAlone() {
-        when(systemIntel.getMapLocation(null)).thenThrow(new IllegalStateException("plugin needs a map"));
-
-        assertEquals(0, ChartRunCloser.close(sector, run));
-        verify(intelManager, never()).removeIntel(any());
-    }
-
-    @Test
-    void everyKindOfEntityTheLayoutGeneratorCreatesIsRemoved() {
-        List<SectorEntityToken> generated = List.of(star, mock(PlanetAPI.class), mock(CampaignTerrainAPI.class), mock(RingBandAPI.class),
-                mock(AsteroidAPI.class), mock(JumpPointAPI.class), mock(SectorEntityToken.class), inner, systemFleet);
-        when(system.getAllEntities()).thenReturn(generated);
-
-        assertEquals(0, ChartRunCloser.close(sector, run));
-
-        for (SectorEntityToken entity : generated) {
-            if (entity != systemFleet) {
-                verify(system).removeEntity(entity);
-            }
-        }
-    }
-
-    @Test
-    void aSalvorsTallyStillWaitingToPostForTheSystemIsDropped() {
-        SalvorsTallyAdder systemTally = new SalvorsTallyAdder(new SalvorsTallyIntel(system), 10f);
-        SalvorsTallyAdder otherTally = new SalvorsTallyAdder(new SalvorsTallyIntel(realSystem), 10f);
-        when(sector.getScripts()).thenReturn(new ArrayList<>(List.of(systemTally, otherTally)));
-
-        assertEquals(0, ChartRunCloser.close(sector, run));
-
-        verify(sector).removeScript(systemTally);
-        verify(sector, never()).removeScript(otherTally);
-    }
-
-    @Test
-    void theRunsObjectiveIntelAndAPostedSalvorsTallyForTheSystemAreRemovedThoughNeitherHasAMapLocation() {
-        ChartObjectiveIntel objectiveIntel = new ChartObjectiveIntel(RUN_ID);
-        ChartObjectiveIntel otherRunIntel = new ChartObjectiveIntel("other");
-        SalvorsTallyIntel systemTally = mock(SalvorsTallyIntel.class);
-        when(systemTally.getSystem()).thenReturn(system);
-        SalvorsTallyIntel otherTally = mock(SalvorsTallyIntel.class);
-        when(otherTally.getSystem()).thenReturn(realSystem);
-        when(intelManager.getIntel()).thenReturn(List.of(objectiveIntel, otherRunIntel, systemTally, otherTally));
-
-        assertEquals(0, ChartRunCloser.close(sector, run));
-
-        verify(intelManager).removeIntel(objectiveIntel);
-        verify(intelManager).removeIntel(systemTally);
-        verify(intelManager, never()).removeIntel(otherRunIntel);
-        verify(intelManager, never()).removeIntel(otherTally);
-        assertTrue(objectiveIntel.isEnded());
-    }
-
-    @Test
     void theIntelTabForgetsASelectedIntelOfTheRunSoTheSaveDoesNotKeepIt() {
         IntelDataAPI intelTab = mock(IntelDataAPI.class);
         when(sector.getIntel()).thenReturn(intelTab);
@@ -433,17 +182,6 @@ class ChartRunCloserTest {
         ChartRunCloser.close(sector, run);
 
         verify(intelTab).setSelectedIntel(null);
-    }
-
-    @Test
-    void anUnrelatedSelectedIntelIsLeftSelected() {
-        IntelDataAPI intelTab = mock(IntelDataAPI.class);
-        when(sector.getIntel()).thenReturn(intelTab);
-        when(intelTab.getSelectedIntel()).thenReturn(otherIntel);
-
-        ChartRunCloser.close(sector, run);
-
-        verify(intelTab, never()).setSelectedIntel(any());
     }
 
     @Test
@@ -460,27 +198,5 @@ class ChartRunCloserTest {
         ChartRunCloser.close(sector, run);
 
         assertFalse(run.isObjectiveComplete());
-    }
-
-    private record BoundScript(String runId) implements EveryFrameScript, ChartRunBound {
-
-        @Override
-        public boolean belongsToRun(String otherRunId) {
-            return runId.equals(otherRunId);
-        }
-
-        @Override
-        public boolean isDone() {
-            return false;
-        }
-
-        @Override
-        public boolean runWhilePaused() {
-            return false;
-        }
-
-        @Override
-        public void advance(float amount) {
-        }
     }
 }

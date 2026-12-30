@@ -9,6 +9,12 @@ public final class GlScope implements AutoCloseable {
 
     private static final GlScope OPEN_SCOPE = new GlScope();
 
+    /*
+     * @sps gl-scope.constructor
+     * @what Construct the stateless closeable token shared by calls to save.
+     * @params none
+     * @sideEffects none
+     */
     private GlScope() {
     }
 

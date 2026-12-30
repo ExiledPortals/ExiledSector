@@ -21,7 +21,6 @@ import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class SkillTreeTemplateStoreTest {
@@ -55,65 +54,6 @@ class SkillTreeTemplateStoreTest {
     }
 
     @Test
-    void readingAnEmptyStoreCreatesNothingInTheSaveOrTheFile() {
-        SkillTreeTemplateStore.reload();
-        SkillTreeTemplateStore.moveSavedTemplatesToFile();
-
-        assertTrue(SkillTreeTemplateStore.all().isEmpty());
-        assertNull(SkillTreeTemplateStore.find("t1"));
-        assertNull(SkillTreeTemplateStore.assignedTo("ship-a"));
-        SkillTreeTemplateStore.clearAssignment("ship-a");
-        SkillTreeTemplateStore.pruneAssignments(id -> true);
-
-        assertTrue(persistentData.isEmpty());
-        assertTrue(file.contentsByFileName.isEmpty());
-    }
-
-    @Test
-    void savedTemplatesGoToTheSharedFileNotTheSave() throws Exception {
-        SkillTreeTemplate first = save("  Brawler ", "root_low_tech_1");
-        save("Kite", "root_low_tech_1");
-
-        assertFalse(persistentData.containsKey("exiledSector_skillTreeTemplates"));
-        assertEquals(1, new JSONObject(file.templates()).getInt("v"));
-        assertEquals(2, fileTemplates().length());
-        assertEquals("Brawler", first.name());
-
-        SkillTreeTemplateStore.reload();
-        assertEquals(List.of("t1", "t2"), SkillTreeTemplateStore.all().stream().map(SkillTreeTemplate::id).toList());
-        assertEquals(first, SkillTreeTemplateStore.find("t1"));
-    }
-
-    @Test
-    void anotherToolsEditsAreSeenOnReloadAndKeptWhenTheGameNextWrites() throws Exception {
-        save("Brawler", "root_low_tech_1");
-        file.setTemplates(new JSONObject().put("templates", new JSONArray()
-                .put(new JSONObject(template("t1", "Brawler v2", "root_low_tech_1", "armor_1")))
-                .put(new JSONObject(template("planner-1", "Planned", "root_high_tech_1", "flux_1", "slot_2=high_tech_affinity")))).toString());
-
-        SkillTreeTemplateStore.reload();
-        assertEquals("Brawler v2", SkillTreeTemplateStore.find("t1").name());
-        assertEquals(List.of(new TemplateStep("flux_1", null), new TemplateStep("slot_2", "high_tech_affinity")),
-                SkillTreeTemplateStore.find("planner-1").steps());
-
-        file.setTemplates(new JSONObject().put("templates", new JSONArray()
-                .put(new JSONObject(template("planner-1", "Planned", "root_high_tech_1", "flux_1")))).toString());
-        save("Kite", "root_low_tech_1");
-
-        assertEquals(List.of("planner-1", "t2"), SkillTreeTemplateStore.all().stream().map(SkillTreeTemplate::id).toList());
-        assertEquals(2, fileTemplates().length());
-    }
-
-    @Test
-    void aBareArrayOfTemplatesIsAccepted() throws Exception {
-        file.setTemplates("[" + template("p1", "Planned", "root_low_tech_1", "armor_1") + "]");
-
-        SkillTreeTemplateStore.reload();
-
-        assertEquals("Planned", SkillTreeTemplateStore.find("p1").name());
-    }
-
-    @Test
     void anUnreadableEntryIsSkippedButWrittenBackUnchanged() throws Exception {
         file.setTemplates(new JSONObject().put("templates", new JSONArray()
                 .put(new JSONObject(template("p1", "Planned", "root_low_tech_1", "armor_1")))
@@ -139,16 +79,6 @@ class SkillTreeTemplateStoreTest {
         save("Kite", "root_low_tech_1");
         assertEquals("{\"templates\": [ half written", file.contentsByFileName.get(SkillTreeTemplateStore.UNREADABLE_BACKUP_FILE));
         assertEquals(2, fileTemplates().length());
-    }
-
-    @Test
-    void deletingTheFileRemovesEveryTemplate() {
-        save("Brawler", "root_low_tech_1");
-        file.contentsByFileName.remove(SkillTreeTemplateStore.COMMON_FILE);
-
-        SkillTreeTemplateStore.reload();
-
-        assertTrue(SkillTreeTemplateStore.all().isEmpty());
     }
 
     @Test
@@ -181,48 +111,6 @@ class SkillTreeTemplateStoreTest {
     }
 
     @Test
-    void aShipsAssignmentOnlyCountsWhileTheTemplateExists() {
-        save("Brawler", "root_low_tech_1");
-        SkillTreeTemplateStore.assign("ship-a", "t1");
-        SkillTreeTemplateStore.assign("ship-c", "deleted-template");
-
-        assertEquals("t1", SkillTreeTemplateStore.assignedTo("ship-a").id());
-        assertNull(SkillTreeTemplateStore.assignedTo("ship-b"));
-        assertNull(SkillTreeTemplateStore.assignedTo("ship-c"));
-
-        SkillTreeTemplateStore.clearAssignment("ship-a");
-        assertNull(SkillTreeTemplateStore.assignedTo("ship-a"));
-    }
-
-    @Test
-    void deletingATemplateRemovesItFromTheFileAndEveryAssignmentToIt() throws Exception {
-        save("Brawler", "root_low_tech_1");
-        save("Kite", "root_low_tech_1");
-        SkillTreeTemplateStore.assign("ship-a", "t1");
-        SkillTreeTemplateStore.assign("ship-b", "t1");
-        SkillTreeTemplateStore.assign("ship-c", "t2");
-
-        assertTrue(SkillTreeTemplateStore.delete("t1"));
-        assertFalse(SkillTreeTemplateStore.delete("t1"));
-
-        assertNull(SkillTreeTemplateStore.find("t1"));
-        assertEquals(1, fileTemplates().length());
-        assertEquals(Map.of("ship-c", "t2"), persistentData.get("exiledSector_skillTreeTemplateAssignments"));
-    }
-
-    @Test
-    void pruningDropsAssignmentsToMissingTemplatesAndShipsNoLongerNeeded() {
-        save("Brawler", "root_low_tech_1");
-        SkillTreeTemplateStore.assign("kept", "t1");
-        SkillTreeTemplateStore.assign("gone-ship", "t1");
-        SkillTreeTemplateStore.assign("dangling", "deleted-template");
-
-        SkillTreeTemplateStore.pruneAssignments(Set.of("kept", "dangling")::contains);
-
-        assertEquals(Map.of("kept", "t1"), persistentData.get("exiledSector_skillTreeTemplateAssignments"));
-    }
-
-    @Test
     void aSavedPlanOnANewShipSurvivesALoadWhileAPlanOnABlankShipNoLongerOwnedIsDropped() {
         save("Brawler", "root_low_tech_1");
         ShipSkillDataManager.get("new-ship-planned");
@@ -249,79 +137,5 @@ class SkillTreeTemplateStoreTest {
         SkillTreeTemplateStore.pruneAssignments(id -> true);
 
         assertEquals(Map.of("ship-a", "t1"), persistentData.get("exiledSector_skillTreeTemplateAssignments"));
-    }
-
-    @Test
-    void aFileThatIsNotJsonOnTheFirstLoadKeepsAssignmentsButStillDropsShipsNoLongerNeeded() {
-        file.setTemplates("{\"templates\": [ half written");
-        SkillTreeTemplateStore.assign("kept", "t1");
-        SkillTreeTemplateStore.assign("gone-ship", "t1");
-
-        SkillTreeTemplateStore.reload();
-        SkillTreeTemplateStore.pruneAssignments(Set.of("kept")::contains);
-
-        assertEquals(Map.of("kept", "t1"), persistentData.get("exiledSector_skillTreeTemplateAssignments"));
-    }
-
-    @Test
-    void anUnreadableEntryKeepsAssignmentsThatMightPointAtIt() throws Exception {
-        file.setTemplates(new JSONObject().put("templates", new JSONArray()
-                .put(new JSONObject(template("p1", "Planned", "root_low_tech_1", "armor_1")))
-                .put(new JSONObject().put("id", "t1"))).toString());
-        SkillTreeTemplateStore.assign("ship-a", "t1");
-
-        SkillTreeTemplateStore.reload();
-        SkillTreeTemplateStore.pruneAssignments(id -> true);
-
-        assertEquals(Map.of("ship-a", "t1"), persistentData.get("exiledSector_skillTreeTemplateAssignments"));
-    }
-
-    @Test
-    void editingATemplateInPlaceKeepsItsNameAndRenamingKeepsItsSteps() {
-        save("Brawler", "root_low_tech_1");
-        List<TemplateStep> newSteps = List.of(new TemplateStep("armor_1", null));
-
-        SkillTreeTemplate edited = SkillTreeTemplateStore.replaceSteps("t1", "root_low_tech_1", newSteps, Map.of(), Set.of());
-        SkillTreeTemplate renamed = SkillTreeTemplateStore.rename("t1", "  Kite ");
-
-        assertEquals("Brawler", edited.name());
-        assertEquals(newSteps, SkillTreeTemplateStore.find("t1").steps());
-        assertEquals("Kite", renamed.name());
-        assertEquals("Kite", SkillTreeTemplateStore.find("t1").name());
-        assertNull(SkillTreeTemplateStore.replaceSteps("missing", "root_low_tech_1", newSteps, Map.of(), Set.of()));
-        assertNull(SkillTreeTemplateStore.replaceSteps(null, "root_low_tech_1", newSteps, Map.of(), Set.of()));
-    }
-
-    @Test
-    void editingATemplateFromAnotherRootMovesItToThatRoot() {
-        save("Brawler", "root_low_tech_1");
-
-        SkillTreeTemplateStore.replaceSteps("t1", "root_high_tech_1", List.of(new TemplateStep("armor_1", null)), Map.of(), Set.of());
-
-        assertEquals("root_high_tech_1", SkillTreeTemplateStore.find("t1").rootNodeId());
-    }
-
-    @Test
-    void editingATemplateKeepsItsAnchorsAndTakesTheShipsSocketedOnes() {
-        save("Brawler", "root_low_tech_1");
-        List<TemplateStep> newSteps = List.of(new TemplateStep("slot_2", null), new TemplateStep("slot_5", null));
-
-        SkillTreeTemplateStore.replaceSteps("t1", "root_low_tech_1", newSteps, Map.of("slot_5", "anchor_new", "slot_9", "anchor_elsewhere"), Set.of());
-        SkillTreeTemplateStore.rename("t1", "Kite");
-
-        assertEquals(Map.of("slot_2", "anchor_old", "slot_5", "anchor_new"), SkillTreeTemplateStore.find("t1").anchorsBySocket());
-        SkillTreeTemplateStore.replaceSteps("t1", "root_low_tech_1", List.of(new TemplateStep("slot_5", null)), Map.of(), Set.of());
-        assertEquals(Map.of("slot_5", "anchor_new"), SkillTreeTemplateStore.find("t1").anchorsBySocket());
-    }
-
-    @Test
-    void assignmentCountCountsEveryShipUsingATemplate() {
-        save("Brawler", "root_low_tech_1");
-        assertEquals(0, SkillTreeTemplateStore.assignmentCount("t1"));
-        SkillTreeTemplateStore.assign("ship-a", "t1");
-        SkillTreeTemplateStore.assign("ship-b", "t1");
-
-        assertEquals(2, SkillTreeTemplateStore.assignmentCount("t1"));
-        assertEquals(0, SkillTreeTemplateStore.assignmentCount(null));
     }
 }

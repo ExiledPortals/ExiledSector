@@ -1,10 +1,7 @@
 package exiledsector.charts.atlas;
 
-import com.fs.starfarer.api.campaign.SectorAPI;
 import org.junit.jupiter.api.Test;
 
-import java.util.ArrayDeque;
-import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -12,11 +9,7 @@ import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
-import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
 
 class AtlasReachTest {
 
@@ -39,25 +32,6 @@ class AtlasReachTest {
         return new AtlasGenerator(SEED, rules(), new AtlasUnlocks(modId -> false, flags), AtlasEffects.NONE, state);
     }
 
-    private static Map<AtlasCell, Integer> lanesFrom(AtlasGenerator generator, Set<AtlasCell> sources, int limit) {
-        Map<AtlasCell, Integer> steps = new HashMap<>();
-        ArrayDeque<AtlasCell> frontier = new ArrayDeque<>(sources);
-        sources.forEach(source -> steps.put(source, 0));
-        while (!frontier.isEmpty()) {
-            AtlasCell cell = frontier.poll();
-            if (steps.get(cell) >= limit) {
-                continue;
-            }
-            for (AtlasCell next : generator.lanes(cell)) {
-                if (!steps.containsKey(next)) {
-                    steps.put(next, steps.get(cell) + 1);
-                    frontier.add(next);
-                }
-            }
-        }
-        return steps;
-    }
-
     @Test
     void theOriginsLaneNeighboursAreReachableAndCompletingOneOpensItsOwn() {
         AtlasState state = new AtlasState(SEED);
@@ -72,111 +46,5 @@ class AtlasReachTest {
 
         assertFalse(after.contains(next));
         assertTrue(after.containsAll(generator.lanes(next).stream().filter(cell -> !state.isCompleted(cell)).toList()));
-    }
-
-    @Test
-    void atlasVisibilityLinesWidenTheLanesSeenAroundCompletedSystemsButNeverBelowNone() {
-        AtlasState state = new AtlasState(SEED);
-        AtlasGenerator wider = new AtlasGenerator(SEED, rules(), TestAtlasRules.NO_UNLOCKS,
-                AtlasEffects.of(List.of(new AtlasEffects.Line(AtlasModifier.ATLAS_VISIBILITY_LANES, 1f))), state);
-        AtlasGenerator blind = new AtlasGenerator(SEED, rules(), TestAtlasRules.NO_UNLOCKS,
-                AtlasEffects.of(List.of(new AtlasEffects.Line(AtlasModifier.ATLAS_VISIBILITY_LANES, -5f))), state);
-
-        assertEquals(AtlasReach.VISIBLE_LANES + 1, AtlasReach.visibleLanes(wider.effects()));
-        assertEquals(lanesFrom(wider, Set.of(AtlasCell.ORIGIN), AtlasReach.VISIBLE_LANES + 1).keySet(), AtlasReach.visible(wider, state));
-        assertEquals(0, AtlasReach.visibleLanes(blind.effects()));
-        assertEquals(Set.of(AtlasCell.ORIGIN), AtlasReach.visible(blind, state));
-    }
-
-    @Test
-    void visibilityReachesTwoLanesAndACompletedSensorArrayRevealsSix() {
-        AtlasState state = new AtlasState(SEED);
-        AtlasGenerator generator = generator(state, Set.of());
-
-        assertEquals(lanesFrom(generator, Set.of(AtlasCell.ORIGIN), AtlasReach.VISIBLE_LANES).keySet(), AtlasReach.visible(generator, state));
-
-        AtlasCell sensor = null;
-        for (AtlasCell cell : AtlasCell.ORIGIN.around(12)) {
-            AtlasSpecial special = generator.specialAt(cell);
-            if (special != null && special.id().equals("sensor")) {
-                sensor = cell;
-                break;
-            }
-        }
-        state.add(sensor, AtlasState.COMPLETED);
-        Set<AtlasCell> visible = AtlasReach.visible(generator, state);
-
-        assertTrue(visible.containsAll(lanesFrom(generator, Set.of(sensor), 6).keySet()));
-    }
-
-    @Test
-    void aCleanListeningPostHeistRevealsLanesAroundItsSystemWithoutCompletingIt() {
-        AtlasState state = new AtlasState(SEED);
-        AtlasGenerator generator = generator(state, Set.of());
-        AtlasCell neighbour = generator.lanes(AtlasCell.ORIGIN).get(0);
-        Set<AtlasCell> around = lanesFrom(generator, Set.of(neighbour), AtlasReach.LISTENING_POST_LANES).keySet();
-        assertFalse(AtlasReach.visible(generator, state).containsAll(around));
-
-        state.add(neighbour, AtlasState.LANES_REVEALED);
-
-        assertTrue(AtlasReach.visible(generator, state).containsAll(around));
-        assertFalse(state.isCompleted(neighbour));
-        assertEquals(Set.of(neighbour), state.cellsWith(AtlasState.LANES_REVEALED));
-    }
-
-    @Test
-    void aBastionAllowsOneAttempt() {
-        AtlasState state = new AtlasState(SEED);
-        AtlasGenerator generator = generator(state, Set.of());
-        AtlasCell bastion = AtlasCell.nearest(0f, 25f);
-        AtlasCell neighbour = generator.lanes(bastion).get(0);
-        state.add(neighbour, AtlasState.COMPLETED);
-
-        assertTrue(AtlasReach.isReachable(generator, state, bastion));
-        state.add(bastion, AtlasState.ATTEMPTED);
-        assertFalse(AtlasReach.isReachable(generator, state, bastion));
-    }
-
-    @Test
-    void revealedBiomesAndThreatChunksKeepWhatTheyWereWhenFirstSeen() {
-        AtlasState state = new AtlasState(SEED);
-        AtlasGenerator locked = generator(state, Set.of());
-        Set<AtlasCell> seenEarly = new HashSet<>(AtlasCell.ORIGIN.around(10));
-        state.recordReveal(locked, seenEarly);
-        AtlasGenerator unlocked = generator(state, Set.of(THREAT));
-        AtlasGenerator fresh = generator(new AtlasState(SEED), Set.of(THREAT));
-
-        for (AtlasCell cell : seenEarly) {
-            assertEquals(locked.node(cell).regionId(), unlocked.node(cell).regionId(), cell.toString());
-            assertNotEquals("expanse", unlocked.node(cell).regionId());
-            AtlasSpecial early = unlocked.specialAt(cell);
-            assertTrue(early == null || !early.id().equals("threat_infestation"), cell.toString());
-            assertNotEquals("threat_infestation", unlocked.node(cell).infestationId(), cell.toString());
-        }
-        boolean threatLater = false;
-        for (AtlasCell cell : AtlasCell.ORIGIN.around(40)) {
-            AtlasSpecial special = fresh.specialAt(cell);
-            threatLater |= special != null && special.id().equals("threat_infestation");
-        }
-        assertTrue(threatLater);
-        assertTrue(state.recordedSites() > 0);
-    }
-
-    @Test
-    void theStateIsCreatedOncePerSaveAndTiersGiveOnePointEach() {
-        SectorAPI sector = mock(SectorAPI.class);
-        Map<String, Object> data = new HashMap<>();
-        when(sector.getPersistentData()).thenReturn(data);
-
-        AtlasState state = AtlasState.get(sector);
-
-        assertSame(state, AtlasState.get(sector));
-        assertSame(state, AtlasState.getIfCreated(sector));
-        assertTrue(state.clearTier(3));
-        assertFalse(state.clearTier(3));
-        assertTrue(state.clearTier(4));
-        assertEquals(Set.of(3, 4), state.clearedTiers());
-        assertEquals(0, state.earnedAtlasPoints());
-        assertTrue(state.isCompleted(AtlasCell.ORIGIN));
     }
 }

@@ -86,6 +86,13 @@ record NpcFleetOverview(String doctrineRoleId, Map<String, Integer> shipsByRole,
         return sortedByCount;
     }
 
+    /*
+     * @sps npc-fleet-overview.main-themes
+     * @what Distribute each ship's deployment weight, floored at one point, in proportion to its theme counts. Skip ships with a nonpositive total.
+     * @params ships - Fleet entries supplying deployment points and counts by theme.
+     * @sideEffects Reads the configured theme order for tie breaking.
+     * @returns An immutable list of up to three theme IDs by descending combined weight, with ties ordered by the theme catalogue.
+     */
     private static List<String> mainThemes(List<FleetShip> ships) {
         Map<String, Float> weightByTheme = new HashMap<>();
         for (FleetShip ship : ships) {

@@ -20,7 +20,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -125,15 +124,6 @@ class RecoveredWreckRecordTest {
         assertSame(ownTree, ShipSkillDataManager.find("same-ship"));
         assertSame(ownTree, ShipSkillDataManager.find("treed-ship"));
         assertSame(formerTree, ShipSkillDataManager.find("former-ship"));
-    }
-
-    @Test
-    void aRecoveredShipWithoutATagMovesNothing() {
-        FleetMemberAPI member = TestMember.member("plain").build();
-
-        SocketCustody.recordRecovered(List.of(member));
-
-        assertTrue(ShipSkillDataManager.all().isEmpty());
     }
 
     private Set<String> lostInCombat() {

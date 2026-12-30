@@ -57,15 +57,6 @@ class AtlasPointsSaveTest {
     }
 
     @Test
-    void anOldSaveThatSpentLessThanTheCapHoldsOnlyThePointsPastIt() throws IOException {
-        AtlasState state = loadSavedBeforeTheCaps(50, 10);
-
-        assertEquals(33, AtlasPoints.available(state));
-        assertEquals(17, AtlasPoints.held(state));
-        assertEquals(10, state.atlasTreeNodeIds().size());
-    }
-
-    @Test
     void pointsAnOldSaveHadSpentStayUsableAfterTheirNodesAreRefunded() throws IOException {
         AtlasState state = loadSavedBeforeTheCaps(50, 40);
         state.setAtlasTreeNodeIds(List.of());

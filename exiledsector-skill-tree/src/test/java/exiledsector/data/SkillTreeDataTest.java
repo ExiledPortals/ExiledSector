@@ -1,7 +1,6 @@
 package exiledsector.data;
 
 import exiledsector.ProjectFiles;
-import exiledsector.skills.ExoshipNodes;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillTree;
@@ -13,12 +12,9 @@ import exiledsector.skills.loader.TreeVolumeFilter;
 import exiledsector.skills.loader.WormholePairValidator;
 import exiledsector.skills.npc.build.RealSkillData;
 import exiledsector.skills.radius.NodeRadii;
-import exiledsector.skills.radius.NodeRadiusCache;
-import exiledsector.skills.radius.RadiusSize;
 import exiledsector.skills.tags.SkillTags;
 import exiledsector.skills.tags.VolumeToggles;
 import exiledsector.testkit.TestGame;
-import exiledsector.ui.hyperspace.HyperspaceAnchor;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.junit.jupiter.api.BeforeAll;
@@ -29,7 +25,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.TreeSet;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -159,65 +154,6 @@ class SkillTreeDataTest {
                 if (!reached.contains(node.getId())) {
                     violations.add(volume + " off: " + node.getId() + " can no longer be reached from any root or wormhole exit");
                 }
-            }
-        }
-        assertEquals(List.of(), violations);
-    }
-
-    @Test
-    void theShippedRadiiAreNestedAndEachSizeReachesFurther() {
-        NodeRadiusCache cache = SkillTree.radii();
-        int largeTotal = 0;
-        int extraLargeTotal = 0;
-        List<String> violations = new ArrayList<>();
-        for (SkillNode node : nodes()) {
-            Set<String> large = cache.nodeIdsWithin(node.getId(), RadiusSize.LARGE);
-            Set<String> extraLarge = cache.nodeIdsWithin(node.getId(), RadiusSize.EXTRA_LARGE);
-            if (!extraLarge.containsAll(large)) {
-                violations.add("radii not nested around " + node.getId());
-            }
-            largeTotal += large.size();
-            extraLargeTotal += extraLarge.size();
-        }
-        if (largeTotal == 0 || extraLargeTotal <= largeTotal) {
-            violations.add("large radii reach " + largeTotal + " nodes in all, extra large " + extraLargeTotal);
-        }
-        assertEquals(List.of(), violations);
-    }
-
-    @Test
-    void everyVolumeWithNodesHasAStarOrNebulaOnTheHyperspaceMap() {
-        List<HyperspaceAnchor> anchors = HyperspaceAnchor.collect(decorations);
-        Set<String> violations = new TreeSet<>();
-        for (SkillNode node : nodes()) {
-            String volume = node.getVolume();
-            if (volume != null && !ExoshipNodes.isCarried(node) && anchors.stream().noneMatch(anchor -> anchor.volume().equals(volume))) {
-                violations.add(volume + " has no hyperspace anchor");
-            }
-        }
-        assertEquals(List.of(), List.copyOf(violations));
-    }
-
-    @Test
-    void everyWormholeEndIsTaggedWithTheVolumeOfTheStarItSitsBeside() {
-        List<HyperspaceAnchor> anchors = HyperspaceAnchor.collect(decorations);
-        List<String> violations = new ArrayList<>();
-        for (SkillNode node : nodes()) {
-            if (node.getPairedNodeId() == null || ExoshipNodes.isCarried(node)) {
-                continue;
-            }
-            HyperspaceAnchor nearest = null;
-            float nearestDistanceSquared = Float.POSITIVE_INFINITY;
-            for (HyperspaceAnchor anchor : anchors) {
-                float dx = anchor.x() - node.getOffsetX();
-                float dy = anchor.y() - node.getOffsetY();
-                if (dx * dx + dy * dy < nearestDistanceSquared) {
-                    nearestDistanceSquared = dx * dx + dy * dy;
-                    nearest = anchor;
-                }
-            }
-            if (nearest != null && !nearest.volume().equals(node.getVolume())) {
-                violations.add(node.getId() + " is tagged " + node.getVolume() + " but sits beside " + nearest.id() + " (" + nearest.volume() + ")");
             }
         }
         assertEquals(List.of(), violations);

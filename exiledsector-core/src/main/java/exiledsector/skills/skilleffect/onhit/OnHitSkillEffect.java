@@ -51,6 +51,13 @@ public enum OnHitSkillEffect implements BackedSkillEffect {
         }
     },
     BEAM_WEAPON_FULL_DAMAGE_SPLIT_TARGETS_FLAT(listener(LionsGazeListener.FULL_DAMAGE_TARGETS_KEY, LionsGazeListener.class, LionsGazeListener::new)) {
+        /*
+         * @sps on-hit.split-beam-targets.reshapes-damage
+         * @what Flag the full-damage beam split effect for the damage reshaping pass.
+         * @params none
+         * @returns Always true.
+         * @sideEffects none
+         */
         @Override
         public boolean reshapesDealtDamage() {
             return true;

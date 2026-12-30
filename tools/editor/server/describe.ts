@@ -49,8 +49,16 @@ interface SnapshotManifest {
   classpath: string[];
 }
 
+/*
+ * @sps editor.java-home
+ * @what Look for a Windows Java installation for tooltip generation.
+ * @params none
+ * @returns JAVA_HOME or the JDK 17 folder under ProgramFiles when it contains java.exe, otherwise null.
+ * @sideEffects Reads environment variables and checks executable paths.
+ */
 function findJavaHome(): string | null {
-  const candidates = [process.env.JAVA_HOME, 'C:\\Program Files\\Java\\jdk-17'];
+  const programFiles = process.env.ProgramFiles;
+  const candidates = [process.env.JAVA_HOME, programFiles && path.join(programFiles, 'Java', 'jdk-17')];
   for (const candidate of candidates) {
     if (candidate && fs.existsSync(path.join(candidate, 'bin', 'java.exe'))) {
       return candidate;
@@ -59,6 +67,14 @@ function findJavaHome(): string | null {
   return null;
 }
 
+/*
+ * @sps editor.maven-command
+ * @what Search PATH for Maven, then check the bundled Maven plugins in IntelliJ installations.
+ * @params none
+ * @returns The first matching mvn.cmd path or null if no launcher is found.
+ * @sideEffects Reads environment variables and inspects program directories.
+ * @throws Error - The JetBrains directory exists but cannot be listed.
+ */
 function findMaven(): string | null {
   for (const directory of (process.env.PATH ?? '').split(path.delimiter)) {
     const candidate = path.join(directory, 'mvn.cmd');
@@ -66,7 +82,10 @@ function findMaven(): string | null {
       return candidate;
     }
   }
-  const jetBrainsDir = 'C:\\Program Files\\JetBrains';
+  if (!process.env.ProgramFiles) {
+    return null;
+  }
+  const jetBrainsDir = path.join(process.env.ProgramFiles, 'JetBrains');
   if (!fs.existsSync(jetBrainsDir)) {
     return null;
   }
@@ -74,7 +93,8 @@ function findMaven(): string | null {
     .readdirSync(jetBrainsDir)
     .filter((name) => name.startsWith('IntelliJ IDEA'))
     .sort((first, second) => second.localeCompare(first))
-    .map((name) => path.join(jetBrainsDir, name, 'plugins', 'maven-plugin', 'lib', 'maven3', 'bin', 'mvn.cmd'))
+    .flatMap((name) => ['maven', 'maven-plugin'].map((plugin) =>
+      path.join(jetBrainsDir, name, 'plugins', plugin, 'lib', 'maven3', 'bin', 'mvn.cmd')))
     .find((candidate) => fs.existsSync(candidate));
   return bundled ?? null;
 }
@@ -87,11 +107,18 @@ export function defaultSnapshotsDir(): string {
   return path.join(process.env.LOCALAPPDATA ?? os.tmpdir(), 'ExiledSectorEditor', 'tooltip-code');
 }
 
+/*
+ * @sps editor.describe-libraries
+ * @what Choose libraries from this checkout or its registered main worktree.
+ * @params paths - Project root and optional main checkout root supplied by the editor.
+ * @returns The first libs directory containing the game API, or this checkout's libs path if neither has it.
+ * @sideEffects Checks the filesystem for starfarer.api.jar.
+ */
 export function libsDir(paths: ProjectPaths): string {
   const ownLibs = path.join(paths.projectRoot, 'libs');
-  const candidates = [ownLibs, path.join(path.dirname(paths.projectRoot), 'ExiledSector', 'libs')];
+  const candidates = [ownLibs];
   if (paths.mainCheckoutRoot) {
-    candidates.splice(1, 0, path.join(paths.mainCheckoutRoot, 'libs'));
+    candidates.push(path.join(paths.mainCheckoutRoot, 'libs'));
   }
   return candidates.find((candidate) => fs.existsSync(path.join(candidate, 'starfarer.api.jar'))) ?? ownLibs;
 }

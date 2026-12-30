@@ -1,34 +1,24 @@
-# Chart drawback: Faulty (ship systems can fail on activation)
+# Faulty systems
 
-Ship systems on the player's side have a chance to fail each time they are activated. A failed activation still costs whatever activating costs (flux, a charge, the cooldown), and nothing happens.
+> Proposal · Give ship systems a chance to fail on activation.
 
-Status: proposed 2026-11-02 (community suggestion). Not built.
+**Unbuilt community proposal, 2026-11-02.** In 0.98.5a-RC10, Inert (`CHART_NO_SHIP_SYSTEMS`) disables systems on ships in the player's fleet and their modules. [ChartPlayerModifiers](../../../exiledsector-star-charts/src/main/java/exiledsector/charts/effect/ChartPlayerModifiers.java) checks fleet ownership after creation. Faulty would roll on each activation, potentially including allied fleets. Decide that scope before writing the tooltip.
 
-## Versus Inert
+## Battle rule
 
-Inert (`CHART_NO_SHIP_SYSTEMS`) switches player-side systems off for the whole battle, so it is strictly worse for the player than Faulty, and both only touch the player's side. Faulty is the softer, more random version: a 33% failure leaves systems usable but unreliable, and charge-based systems hedge by spending two or three charges (all three of three failing is a 1 in 27 chance). It hits ships built around one critical system hardest (Hyperion teleports, Doom mines, Odyssey, Paragon), while skimmer frigates shrug it off.
+The proposed prefix `CHART_SHIP_SYSTEM_FAILURE_CHANCE_PERCENT` rolls `mid=15-20/high=30-35`. A failed use still spends the normal flux, charge and cooldown. Show `System failure` with `engine.addFloatingText` and a short fizzle sound. No extra CR or flux penalty is planned. The AI could retry after cooldown as usual.
 
-## Effect
+At one chance in three, three consecutive failures have odds of one in 27. A ship relying on a single teleport stands to lose more than one with spare skimmer charges. Exclude fighters. Give Faulty and Inert the same `exclusive_groups` entry, provisionally `ship_systems`. Inert's existing `ship_system` tag alone does not prevent the pair from rolling.
 
-One prefix line, `CHART_SHIP_SYSTEM_FAILURE_CHANCE_PERCENT` (name Faulty), placeholders `mid=15-20/high=30-35`. It shares an exclusive group (`ship_systems`) with Inert, so the two never roll on one chart. Each activation of a player-side ship's system (including allies, not fighters) rolls the chance; on a failure the system is stopped before its effect lands, its normal cooldown starts, and a short floating "System failure" text and a fizzle sound show it (`engine.addFloatingText`, a vanilla sound such as `system_ammo_feeder_deactivate` or similar, to pick).
+## Timing risk
 
-## Where it lives
+A proposed `charts.effect.ChartSystemFailurePlugin` would track each ship's `ShipSystemAPI.getState()` every frame and roll once on `IDLE` to `IN` or directly to `ACTIVE`. Keep last-seen states across the one-second roster refresh. On failure, try `deactivate()` and, if needed, `setCooldownRemaining(getCooldown())`.
 
-`ChartSystemFailurePlugin` in `charts.effect`, registered beside `ChartMisfirePlugin`, on only in campaign battles while `ChartPlayerModifiers.systemFailureChance()` is above zero. The API has no system activation event, so it watches each player-side ship's `getSystem().getState()` once per frame and acts on the step out of `IDLE` (into `IN`, or straight into `ACTIVE` for systems without charge-up). On a failure it calls `getSystem().deactivate()` and, if the cooldown didn't start, `setCooldownRemaining(getCooldown())`. Ships are kept in a small map of last-seen states, rebuilt on a one-second timer like `ChartMisfirePlugin`'s weapon list, so the per-frame work is one state read per ship.
+An instant effect may already have fired by the first observed frame. Check Burn Drive, Plasma Jets, Phase Skimmer, Hyperion's teleport, Mine Strike, Temporal Shell, Fortress Shield, Damper Field, Recall Device, Entropy Amplifier, Lidar Array, Reality Disruptor, Targeting Feed and a toggle. Exclude any system whose effect cannot be cancelled cleanly. Validate charges and cooldown together.
 
-## Fragility
+## Integration
 
-The roll has to land before the system's script applies anything. Most scripts act as the effect level ramps up through `IN`, so stopping on the first `IN` frame is clean; instant systems that act in their first frame may already have fired by the time the plugin sees them, depending on plugin and ship advance order. Before building, check against their scripts at least: Burn Drive, Plasma Jets, Phase Skimmer, Phase Teleporter (Hyperion), Mine Strike (Doom), Temporal Shell, Fortress Shield, Damper Field, Recall Device, Entropy Amplifier, Lidar Array, Reality Disruptor and Targeting Feed, plus a toggled system. Any system the deactivate path can't stop cleanly is excluded from the roll (listed by id in the plugin), rather than half-failing.
-
-## Open questions
-
-1. Whether the AI should know. Proposed no: it retries after the cooldown like a player would.
-2. Whether a failure also costs the ship flux or CR on top of the activation cost. Proposed no; the lost system use is the drawback.
-
-## Build order
-
-1. [ ] Settle the exclusion list from the system list above.
-2. [ ] `CHART_SHIP_SYSTEM_FAILURE_CHANCE_PERCENT` in `ChartModifier`, `star_chart_modifiers.csv` row with the `ship_systems` group (also added to Inert's row), the chance through `ChartGenContext`, `ChartPlayerModifiers` (set, clear) and `ChartRunScript`.
-3. [ ] `ChartSystemFailurePlugin`, with the state-step detection in a static helper for tests.
-4. [ ] Strings (en and zh_CN draft) following `docs/tooltip_wording.md`, for example "Ship systems on your side have a <bad>{value}%</bad> chance to fail when activated in the system", and the floating text key.
-5. [ ] Tests for the step detection and the roll; `docs/docs.md` "Chart system rules" sentence.
+- Add the effect to `ChartModifier` and the chance to `ChartGenContext.battleRules()` and [ChartBattleRules](../../../exiledsector-star-charts/src/main/java/exiledsector/charts/effect/ChartBattleRules.java), including `NONE` and `isActive()`. `ChartRunEffects.apply` and `ChartRunEffects.lift` manage `ChartPlayerModifiers.battleRules()`.
+- Register the plugin beside `ChartMisfirePlugin` in [settings.json](../../../data/config/settings.json) and gate it with `ChartCombatPlugins.isCampaignBattle`.
+- Update [chart data](../../../data/config/exiledSector/) in `star_chart_modifiers.csv`, `star_charts.csv` and `star_chart_prefix_rewards.csv`. Refresh `tools/editor_vocabulary.json` via `EditorVocabulary`.
+- Add [tooltip and failure text](../../tooltip_wording.md) to both `starCharts` catalogues and update the [Star Charts guide](../../docs.md#star-charts). If allies are included, the draft reads `Ship systems on your side have a <bad>{value}%</bad> chance to fail when activated in the system.`

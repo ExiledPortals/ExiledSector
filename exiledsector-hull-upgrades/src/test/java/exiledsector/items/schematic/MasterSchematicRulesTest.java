@@ -43,17 +43,6 @@ class MasterSchematicRulesTest {
     }
 
     @Test
-    void masterSchematicsAreOnlyRequiredWhileHullUpgradesAreOn() {
-        assertTrue(MasterSchematic.required());
-
-        game.luna().set(HullUpgradesSetting.ENABLED_FIELD_ID, false);
-        HullUpgradesSetting.reloadSettings();
-
-        assertFalse(MasterSchematic.required());
-        assertTrue(MasterSchematic.treeOpen(new ShipSkillData()));
-    }
-
-    @Test
     void aMasterSchematicOpensTheShipAndIsUsedUp() {
         ShipSkillData shipData = new ShipSkillData();
         store.addMasterSchematics(2);

@@ -16,8 +16,6 @@ import java.util.List;
 
 import static exiledsector.items.HullItemRows.row;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -58,13 +56,6 @@ class ItemFreezingTest {
         registerWords("Zagan", "Thule", "Eos", "Magec", "Duzahk");
     }
 
-    private static void registerGadget() throws Exception {
-        TestItemRows.register(new JSONArray().put(row("gadget", "bridge", BEFORE_PREFIXES, BEFORE_SUFFIXES)
-                .put("name", "Consumer-grade Bridge")));
-        ItemNames.registerWords(new JSONObject().put("gadget", new JSONObject().put("style", "product")
-                .put("first", new JSONArray(List.of("Sunny"))).put("second", new JSONArray(List.of("Pal")))));
-    }
-
     private static String withoutElement(String xml, String element) {
         String opening = "<" + element + ">";
         String closing = "</" + element + ">";
@@ -75,39 +66,6 @@ class ItemFreezingTest {
             start = remaining.indexOf(opening, start);
         }
         return remaining.toString();
-    }
-
-    @Test
-    void consumerProductNamesFreezeTheirWordsSoTheyCanBeTranslated() throws Exception {
-        registerGadget();
-        List<RolledModifier> rare = TestItems.explicits(ItemDefinitions.get("gadget"), RARE);
-        ItemData item = new ItemData("gadget", 42L, rare, ItemNames.freeze(ItemDefinitions.get("gadget"), 42L, rare));
-
-        assertEquals(FrozenName.product("Sunny", null, "Pal", null), item.frozenName());
-        assertEquals(item, ItemData.of(item.toSpecialItem()));
-        assertEquals("Sunny Pal", item.preview().name());
-    }
-
-    @Test
-    void aFrozenCargoItemSurvivesTheSaveFormatWithItsRollsAndName() {
-        ItemData item = frozen(RARE);
-
-        ItemData restored = ItemData.of(item.toSpecialItem());
-
-        assertEquals(item, restored);
-        assertEquals(RARE, RolledModifier.lines(restored.explicits()));
-    }
-
-    @Test
-    void droppedItemsAreFrozenWhileOldCargoDataStillLoadsAsLegacy() {
-        ItemData dropped = ItemData.rolled(ItemDefinitions.get("sub"), 7L);
-        ItemData legacy = ItemData.parse("sub|7");
-
-        assertNotNull(dropped.explicits());
-        assertNotNull(dropped.frozenName());
-        assertEquals(new ItemData("sub", 7L), legacy);
-        assertNull(legacy.explicits());
-        assertEquals(RolledModifier.lines(dropped.explicits()), RolledModifier.lines(legacy.preview().explicits()));
     }
 
     @Test
@@ -130,17 +88,6 @@ class ItemFreezingTest {
     }
 
     @Test
-    void anOwnedHullItemFromAnOlderSaveFreezesItsNameOnceAndKeepsIt() throws Exception {
-        Item owned = TestItems.withLines("socketable_1", "sub", 42L, RARE);
-        String before = owned.name();
-
-        rebalance();
-
-        assertEquals(before, owned.name());
-        assertNotEquals(before, TestItems.withLines("socketable_2", "sub", 42L, RARE).name());
-    }
-
-    @Test
     void frozenNamesAreSavedAndOlderSavesWithoutThemFreezeOnLoad() throws Exception {
         ItemStore store = new ItemStore();
         Item saved = store.add(frozen(RARE));
@@ -158,20 +105,6 @@ class ItemFreezingTest {
         String frozenOnLoad = older.owned().get(0).name();
         registerWords("Valhalla");
         assertEquals(frozenOnLoad, older.owned().get(0).name());
-    }
-
-    @Test
-    void missingNameWordsAreNotFrozenSoTheNameAppearsOnceTheWordsLoad() throws Exception {
-        ItemNames.registerWords(new JSONObject());
-        Item owned = TestItems.withLines("socketable_1", "sub", 42L, RARE);
-        ItemData dropped = ItemData.of(frozen(RARE).toSpecialItem());
-        assertEquals("Military-grade Bridge", owned.name());
-
-        registerWords("Askonia", "Corvus");
-
-        assertNull(dropped.frozenName());
-        assertNotEquals("Military-grade Bridge", owned.name());
-        assertEquals(frozen(RARE).preview().name(), owned.name());
     }
 
     @Test

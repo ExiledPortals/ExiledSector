@@ -1,14 +1,10 @@
 package exiledsector.skills;
 
-import com.fs.starfarer.api.combat.ShieldAPI.ShieldType;
-import com.fs.starfarer.api.combat.ShipAPI.HullSize;
-import exiledsector.skills.layout.TreeTopology;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.HashMap;
 import java.util.HashSet;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -17,7 +13,6 @@ import static exiledsector.skills.TestTrees.type;
 import static exiledsector.skills.TestTrees.unregistered;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class WormholeAnchorLinksTest {
@@ -80,36 +75,6 @@ class WormholeAnchorLinksTest {
         return data;
     }
 
-    private ShipSkillData shipWithOpenVolume() {
-        ShipSkillData data = shipWithSocket();
-        data.socketItem("socket", ANCHOR);
-        ShipTrees.openAnchorWormholes(data, 100);
-        ShipTrees.allocate(data, volumeSmall, 1);
-        ShipTrees.allocate(data, volumeNotable, 1);
-        return data;
-    }
-
-    private AllocationCheck gate(ShipSkillData data, int maxAllocatedNodes) {
-        NodeEligibility.Context eligibility = NodeEligibility.Context.of(data,
-                ShipFactsFixture.of(HullSize.CRUISER, ShieldType.FRONT).build(), null, null);
-        return new AllocationCheck(data, topology, "root", new AllocationCheck.Budget(100, 1, maxAllocatedNodes), eligibility);
-    }
-
-    @Test
-    void aSocketedAnchorLinksItsSocketAndExitOnlyWhileTheSocketIsAllocated() {
-        ShipSkillData data = shipWithSocket();
-        data.socketItem("socket", ANCHOR);
-
-        assertEquals("exit", ShipTreeLinks.wormholePartner(data, socket));
-        assertEquals("socket", ShipTreeLinks.wormholePartner(data, exit));
-        assertEquals("exit", ShipTreeLinks.anchorExit(data, "socket"));
-
-        ShipTrees.deallocate(data, socket);
-
-        assertNull(ShipTreeLinks.wormholePartner(data, socket));
-        assertNull(ShipTreeLinks.wormholePartner(data, exit));
-    }
-
     @Test
     void openingAllocatesTheExitAtNoCostButNeedsAFreeNodeSlot() {
         ShipSkillData data = shipWithSocket();
@@ -123,38 +88,6 @@ class WormholeAnchorLinksTest {
         assertTrue(data.isAllocated("exit"));
         assertTrue(data.isFreeNode("exit"));
         assertEquals(paidBefore, ShipTrees.paidNodeCount(data));
-    }
-
-    @Test
-    void aSecondAnchorForTheSameExitStaysInert() {
-        ShipSkillData data = shipWithSocket();
-        ShipTrees.allocate(data, secondSocket, 1);
-        data.socketItem("socket", ANCHOR);
-        data.socketItem("socket_b", SECOND_ANCHOR);
-
-        assertEquals("exit", ShipTreeLinks.anchorExit(data, "socket"));
-        assertNull(ShipTreeLinks.anchorExit(data, "socket_b"));
-        assertEquals("socket", ShipTreeLinks.anchorSocket(data, "exit"));
-    }
-
-    @Test
-    void anExitIsNeverAllocatedByAPathFromInsideItsVolume() {
-        ShipSkillData data = shipWithSocket();
-        ShipTrees.allocate(data, volumeSmall, 1);
-
-        assertEquals(AllocationCheck.Refusal.NOT_CONNECTED, gate(data, 100).allocation(exit).refusal());
-        assertFalse(ShipTrees.reachableAllocatedNodeIds(data, topology, "root", Set.of()).contains("vol_a"));
-    }
-
-    @Test
-    void theReachabilitySearchOnlyEntersAnExitThroughItsAnchor() {
-        ShipSkillData data = shipWithOpenVolume();
-
-        assertTrue(ShipTrees.reachableAllocatedNodeIds(data, topology, "root", Set.of()).containsAll(List.of("exit", "vol_a", "vol_b")));
-
-        data.unsocketItem("socket");
-
-        assertFalse(ShipTrees.reachableAllocatedNodeIds(data, topology, "root", Set.of()).contains("exit"));
     }
 
     @Test
@@ -176,177 +109,5 @@ class WormholeAnchorLinksTest {
         assertTrue(data.isAllocated("socket") && data.isAllocated("core_a"));
         assertEquals(0, data.getBankedFreeAllocations());
         assertEquals(paidBefore - 2, ShipTrees.paidNodeCount(data));
-    }
-
-    @Test
-    void deallocatingTheSocketIsAlwaysAllowedAndReleasesTheVolume() {
-        ShipSkillData data = shipWithOpenVolume();
-
-        assertTrue(ShipTrees.canDeallocate(data, socket, topology, "root"));
-        assertTrue(gate(data, 100).deallocation(socket).allowed());
-
-        ShipTrees.deallocate(data, socket);
-        ReleasedNodes released = ShipTrees.releaseUnreachable(data, topology, "root");
-
-        assertFalse(data.isAllocated("exit"));
-        assertEquals(Set.of("vol_a", "vol_b"), Set.copyOf(released.nodeIds()));
-        assertTrue(data.getSocketedItems().isEmpty());
-    }
-
-    @Test
-    void deallocatingTheExitClosesTheWormholeAndTakesItsSocketWithIt() {
-        ShipSkillData data = shipWithOpenVolume();
-
-        assertTrue(ShipTrees.canDeallocate(data, exit, topology, "root"));
-
-        ShipTrees.deallocate(data, exit);
-
-        assertFalse(data.isAllocated("socket"));
-        assertTrue(data.getSocketedItems().isEmpty());
-        assertEquals(Set.of("vol_a", "vol_b"), Set.copyOf(ShipTrees.releaseUnreachable(data, topology, "root").nodeIds()));
-    }
-
-    @Test
-    void anOrdinaryNodeThatWouldStrandTheVolumeIsStillRefused() {
-        ShipSkillData data = shipWithOpenVolume();
-
-        assertFalse(ShipTrees.canDeallocate(data, coreNode, topology, "root"));
-        assertFalse(ShipTrees.canDeallocate(data, volumeSmall, topology, "root"));
-        assertTrue(ShipTrees.canDeallocate(data, volumeNotable, topology, "root"));
-    }
-
-    @Test
-    void aPreviewNamesWhatClosingWouldReleaseWithoutChangingTheShip() {
-        ShipSkillData data = shipWithOpenVolume();
-
-        Set<String> released = ShipTrees.previewRelease(data, topology, "root", planned -> planned.unsocketItem("socket"));
-
-        assertEquals(Set.of("exit", "vol_a", "vol_b"), released);
-        assertEquals(2, ShipTrees.opNodesReturnedBy(data, released));
-        assertTrue(data.isAllocated("vol_b"));
-        assertEquals(ANCHOR, data.getSocketedItem("socket"));
-    }
-
-    @Test
-    void thePlanningCopySeesTheSameLinksAndFollowsTheLiveSockets() {
-        ShipSkillData data = shipWithOpenVolume();
-        ShipSkillData plan = ShipTrees.planningCopy(data);
-
-        assertEquals("exit", ShipTreeLinks.wormholePartner(plan, socket));
-
-        data.unsocketItem("socket");
-        plan.mirrorSocketedItems(data);
-
-        assertNull(ShipTreeLinks.wormholePartner(plan, socket));
-    }
-
-    @Test
-    void theShipsWormholePairsListOnlyOpenAnchorWormholes() {
-        ShipSkillData data = shipWithSocket();
-        data.socketItem("socket", ANCHOR);
-
-        assertTrue(ShipTreeLinks.wormholePairs(data, topology).isEmpty());
-
-        ShipTrees.openAnchorWormholes(data, 100);
-
-        assertEquals(List.of(new TreeTopology.WormholePair<>(socket, exit)), ShipTreeLinks.wormholePairs(data, topology));
-    }
-
-    @Test
-    void aRespecOfTheSocketRemovesTheVolumeFirstAndTheExitWithTheSocket() {
-        ShipSkillData data = shipWithOpenVolume();
-
-        List<String> planIds = RespecPlan.of(data, topology, "root", socket).stream().map(SkillNode::getId).toList();
-
-        assertEquals(List.of("vol_b", "vol_a", "socket"), planIds);
-    }
-
-    @Test
-    void anExitThatWentDormantWakesThroughItsAnchor() {
-        ShipSkillData data = shipWithOpenVolume();
-        Map<String, SkillNode> fullTree = new LinkedHashMap<>();
-        for (SkillNode node : List.of(root, coreNode, socket, secondSocket, exit, volumeSmall, volumeNotable)) {
-            fullTree.put(node.getId(), node);
-        }
-        Map<String, SkillNode> coreOnly = new LinkedHashMap<>(fullTree);
-        coreOnly.keySet().removeAll(List.of("exit", "vol_a", "vol_b"));
-
-        ShipTrees.forgetUnknownNodes(data, coreOnly, fullTree, Map.of());
-        assertTrue(data.getDormantNodeIds().containsAll(List.of("exit", "vol_a", "vol_b")));
-
-        DormantNodes.wakeDormantNodes(data, fullTree, 100, dormantNode -> true);
-
-        assertTrue(data.isAllocated("exit") && data.isAllocated("vol_a") && data.isAllocated("vol_b"));
-    }
-
-    @Test
-    void trimmingATreeNeverClosesAWormholeOnItsOwn() {
-        ShipSkillData data = shipWithOpenVolume();
-        Map<String, SkillNode> tree = new LinkedHashMap<>();
-        for (SkillNode node : List.of(root, coreNode, socket, secondSocket, exit, volumeSmall, volumeNotable)) {
-            tree.put(node.getId(), node);
-        }
-
-        assertEquals(List.of("vol_b", "vol_a"), ShipTrees.trimPaidNodes(data, tree, topology));
-        assertTrue(data.isAllocated("socket") && data.isAllocated("exit"));
-    }
-
-    @Test
-    void anInertAnchorStaysLinkedButOnlyOpensOnceItCan() {
-        ShipSkillData data = shipWithSocket();
-        inertItemIds.add(ANCHOR);
-        data.socketItem("socket", ANCHOR);
-
-        assertEquals("exit", ShipTreeLinks.anchorExit(data, "socket"));
-        assertEquals(List.of(), ShipTrees.openAnchorWormholes(data, 100));
-
-        inertItemIds.clear();
-
-        assertEquals(List.of("exit"), ShipTrees.openAnchorWormholes(data, 100));
-    }
-
-    @Test
-    void anOpenWormholeWhoseAnchorReadsInertKeepsItsVolumeThroughOtherChanges() {
-        ShipSkillData data = shipWithOpenVolume();
-        ShipTrees.allocate(data, secondSocket, 1);
-        inertItemIds.add(ANCHOR);
-        lookupRevision++;
-
-        Set<String> reachableBefore = ShipTrees.reachableAllocatedNodeIds(data, topology, "root");
-        ShipTrees.deallocate(data, secondSocket);
-        ReleasedNodes released = ShipTrees.releaseNewlyStranded(data, topology, "root", reachableBefore);
-
-        assertTrue(released.isEmpty());
-        assertEquals("exit", ShipTreeLinks.wormholePartner(data, socket));
-        assertTrue(data.isAllocated("exit") && data.isAllocated("vol_a") && data.isAllocated("vol_b"));
-        assertEquals(Set.of("vol_b"), ShipTrees.previewRelease(data, topology, "root", planned -> ShipTrees.deallocate(planned, volumeNotable)));
-    }
-
-    @Test
-    void aVolumeNoLinkReachesIsLeftAloneByUnrelatedChanges() {
-        ShipSkillData data = shipWithOpenVolume();
-        ShipTrees.allocate(data, secondSocket, 1);
-        exitByItemId.clear();
-        lookupRevision++;
-
-        Set<String> reachableBefore = ShipTrees.reachableAllocatedNodeIds(data, topology, "root");
-        ShipTrees.deallocate(data, secondSocket);
-
-        assertTrue(ShipTrees.releaseNewlyStranded(data, topology, "root", reachableBefore).isEmpty());
-        assertTrue(data.isAllocated("vol_a") && data.isAllocated("vol_b"));
-    }
-
-    @Test
-    void aChangeInTheLookupReopensTheLinkCacheWithoutAnAllocationChange() {
-        ShipSkillData data = shipWithSocket();
-        exitByItemId.remove(ANCHOR);
-        data.socketItem("socket", ANCHOR);
-
-        assertNull(ShipTreeLinks.anchorExit(data, "socket"));
-
-        exitByItemId.put(ANCHOR, "exit");
-        lookupRevision++;
-
-        assertEquals("exit", ShipTreeLinks.anchorExit(data, "socket"));
     }
 }

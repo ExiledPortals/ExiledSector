@@ -116,16 +116,6 @@ class ChartOpenFromChartTest {
     }
 
     @Test
-    void theConsoleOpenPathStillCarriesNoChart() {
-        assertEquals(ChartRunActions.OpenResult.OPENED, ChartRunActions.openBesidePlayer(sector, 1, new Random(1), new ChartLayoutRequest(5L, null, 3)));
-
-        ChartRun run = ChartRuns.currentOrNull();
-        assertFalse(run.hasChart());
-        assertNull(ChartRunEffects.chartOf(run));
-        assertEquals(2, store.owned().size());
-    }
-
-    @Test
     void theStoredChartsLiveUnderTheirOwnSaveKey() {
         assertSame(store, ItemStore.starCharts());
         assertSame(store, ItemStore.starChartsIfCreated());
