@@ -61,6 +61,7 @@ An elite plan only uses hulls its faction knows. It hands the hulls the faction 
 | tree_focus | the commander's and unslotted ships' tree focus |
 | officer_skills | the commander's skills |
 | splash_chance | 0 to 1, how often each ship swaps in a weapon or wing its faction doesn't know, replacing the fleet's splash rate |
+| auras | aura hull items with weights the plan's aura ships roll from; which ships those are is set per buildaround |
 | note | free text |
 
 The old `safety_overrides` column is gone: nothing read it once slots took Safety Overrides from their buildaround.
@@ -121,9 +122,13 @@ The old `safety_overrides` column is gone: nothing read it once slots took Safet
 | wing_role | a wing role (assault, bomber, fighter, interceptor, support): every bay not built in carries wings of that role, the first one fitted or the faction's highest tier one |
 | d_mods | 0 to 5: every ship ends its fit with exactly that many d-mods, vanilla picking the ones added; blank leaves the fleet's own |
 | preferred_hull_mods | hull mods (such as rugged) that make a hull with one built in a likelier pick for the slot and for this buildaround, without turning other hulls away |
+| critical_strike_chance | 0 to 100: the base critical strike chance every ship gets on all weapons; their trees then favour critical strike nodes |
+| aura_count | 0 to 3: how many auras each aura ship carries; never on a buildaround that requires Safety Overrides |
+| aura_ships | how many ships per fleet carry the auras, largest first, 1 when blank; the others follow the buildaround without auras |
+| auras | aura hull items with weights this buildaround rolls from instead of the elite plan's |
 | note | free text; the first row documents the syntax |
 
-Weapon rule properties are the weapon groups (ballistic, energy, non_beam_energy, beam, missile and non_beam), the range bands (close, mid, long), range thresholds (over_ followed by a base range, as in over_700, for weapons whose base range is above it), the damage types (kinetic, high_explosive, fragmentation, energy_damage; energy alone is the weapon group), emp for weapons whose EMP per second is at least twice their damage per second and the weapon axes (burst, sustain, shield_pressure, armour_cracking, disable, point_defense, range, strike).
+Weapon rule properties are the weapon groups (ballistic, energy, non_beam_energy, beam, missile and non_beam), the range bands (close, mid, long), range thresholds (over_ followed by a base range, as in over_700, for weapons whose base range is above it), the damage types (kinetic, high_explosive, fragmentation, energy_damage; energy alone is the weapon group), emp for weapons whose EMP per second is at least twice their damage per second, missile guidance (torpedo for strike missiles without tracking such as the Reaper and Hammer, guided for anything that tracks at all, good_tracking for missiles that aim themselves such as the Harpoon but not the Sabot), shield_spike for how much shield damage one volley deals (kinetic and energy weapons only, ranked among weapons of the same size, with soft flux counted at a quarter, and set by hand in `npc_weapon_overrides.csv` for scripted weapons) and the weapon axes (burst, sustain, shield_pressure, armour_cracking, disable, point_defense, range, strike).
 
 Weapon weights may add weapons a faction doesn't know, but never Superweapons Arsenal content: an added weapon passes the same stops as a splash (`NpcSplashStops`), stays within the fleet's splash tier cap, and a fleet whose splashes are forbidden adds nothing. The shipped weights name vanilla weapons only. The editor round-trips all four files, and `ModEditorDataTest` pins their loaders.
 
@@ -219,7 +224,7 @@ Each buildaround and the slots that follow it. Required nodes in order; a volume
 |---|---|---|---|
 | lions_gaze_battery | Lion's Gaze, Advanced Optics, Integrated Targeting Unit | beam at least 50%, beam over 700 range at least 50% | experimental_research_flotilla.beam_escort, gaze_battery.beam_anchor and graviton_escort |
 | scatter_overrides | Safety Overrides, High Scatter Amplifier | beam at least 50% | gaze_battery.hil_brawler |
-| safety_overrides_brawler | Safety Overrides, Hardened Subsystems | close at least 50% | breaching_squadron.so_brawler and burst_skirmisher, experimental_research_flotilla.pulse_skirmisher, raider_pack.ballistic_brawler |
+| safety_overrides_brawler | Safety Overrides, Hardened Subsystems | close at least 50% | breaching_squadron.so_brawler, experimental_research_flotilla.pulse_skirmisher, raider_pack.ballistic_brawler |
 | fluxer | Flux Generator, Flux Overdrive, Flux Coil Adjunct, Flux Distributor (integrated), Voltage Regulation System if beams are a third, Weapon Inhibitor if ballistics are half | missile at most 20%; aggressive | experimental_research_flotilla.pulse_skirmisher |
 | converted_hangar | Converted Hangar | | raider_pack.hangar_raider |
 | sensor_snipers | League Sniper Training, High Resolution Sensors | ballistic or energy at least 60%, missile at most 15% | sniper_squadron.sensor_gunline (long-range ballistic and energy gunlines, destroyer to capital) |
@@ -229,6 +234,8 @@ Each buildaround and the slots that follow it. Required nodes in order; a volume
 | pd_escort_carrier | Integrated Point Defense AI, Unified Targeting Core if eligible, Escort Package if eligible | Xyphos wing; point defense at least 30% | siege_line.carrier_support, stonewall.pd_carrier |
 | missile_barrage | Torpedo Spec, Expanded Missile Racks, ECCM Package | missile at least 40% | hammerfall_group.missile_support, stonewall.missile_support, raider_pack.barrage_raider |
 | telemetry_barrage | Torpedo Spec, Expanded Missile Racks, ECCM Package, Telemetry Uplink; on shield hulls Hardened Shields; on armour hulls Heavy Armor, Armored Weapon Mounts; on phase hulls Adaptive Phase Coils | cruiser and capital; missile at least 40% | hammerfall_group.missile_support, stonewall.missile_support |
+| torpedo_skirmisher | XIV Torpedo Doctrine, Torpedo Spec, Expanded Missile Racks | torpedoes at least 10%, no missiles with tracking | breaching_squadron.burst_skirmisher |
+| burst_salvo | Predictor Calibration, Weak Point Bracing, ECCM Package | tracking missiles that spike shields or have high burst at least 10%; 25% base critical strike chance | breaching_squadron.burst_skirmisher |
 | martyr_fireship | Ludd's Light, Safety Overrides if eligible, Auxiliary Fuel Tanks | reckless; ballistic at least 60%, close at least 50% | none since the Martyr Host archetype was deleted |
 | bolt_coherer_gunline | Modular Bolt Coherer, Particle Accelerator, Refracting Projectiles | non-beam energy at least 60% | black_ops_detachment.shield_line, experimental_research_flotilla.shield_line |
 | storm_skirmisher | Ion Cascade, Ion Spill, Modular Bolt Coherer | non-beam energy EMP at least 50%; leans to disable weapons, so EMP missiles such as Sabots | experimental_research_flotilla.storm_skirmisher |

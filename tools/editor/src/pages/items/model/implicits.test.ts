@@ -83,7 +83,7 @@ describe('subroutine corruption pool', () => {
     expect(renameModifierReferences([], [], 'FLUX_CAPACITY_PERCENT_IMPLICIT', 'FLUX_CAPACITY_PERCENT_SUBROUTINE_IMPLICIT', [], [pool])).toBe(1);
     expect(pool.entries.map((entry) => entry.implicit)).toEqual([{ modifierId: 'FLUX_CAPACITY_PERCENT_SUBROUTINE_IMPLICIT' }]);
     expect(referenceIssues([], [], catalogue, [], [pool])).toEqual([
-      'The subroutine corruption pool lists FLUX_CAPACITY_PERCENT_SUBROUTINE_IMPLICIT, which is not a modifier',
+      'Subroutine corruption pool lists FLUX_CAPACITY_PERCENT_SUBROUTINE_IMPLICIT, which is not a modifier',
     ]);
   });
 });
@@ -117,7 +117,7 @@ describe('corruption pool tier overrides', () => {
     expect(usedByText(modifierUsage([], [], 'hull_item', [], [pool]).get('ARMOR_PERCENT_BIG_IMPLICIT'))).toBe('Hull item corruption pool');
     expect(renameModifierReferences([], [], 'ARMOR_PERCENT_BIG_IMPLICIT', 'ARMOR_PERCENT_HUGE_IMPLICIT', [], [pool])).toBe(1);
     expect(serializeCorruptionPoolCsv(pool)).toBe('implicit,tier_3\n@ARMOR_PERCENT_IMPLICIT,@ARMOR_PERCENT_HUGE_IMPLICIT\n');
-    expect(referenceIssues([], [], catalogue, [], [pool])).toContain('The hull item corruption pool lists ARMOR_PERCENT_HUGE_IMPLICIT, which is not a modifier');
+    expect(referenceIssues([], [], catalogue, [], [pool])).toContain('Hull item corruption pool lists ARMOR_PERCENT_HUGE_IMPLICIT, which is not a modifier');
   });
 });
 
@@ -136,7 +136,7 @@ describe('hull item corruption pool', () => {
     expect(usage.get('ARMOR_PERCENT_IMPLICIT')?.itemTypes).toEqual(['subroutine', 'hull_item']);
     expect(renameModifierReferences([], [], 'ARMOR_PERCENT_IMPLICIT', 'ARMOR_PERCENT_CORRUPTION_IMPLICIT', [], [subroutinePool, hullItemPool])).toBe(2);
     expect(referenceIssues([], [], catalogue, [], [hullItemPool])).toEqual([
-      'The hull item corruption pool lists ARMOR_PERCENT_CORRUPTION_IMPLICIT, which is not a modifier',
+      'Hull item corruption pool lists ARMOR_PERCENT_CORRUPTION_IMPLICIT, which is not a modifier',
     ]);
   });
 });

@@ -4,7 +4,6 @@ import com.fs.starfarer.api.EveryFrameScript;
 import com.fs.starfarer.api.campaign.BaseCampaignEventListener;
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.campaign.SectorAPI;
-import exiledsector.skills.npc.elite.NpcEliteShips;
 import exiledsector.skills.npc.level.NpcTreeConfig;
 import exiledsector.skills.npc.elitefleet.NpcEliteFleets;
 import exiledsector.skills.npc.elitefleet.NpcEliteRoster;
@@ -47,7 +46,6 @@ public class NpcEliteFleetListener extends BaseCampaignEventListener implements 
             if (fleet.isAlive() && fleet.getContainingLocation() != null) {
                 NpcEliteFleets.decide(fleet);
                 NpcEliteRoster.fillSlots(fleet);
-                NpcEliteShips.pickAtSpawn(fleet);
             }
         }
     }

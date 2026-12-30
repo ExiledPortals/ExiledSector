@@ -18,11 +18,13 @@ import exiledsector.items.hull.SectionItem;
 import exiledsector.items.HullItemType;
 import exiledsector.items.ItemType;
 import exiledsector.items.ItemUnlock;
+import exiledsector.items.lpc.UnlockedLpcModifier;
 import exiledsector.items.modifier.ModifierScope;
 import exiledsector.items.starchart.StarChartDefinitions;
 import exiledsector.items.subroutine.SubroutineDefinitions;
 import exiledsector.items.subroutine.SubroutineKind;
 import exiledsector.items.drop.UniqueSource;
+import exiledsector.items.weapon.UnlockedWeaponModifier;
 import exiledsector.items.modifier.TierGroup;
 import exiledsector.items.modifier.TierRange;
 import exiledsector.skills.SkillTier;
@@ -130,6 +132,9 @@ public final class EditorVocabulary {
                 .append("],\n");
         json.append("  \"chartEffects\": ").append(list(Arrays.stream(ChartModifier.values()).map(Enum::name).toList())).append(",\n");
         json.append("  \"atlasEffects\": ").append(list(Arrays.stream(AtlasModifier.values()).map(Enum::name).toList())).append(",\n");
+        json.append("  \"unlockedItemEffects\": {")
+                .append(quote(ItemType.WEAPON.id())).append(": ").append(list(Arrays.stream(UnlockedWeaponModifier.values()).map(Enum::name).toList())).append(", ")
+                .append(quote(ItemType.LPC.id())).append(": ").append(list(Arrays.stream(UnlockedLpcModifier.values()).map(Enum::name).toList())).append("},\n");
         json.append("  \"chartAnomalies\": ").append(list(ChartAnomalies.all().stream().map(ChartAnomaly::id).toList())).append(",\n");
         json.append("  \"npcPlans\": {\"groups\": ").append(list(Arrays.stream(NpcWeaponFamily.values()).map(NpcWeaponFamily::tag).toList()))
                 .append(", \"ranges\": ").append(list(Arrays.stream(NpcPlanRange.values()).map(NpcPlanRange::id).toList()))

@@ -4,28 +4,30 @@ import type { ChartTierGroup, Vocabulary } from '../../../api/vocabulary.ts';
 import { CommitSwitch } from '../../../shared/CommitInputs.tsx';
 import { DecimalInput } from '../../../shared/DecimalInput.tsx';
 import { EffectSelect } from '../../../shared/EffectSelect.tsx';
-import type { ItemFamily } from '../model/itemFamily.ts';
+import { separateEffects, type ItemFamily } from '../model/itemFamily.ts';
 import {
   formatTierGroup,
-  HULL_SIZE_LABELS,
   isReadableTierGroup,
-  setHullValue,
+  setSizeValue,
+  sizeLabels,
   setTierGroupEnabled,
   tierGroupIds,
   tierGroupValue,
-  togglePerHullSize,
+  togglePerSize,
   togglePerTierGroup,
+  valuesPerWeaponSize,
   type ModifierLine,
 } from '../model/modifiers.ts';
 
 interface ModifierLineRowProps {
   line: ModifierLine;
   index: number;
-  perHullSizeAllowed: boolean;
+  perSizeAllowed: boolean;
   effectEditable: boolean;
   removable: boolean;
   vocabulary: Vocabulary;
   family?: ItemFamily;
+  itemTypes: readonly string[];
   onEdit: (recipe: (line: ModifierLine) => void) => void;
   onRemove: () => void;
 }
@@ -116,12 +118,26 @@ function TierGroupInputs({ line, vocabulary, onEdit }: Pick<ModifierLineRowProps
   );
 }
 
-export function ModifierLineRow({ line, index, perHullSizeAllowed, effectEditable, removable, vocabulary, family = 'ship', onEdit, onRemove }: ModifierLineRowProps) {
-  const hullInputs = line.hullValues ? [...line.hullValues] : [];
-  while (line.hullValues && hullInputs.length < HULL_SIZE_LABELS.length) {
-    hullInputs.push('');
+export function ModifierLineRow({
+  line,
+  index,
+  perSizeAllowed,
+  effectEditable,
+  removable,
+  vocabulary,
+  family = 'ship',
+  itemTypes,
+  onEdit,
+  onRemove,
+}: ModifierLineRowProps) {
+  const labels = sizeLabels(itemTypes);
+  const sizeInputs = line.sizeValues ? [...line.sizeValues] : [];
+  while (line.sizeValues && sizeInputs.length < labels.length) {
+    sizeInputs.push('');
   }
   const isChart = family === 'chart';
+  const perWeaponSize = valuesPerWeaponSize(itemTypes);
+  const separate = separateEffects(family, vocabulary, itemTypes);
   return (
     <Stack gap={4}>
       <Group align="flex-end" gap="xs" wrap="nowrap">
@@ -130,8 +146,8 @@ export function ModifierLineRow({ line, index, perHullSizeAllowed, effectEditabl
             style={{ flex: 3, minWidth: 220 }}
             label={`Effect ${index + 1}`}
             vocabulary={vocabulary}
-            effectNames={isChart ? vocabulary.chartEffectNames : undefined}
-            effectKindLabel="star chart effect"
+            effectNames={separate?.names}
+            effectKindLabel={separate?.kindLabel}
             value={line.effect}
             onChange={(effect) => onEdit((draft) => void (draft.effect = effect))}
           />
@@ -150,13 +166,13 @@ export function ModifierLineRow({ line, index, perHullSizeAllowed, effectEditabl
             />
           </Tooltip>
         )}
-        {(!isChart || line.hullValues) && (
-          <Tooltip label="Fixed values per hull size (frigate/destroyer/cruiser/capital) instead of a rolled range">
+        {(!isChart || line.sizeValues) && (
+          <Tooltip label={`Fixed values per ${perWeaponSize ? 'weapon' : 'hull'} size (${labels.join('/').toLowerCase()}) instead of a rolled range`}>
             <CommitSwitch
-              label="Per hull size"
-              checked={Boolean(line.hullValues)}
-              disabled={!perHullSizeAllowed && !line.hullValues}
-              onCommit={(perHullSize) => onEdit((draft) => togglePerHullSize(draft, perHullSize))}
+              label={perWeaponSize ? 'Per weapon size' : 'Per hull size'}
+              checked={Boolean(line.sizeValues)}
+              disabled={!perSizeAllowed && !line.sizeValues}
+              onCommit={(perSize) => onEdit((draft) => togglePerSize(draft, perSize, labels))}
               mb={8}
             />
           </Tooltip>
@@ -165,15 +181,15 @@ export function ModifierLineRow({ line, index, perHullSizeAllowed, effectEditabl
           <Text size="xs" c="dimmed" style={{ flex: 4 }} mb={8}>
             {lowestTierText(line, vocabulary)}
           </Text>
-        ) : line.hullValues ? (
-          hullInputs.map((value, hullIndex) => (
+        ) : line.sizeValues ? (
+          sizeInputs.map((value, sizeIndex) => (
             <DecimalInput
-              key={hullIndex}
+              key={sizeIndex}
               style={{ flex: 1 }}
-              label={HULL_SIZE_LABELS[hullIndex] ?? 'Extra (clear to remove)'}
-              aria-label={`${line.effect} ${HULL_SIZE_LABELS[hullIndex] ?? 'extra'}`}
+              label={labels[sizeIndex] ?? 'Extra (clear to remove)'}
+              aria-label={`${line.effect} ${labels[sizeIndex] ?? 'extra'}`}
               value={value}
-              onChange={(text) => onEdit((draft) => setHullValue(draft, hullIndex, text))}
+              onChange={(text) => onEdit((draft) => setSizeValue(draft, sizeIndex, text, labels))}
             />
           ))
         ) : (

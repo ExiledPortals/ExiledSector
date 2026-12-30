@@ -47,7 +47,7 @@ class NpcGrantedAuraReservationTest {
         FleetMemberAPI plainShip = cruiser("plain");
         CampaignFleetAPI fleet = TestFleet.fleet().faction("omega").members(eliteAuraShip, chartAuraShip, criticalStrikeShip, plainShip).build();
         NpcGrants.writer(NpcEliteShips.ORIGIN).memberAura("elite", TestEliteAuras.DISCIPLINE)
-                .memberEffects("critical", Map.of(WeaponSkillEffect.CRITICAL_STRIKE_CHANCE_FLAT, NpcEliteShips.CRITICAL_STRIKE_CHANCE)).writeTo(fleet);
+                .memberEffects("critical", Map.of(WeaponSkillEffect.CRITICAL_STRIKE_CHANCE_FLAT, 15f)).writeTo(fleet);
         NpcGrants.writer(OTHER_GRANT_SOURCE).memberAura("chart", TestEliteAuras.HASTE).writeTo(fleet);
 
         assertTrue(NpcGrantedAuraReservation.reservesCapacity(fleet.getMemoryWithoutUpdate(), eliteAuraShip));

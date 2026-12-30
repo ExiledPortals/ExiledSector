@@ -37,7 +37,7 @@ public final class NpcWeaponOverrides {
 
     private static Map<String, NpcWeaponOverride> parseTable(CsvRows csv, JSONArray rows) throws JSONException {
         Map<String, NpcWeaponOverride> overridesByWeapon = new HashMap<>();
-        NpcAxisColumns.reportUnknownColumns(csv, rows, Set.of(WEAPON_COLUMN, FAMILY_COLUMN));
+        NpcAxisColumns.reportUnknownColumns(csv, rows, Set.of(WEAPON_COLUMN, FAMILY_COLUMN, NpcWeaponProperty.SHIELD_SPIKE));
         CsvRows.forEachIdRow(rows, WEAPON_COLUMN, (weaponId, row) -> {
             String familyText = ModCsv.text(row, FAMILY_COLUMN);
             NpcWeaponFamily parsedFamily = EnumKeys.parse(NpcWeaponFamily.class, familyText);
@@ -45,9 +45,10 @@ public final class NpcWeaponOverrides {
             if (!familyText.isEmpty() && family == null) {
                 csv.problem(weaponId, FAMILY_COLUMN, familyText + " (expected one of " + WEAPON_FAMILY_KEYS + ")");
             }
-            NpcWeaponOverride override = new NpcWeaponOverride(family, NpcAxisColumns.scores(csv, row, weaponId));
+            NpcWeaponOverride override = new NpcWeaponOverride(family, NpcAxisColumns.scores(csv, row, weaponId),
+                    NpcAxisColumns.score(csv, row, weaponId, NpcWeaponProperty.SHIELD_SPIKE));
             if (override.isEmpty()) {
-                csv.skipRow(weaponId, "it overrides neither the family nor any axis " + NpcWeaponAxis.ids());
+                csv.skipRow(weaponId, "it overrides neither the family, " + NpcWeaponProperty.SHIELD_SPIKE + " nor any axis " + NpcWeaponAxis.ids());
                 return;
             }
             overridesByWeapon.put(weaponId, override);

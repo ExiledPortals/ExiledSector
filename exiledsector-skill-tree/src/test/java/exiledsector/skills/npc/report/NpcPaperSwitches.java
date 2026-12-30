@@ -86,7 +86,9 @@ final class NpcPaperSwitches implements AutoCloseable {
             fastHulls.when(() -> NpcFastHulls.fast(any(ShipHullSpecAPI.class))).thenReturn(false);
         }
         if (off.contains(NpcPaperFleets.Switch.ELITE_MODIFIERS)) {
-            switches.staticMock(NpcEliteShips.class).when(() -> NpcEliteShips.pickAtLevelling(any(), any())).thenAnswer(call -> null);
+            MockedStatic<NpcEliteShips> eliteShips = switches.staticMock(NpcEliteShips.class);
+            eliteShips.when(() -> NpcEliteShips.pickBeforeFitting(any())).thenAnswer(call -> null);
+            eliteShips.when(() -> NpcEliteShips.pickAtLevelling(any())).thenAnswer(call -> null);
         }
         return switches;
     }

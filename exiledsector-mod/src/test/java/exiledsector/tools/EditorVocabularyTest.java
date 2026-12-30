@@ -28,6 +28,10 @@ class EditorVocabularyTest {
                 "itemTypes", "hullItemTypes", "subroutineKinds", "modifierScopes", "doctrineBehaviours", "radiusSizes", "doctrineInfestations", "uniqueSourceKinds", "itemUnlocks", "chartTierRange", "chartEffects", "chartAnomalies", "chartSystemTypes"}) {
             assertTrue(manifest.getJSONArray(key).length() > 0, key);
         }
+        JSONObject unlockedItemEffects = manifest.getJSONObject("unlockedItemEffects");
+        for (String itemType : new String[]{"unlocked_weapon", "unlocked_lpc"}) {
+            assertTrue(unlockedItemEffects.getJSONArray(itemType).length() > 0, itemType);
+        }
         JSONObject tags = manifest.getJSONObject("tags");
         for (String group : new String[]{"theme", "volume", "requirement", "gate", "rule"}) {
             assertTrue(tags.getJSONArray(group).length() > 0, group);

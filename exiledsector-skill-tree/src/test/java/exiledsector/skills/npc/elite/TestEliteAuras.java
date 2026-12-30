@@ -14,10 +14,9 @@ import org.json.JSONObject;
 
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
+import java.util.TreeSet;
 
 public final class TestEliteAuras {
 
@@ -39,16 +38,17 @@ public final class TestEliteAuras {
         Map<String, JSONObject> hullItemById = rowsById("hull_items.csv");
         Map<String, JSONObject> modifierById = rowsById("item_modifiers.csv");
         List<ItemDefinition> definitions = new ArrayList<>();
-        for (String hullItemId : tableHullItemIds()) {
-            JSONObject hullItem = hullItemById.get(hullItemId);
+        for (String hullItemId : new TreeSet<>(hullItemById.keySet())) {
             List<PoolEntry> auraLines = new ArrayList<>();
-            for (String line : CsvRows.entries(hullItem == null ? "" : hullItem.optString("lines"))) {
+            for (String line : CsvRows.entries(hullItemById.get(hullItemId).optString("lines"))) {
                 JSONObject modifier = line.startsWith(MODIFIER_REFERENCE) ? modifierById.get(line.substring(MODIFIER_REFERENCE.length())) : null;
                 if (modifier != null && CsvRows.entries(modifier.optString("tags")).contains(AURA_TAG)) {
                     auraLines.addAll(poolEntriesOf(modifier.optString("lines")));
                 }
             }
-            definitions.add(TestItemDefinition.definition(hullItemId).name(hullItemId).unique().uniqueModifiers(auraLines).build());
+            if (!auraLines.isEmpty()) {
+                definitions.add(TestItemDefinition.definition(hullItemId).name(hullItemId).unique().uniqueModifiers(auraLines).build());
+            }
         }
         ItemDefinitions.register(definitions);
         AuraReservations.register(ProjectFiles.csvRows(AuraReservations.dataPath()));
@@ -61,17 +61,6 @@ public final class TestEliteAuras {
             entries.add(PoolEntry.of(ModifierSlot.UNIQUE, effectAndRange[0], Float.parseFloat(effectAndRange[1]), Float.parseFloat(effectAndRange[2]), 1f));
         }
         return entries;
-    }
-
-    private static Set<String> tableHullItemIds() throws Exception {
-        Set<String> hullItemIds = new LinkedHashSet<>();
-        JSONArray rows = ProjectFiles.csvRows(NpcEliteAuraTable.DATA_PATH);
-        for (int index = 0; index < rows.length(); index++) {
-            for (CsvRows.WeightedEntry entry : CsvRows.weightedEntries(rows.getJSONObject(index).optString("auras"), 1f)) {
-                hullItemIds.add(entry.key());
-            }
-        }
-        return hullItemIds;
     }
 
     private static Map<String, JSONObject> rowsById(String fileName) throws Exception {

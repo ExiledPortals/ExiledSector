@@ -9,6 +9,7 @@ import exiledsector.data.CsvRows;
 import exiledsector.data.CsvTable;
 import exiledsector.skills.npc.build.NpcTreeRoots;
 import exiledsector.skills.npc.elitefleet.NpcElitePlan;
+import exiledsector.skills.npc.identity.NpcSafetyOverrides;
 import exiledsector.skills.npc.officer.NpcOfficerSkills;
 import exiledsector.skills.npc.weapon.NpcWeaponProperty;
 import exiledsector.skills.npc.weapon.NpcWeaponRule;
@@ -46,6 +47,12 @@ public final class NpcBuildarounds {
     static final String WING_ROLE_COLUMN = "wing_role";
     static final String D_MODS_COLUMN = "d_mods";
     static final String PREFERRED_HULL_MODS_COLUMN = "preferred_hull_mods";
+    static final String CRITICAL_STRIKE_CHANCE_COLUMN = "critical_strike_chance";
+    static final String AURA_COUNT_COLUMN = "aura_count";
+    static final String AURA_SHIPS_COLUMN = "aura_ships";
+    static final String AURAS_COLUMN = "auras";
+    private static final float MAX_CRITICAL_STRIKE_CHANCE = 100f;
+    private static final int NOT_A_WHOLE_NUMBER = -1;
     private static final String WING_ID_GROUP = "wing";
     private static final String EVERY_BAY_GROUP = "everyBay";
     private static final Pattern WING_ENTRY = Pattern.compile("(?<" + WING_ID_GROUP + ">[^\\s()]+)\\s*(?<" + EVERY_BAY_GROUP + ">\\(\\s*" + EVERY_BAY
@@ -155,7 +162,41 @@ public final class NpcBuildarounds {
                 NpcShipBuilds.treeFocus(csv, row, buildaroundId, TREE_FOCUS_COLUMN), officerSkillIds(csv, row, buildaroundId),
                 affinityTag(csv, row, buildaroundId), hullSizes(csv, row, buildaroundId), rootTag(csv, row, buildaroundId),
                 wingRole, dModCount(csv, row, buildaroundId),
-                Set.copyOf(CsvRows.entries(ModCsv.text(row, PREFERRED_HULL_MODS_COLUMN))), everyBayWingId);
+                Set.copyOf(CsvRows.entries(ModCsv.text(row, PREFERRED_HULL_MODS_COLUMN))), everyBayWingId,
+                criticalStrikeChance(csv, row, buildaroundId), auraRule(csv, row, buildaroundId, nodes));
+    }
+
+    private static float criticalStrikeChance(CsvRows csv, JSONObject row, String buildaroundId) {
+        String chanceText = ModCsv.text(row, CRITICAL_STRIKE_CHANCE_COLUMN).trim();
+        if (chanceText.isEmpty()) {
+            return 0f;
+        }
+        float chance = CsvRows.numberOrNaN(chanceText);
+        if (chance >= 0f && chance <= MAX_CRITICAL_STRIKE_CHANCE) {
+            return chance;
+        }
+        csv.problem(buildaroundId, CRITICAL_STRIKE_CHANCE_COLUMN, chanceText + " (needs a percentage from 0 to 100)");
+        return 0f;
+    }
+
+    private static NpcAuraRule auraRule(CsvRows csv, JSONObject row, String buildaroundId, List<NpcRequiredNode> nodes) {
+        String countText = ModCsv.text(row, AURA_COUNT_COLUMN).trim();
+        String shipsText = ModCsv.text(row, AURA_SHIPS_COLUMN).trim();
+        int auraCount = countText.isEmpty() ? 0 : wholeNumberOf(countText);
+        int auraShips = shipsText.isEmpty() ? NpcAuraRule.DEFAULT_SHIPS : wholeNumberOf(shipsText);
+        if (auraCount < 0 || auraCount > NpcAuraRule.MAX_AURAS) {
+            csv.problem(buildaroundId, AURA_COUNT_COLUMN, countText + " (needs a whole number from 0 to " + NpcAuraRule.MAX_AURAS + ")");
+            return NpcAuraRule.NONE;
+        }
+        if (auraShips < 1) {
+            csv.problem(buildaroundId, AURA_SHIPS_COLUMN, shipsText + " (needs a whole number of 1 or more)");
+            auraShips = NpcAuraRule.DEFAULT_SHIPS;
+        }
+        if (auraCount > 0 && nodes.stream().anyMatch(node -> node.typeIds().contains(NpcSafetyOverrides.TYPE_ID))) {
+            csv.problem(buildaroundId, AURA_COUNT_COLUMN, countText + " (a ship with Safety Overrides carries no auras)");
+            return NpcAuraRule.NONE;
+        }
+        return auraCount == 0 ? NpcAuraRule.NONE : new NpcAuraRule(auraCount, auraShips, csv.weights(row, AURAS_COLUMN, buildaroundId, null));
     }
 
     private static int dModCount(CsvRows csv, JSONObject row, String buildaroundId) {
@@ -175,7 +216,7 @@ public final class NpcBuildarounds {
         try {
             return Integer.parseInt(text);
         } catch (NumberFormatException e) {
-            return NpcBuildaround.ANY_D_MODS;
+            return NOT_A_WHOLE_NUMBER;
         }
     }
 

@@ -1,7 +1,7 @@
-weapon,family,burst,sustain,shield_pressure,armour_cracking,disable,point_defense,range,strike,note
-gravitonbeam,,,,0.85,,,,,,"Weapons whose scripts do what their stats can't show. A value from 0 to 1 replaces that axis's computed percentile among weapons of the same size; blank keeps it. family (ballistic, non_beam_energy, beam or missile) replaces the family read from the weapon's type and spec class. Values are placeholders. The Graviton Beam raises the shield damage its target takes"
-sabot,,,,,,0.5,,,,Submunition hits on hull or armour arc EMP to weapons and engines
-sabot_single,,,,,,0.5,,,,
-sabotpod,,,,,,0.5,,,,
-pilum,,,,,,0.5,,,,Second-stage hits on shields arc EMP through them
-pilum_large,,,,,,0.5,,,,
+weapon,family,burst,sustain,shield_pressure,armour_cracking,disable,point_defense,range,strike,shield_spike,note
+gravitonbeam,,,,0.85,,,,,,,"Weapons whose scripts do what their stats can't show. A value from 0 to 1 replaces that axis's computed percentile among weapons of the same size; blank keeps it, and shield_spike works the same way for how hard one volley hits shields. family (ballistic, non_beam_energy, beam or missile) replaces the family read from the weapon's type and spec class. Values are placeholders. The Graviton Beam raises the shield damage its target takes"
+sabot,,,,,,0.5,,,,,Submunition hits on hull or armour arc EMP to weapons and engines
+sabot_single,,,,,,0.5,,,,,
+sabotpod,,,,,,0.5,,,,,
+pilum,,,,,,0.5,,,,,Second-stage hits on shields arc EMP through them
+pilum_large,,,,,,0.5,,,,,

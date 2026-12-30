@@ -181,6 +181,29 @@ class NpcBuildaroundsTest {
     }
 
     @Test
+    void aBuildaroundMayGrantCriticalStrikeChanceAndAurasButNoAurasWithSafetyOverrides() throws Exception {
+        List<String> problems = NpcBuildarounds.register(new JSONArray("["
+                + "{\"buildaround\": \"gaze\", \"nodes\": \"nav_relay\", \"critical_strike_chance\": \"25\"},"
+                + "{\"buildaround\": \"anchor\", \"nodes\": \"nav_relay\", \"aura_count\": \"2\", \"aura_ships\": \"3\", \"auras\": \"unique_vitality:2\"},"
+                + "{\"buildaround\": \"one_ship\", \"nodes\": \"nav_relay\", \"aura_count\": \"1\"},"
+                + "{\"buildaround\": \"unlucky\", \"nodes\": \"nav_relay\", \"critical_strike_chance\": \"120\", \"aura_count\": \"4\"},"
+                + "{\"buildaround\": \"nobody\", \"nodes\": \"nav_relay\", \"aura_count\": \"1\", \"aura_ships\": \"0\"},"
+                + "{\"buildaround\": \"overrides\", \"nodes\": \"safety_overrides\", \"aura_count\": \"1\"}]"));
+
+        assertEquals(List.of("unlucky critical_strike_chance = '120 (needs a percentage from 0 to 100)'",
+                "unlucky aura_count = '4 (needs a whole number from 0 to 3)'",
+                "nobody aura_ships = '0 (needs a whole number of 1 or more)'",
+                "overrides aura_count = '1 (a ship with Safety Overrides carries no auras)'"), problems);
+        assertEquals(25f, NpcBuildarounds.byId("gaze").criticalStrikeChance());
+        assertEquals(NpcAuraRule.NONE, NpcBuildarounds.byId("gaze").auraRule());
+        assertEquals(new NpcAuraRule(2, 3, Map.of("unique_vitality", 2f)), NpcBuildarounds.byId("anchor").auraRule());
+        assertEquals(new NpcAuraRule(1, 1, Map.of()), NpcBuildarounds.byId("one_ship").auraRule());
+        assertEquals(0f, NpcBuildarounds.byId("unlucky").criticalStrikeChance());
+        assertEquals(new NpcAuraRule(1, 1, Map.of()), NpcBuildarounds.byId("nobody").auraRule());
+        assertEquals(NpcAuraRule.NONE, NpcBuildarounds.byId("overrides").auraRule());
+    }
+
+    @Test
     void conditionsInBracketsAreHullSizesIfEligibleAndIntegrated() {
         assertEquals(new NpcRequiredNode("escort_package", Set.of(HullSize.FRIGATE), true, true),
                 NpcRequiredNode.parse("escort_package (frigate,  If  Eligible , integrated)"));

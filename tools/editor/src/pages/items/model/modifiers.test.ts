@@ -10,9 +10,10 @@ import {
   parseModifiersCsv,
   serializeModifiersCsv,
   shipItemTypes,
+  sizeLabels,
   suggestedModifierId,
   TAGLESS,
-  togglePerHullSize,
+  togglePerSize,
   validateModifiers,
 } from './modifiers.ts';
 import { testVocabulary } from '../../../test/testVocabulary.ts';
@@ -48,7 +49,7 @@ describe('item modifiers', () => {
     const lines = parseModifierLines('ARMOR_PERCENT:5:10; ARMOR_FLAT:10/15/20/30');
     expect(lines).toEqual([
       { effect: 'ARMOR_PERCENT', min: '5', max: '10' },
-      { effect: 'ARMOR_FLAT', min: '', max: '', hullValues: ['10', '15', '20', '30'] },
+      { effect: 'ARMOR_FLAT', min: '', max: '', sizeValues: ['10', '15', '20', '30'] },
     ]);
     expect(formatModifierLines(lines)).toBe('ARMOR_PERCENT:5:10; ARMOR_FLAT:10/15/20/30');
     expect(formatModifierLines(parseModifierLines('HULL_MULT:1:2:50'))).toBe('HULL_MULT:1:2:50');
@@ -114,9 +115,9 @@ describe('item modifiers', () => {
 
   it('switches a line to per-hull-size values and back to the original range', () => {
     const [line] = parseModifierLines('HULL_MULT:4:6');
-    togglePerHullSize(line, true);
-    expect(line.hullValues).toEqual(['4', '4', '4', '4']);
-    togglePerHullSize(line, false);
+    togglePerSize(line, true, sizeLabels(['hull_item']));
+    expect(line.sizeValues).toEqual(['4', '4', '4', '4']);
+    togglePerSize(line, false, sizeLabels(['hull_item']));
     expect(line).toEqual({ effect: 'HULL_MULT', min: '4', max: '6' });
   });
 
@@ -160,6 +161,48 @@ describe('item modifiers', () => {
     const modifiers = parseModifiersCsv('id,affix,scopes,lines,name\nHULL_MULT_SUBROUTINE_IMPLICIT,implicit,subroutine,HULL_MULT:4:6,\n').modifiers;
 
     expect(validateModifiers(modifiers, vocabulary, modifierUsage(definitions(), []))).toEqual([]);
+  });
+
+  it('checks unlocked weapon and LPC modifiers against their own effects', () => {
+    const withUnlocked = testVocabulary({
+      effects: [{ name: 'HULL_MULT', statMode: 'MULT', lowerIsBetter: false }],
+      itemTypes: ['hull_item', 'unlocked_weapon', 'unlocked_lpc'],
+      unlockedItemEffects: { unlocked_weapon: ['UNLOCKED_WEAPON_DAMAGE_PERCENT'], unlocked_lpc: ['UNLOCKED_LPC_HULL_PERCENT'] },
+    });
+    const modifiers = parseModifiersCsv(
+      'id,affix,scopes,lines,name\n' +
+        'UNLOCKED_WEAPON_DAMAGE_PERCENT,implicit,unlocked_weapon,UNLOCKED_WEAPON_DAMAGE_PERCENT:4:6,\n' +
+        'UNLOCKED_LPC_HULL_PERCENT,implicit,unlocked_lpc,UNLOCKED_LPC_HULL_PERCENT:4:6,\n' +
+        'HULL_MULT,implicit,unlocked_weapon,HULL_MULT:4:6,\n' +
+        'UNLOCKED_LPC_HULL_PERCENT_HULL_ITEM,implicit,hull_item,UNLOCKED_LPC_HULL_PERCENT:4:6,\n' +
+        'UNLOCKED_LPC_HULL_PERCENT_SHARED,implicit,unlocked_lpc;hull_item,UNLOCKED_LPC_HULL_PERCENT:4:6,\n',
+    ).modifiers;
+
+    expect(validateModifiers(modifiers, withUnlocked, new Map())).toEqual([
+      'HULL_MULT: unknown unlocked_weapon effect HULL_MULT',
+      'UNLOCKED_LPC_HULL_PERCENT_HULL_ITEM: unknown effect UNLOCKED_LPC_HULL_PERCENT',
+      'UNLOCKED_LPC_HULL_PERCENT_SHARED: unlocked_lpc has its own effects, so a modifier for it must list no other item type',
+    ]);
+  });
+
+  it('takes small, medium and large values on unlocked weapons and one range on unlocked LPCs', () => {
+    const withUnlocked = testVocabulary({
+      effects: [],
+      itemTypes: ['unlocked_weapon', 'unlocked_lpc'],
+      unlockedItemEffects: { unlocked_weapon: ['UNLOCKED_WEAPON_RANGE_FLAT'], unlocked_lpc: ['UNLOCKED_LPC_BURN_DRIVE'] },
+    });
+    const issuesOf = (row: string) => validateModifiers(parseModifiersCsv(`id,affix,scopes,lines,name\n${row}\n`).modifiers, withUnlocked, new Map());
+
+    expect(issuesOf('UNLOCKED_WEAPON_RANGE_FLAT,implicit,unlocked_weapon,UNLOCKED_WEAPON_RANGE_FLAT:1/2/3,')).toEqual([]);
+    expect(issuesOf('UNLOCKED_WEAPON_RANGE_FLAT,prefix,unlocked_weapon,UNLOCKED_WEAPON_RANGE_FLAT:40-60/80-120/120-180,')).toEqual([]);
+    expect(issuesOf('UNLOCKED_WEAPON_RANGE_FLAT,prefix,unlocked_weapon,UNLOCKED_WEAPON_RANGE_FLAT:1/2/3/x,')).toEqual([
+      'UNLOCKED_WEAPON_RANGE_FLAT: UNLOCKED_WEAPON_RANGE_FLAT needs exactly three weapon size values',
+      'UNLOCKED_WEAPON_RANGE_FLAT: UNLOCKED_WEAPON_RANGE_FLAT has a weapon size value that is not a number or min-max',
+    ]);
+    expect(issuesOf('UNLOCKED_LPC_BURN_DRIVE,unique,unlocked_lpc,UNLOCKED_LPC_BURN_DRIVE:1:1,')).toEqual([]);
+    expect(issuesOf('UNLOCKED_LPC_BURN_DRIVE,prefix,unlocked_lpc,UNLOCKED_LPC_BURN_DRIVE:1/2/3/4,')).toEqual([
+      'UNLOCKED_LPC_BURN_DRIVE: UNLOCKED_LPC_BURN_DRIVE has size values, but an LPC modifier is one range for every wing',
+    ]);
   });
 
   it('keeps star chart modifiers out of item_modifiers.csv', () => {

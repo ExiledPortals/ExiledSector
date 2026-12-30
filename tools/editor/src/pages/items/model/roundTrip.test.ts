@@ -13,8 +13,18 @@ import {
   serializeStarChartsCsv,
   serializeSubroutinesCsv,
 } from './definitions.ts';
-import { parseImplicitsCsv, parseStarChartImplicitsCsv, serializeImplicitsCsv, serializeStarChartImplicitsCsv } from './implicits.ts';
-import { parseModifiersCsv, serializeModifiersCsv } from './modifiers.ts';
+import {
+  CORRUPTION_POOLS,
+  parseCorruptionPoolCsv,
+  parseImplicitsCsv,
+  parseStarChartImplicitsCsv,
+  serializeCorruptionPoolCsv,
+  serializeImplicitsCsv,
+  serializeStarChartImplicitsCsv,
+} from './implicits.ts';
+import { isUsed, modifierUsage, referenceIssues, renameModifierReferences, usedByText } from './modifierUsage.ts';
+import { modifierById, parseModifiersCsv, serializeModifiersCsv } from './modifiers.ts';
+import { parseUnlockedUniquesCsv, serializeUnlockedUniquesCsv, UNLOCKED_UNIQUES_FILES } from './unlockedUniques.ts';
 
 const CONFIG_FOLDER = 'data/config/exiledSector';
 
@@ -113,6 +123,40 @@ describe('saving unchanged item data reproduces the files byte for byte', () => 
     const model = parseDropSources(biomeText, prototypeText);
     expect(serializeBiomeModifiersCsv(model)).toBe(biomeText);
     expect(serializePrototypeImplicitsCsv(model)).toBe(prototypeText);
+  });
+
+  it('every corruption pool, unique_weapons.csv and unique_lpcs.csv', () => {
+    for (const pool of CORRUPTION_POOLS) {
+      const text = readConfigFile(pool.fileName);
+      expect(serializeCorruptionPoolCsv(parseCorruptionPoolCsv(text, pool)), pool.fileName).toBe(text);
+    }
+    for (const file of UNLOCKED_UNIQUES_FILES) {
+      const text = readConfigFile(file.fileName);
+      expect(serializeUnlockedUniquesCsv(parseUnlockedUniquesCsv(text, file)), file.fileName).toBe(text);
+    }
+  });
+
+  it('knows what uses every unlocked weapon and LPC modifier, and renames them where they are listed', () => {
+    const pools = CORRUPTION_POOLS.map((pool) => parseCorruptionPoolCsv(readConfigFile(pool.fileName), pool));
+    const uniques = UNLOCKED_UNIQUES_FILES.map((file) => parseUnlockedUniquesCsv(readConfigFile(file.fileName), file));
+    const modifiers = parseModifiersCsv(readConfigFile('item_modifiers.csv')).modifiers;
+    const unlockedIds = modifiers.filter((modifier) => modifier.itemTypes.some((itemType) => itemType.startsWith('unlocked_'))).map((modifier) => modifier.id);
+    const usage = modifierUsage([], [], undefined, [], pools, undefined, uniques);
+
+    expect(unlockedIds.length).toBeGreaterThan(0);
+    expect(unlockedIds.filter((id) => !isUsed(usage.get(id)))).toEqual([]);
+    expect(usedByText(usage.get('UNLOCKED_LPC_HULL_PERCENT_CORRUPTION_IMPLICIT'))).toBe('DRM-unlocked LPC corruption pool');
+    expect(usedByText(usage.get('UNLOCKED_WEAPON_HOMING_MISSILES_FEAR_THE_REAPER'))).toBe('unique_weapon_fear_the_reaper');
+    expect(referenceIssues([], [], modifierById(modifiers), [], pools, undefined, uniques)).toEqual([]);
+
+    expect(renameModifierReferences([], [], 'UNLOCKED_WEAPON_HOMING_MISSILES_FEAR_THE_REAPER', 'HOMING_RENAMED', [], pools, undefined, uniques)).toBe(1);
+    expect(renameModifierReferences([], [], 'UNLOCKED_LPC_HULL_PERCENT_CORRUPTION_IMPLICIT', 'HULL_RENAMED', [], pools, undefined, uniques)).toBe(1);
+    expect(serializeUnlockedUniquesCsv(uniques[0])).toBe(readConfigFile('unique_weapons.csv').replace('@UNLOCKED_WEAPON_HOMING_MISSILES_FEAR_THE_REAPER', '@HOMING_RENAMED'));
+    expect(serializeCorruptionPoolCsv(pools[3])).toBe(readConfigFile('unlocked_lpc_corruption_implicits.csv').replace('@UNLOCKED_LPC_HULL_PERCENT_CORRUPTION_IMPLICIT', '@HULL_RENAMED'));
+    expect(referenceIssues([], [], modifierById(modifiers), [], pools, undefined, uniques)).toEqual([
+      'unique_weapon_fear_the_reaper lists HOMING_RENAMED, which is not a modifier',
+      'DRM-unlocked LPC corruption pool lists HULL_RENAMED, which is not a modifier',
+    ]);
   });
 
   it('renames a modifier inside biome_modifiers.csv and prototype_implicits.csv without touching other rows', () => {

@@ -95,18 +95,22 @@ final class NpcWeaponProfiler {
             sortedPoolByAxis.put(axis, sortedNonZeroPool(sameSizeWeapons, axis));
         }
         float[] sortedHitStrengthPool = sortedPool(sameSizeWeapons, MeasuredWeapon::shapesHitStrengthPool, weapon -> weapon.measures().hitStrength());
+        float[] sortedShieldSpikePool = sortedPool(sameSizeWeapons, weapon -> weapon.shapesPool() && weapon.measures().shieldSpike() > 0f,
+                weapon -> weapon.measures().shieldSpike());
         for (MeasuredWeapon weapon : sameSizeWeapons) {
             Map<NpcWeaponAxis, Float> percentileByAxis = new EnumMap<>(NpcWeaponAxis.class);
             sortedPoolByAxis.forEach((axis, sortedPool) -> percentileByAxis.put(axis, percentile(weapon.measures().raw(axis), sortedPool)));
             NpcRoleProfile scores = new NpcRoleProfile(percentileByAxis);
+            float shieldSpike = percentile(weapon.measures().shieldSpike(), sortedShieldSpikePool);
             if (weapon.override() != null) {
                 scores = weapon.override().applyTo(scores);
+                shieldSpike = weapon.override().shieldSpikeOr(shieldSpike);
             }
             NpcWeaponMeasures measures = weapon.measures();
             float hitStrengthPercentile = weapon.fire().countsHitStrength() ? percentile(measures.hitStrength(), sortedHitStrengthPool) : 0f;
             profilesByWeaponId.put(weapon.spec().getWeaponId(), new NpcWeaponProfile(weapon.spec().getWeaponId(), weapon.spec().getSize(),
                     weapon.family(), scores, measures.missileLike(), measures.guided(), measures.limitedAmmo(),
-                    weapon.fire().withHitStrengthPercentile(hitStrengthPercentile)));
+                    weapon.fire().withHitStrengthPercentile(hitStrengthPercentile), shieldSpike));
         }
     }
 

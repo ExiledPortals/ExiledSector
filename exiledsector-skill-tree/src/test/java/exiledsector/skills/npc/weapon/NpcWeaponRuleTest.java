@@ -1,6 +1,8 @@
 package exiledsector.skills.npc.weapon;
 
 import com.fs.starfarer.api.combat.DamageType;
+import com.fs.starfarer.api.combat.WeaponAPI.AIHints;
+import com.fs.starfarer.api.combat.WeaponAPI.WeaponSize;
 import com.fs.starfarer.api.combat.WeaponAPI.WeaponType;
 import com.fs.starfarer.api.loading.WeaponSpecAPI;
 import exiledsector.testkit.TestGame;
@@ -9,6 +11,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
 
+import java.util.Arrays;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -36,9 +39,26 @@ class NpcWeaponRuleTest {
     private final WeaponSpecAPI hypervelocityDriver = TestWeaponSpec.weapon("rule_hypervelocity_driver").type(WeaponType.BALLISTIC)
             .damageType(DamageType.KINETIC).damagePerShot(275f).dps(275f).emp(400f, 400f).range(1000f).ordnancePoints(10f).build();
 
+    private final WeaponSpecAPI reaper = missile("rule_reaper", AIHints.STRIKE);
+    private final WeaponSpecAPI rocket = missile("rule_rocket");
+    private final WeaponSpecAPI harpoon = missile("rule_harpoon", AIHints.DO_NOT_AIM);
+    private final WeaponSpecAPI sabot = missile("rule_sabot", AIHints.GUIDED_POOR);
+    private final WeaponSpecAPI guidedTorpedo = missile("rule_guided_torpedo", AIHints.STRIKE, AIHints.DO_NOT_AIM);
+
     @BeforeEach
     void setUp() {
-        game.weapons(kineticGun, pulseLaser, kineticBeam, torpedo, fragMissile, ionCannon, hypervelocityDriver);
+        game.weapons(kineticGun, pulseLaser, kineticBeam, torpedo, fragMissile, ionCannon, hypervelocityDriver, reaper, rocket, harpoon, sabot,
+                guidedTorpedo);
+    }
+
+    private static WeaponSpecAPI missile(String weaponId, AIHints... hints) {
+        return TestWeaponSpec.weapon(weaponId).type(WeaponType.MISSILE).damageType(DamageType.HIGH_EXPLOSIVE).hints(hints).missile(1000f)
+                .range(1000f).ordnancePoints(5f).build();
+    }
+
+    private static List<Float> matches(String propertyId, WeaponSpecAPI... weapons) {
+        NpcWeaponProperty property = NpcWeaponProperty.parse(propertyId);
+        return Arrays.stream(weapons).map(property::match).toList();
     }
 
     @Test
@@ -63,6 +83,34 @@ class NpcWeaponRuleTest {
         assertEquals(0.5f, empMajority.shareIn(List.of(ionCannon, pulseLaser)), 0.001f);
         assertFalse(empMajority.metBy(List.of(ionCannon, pulseLaser)));
         assertTrue(empMajority.metBy(List.of(ionCannon, ionCannon, ionCannon, ionCannon, torpedo)));
+    }
+
+    @Test
+    void torpedoesAreStrikeMissilesWithoutGuidanceAndOnlyMissilesThatAimThemselvesTrackWell() {
+        assertEquals(List.of(1f, 0f, 0f, 0f, 0f, 0f), matches("torpedo", reaper, rocket, harpoon, sabot, guidedTorpedo, kineticGun));
+        assertEquals(List.of(0f, 0f, 1f, 1f, 1f, 0f), matches("guided", reaper, rocket, harpoon, sabot, guidedTorpedo, kineticGun));
+        assertEquals(List.of(0f, 0f, 1f, 0f, 1f, 0f), matches("good_tracking", reaper, rocket, harpoon, sabot, guidedTorpedo, kineticGun));
+    }
+
+    @Test
+    void shieldSpikeRanksKineticAndEnergyVolleysAndDiscountsSoftFlux() {
+        WeaponSpecAPI kineticMissile = volleyMissile("spike_kinetic", DamageType.KINETIC, 1000f, AIHints.GUIDED_POOR).build();
+        WeaponSpecAPI energyMissile = volleyMissile("spike_energy", DamageType.ENERGY, 1000f, AIHints.DO_NOT_AIM).build();
+        WeaponSpecAPI beamMissile = volleyMissile("spike_beam_missile", DamageType.ENERGY, 2000f, AIHints.DO_NOT_AIM)
+                .tags("damage_soft_flux").build();
+        WeaponSpecAPI explosiveMissile = volleyMissile("spike_explosive", DamageType.HIGH_EXPLOSIVE, 4000f, AIHints.DO_NOT_AIM).build();
+        WeaponSpecAPI kineticTorpedo = volleyMissile("spike_torpedo", DamageType.KINETIC, 4000f, AIHints.STRIKE).build();
+        game.weapons(kineticMissile, energyMissile, beamMissile, explosiveMissile, kineticTorpedo);
+
+        assertEquals(List.of(0.75f, 0.5f, 0.25f, 0f, 1f),
+                matches("shield_spike", kineticMissile, energyMissile, beamMissile, explosiveMissile, kineticTorpedo));
+        assertEquals(List.of(0.75f, 0f),
+                matches("missile+guided+(shield_spike|disable)", kineticMissile, kineticTorpedo));
+    }
+
+    private static TestWeaponSpec volleyMissile(String weaponId, DamageType damageType, float volleyDamage, AIHints... hints) {
+        return TestWeaponSpec.weapon(weaponId).size(WeaponSize.LARGE).type(WeaponType.MISSILE).damageType(damageType).hints(hints).missile(volleyDamage)
+                .damagePerShot(volleyDamage).dps(100f).ammo(3, 0f).range(1000f).ordnancePoints(5f);
     }
 
     @Test

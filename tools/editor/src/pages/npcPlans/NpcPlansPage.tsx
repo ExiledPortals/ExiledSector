@@ -20,6 +20,8 @@ import {
   planCheckContext,
   planFactionOptions,
   serializeNpcPlansModel,
+  setArchetypeAuras,
+  setBuildaroundGrants,
   setSplashChance,
   setTechPosition,
   VANILLA_FLEET_TYPES,
@@ -28,11 +30,13 @@ import {
 } from './model/workspace.ts';
 import { PlanCards, type PlanCardView } from './PlanCards.tsx';
 import type { ArchetypeEdits } from './ArchetypeSettings.tsx';
+import type { BuildaroundEdits } from './BuildaroundGrants.tsx';
 import { DEFAULT_CONTENT } from './model/sampleFleets.ts';
 import { techRows, type TechPlacement } from '../factionTech/model/factionTech.ts';
 import { useFactionTech, useTechOverrides } from '../factionTech/useFactionTech.ts';
 import { PlanDetail } from './PlanDetail.tsx';
 import { SlotLibrary } from './SlotLibrary.tsx';
+import { useAuraOptions } from './useAuraOptions.ts';
 
 const FACTS_RETRY_MS = 1500;
 const FILL = { flex: 1, minHeight: 0 };
@@ -134,6 +138,11 @@ function NpcPlansView({ model, vocabulary, document }: NpcPlansViewProps) {
     techPlacement,
     onTech: (planId, position) => document.update((draft) => setTechPosition(draft as NpcPlansModel, planId, position)),
     onSplashChance: (planId, splashChance) => document.update((draft) => setSplashChance(draft as NpcPlansModel, planId, splashChance)),
+    onAuras: (planId, auras) => document.update((draft) => setArchetypeAuras(draft as NpcPlansModel, planId, auras)),
+  };
+  const buildaroundEdits: BuildaroundEdits = {
+    auraOptions: useAuraOptions(context, model.hullItemLines),
+    onGrants: (buildaroundId, changes) => document.update((draft) => setBuildaroundGrants(draft as NpcPlansModel, buildaroundId, changes)),
   };
   const cards: PlanCardView[] = useMemo(
     () =>
@@ -199,6 +208,7 @@ function NpcPlansView({ model, vocabulary, document }: NpcPlansViewProps) {
             model={model}
             onEdit={onEdit}
             archetypeEdits={archetypeEdits}
+            buildaroundEdits={buildaroundEdits}
             unsaved={document.dirty}
             onSave={document.save}
             onBack={() => setOpenPlanId(null)}

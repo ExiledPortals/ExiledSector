@@ -106,7 +106,7 @@ describe('buildaround weapon rules', () => {
     expect(whole && weaponRuleShare(whole)).toBe(1);
   });
 
-  it('knows weapon groups, range bands, damage types and weapon axes as properties', () => {
+  it('knows weapon groups, range bands, damage types, missile guidance and weapon axes as properties', () => {
     expect(weaponRuleProperties(['close', 'mid', 'long'])).toEqual([
       'ballistic',
       'energy',
@@ -122,6 +122,10 @@ describe('buildaround weapon rules', () => {
       'fragmentation',
       'energy_damage',
       'emp',
+      'torpedo',
+      'guided',
+      'good_tracking',
+      'shield_spike',
       'burst',
       'sustain',
       'shield_pressure',

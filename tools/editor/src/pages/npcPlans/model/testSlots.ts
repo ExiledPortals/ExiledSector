@@ -45,6 +45,10 @@ const BLANK_BUILDAROUND: Buildaround = {
   wingRole: '',
   dMods: '',
   preferredHullMods: '',
+  criticalStrikeChance: '',
+  auraCount: '',
+  auraShips: '',
+  auras: '',
   note: '',
 };
 

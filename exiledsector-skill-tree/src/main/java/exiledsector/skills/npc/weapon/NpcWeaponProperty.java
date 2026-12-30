@@ -1,6 +1,7 @@
 package exiledsector.skills.npc.weapon;
 
 import com.fs.starfarer.api.combat.DamageType;
+import com.fs.starfarer.api.combat.WeaponAPI.AIHints;
 import com.fs.starfarer.api.combat.WeaponAPI.DerivedWeaponStatsAPI;
 import com.fs.starfarer.api.combat.WeaponAPI.WeaponType;
 import com.fs.starfarer.api.loading.WeaponSpecAPI;
@@ -10,6 +11,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -20,6 +22,7 @@ public record NpcWeaponProperty(String id, Function<WeaponSpecAPI, Float> matchO
     static final float EMP_OVER_DAMAGE = 2f;
     public static final String ALL_OF = "+";
     public static final String ONE_OF = "|";
+    static final String SHIELD_SPIKE = "shield_spike";
     public static final String RANGE_OVER_PREFIX = "over_";
     private static final String ALTERNATIVES_OPEN = "(";
     private static final String ALTERNATIVES_CLOSE = ")";
@@ -114,6 +117,10 @@ public record NpcWeaponProperty(String id, Function<WeaponSpecAPI, Float> matchO
         properties.add(damageType("fragmentation", DamageType.FRAGMENTATION));
         properties.add(damageType("energy_damage", DamageType.ENERGY));
         properties.add(new NpcWeaponProperty("emp", weapon -> mainlyEmp(weapon) ? 1f : 0f));
+        properties.add(new NpcWeaponProperty("torpedo", weapon -> isUnguidedTorpedo(weapon) ? 1f : 0f));
+        properties.add(new NpcWeaponProperty("guided", weapon -> NpcWeaponMeasures.isGuided(NpcWeaponMeasures.hintsOf(weapon)) ? 1f : 0f));
+        properties.add(new NpcWeaponProperty("good_tracking", weapon -> NpcWeaponMeasures.hintsOf(weapon).contains(AIHints.DO_NOT_AIM) ? 1f : 0f));
+        properties.add(new NpcWeaponProperty(SHIELD_SPIKE, NpcWeaponProperty::shieldSpikeMatch));
         for (NpcWeaponAxis axis : NpcWeaponAxis.values()) {
             properties.add(new NpcWeaponProperty(axis.id(), weapon -> axisMatch(weapon, axis)));
         }
@@ -137,9 +144,20 @@ public record NpcWeaponProperty(String id, Function<WeaponSpecAPI, Float> matchO
         return empPerSecond >= EMP_OVER_DAMAGE * derived.getDps();
     }
 
+    private static boolean isUnguidedTorpedo(WeaponSpecAPI weapon) {
+        Set<AIHints> hints = NpcWeaponMeasures.hintsOf(weapon);
+        return NpcWeaponProfiles.familyOf(weapon.getWeaponId()) == NpcWeaponFamily.MISSILE && hints.contains(AIHints.STRIKE)
+                && !NpcWeaponMeasures.isGuided(hints);
+    }
+
     private static boolean isEnergy(WeaponSpecAPI weapon) {
         NpcWeaponFamily family = NpcWeaponProfiles.familyOf(weapon.getWeaponId());
         return family == NpcWeaponFamily.NON_BEAM_ENERGY || family == NpcWeaponFamily.BEAM || weapon.getType() == WeaponType.ENERGY;
+    }
+
+    private static float shieldSpikeMatch(WeaponSpecAPI weapon) {
+        NpcWeaponProfile profile = NpcWeaponProfiles.of(weapon.getWeaponId());
+        return profile == null ? 0f : profile.shieldSpike();
     }
 
     private static float axisMatch(WeaponSpecAPI weapon, NpcWeaponAxis axis) {

@@ -52,6 +52,15 @@ const BUILDAROUNDS: Buildaround[] = [
     wingRole: 'gunboat',
     dMods: '6',
   }),
+  blankBuildaround({
+    id: 'odd_grants',
+    nodes: 'lions_gaze; additional_beam_splits|safety_overrides',
+    criticalStrikeChance: '120',
+    auraCount: '2',
+    auraShips: '0',
+    auras: 'unique_clarity:lots',
+  }),
+  blankBuildaround({ id: 'too_many_auras', nodes: 'lions_gaze', criticalStrikeChance: '20', auraCount: '4', auraShips: '2', auras: 'unique_clarity:2' }),
   blankBuildaround({ id: 'odd_wings', nodes: 'lions_gaze', wings: 'xyphos_wing; dagger_wing (every bay); talon_wing (every bay); perdition_wing (two bays)', wingRole: 'bomber' }),
   blankBuildaround({ id: 'no_nodes', nodes: '', weapons: '' }),
 ];
@@ -99,6 +108,7 @@ function elitePlan(id: string, weaponWeights: WeightedEntry[]): ElitePlan {
     treeFocus: [],
     officerSkills: [],
     splashChance: '',
+    auras: '',
   };
 }
 
@@ -191,6 +201,20 @@ describe('build plan checks', () => {
       '0: Buildaround odd_wings: Wing "talon_wing (every bay)" is not a wing id, which one wing may follow with (every bay)',
       '0: Buildaround odd_wings: Wing "perdition_wing (two bays)" is not a wing id, which one wing may follow with (every bay)',
       '0: Buildaround odd_wings: Wing role "bomber" does nothing, as dagger_wing already fills every bay',
+    ]);
+  });
+
+  it('flags a base crit, aura count or aura ships the game cannot read, and auras on ships with Safety Overrides', () => {
+    const plan: BuildPlan = {
+      id: 'siege_line',
+      slots: [slot({ slot: 'odd', share: '0.5', buildaround: 'odd_grants' }), slot({ slot: 'many', share: 'rest', buildaround: 'too_many_auras' })],
+    };
+    expect(messages(plan)).toEqual([
+      '0: Buildaround odd_grants: Base crit "120" is not a percentage from 0 to 100',
+      '0: Buildaround odd_grants: Aura ships "0" is not a whole number of 1 or more',
+      '0: Buildaround odd_grants: A ship with Safety Overrides carries no auras',
+      '0: Buildaround odd_grants: Aura entry "unique_clarity:lots" needs a weight of 0 or more',
+      '1: Buildaround too_many_auras: Auras "4" is not a whole number from 0 to 3',
     ]);
   });
 

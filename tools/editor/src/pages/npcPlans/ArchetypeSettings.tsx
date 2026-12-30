@@ -20,6 +20,7 @@ export interface ArchetypeEdits {
   techPlacement: TechPlacement | null;
   onTech: (planId: string, position: number) => void;
   onSplashChance: (planId: string, splashChance: string) => void;
+  onAuras: (planId: string, auras: string) => void;
 }
 
 function percentOf(value: number | string): number | null {

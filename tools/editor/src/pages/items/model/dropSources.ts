@@ -1,13 +1,11 @@
 import { csvCell, csvTableFromRows, parseCsvTable, serializeCsvTable, trimmedCsvCells, type CsvTable } from '../../../shared/csv.ts';
-import { parseImplicitReferences, type ImplicitReference } from './implicits.ts';
-import { MODIFIER_REFERENCE_MARK, type ItemModifier } from './modifiers.ts';
+import { formatImplicitReferences, parseImplicitReferences, referenceSeparator, type ImplicitReference } from './implicits.ts';
+import type { ItemModifier } from './modifiers.ts';
 
 export const BIOME_MODIFIERS_RESOURCE = 'biome-modifiers';
 export const PROTOTYPE_IMPLICITS_RESOURCE = 'prototype-implicits';
 export const BIOME_MODIFIERS_FILE_NAME = 'biome_modifiers.csv';
 export const PROTOTYPE_IMPLICITS_FILE_NAME = 'prototype_implicits.csv';
-const COMPACT_SEPARATOR = ';';
-const SPACED_SEPARATOR = '; ';
 
 export interface BiomeModifierRow {
   cells: string[];
@@ -53,7 +51,7 @@ export function parseDropSources(biomeText: string, prototypeText: string): Drop
         cells,
         base: csvCell(prototypeTable, cells, 'base').trim(),
         implicits: parseImplicitReferences(implicitsText),
-        separator: implicitsText.includes(SPACED_SEPARATOR) || !implicitsText.includes(COMPACT_SEPARATOR) ? SPACED_SEPARATOR : COMPACT_SEPARATOR,
+        separator: referenceSeparator(implicitsText),
       };
     }),
   };
@@ -66,7 +64,7 @@ export function serializeBiomeModifiersCsv(model: DropSourcesModel): string {
 export function serializePrototypeImplicitsCsv(model: DropSourcesModel): string {
   return serializeCsvTable(
     csvTableFromRows(model.prototypeTable, model.prototypeImplicits, (row) => ({
-      implicits: row.implicits.map((reference) => reference.inlineText ?? MODIFIER_REFERENCE_MARK + reference.modifierId).join(row.separator),
+      implicits: formatImplicitReferences(row.implicits, row.separator),
     })),
   );
 }

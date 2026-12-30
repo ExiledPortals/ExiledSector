@@ -1,7 +1,9 @@
-import { Box, Button, Group, Loader, Stack, Text, Title } from '@mantine/core';
+import { Box, Button, Group, Loader, Stack, Text, Title, Tooltip } from '@mantine/core';
 import { IconArrowLeft } from '@tabler/icons-react';
 import { useState } from 'react';
 import { ArchetypeSettings, type ArchetypeEdits } from './ArchetypeSettings.tsx';
+import { AuraSelect } from './AuraSelect.tsx';
+import type { BuildaroundEdits } from './BuildaroundGrants.tsx';
 import { ElitePlanWeapons } from './ElitePlanWeapons.tsx';
 import type { BuildPlanFacts } from './model/facts.ts';
 import type { PlacementEdit, PlacementsModel } from './model/placements.ts';
@@ -27,6 +29,10 @@ import { useGeneratedFleets, useSlotHulls } from './usePlanSamples.ts';
 import { useModdedContent } from './useModdedContent.ts';
 import { InlineWarnings, WarningCount } from './Warnings.tsx';
 
+const AURAS_WIDTH = 760;
+const NOTE_WIDTH = 340;
+const AURAS_NOTE = 'The auras this archetype\'s aura ships roll from. A buildaround with its own list uses that instead.';
+
 interface PlanDetailProps {
   plan: BuildPlan;
   factions: readonly string[];
@@ -40,6 +46,7 @@ interface PlanDetailProps {
   model: PlacementsModel;
   onEdit: PlacementEdit;
   archetypeEdits: ArchetypeEdits;
+  buildaroundEdits: BuildaroundEdits;
   unsaved: boolean;
   onSave: () => Promise<boolean>;
   onBack: () => void;
@@ -78,7 +85,7 @@ function FleetLine({ planId, generated }: { planId: string; generated: Generated
 }
 
 export function PlanDetail(props: PlanDetailProps) {
-  const { plan, factions, elitePlan, fleetTypes, issues, context, skillTypeIcons, facts, factsNote, model, onEdit, archetypeEdits, unsaved, onSave, onBack } =
+  const { plan, factions, elitePlan, fleetTypes, issues, context, skillTypeIcons, facts, factsNote, model, onEdit, archetypeEdits, buildaroundEdits, unsaved, onSave, onBack } =
     props;
   const [pickedSettings, setSettings] = useState<SampleSettings>({
     content: DEFAULT_CONTENT,
@@ -134,6 +141,22 @@ export function PlanDetail(props: PlanDetailProps) {
               </Text>
             ) : null}
           </Group>
+          {elitePlan ? (
+            <Group gap={6} wrap="nowrap" maw={AURAS_WIDTH}>
+              <Tooltip label={AURAS_NOTE} multiline maw={NOTE_WIDTH}>
+                <Text size="xs" fw={700}>
+                  Auras
+                </Text>
+              </Tooltip>
+              <AuraSelect
+                label={`${plan.id} auras`}
+                auras={elitePlan.auras}
+                auraOptions={buildaroundEdits.auraOptions}
+                placeholder="None"
+                onChange={(auras) => archetypeEdits.onAuras(plan.id, auras)}
+              />
+            </Group>
+          ) : null}
           <InlineWarnings problems={issuesOf(issues, null)} label="Plan" />
           <Group gap="md" align="flex-end" justify="space-between">
             {factions.length === 0 ? (
@@ -190,6 +213,7 @@ export function PlanDetail(props: PlanDetailProps) {
           fleets={generatedFleets.fleets}
           model={model}
           onEdit={onEdit}
+          buildaroundEdits={buildaroundEdits}
         />
       </Stack>
     </Box>

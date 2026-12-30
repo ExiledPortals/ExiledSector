@@ -145,7 +145,7 @@ public class NpcFleetInflater extends DefaultFleetInflater {
         List<FleetMemberAPI> members = fleet.getFleetData().getMembersListCopy();
         List<FleetMemberAPI> fitting = memberToFitAlone != null ? List.of(memberToFitAlone) : membersAwaitingFit(fleet);
         Map<FleetMemberAPI, ShipVariantAPI> setAside = forcesAutofit(fleet) ? Map.of() : setAsideAllBut(members, fitting, isPlayerFaction(fleet));
-        weaponStep = NpcWeaponStep.appliesTo(fleet, p == null ? null : p.factionId) ? NpcWeaponStep.start(fleet) : null;
+        weaponStep = NpcWeaponStep.appliesTo(fleet, p == null ? null : p.factionId) ? NpcWeaponStep.startFitting(fleet) : null;
         try {
             try {
                 fitMembers(fleet);

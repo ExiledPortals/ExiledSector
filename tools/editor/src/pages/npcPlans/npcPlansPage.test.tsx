@@ -1,10 +1,12 @@
 import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { findLabelled, getLabelled, queryLabelled } from '../../test/labelledQueries.ts';
+import type { ModifierLineRequest } from '../../api/describe.ts';
 import { renderWithProviders } from '../../test/renderWithProviders.tsx';
 import { readRepositoryFile, startTestServer, type TestServer } from '../../test/testServer.ts';
+import { forgetDescriptionsForTests } from '../items/describedLines.ts';
 import type { BuildPlanFacts, HullFacts, PlanFactsRequest } from './model/facts.ts';
-import { parseElitePlansCsv } from './model/plans.ts';
+import { parseBuildaroundsCsv, parseElitePlansCsv } from './model/plans.ts';
 import type { ModdedContent, SampleBuildaround, SampleFleet, SampleFleetResult, SampleShip, SlotHullsResult } from './model/sampleFleets.ts';
 import { NpcPlansPage } from './NpcPlansPage.tsx';
 
@@ -12,17 +14,20 @@ const LOAD_TIMEOUT = { timeout: 30000 };
 const PLANS_FILE = 'data/config/exiledSector/npc_build_plans.csv';
 const SLOTS_FILE = 'data/config/exiledSector/npc_slots.csv';
 const ELITE_PLANS_FILE = 'data/config/exiledSector/npc_elite_plans.csv';
+const BUILDAROUNDS_FILE = 'data/config/exiledSector/npc_buildarounds.csv';
 const PROJECT_FILES = [
   'tools/editor_vocabulary.json',
   PLANS_FILE,
   SLOTS_FILE,
   'data/config/exiledSector/npc_ship_builds.csv',
-  'data/config/exiledSector/npc_buildarounds.csv',
+  BUILDAROUNDS_FILE,
   'data/config/exiledSector/npc_roles.csv',
   'data/config/exiledSector/npc_jobs.csv',
   ELITE_PLANS_FILE,
   'data/skilltrees/skill_types.json',
   'data/config/exiledSector/npc_faction_tech.csv',
+  'data/config/exiledSector/hull_items.csv',
+  'data/config/exiledSector/item_modifiers.csv',
 ];
 const TECH_FACTIONS = {
   content: 'modded',
@@ -301,6 +306,7 @@ function jsonResponse(body: unknown): Response {
 
 beforeEach(() => {
   server = startTestServer(PROJECT_FILES);
+  forgetDescriptionsForTests();
   sampleRequests.length = 0;
   slotHullsRequests.length = 0;
   moddedContentRequests.length = 0;
@@ -310,7 +316,10 @@ beforeEach(() => {
     if (String(input) !== '/api/describe') {
       return serverFetch(input, init);
     }
-    const request = JSON.parse(String(init?.body)) as SampleRequest & { buildPlanFacts?: { plans: PlanFactsRequest[] } };
+    const request = JSON.parse(String(init?.body)) as SampleRequest & { buildPlanFacts?: { plans: PlanFactsRequest[] }; modifierLines?: ModifierLineRequest[] };
+    if (request.modifierLines) {
+      return jsonResponse({ lines: request.modifierLines.map((line) => `Tooltip of <good>${line.effect}</good>`) });
+    }
     if (request.buildPlanFacts) {
       factsRequest = request.buildPlanFacts.plans;
       return jsonResponse(stubFacts(request.buildPlanFacts.plans));
@@ -515,6 +524,59 @@ describe('NPC plans page', () => {
     expect(savedElitePlans.find((plan) => plan.id === GAZE_BATTERY)?.splashChance).toBe('0.45');
     expect(savedElitePlans.find((plan) => plan.id === SIEGE_LINE)?.splashChance).toBe('0.3');
     expect(server?.readProjectFile(PLANS_FILE)).toBe(readRepositoryFile(PLANS_FILE));
+  }, 90000);
+
+  it('sets the base crit, auras and aura ships of a buildaround on its slot column and saves them into the buildarounds', async () => {
+    const detail = await openPlan(GAZE_BATTERY);
+    const baseCrit = getLabelled('beam_anchor lions_gaze_battery base crit', detail);
+    const shippedCrit = parseBuildaroundsCsv(readRepositoryFile(BUILDAROUNDS_FILE)).records.find((buildaround) => buildaround.id === 'lions_gaze_battery')?.criticalStrikeChance;
+    expect(baseCrit).toHaveProperty('value', `${shippedCrit}%`);
+    expect(queryLabelled('beam_anchor lions_gaze_battery aura ships', detail)).toBeNull();
+
+    fireEvent.change(baseCrit, { target: { value: '30' } });
+    fireEvent.change(getLabelled('beam_anchor lions_gaze_battery auras', detail), { target: { value: '2' } });
+    const auraShips = await findLabelled('beam_anchor lions_gaze_battery aura ships', detail);
+    expect(auraShips).toHaveProperty('value', '1');
+    fireEvent.change(auraShips, { target: { value: '3' } });
+    fireEvent.click(getLabelled('beam_anchor lions_gaze_battery aura list', detail));
+    fireEvent.click(await screen.findByRole('option', { name: /^Vitality/ }));
+    await saveAnyway();
+
+    const saved = parseBuildaroundsCsv(server?.readProjectFile(BUILDAROUNDS_FILE) ?? '').records;
+    expect(saved.find((buildaround) => buildaround.id === 'lions_gaze_battery')).toMatchObject({
+      criticalStrikeChance: '30',
+      auraCount: '2',
+      auraShips: '3',
+      auras: 'unique_vitality:1',
+    });
+    const unchanged = parseBuildaroundsCsv(readRepositoryFile(BUILDAROUNDS_FILE)).records.filter((buildaround) => buildaround.id !== 'lions_gaze_battery');
+    expect(saved.filter((buildaround) => buildaround.id !== 'lions_gaze_battery')).toEqual(unchanged);
+  }, 90000);
+
+  it('adds an aura to the list of an archetype and keeps the weights of the others', async () => {
+    const detail = await openPlan(GAZE_BATTERY);
+    const before = parseElitePlansCsv(readRepositoryFile(ELITE_PLANS_FILE)).find((plan) => plan.id === GAZE_BATTERY)?.auras ?? '';
+    expect(before).not.toContain('unique_vitality');
+
+    fireEvent.click(getLabelled(`${GAZE_BATTERY} auras`, detail));
+    fireEvent.click(await screen.findByRole('option', { name: /^Vitality/ }));
+    await saveAnyway();
+
+    const savedElitePlans = parseElitePlansCsv(server?.readProjectFile(ELITE_PLANS_FILE) ?? '');
+    expect(savedElitePlans.find((plan) => plan.id === GAZE_BATTERY)?.auras).toBe(`${before}; unique_vitality:1`);
+  }, 90000);
+
+  it('shows the tooltip lines of each aura under its name in the aura list', async () => {
+    const detail = await openPlan(GAZE_BATTERY);
+    fireEvent.click(getLabelled(`${GAZE_BATTERY} auras`, detail));
+
+    const vitality = await screen.findByRole('option', { name: /^Vitality/ });
+    await waitFor(() => expect(within(vitality).getByText('Tooltip of AURA_HULL_DAMAGE_TAKEN_MULT')).toBeTruthy());
+    const fireControl = screen.getByRole('option', { name: /^Networked fire control/ });
+    expect(within(fireControl).getAllByText(/^Tooltip of /).map((line) => line.textContent)).toEqual([
+      'Tooltip of AURA_BALLISTIC_WEAPON_DAMAGE_PERCENT',
+      'Tooltip of AURA_BALLISTIC_WEAPON_PROJECTILE_SPEED_PERCENT',
+    ]);
   }, 90000);
 
   it('asks before a slot takes the rest, then hands the former rest slot the target it had', async () => {

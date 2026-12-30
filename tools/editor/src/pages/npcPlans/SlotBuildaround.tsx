@@ -16,6 +16,7 @@ import {
   parseBuildaroundNode,
   weaponRuleText,
 } from './model/buildarounds.ts';
+import { BuildaroundGrants, type BuildaroundEdits } from './BuildaroundGrants.tsx';
 import type { BuildPlanFacts } from './model/facts.ts';
 import { capitalise, humanise, joinWords, tagNoun } from './model/planNames.ts';
 import type { Buildaround } from './model/plans.ts';
@@ -147,6 +148,7 @@ interface SlotBuildaroundProps {
   skillTypeIcons: ReadonlyMap<string, string>;
   facts: BuildPlanFacts | null;
   helperFacts: SlotBuildaroundFacts | null;
+  edits: BuildaroundEdits;
 }
 
 function wingText(entry: string, facts: BuildPlanFacts | null): string {
@@ -158,7 +160,7 @@ function wingText(entry: string, facts: BuildPlanFacts | null): string {
   return wing.everyBay ? `${name} in every bay` : name;
 }
 
-export function SlotBuildaround({ slotId, buildaroundId, weightShare, buildaround, hullSizes, skillTypeNames, skillTypeIcons, facts, helperFacts }: SlotBuildaroundProps) {
+export function SlotBuildaround({ slotId, buildaroundId, weightShare, buildaround, hullSizes, skillTypeNames, skillTypeIcons, facts, helperFacts, edits }: SlotBuildaroundProps) {
   const helperNodes = new Map((helperFacts?.nodes ?? []).map((node) => [node.id, node]));
   return (
     <Stack gap={4} aria-label={`${slotId} buildaround`} p={6} style={{ border: '1px solid var(--mantine-color-default-border)', borderRadius: 'var(--mantine-radius-sm)' }}>
@@ -196,6 +198,7 @@ export function SlotBuildaround({ slotId, buildaroundId, weightShare, buildaroun
           <ChipLine label="Wing role" chips={buildaround.wingRole === '' ? [] : [capitalise(buildaround.wingRole)]} />
           <ChipLine label="D-mods" chips={buildaround.dMods === '' ? [] : [buildaround.dMods]} />
           <ChipLine label="Preferred hull mods" chips={splitList(buildaround.preferredHullMods).map(humanise)} />
+          <BuildaroundGrants slotId={slotId} buildaround={buildaround} edits={edits} />
         </>
       ) : null}
     </Stack>

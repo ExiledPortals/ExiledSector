@@ -4,6 +4,8 @@ import { compareText } from '../../../shared/arrays.ts';
 import { csvCell, parseCsvTable, type CsvRecords } from '../../../shared/csv.ts';
 import { techCell } from '../../../shared/techLine.ts';
 import { factionsRolling, type TechPlacement } from '../../factionTech/model/factionTech.ts';
+import type { ModifierLine } from '../../items/model/modifiers.ts';
+import { hullItemLinesOf } from './auras.ts';
 import type { PlacementsModel } from './placements.ts';
 import type { PlanCheckContext } from './planChecks.ts';
 import {
@@ -18,6 +20,7 @@ import {
   parseShipBuildsCsv,
   parseSlotsCsv,
   ROLES_RESOURCE,
+  serializeBuildaroundsCsv,
   serializeBuildPlansCsv,
   serializeElitePlansFile,
   SHIP_BUILDS_RESOURCE,
@@ -28,7 +31,20 @@ import {
 } from './plans.ts';
 
 export const SKILL_TYPES_RESOURCE = 'types';
-export const NPC_PLANS_RESOURCES = [BUILD_PLANS_RESOURCE, SLOTS_RESOURCE, SHIP_BUILDS_RESOURCE, BUILDAROUNDS_RESOURCE, ROLES_RESOURCE, JOBS_RESOURCE, ELITE_PLANS_RESOURCE, SKILL_TYPES_RESOURCE];
+const HULL_ITEMS_RESOURCE = 'hull-items';
+const ITEM_MODIFIERS_RESOURCE = 'item-modifiers';
+export const NPC_PLANS_RESOURCES = [
+  BUILD_PLANS_RESOURCE,
+  SLOTS_RESOURCE,
+  SHIP_BUILDS_RESOURCE,
+  BUILDAROUNDS_RESOURCE,
+  ROLES_RESOURCE,
+  JOBS_RESOURCE,
+  ELITE_PLANS_RESOURCE,
+  SKILL_TYPES_RESOURCE,
+  HULL_ITEMS_RESOURCE,
+  ITEM_MODIFIERS_RESOURCE,
+];
 export const VANILLA_FLEET_TYPES = ['patrolSmall', 'patrolMedium', 'patrolLarge', 'taskForce', 'raider', 'inspectionFleet'];
 
 export interface NpcPlansModel extends PlacementsModel {
@@ -39,6 +55,7 @@ export interface NpcPlansModel extends PlacementsModel {
   elitePlansFile: CsvRecords<ElitePlanRecord>;
   skillTypeNames: Map<string, string>;
   skillTypeIcons: Map<string, string>;
+  hullItemLines: Map<string, ModifierLine[]>;
 }
 
 function idColumn(text: string, column: string): string[] {
@@ -80,11 +97,16 @@ export function parseNpcPlansModel(files: DataFiles): NpcPlansModel {
     elitePlansFile: parseElitePlansFile(files[ELITE_PLANS_RESOURCE].content),
     skillTypeNames: skillTypeNamesOf(files[SKILL_TYPES_RESOURCE].content),
     skillTypeIcons: skillTypeIconsOf(files[SKILL_TYPES_RESOURCE].content),
+    hullItemLines: hullItemLinesOf(files[HULL_ITEMS_RESOURCE].content, files[ITEM_MODIFIERS_RESOURCE].content),
   };
 }
 
 export function serializeNpcPlansModel(model: NpcPlansModel): Record<string, string> {
-  return { [BUILD_PLANS_RESOURCE]: serializeBuildPlansCsv(model.plansFile), [ELITE_PLANS_RESOURCE]: serializeElitePlansFile(model.elitePlansFile) };
+  return {
+    [BUILD_PLANS_RESOURCE]: serializeBuildPlansCsv(model.plansFile),
+    [BUILDAROUNDS_RESOURCE]: serializeBuildaroundsCsv(model.buildaroundsFile),
+    [ELITE_PLANS_RESOURCE]: serializeElitePlansFile(model.elitePlansFile),
+  };
 }
 
 export function elitePlanIds(model: NpcPlansModel): string[] {
@@ -99,6 +121,20 @@ export function setSplashChance(model: NpcPlansModel, planId: string, splashChan
   const record = elitePlanRecord(model, planId);
   if (record) {
     record.splashChance = splashChance;
+  }
+}
+
+export function setArchetypeAuras(model: NpcPlansModel, planId: string, auras: string): void {
+  const record = elitePlanRecord(model, planId);
+  if (record) {
+    record.auras = auras;
+  }
+}
+
+export function setBuildaroundGrants(model: NpcPlansModel, buildaroundId: string, changes: Partial<Buildaround>): void {
+  const record = model.buildaroundsFile.records.find((candidate) => candidate.id === buildaroundId);
+  if (record) {
+    Object.assign(record, changes);
   }
 }
 

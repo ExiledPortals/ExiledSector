@@ -39,15 +39,15 @@ function lineRequest(line: ModifierLine, itemType: string): ModifierLineRequest 
         }
       : null;
   }
-  if (line.hullValues) {
-    return line.hullValues.every(isNumberText) ? { ...typed, hullValues: line.hullValues.map(Number) } : null;
+  if (line.sizeValues) {
+    return line.sizeValues.every(isNumberText) ? { ...typed, hullValues: line.sizeValues.map(Number) } : null;
   }
   return isNumberText(line.min) && isNumberText(line.max) ? { ...typed, min: Number(line.min), max: Number(line.max) } : null;
 }
 
 function lineKey(line: ModifierLine, itemType: string): string {
   const groups = (line.tierGroups ?? []).map((groupValue) => groupValue.unparsedText ?? `${groupValue.group}=${groupValue.min}-${groupValue.max}`).join('/');
-  return `${stringsRevision()}|${itemType}|${line.effect}|${line.min}|${line.max}|${(line.hullValues ?? []).join('/')}|${groups}`;
+  return `${stringsRevision()}|${itemType}|${line.effect}|${line.min}|${line.max}|${(line.sizeValues ?? []).join('/')}|${groups}`;
 }
 
 function descriptionNote(described: DescribedModifierLines | undefined): string | null {

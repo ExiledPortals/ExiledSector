@@ -13,7 +13,7 @@ import java.util.Set;
 public record NpcBuildaround(String id, List<NpcRequiredNode> nodes, List<String> wingIds, String personalityId, NpcWeaponRules weaponRules,
                              Map<String, Float> weaponLean, Map<String, Float> treeFocus, List<String> officerSkillIds, String affinityTag,
                              Set<HullSize> hullSizes, String rootTag, WingRole wingRole, int dModCount, Set<String> preferredHullModIds,
-                             String everyBayWingId) {
+                             String everyBayWingId, float criticalStrikeChance, NpcAuraRule auraRule) {
 
     public static final int ANY_D_MODS = -1;
     public static final int MAX_D_MODS = 5;
@@ -27,13 +27,14 @@ public record NpcBuildaround(String id, List<NpcRequiredNode> nodes, List<String
         officerSkillIds = officerSkillIds == null ? List.of() : List.copyOf(officerSkillIds);
         hullSizes = hullSizes == null || hullSizes.isEmpty() ? Set.of() : Collections.unmodifiableSet(EnumSet.copyOf(hullSizes));
         preferredHullModIds = preferredHullModIds == null ? Set.of() : Set.copyOf(preferredHullModIds);
+        auraRule = auraRule == null ? NpcAuraRule.NONE : auraRule;
     }
 
     public NpcBuildaround(String id, List<NpcRequiredNode> nodes, List<String> wingIds, String personalityId, NpcWeaponRules weaponRules,
                           Map<String, Float> weaponLean, Map<String, Float> treeFocus, List<String> officerSkillIds, String affinityTag,
                           Set<HullSize> hullSizes, String rootTag, WingRole wingRole) {
         this(id, nodes, wingIds, personalityId, weaponRules, weaponLean, treeFocus, officerSkillIds, affinityTag, hullSizes, rootTag, wingRole,
-                ANY_D_MODS, Set.of(), null);
+                ANY_D_MODS, Set.of(), null, 0f, NpcAuraRule.NONE);
     }
 
     public NpcBuildaround(String id, List<NpcRequiredNode> nodes, List<String> wingIds, String personalityId, NpcWeaponRules weaponRules,

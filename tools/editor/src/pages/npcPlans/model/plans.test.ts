@@ -42,10 +42,10 @@ const SMALL_SHIP_BUILDS_CSV =
   'beam_artillery,cruiser; capital,beam,missile,long,artillery,anchor,beam,missile,missile,beam:2,gunnery_implants:2,"a note, quoted"\r\n' +
   'pd_line,,ballistic,missile,mid,support,escort,ballistic,missile,ballistic,point_defense:2,,\r\n';
 const SMALL_BUILDAROUNDS_CSV =
-  'buildaround,nodes,wings,personality,weapons,lean,tree_focus,officer_skills,affinity,hulls,root,wing_role,d_mods,preferred_hull_mods,note\n' +
-  'lions_gaze_battery,lions_gaze; additional_beam_splits,,,beam>=0.5; missile<=0.15,,,,,,,,,,"Shared by, any slot"\n' +
-  'pd_escort_carrier,defensive_targeting_array; escort_package (if eligible),xyphos_wing; talon_wing,reckless,non_beam+(kinetic|energy_damage)>=0.6,disable:4,ballistic:2; damage:1,point_defense,low_tech,cruiser; capital,midline,bomber,5,rugged; solar_shielding,carrier\n' +
-  'converted_hangar,converted_hangar,,,,,,,,,,,,,\n';
+  'buildaround,nodes,wings,personality,weapons,lean,tree_focus,officer_skills,affinity,hulls,root,wing_role,d_mods,preferred_hull_mods,critical_strike_chance,aura_count,aura_ships,auras,note\n' +
+  'lions_gaze_battery,lions_gaze; additional_beam_splits,,,beam>=0.5; missile<=0.15,,,,,,,,,,25,,,,"Shared by, any slot"\n' +
+  'pd_escort_carrier,defensive_targeting_array; escort_package (if eligible),xyphos_wing; talon_wing,reckless,non_beam+(kinetic|energy_damage)>=0.6,disable:4,ballistic:2; damage:1,point_defense,low_tech,cruiser; capital,midline,bomber,5,rugged; solar_shielding,,1,2,unique_clarity:2,carrier\n' +
+  'converted_hangar,converted_hangar,,,,,,,,,,,,,,,,,\n';
 
 describe('npc_build_plans.csv and npc_slots.csv', () => {
   it('saves the unchanged files byte for byte', () => {
@@ -95,6 +95,7 @@ describe('npc_build_plans.csv and npc_slots.csv', () => {
     expect(siegeLine && 'safetyOverrides' in siegeLine).toBe(false);
     expect(siegeLine?.splashChance).toBe('0.3');
     expect(siegeLine?.tech).toBe('15');
+    expect(siegeLine?.auras).toContain('unique_');
 
     expect(parseElitePlansCsv('plan,tech,weapon_weights\n,15,\nkeepers,50,lightmg:0\n')).toMatchObject([
       { id: 'keepers', weaponWeights: [{ id: 'lightmg', weight: '0' }] },
@@ -127,7 +128,7 @@ describe('npc_buildarounds.csv', () => {
   it('reads each buildaround with every column as written and writes it back unchanged', () => {
     const model = parseBuildaroundsCsv(SMALL_BUILDAROUNDS_CSV);
     expect(model.records).toMatchObject([
-      { id: 'lions_gaze_battery', nodes: 'lions_gaze; additional_beam_splits', wings: '', personality: '', weapons: 'beam>=0.5; missile<=0.15', lean: '', treeFocus: '', note: 'Shared by, any slot' },
+      { id: 'lions_gaze_battery', nodes: 'lions_gaze; additional_beam_splits', wings: '', personality: '', weapons: 'beam>=0.5; missile<=0.15', lean: '', treeFocus: '', criticalStrikeChance: '25', auraCount: '', note: 'Shared by, any slot' },
       {
         id: 'pd_escort_carrier',
         nodes: 'defensive_targeting_array; escort_package (if eligible)',
@@ -143,6 +144,10 @@ describe('npc_buildarounds.csv', () => {
         wingRole: 'bomber',
         dMods: '5',
         preferredHullMods: 'rugged; solar_shielding',
+        criticalStrikeChance: '',
+        auraCount: '1',
+        auraShips: '2',
+        auras: 'unique_clarity:2',
         note: 'carrier',
       },
       { id: 'converted_hangar', nodes: 'converted_hangar', wings: '', personality: '', weapons: '', lean: '', treeFocus: '', note: '' },
@@ -150,7 +155,7 @@ describe('npc_buildarounds.csv', () => {
     expect(serializeBuildaroundsCsv(model)).toBe(SMALL_BUILDAROUNDS_CSV);
     model.records[1].personality = 'steady';
     expect(serializeBuildaroundsCsv(model).split('\n')[2]).toBe(
-      'pd_escort_carrier,defensive_targeting_array; escort_package (if eligible),xyphos_wing; talon_wing,steady,non_beam+(kinetic|energy_damage)>=0.6,disable:4,ballistic:2; damage:1,point_defense,low_tech,cruiser; capital,midline,bomber,5,rugged; solar_shielding,carrier',
+      'pd_escort_carrier,defensive_targeting_array; escort_package (if eligible),xyphos_wing; talon_wing,steady,non_beam+(kinetic|energy_damage)>=0.6,disable:4,ballistic:2; damage:1,point_defense,low_tech,cruiser; capital,midline,bomber,5,rugged; solar_shielding,,1,2,unique_clarity:2,carrier',
     );
   });
 });

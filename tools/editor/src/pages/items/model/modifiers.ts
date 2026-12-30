@@ -5,7 +5,7 @@ import { uniqueSuffixedId } from '../../../shared/rowIds.ts';
 import { themeTagIssues } from '../../../shared/themeTags.ts';
 import { WORMHOLE_ANCHOR_TYPE } from './anchors.ts';
 import { DOCTRINE_TYPE } from './doctrines.ts';
-import { familyEffectNames, familyTagScope, isFamilyEffect, MODIFIER_FILE_NAMES, type ItemFamily } from './itemFamily.ts';
+import { effectIssue, familyEffectNames, familyTagScope, MODIFIER_FILE_NAMES, unlockedItemType, type ItemFamily } from './itemFamily.ts';
 
 export const TAGLESS = 'none';
 export const MODIFIER_SLOTS = ['implicit', 'prefix', 'suffix', 'unique'] as const;
@@ -13,16 +13,20 @@ export type ModifierSlot = (typeof MODIFIER_SLOTS)[number];
 export const MODIFIER_SLOT_LABELS: Record<ModifierSlot, string> = { implicit: 'Implicit', prefix: 'Prefix', suffix: 'Suffix', unique: 'Unique' };
 export const HYBRID_ID_PREFIX = 'HYBRID_';
 export const MODIFIER_REFERENCE_MARK = '@';
-export const HULL_SIZE_LABELS = ['Frigate', 'Destroyer', 'Cruiser', 'Capital'];
+const HULL_SIZE_LABELS = ['Frigate', 'Destroyer', 'Cruiser', 'Capital'];
+const WEAPON_SIZE_LABELS = ['Small', 'Medium', 'Large'];
 export const STAR_CHART_TYPE = 'star_chart';
 export const SUBROUTINE_TYPE = 'subroutine';
 export const UNIQUE_SUBROUTINE_TYPE = 'unique_subroutine';
+export const UNLOCKED_WEAPON_TYPE = 'unlocked_weapon';
+export const UNLOCKED_LPC_TYPE = 'unlocked_lpc';
 const SHIP_ITEM_TYPE = 'hull_item';
-const UNIQUE_ITEM_TYPES = [SHIP_ITEM_TYPE, UNIQUE_SUBROUTINE_TYPE];
+const UNIQUE_ITEM_TYPES = [SHIP_ITEM_TYPE, UNIQUE_SUBROUTINE_TYPE, UNLOCKED_WEAPON_TYPE, UNLOCKED_LPC_TYPE];
 const MODIFIER_ID_PATTERN = /^[A-Za-z0-9_]+$/;
 const TIER_GROUP_TEXT = /^([^=]*)=(-?[^-]*)(?:-(.*))?$/;
 const TIER_GROUP_NUMBER = /^-?\d+(?:\.\d+)?$/;
 const TIER_GROUP_VALUE_SEPARATOR = '=';
+const WEAPON_SIZE_VALUE = /^-?\d+(?:\.\d+)?(?:-\d+(?:\.\d+)?)?$/;
 
 export interface TierGroupValue {
   group: string;
@@ -34,8 +38,8 @@ export interface TierGroupValue {
 export interface RolledValues {
   min: string;
   max: string;
-  hullValues?: string[];
-  rangeBeforeHullValues?: { min: string; max: string };
+  sizeValues?: string[];
+  rangeBeforeSizeValues?: { min: string; max: string };
   tierGroups?: TierGroupValue[];
   rangeBeforeTierGroups?: { min: string; max: string };
   tierGroupsBeforeRange?: TierGroupValue[];
@@ -115,7 +119,7 @@ export function parseModifierLine(text: string): ModifierLine {
     return line;
   }
   if ((parts[1] ?? '').includes('/')) {
-    const line: ModifierLine = { effect: parts[0] ?? '', min: '', max: '', hullValues: parts[1].split('/').map((value) => value.trim()) };
+    const line: ModifierLine = { effect: parts[0] ?? '', min: '', max: '', sizeValues: parts[1].split('/').map((value) => value.trim()) };
     if (parts.length > 2) {
       line.extraField = parts.slice(2).join(':');
     }
@@ -136,7 +140,7 @@ function lineValuesText(line: ModifierLine): string {
   if (line.tierGroups) {
     return formatTierGroups(line.tierGroups);
   }
-  return line.hullValues ? line.hullValues.join('/') : `${line.min}:${line.max}`;
+  return line.sizeValues ? line.sizeValues.join('/') : `${line.min}:${line.max}`;
 }
 
 export function formatModifierLines(lines: ModifierLine[]): string {
@@ -178,7 +182,7 @@ export function lineSummary(line: ModifierLine): string {
   if (line.tierGroups) {
     return `${line.effect} ${line.tierGroups.map((groupValue) => groupValue.unparsedText ?? `${groupValue.group} ${rangeSummary(groupValue.min, groupValue.max)}`).join(', ')}`;
   }
-  const values = line.hullValues ? line.hullValues.join(' / ') : line.min === line.max ? line.min : `${line.min} to ${line.max}`;
+  const values = line.sizeValues ? line.sizeValues.join(' / ') : line.min === line.max ? line.min : `${line.min} to ${line.max}`;
   return `${line.effect} ${values}`;
 }
 
@@ -203,8 +207,8 @@ export function familyItemTypes(family: ItemFamily, vocabulary: Vocabulary): str
   return family === 'chart' ? [STAR_CHART_TYPE] : shipItemTypes(vocabulary);
 }
 
-export function newModifierLine(family: ItemFamily, vocabulary: Vocabulary, slot: string): ModifierLine {
-  const effect = familyEffectNames(family, vocabulary)[0] ?? '';
+export function newModifierLine(family: ItemFamily, vocabulary: Vocabulary, slot: string, itemTypes: readonly string[]): ModifierLine {
+  const effect = familyEffectNames(family, vocabulary, itemTypes)[0] ?? '';
   if (family === 'chart' && slot !== 'implicit') {
     return { effect, min: '', max: '', tierGroups: tierGroupIds(vocabulary).map((group) => ({ group, min: '1', max: '2' })) };
   }
@@ -218,8 +222,8 @@ export function newModifier(
   family: ItemFamily = 'ship',
   takenIds: ReadonlySet<string> = new Set(),
 ): ItemModifier {
-  const lines = [newModifierLine(family, vocabulary, slot)];
   const itemTypes = family === 'chart' ? [STAR_CHART_TYPE] : [SHIP_ITEM_TYPE];
+  const lines = [newModifierLine(family, vocabulary, slot, itemTypes)];
   return { cells: [], id: uniqueModifierId(modifiers, suggestedModifierId(lines, 'NEW'), takenIds), slot, itemTypes, lines, name: '' };
 }
 
@@ -282,16 +286,45 @@ function mismatchedTierGroupIssues(label: string, lines: ModifierLine[], vocabul
     .map((line) => `${label}: it gives ${line.effect} the tier groups ${line.groups}, but its other lines use ${firstGroups}; every line of a modifier needs the same groups`);
 }
 
-export function rolledValuesIssues(label: string, values: RolledValues, vocabulary?: Vocabulary): string[] {
+export function valuesPerWeaponSize(itemTypes: readonly string[]): boolean {
+  return itemTypes.includes(UNLOCKED_WEAPON_TYPE);
+}
+
+export function sizeLabels(itemTypes: readonly string[]): readonly string[] {
+  return valuesPerWeaponSize(itemTypes) ? WEAPON_SIZE_LABELS : HULL_SIZE_LABELS;
+}
+
+export function sizeValuesIssue(slot: string, itemTypes: readonly string[]): string | null {
+  if (itemTypes.includes(UNLOCKED_LPC_TYPE)) {
+    return 'has size values, but an LPC modifier is one range for every wing';
+  }
+  return slot === 'implicit' && !valuesPerWeaponSize(itemTypes) ? 'is on an implicit, so it must roll a min-max range' : null;
+}
+
+function weaponSizeIssues(label: string, sizeValues: string[]): string[] {
+  const issues: string[] = [];
+  if (sizeValues.length !== WEAPON_SIZE_LABELS.length) {
+    issues.push(`${label} needs exactly three weapon size values`);
+  }
+  if (!sizeValues.every((value) => WEAPON_SIZE_VALUE.test(value))) {
+    issues.push(`${label} has a weapon size value that is not a number or min-max`);
+  }
+  return issues;
+}
+
+export function rolledValuesIssues(label: string, values: RolledValues, vocabulary?: Vocabulary, itemTypes: readonly string[] = []): string[] {
   if (values.tierGroups) {
     return vocabulary ? tierGroupIssues(label, values.tierGroups, vocabulary) : [];
   }
-  if (values.hullValues) {
+  if (values.sizeValues && valuesPerWeaponSize(itemTypes)) {
+    return weaponSizeIssues(label, values.sizeValues);
+  }
+  if (values.sizeValues) {
     const issues: string[] = [];
-    if (values.hullValues.length !== HULL_SIZE_LABELS.length) {
+    if (values.sizeValues.length !== HULL_SIZE_LABELS.length) {
       issues.push(`${label} needs exactly four hull size values`);
     }
-    if (!values.hullValues.every(isNumberText)) {
+    if (!values.sizeValues.every(isNumberText)) {
       issues.push(`${label} has a hull size value that is not a number`);
     }
     return issues;
@@ -326,6 +359,10 @@ function itemTypeIssues(label: string, modifier: ItemModifier, vocabulary: Vocab
     } else if (!vocabulary.modifierScopes.includes(itemType)) {
       issues.push(`${label}: unknown item type ${itemType}`);
     }
+  }
+  const unlockedType = unlockedItemType(modifier.itemTypes, vocabulary);
+  if (unlockedType && modifier.itemTypes.length > 1) {
+    issues.push(`${label}: ${unlockedType} has its own effects, so a modifier for it must list no other item type`);
   }
   if (modifier.itemTypes.includes(UNIQUE_SUBROUTINE_TYPE) && modifier.slot !== 'unique') {
     issues.push(`${label}: unique subroutine lines are unique modifiers, so a modifier for ${UNIQUE_SUBROUTINE_TYPE} must be unique`);
@@ -369,8 +406,9 @@ export function validateModifiers(
     }
     const seenEffects = new Set<string>();
     for (const line of modifier.lines) {
-      if (!isFamilyEffect(family, vocabulary, line.effect)) {
-        issues.push(`${label}: unknown ${family === 'chart' ? 'star chart ' : ''}effect ${line.effect || '(none)'}`);
+      const unknownEffect = effectIssue(family, vocabulary, modifier.itemTypes, line.effect);
+      if (unknownEffect) {
+        issues.push(`${label}: ${unknownEffect}`);
       }
       if (seenEffects.has(line.effect)) {
         issues.push(`${label}: ${line.effect} is listed more than once`);
@@ -379,16 +417,17 @@ export function validateModifiers(
       if (line.extraField !== undefined && !/^:*$/.test(line.extraField)) {
         issues.push(`${label}: ${line.effect} has a weight; weights belong on the pool entry`);
       }
-      if (modifier.slot === 'implicit' && line.hullValues) {
-        issues.push(`${label}: ${line.effect} is on an implicit, so it must roll a min-max range`);
+      const misplacedSizes = line.sizeValues ? sizeValuesIssue(modifier.slot, modifier.itemTypes) : null;
+      if (misplacedSizes) {
+        issues.push(`${label}: ${line.effect} ${misplacedSizes}`);
       }
-      if (family === 'chart' && line.hullValues) {
+      if (family === 'chart' && line.sizeValues) {
         issues.push(`${label}: ${line.effect} has hull size values, but star charts have no hull size; use tier groups or a min-max range`);
       }
       if (family === 'ship' && line.tierGroups) {
         issues.push(`${label}: ${line.effect} has tier groups, but only star charts have a tier`);
       }
-      issues.push(...rolledValuesIssues(`${label}: ${line.effect}`, line, vocabulary));
+      issues.push(...rolledValuesIssues(`${label}: ${line.effect}`, line, vocabulary, modifier.itemTypes));
     }
     issues.push(...mismatchedTierGroupIssues(label, modifier.lines, vocabulary));
     const conventionIssue = idConventionIssue(modifier);
@@ -431,26 +470,26 @@ export function validateModifiers(
   return issues;
 }
 
-export function togglePerHullSize(values: RolledValues, perHullSize: boolean): void {
-  if (perHullSize) {
+export function togglePerSize(values: RolledValues, perSize: boolean, labels: readonly string[]): void {
+  if (perSize) {
     delete values.tierGroups;
-    values.rangeBeforeHullValues = { min: values.min, max: values.max };
-    values.hullValues = HULL_SIZE_LABELS.map(() => values.min || '0');
+    values.rangeBeforeSizeValues = { min: values.min, max: values.max };
+    values.sizeValues = labels.map(() => values.min || '0');
   } else {
-    const range = values.rangeBeforeHullValues ?? { min: values.hullValues?.[0] ?? '', max: values.hullValues?.[0] ?? '' };
+    const range = values.rangeBeforeSizeValues ?? { min: values.sizeValues?.[0] ?? '', max: values.sizeValues?.[0] ?? '' };
     values.min = range.min;
     values.max = range.max;
-    delete values.hullValues;
-    delete values.rangeBeforeHullValues;
+    delete values.sizeValues;
+    delete values.rangeBeforeSizeValues;
   }
 }
 
 export function togglePerTierGroup(values: RolledValues, perTierGroup: boolean, groupIds: readonly string[]): void {
   if (perTierGroup) {
-    const firstHullValue = values.hullValues?.[0];
-    delete values.hullValues;
-    delete values.rangeBeforeHullValues;
-    const min = values.min || firstHullValue || '0';
+    const firstSizeValue = values.sizeValues?.[0];
+    delete values.sizeValues;
+    delete values.rangeBeforeSizeValues;
+    const min = values.min || firstSizeValue || '0';
     const max = values.max === values.min ? '' : values.max;
     values.rangeBeforeTierGroups = { min: values.min, max: values.max };
     values.tierGroups = values.tierGroupsBeforeRange ?? groupIds.map((group) => ({ group, min, max }));
@@ -498,13 +537,13 @@ export function setTierGroupEnabled(values: RolledValues, groupIds: readonly str
   }
 }
 
-export function setHullValue(values: RolledValues, hullIndex: number, value: string): void {
-  if (!values.hullValues) {
+export function setSizeValue(values: RolledValues, sizeIndex: number, value: string, labels: readonly string[]): void {
+  if (!values.sizeValues) {
     return;
   }
-  values.hullValues[hullIndex] = value;
-  while (values.hullValues.length > HULL_SIZE_LABELS.length && values.hullValues[values.hullValues.length - 1] === '') {
-    values.hullValues.pop();
+  values.sizeValues[sizeIndex] = value;
+  while (values.sizeValues.length > labels.length && values.sizeValues[values.sizeValues.length - 1] === '') {
+    values.sizeValues.pop();
   }
 }
 

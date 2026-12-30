@@ -23,18 +23,25 @@ final class NpcAxisColumns {
     static Map<NpcWeaponAxis, Float> scores(CsvRows csv, JSONObject row, String rowId) {
         Map<NpcWeaponAxis, Float> scoreByAxis = new EnumMap<>(NpcWeaponAxis.class);
         for (NpcWeaponAxis axis : NpcWeaponAxis.values()) {
-            String scoreText = ModCsv.text(row, axis.id());
-            if (scoreText.isEmpty()) {
-                continue;
+            Float score = score(csv, row, rowId, axis.id());
+            if (score != null) {
+                scoreByAxis.put(axis, score);
             }
-            float score = CsvRows.numberOrNaN(scoreText);
-            if (Float.isNaN(score) || score < 0f || score > 1f) {
-                csv.problem(rowId, axis.id(), scoreText + " (expected a number from 0 to 1)");
-                continue;
-            }
-            scoreByAxis.put(axis, score);
         }
         return scoreByAxis;
+    }
+
+    static Float score(CsvRows csv, JSONObject row, String rowId, String column) {
+        String scoreText = ModCsv.text(row, column);
+        if (scoreText.isEmpty()) {
+            return null;
+        }
+        float score = CsvRows.numberOrNaN(scoreText);
+        if (Float.isNaN(score) || score < 0f || score > 1f) {
+            csv.problem(rowId, column, scoreText + " (expected a number from 0 to 1)");
+            return null;
+        }
+        return score;
     }
 
     static void reportUnknownColumns(CsvRows csv, JSONArray rows, Set<String> otherColumns) throws JSONException {

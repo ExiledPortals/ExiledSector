@@ -384,7 +384,7 @@ class NpcFleetAuditRefitTest {
         FleetMemberAPI eliteEscort = memberWithId(fleet, "fleet-elite_escort");
         NpcTreeRecords.of(fleet.getMemoryWithoutUpdate()).put(eliteEscort.getId(), NpcTreeRecords.NOT_LEVELLED);
         NpcGrants.writer(NpcEliteShips.ORIGIN).memberEffects(eliteEscort.getId(),
-                Map.of(WeaponSkillEffect.CRITICAL_STRIKE_CHANCE_FLAT, NpcEliteShips.CRITICAL_STRIKE_CHANCE)).writeTo(fleet);
+                Map.of(WeaponSkillEffect.CRITICAL_STRIKE_CHANCE_FLAT, 15f)).writeTo(fleet);
         ShipVariantAPI grantedVariant = eliteEscort.getVariant();
         assertTrue(grantedVariant.hasHullMod(SkillTreeHullMod.ID));
 

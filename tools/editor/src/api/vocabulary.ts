@@ -81,6 +81,7 @@ export interface VocabularyFile {
   chartTierGroups?: ChartTierGroup[];
   chartEffects?: string[];
   atlasEffects?: string[];
+  unlockedItemEffects?: Record<string, string[]>;
   chartAnomalies?: string[];
   chartSystemTypes?: string[];
   npcPlans?: NpcPlanVocabulary;
@@ -120,6 +121,7 @@ export interface Vocabulary {
   chartTierGroups: ChartTierGroup[];
   chartEffectNames: string[];
   atlasEffectNames: string[];
+  unlockedItemEffectNames: Map<string, string[]>;
   chartAnomalyIds: string[];
   chartSystemTypes: string[];
   npcPlans: NpcPlanVocabulary;
@@ -179,6 +181,7 @@ export function buildVocabulary(file: VocabularyFile): Vocabulary {
     chartTierGroups: (file.chartTierGroups ?? DEFAULT_CHART_TIER_GROUPS).map((group) => ({ ...group })),
     chartEffectNames: (file.chartEffects ?? []).slice(),
     atlasEffectNames: (file.atlasEffects ?? []).slice(),
+    unlockedItemEffectNames: new Map(Object.entries(file.unlockedItemEffects ?? {}).map(([itemType, names]) => [itemType, names.slice()])),
     chartAnomalyIds: (file.chartAnomalies ?? []).slice(),
     chartSystemTypes: (file.chartSystemTypes ?? []).slice(),
     npcPlans: npcPlanVocabularyOf(file.npcPlans ?? DEFAULT_NPC_PLAN_VOCABULARY),

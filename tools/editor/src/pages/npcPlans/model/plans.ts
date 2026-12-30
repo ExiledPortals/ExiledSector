@@ -102,6 +102,10 @@ export interface Buildaround extends CsvRecord {
   wingRole: string;
   dMods: string;
   preferredHullMods: string;
+  criticalStrikeChance: string;
+  auraCount: string;
+  auraShips: string;
+  auras: string;
   note: string;
 }
 
@@ -119,6 +123,7 @@ export interface ElitePlan {
   treeFocus: WeightedEntry[];
   officerSkills: WeightedEntry[];
   splashChance: string;
+  auras: string;
 }
 
 export interface ElitePlanRecord extends CsvRecord {
@@ -129,6 +134,7 @@ export interface ElitePlanRecord extends CsvRecord {
   treeFocus: string;
   officerSkills: string;
   splashChance: string;
+  auras: string;
   note: string;
 }
 
@@ -180,6 +186,10 @@ export const BUILDAROUND_COLUMNS: readonly CsvColumn<Buildaround>[] = [
   { column: 'wing_role', field: 'wingRole' },
   { column: 'd_mods', field: 'dMods' },
   { column: 'preferred_hull_mods', field: 'preferredHullMods' },
+  { column: 'critical_strike_chance', field: 'criticalStrikeChance' },
+  { column: 'aura_count', field: 'auraCount' },
+  { column: 'aura_ships', field: 'auraShips' },
+  { column: 'auras', field: 'auras' },
   { column: 'note', field: 'note' },
 ];
 
@@ -292,6 +302,7 @@ export const ELITE_PLAN_COLUMNS: readonly CsvColumn<ElitePlanRecord>[] = [
   { column: 'tree_focus', field: 'treeFocus' },
   { column: 'officer_skills', field: 'officerSkills' },
   { column: 'splash_chance', field: 'splashChance' },
+  { column: 'auras', field: 'auras' },
   { column: 'note', field: 'note' },
 ];
 
@@ -316,6 +327,7 @@ export function elitePlansOf(file: CsvRecords<ElitePlanRecord>): ElitePlan[] {
       treeFocus: parseWeights(record.treeFocus),
       officerSkills: parseWeights(record.officerSkills),
       splashChance: record.splashChance.trim(),
+      auras: record.auras.trim(),
     }));
 }
 

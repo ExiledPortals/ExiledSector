@@ -18,10 +18,10 @@ import exiledsector.skills.npc.build.NpcCohesionData;
 import exiledsector.skills.npc.build.NpcTreeBuild;
 import exiledsector.skills.npc.build.RealSkillData;
 import exiledsector.skills.npc.elite.NpcCriticalStrikeNodes;
-import exiledsector.skills.npc.elite.NpcEliteAuraTable;
 import exiledsector.skills.npc.elite.NpcEliteModifiers;
 import exiledsector.skills.npc.elite.NpcEliteShips;
 import exiledsector.skills.npc.elite.TestEliteAuras;
+import exiledsector.skills.npc.grant.NpcGrants;
 import exiledsector.skills.npc.identity.NpcWeaponFamily;
 import exiledsector.skills.npc.inflate.NpcShipJobs;
 import exiledsector.skills.npc.level.NpcLevelLimit;
@@ -30,6 +30,8 @@ import exiledsector.skills.npc.level.TestFleetRules;
 import exiledsector.skills.npc.role.NpcRoles;
 import exiledsector.skills.npc.elitefleet.NpcElitePlanRecord;
 import exiledsector.skills.npc.elitefleet.TestElitePlans;
+import exiledsector.skills.skilleffect.SkillEffect;
+import exiledsector.skills.skilleffect.weapon.WeaponSkillEffect;
 import exiledsector.testkit.TestFleet;
 import exiledsector.testkit.TestGame;
 import exiledsector.testkit.TestMember;
@@ -44,6 +46,7 @@ import org.junit.jupiter.api.extension.RegisterExtension;
 import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Random;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -56,6 +59,7 @@ class NpcFleetLevellerEliteTest {
 
     private static final int NODE_COUNT = 40;
     private static final NpcLevelLimit FORTY_NODES = NpcLevelLimit.of(NODE_COUNT).fixedFrom(NODE_COUNT);
+    private static final Map<SkillEffect, Float> CRITICAL_STRIKES = Map.of(WeaponSkillEffect.CRITICAL_STRIKE_CHANCE_FLAT, 15f);
 
     @RegisterExtension
     final TestGame game = TestGame.inCampaign();
@@ -70,9 +74,6 @@ class NpcFleetLevellerEliteTest {
     void setUp() throws Exception {
         TestElitePlans.load(game.settings(), new JSONArray());
         TestFleetRules.load(game.settings(), ProjectFiles.csvRows(ExiledSector.configPath("npc_fleet_rules.csv")));
-        TestCsv.serve(game.settings(), NpcEliteAuraTable.SOURCE_COLUMN, NpcEliteAuraTable.DATA_PATH,
-                new JSONArray("[{\"source\": \"default\", \"auras\": \"unique_discipline:1\"}]"));
-        NpcEliteAuraTable.load();
         TestCsv.serve(game.settings(), "role", NpcRoles.DATA_PATH, ProjectFiles.csvRows(NpcRoles.DATA_PATH));
         NpcRoles.load();
         TestEliteAuras.register();
@@ -86,6 +87,9 @@ class NpcFleetLevellerEliteTest {
     @Test
     void levellingAnEliteFleetGrowsReservationIntoItsAuraShipAndCriticalStrikePayoffsIntoItsCriticalStrikeShips() {
         CampaignFleetAPI fleet = eliteFleet();
+        NpcGrants.writer(NpcEliteShips.ORIGIN).memberAura("cruiser_1", TestEliteAuras.DISCIPLINE)
+                .memberEffects("cruiser_0", CRITICAL_STRIKES).memberEffects("destroyer_2", CRITICAL_STRIKES)
+                .memberEffects("frigate_4", CRITICAL_STRIKES).writeTo(fleet);
 
         FleetLevelContext context = FleetLevelContext.of(fleet, FORTY_NODES);
 
@@ -100,7 +104,7 @@ class NpcFleetLevellerEliteTest {
             }
         }
         assertEquals(1, auraShips.size());
-        assertTrue(!criticalStrikeShips.isEmpty());
+        assertEquals(3, criticalStrikeShips.size());
 
         NpcTreeBuild auraShipBuild = grow(fleet, context, auraShips.get(0));
         assertTrue(auraShipBuild.steps().stream().anyMatch(step -> step.outcome().equals(NpcBuildStep.FLUX_RESERVATION)),

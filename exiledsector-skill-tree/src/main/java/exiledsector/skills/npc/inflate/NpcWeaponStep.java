@@ -19,6 +19,7 @@ import exiledsector.compat.VariantsLibCompat;
 import exiledsector.effectsource.NpcFleetLeveller;
 import exiledsector.fleet.FleetFactions;
 import exiledsector.skills.npc.audit.NpcFleetAudits;
+import exiledsector.skills.npc.elite.NpcEliteShips;
 import exiledsector.skills.npc.flux.NpcFluxBalance;
 import exiledsector.skills.npc.flux.NpcFluxFit;
 import exiledsector.skills.npc.identity.NpcBuildIdentity;
@@ -96,6 +97,12 @@ final class NpcWeaponStep {
     static boolean appliesTo(CampaignFleetAPI fleet, String inflaterFactionId) {
         return fleet != null && fleet.getFleetData() != null && !isPlayerFaction(fleet.getFaction()) && !isPlayerFaction(factionOf(inflaterFactionId))
                 && !commandedByThePlayer(fleet) && !VariantsLibCompat.fitsWithoutAutofit(fleet) && NpcFleetLeveller.buildsTreesFor(fleet);
+    }
+
+    static NpcWeaponStep startFitting(CampaignFleetAPI fleet) {
+        NpcWeaponStep weaponStep = start(fleet);
+        NpcEliteShips.pickBeforeFitting(fleet);
+        return weaponStep;
     }
 
     static NpcWeaponStep start(CampaignFleetAPI fleet) {

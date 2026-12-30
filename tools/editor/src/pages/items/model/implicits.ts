@@ -2,15 +2,16 @@ import type { Vocabulary } from '../../../api/vocabulary.ts';
 import { csvTableFromRows, parseCsvTable, serializeCsvTable, splitList, trimmedCsvCells, type CsvTable } from '../../../shared/csv.ts';
 import { ANY_SYSTEM_TYPE, HULL_ITEM_TYPE } from './definitions.ts';
 import type { ItemFamily } from './itemFamily.ts';
-import { MODIFIER_REFERENCE_MARK, SUBROUTINE_TYPE } from './modifiers.ts';
+import { MODIFIER_REFERENCE_MARK, SUBROUTINE_TYPE, UNLOCKED_LPC_TYPE, UNLOCKED_WEAPON_TYPE } from './modifiers.ts';
+
+const COMPACT_SEPARATOR = ';';
+const SPACED_SEPARATOR = '; ';
 
 export interface CorruptionPool {
   resource: string;
   fileName: string;
   label: string;
   itemType: string;
-  itemNoun: string;
-  copyQualifier: string;
 }
 
 export const SUBROUTINE_CORRUPTION_POOL: CorruptionPool = {
@@ -18,8 +19,6 @@ export const SUBROUTINE_CORRUPTION_POOL: CorruptionPool = {
   fileName: 'subroutine_corruption_implicits.csv',
   label: 'Subroutine corruption pool',
   itemType: SUBROUTINE_TYPE,
-  itemNoun: 'subroutines',
-  copyQualifier: 'subroutine_implicit',
 };
 
 export const HULL_ITEM_CORRUPTION_POOL: CorruptionPool = {
@@ -27,11 +26,28 @@ export const HULL_ITEM_CORRUPTION_POOL: CorruptionPool = {
   fileName: 'hull_item_corruption_implicits.csv',
   label: 'Hull item corruption pool',
   itemType: HULL_ITEM_TYPE,
-  itemNoun: 'hull items',
-  copyQualifier: 'corruption_implicit',
 };
 
-export const CORRUPTION_POOLS: readonly CorruptionPool[] = [SUBROUTINE_CORRUPTION_POOL, HULL_ITEM_CORRUPTION_POOL];
+export const UNLOCKED_WEAPON_CORRUPTION_POOL: CorruptionPool = {
+  resource: 'unlocked-weapon-corruption-implicits',
+  fileName: 'unlocked_weapon_corruption_implicits.csv',
+  label: 'DRM-unlocked weapon corruption pool',
+  itemType: UNLOCKED_WEAPON_TYPE,
+};
+
+export const UNLOCKED_LPC_CORRUPTION_POOL: CorruptionPool = {
+  resource: 'unlocked-lpc-corruption-implicits',
+  fileName: 'unlocked_lpc_corruption_implicits.csv',
+  label: 'DRM-unlocked LPC corruption pool',
+  itemType: UNLOCKED_LPC_TYPE,
+};
+
+export const CORRUPTION_POOLS: readonly CorruptionPool[] = [
+  SUBROUTINE_CORRUPTION_POOL,
+  HULL_ITEM_CORRUPTION_POOL,
+  UNLOCKED_WEAPON_CORRUPTION_POOL,
+  UNLOCKED_LPC_CORRUPTION_POOL,
+];
 
 export interface ImplicitReference {
   modifierId: string;
@@ -85,8 +101,12 @@ export function parseImplicitReferences(text: string): ImplicitReference[] {
   );
 }
 
-export function formatImplicitReferences(references: ImplicitReference[]): string {
-  return references.map((reference) => reference.inlineText ?? MODIFIER_REFERENCE_MARK + reference.modifierId).join('; ');
+export function referenceSeparator(text: string): string {
+  return text.includes(SPACED_SEPARATOR) || !text.includes(COMPACT_SEPARATOR) ? SPACED_SEPARATOR : COMPACT_SEPARATOR;
+}
+
+export function formatImplicitReferences(references: ImplicitReference[], separator: string = SPACED_SEPARATOR): string {
+  return references.map((reference) => reference.inlineText ?? MODIFIER_REFERENCE_MARK + reference.modifierId).join(separator);
 }
 
 function parseImplicitRows(table: CsvTable, groupColumn: 'section' | 'system_type', groups: string[]): ImplicitRow[] {

@@ -3,6 +3,7 @@ import { DOCTRINE_TYPE, doctrineModifierReferences, doctrineReferenceIssues, ren
 import { biomeDropText, dropSourceIssues, NO_DROP_SOURCES, prototypeReferences, prototypeText, renameDropSourceModifier, type DropSourcesModel } from './dropSources.ts';
 import { corruptionPoolReferences, type CorruptionPoolModel, type ImplicitRow } from './implicits.ts';
 import type { ItemModifier, ModifierUsage } from './modifiers.ts';
+import { renameUnlockedUniqueModifier, unlockedUniqueIssues, unlockedUniqueReferences, type UnlockedUniquesModel } from './unlockedUniques.ts';
 
 export type RollSource = 'base' | 'prototype' | 'biome' | 'corruption';
 
@@ -19,6 +20,7 @@ export function modifierUsage(
   doctrineArchives: readonly DoctrineArchive[] = [],
   corruptionPools: readonly CorruptionPoolModel[] = [],
   dropSources: DropSourcesModel = NO_DROP_SOURCES,
+  unlockedUniques: readonly UnlockedUniquesModel[] = [],
 ): Map<string, ModifierUsage> {
   const usage = new Map<string, ModifierUsage>();
   const usageOf = (modifierId: string) => {
@@ -83,6 +85,11 @@ export function modifierUsage(
     addOnce(referenceUsage.prototypes, prototypeText(row));
     addOnce(referenceUsage.itemTypes, HULL_ITEM_TYPE);
   }
+  for (const { uniqueId, itemType, reference } of unlockedUniqueReferences(unlockedUniques)) {
+    const referenceUsage = usageOf(reference.modifierId);
+    addOnce(referenceUsage.items, uniqueId);
+    addOnce(referenceUsage.itemTypes, itemType);
+  }
   return usage;
 }
 
@@ -130,8 +137,12 @@ export function renameModifierReferences(
   doctrineArchives: DoctrineArchive[] = [],
   corruptionPools: CorruptionPoolModel[] = [],
   dropSources: DropSourcesModel = NO_DROP_SOURCES,
+  unlockedUniques: readonly UnlockedUniquesModel[] = [],
 ): number {
-  let renamed = renameDoctrineModifier(doctrineArchives, fromId, toId) + renameDropSourceModifier(dropSources, fromId, toId);
+  let renamed =
+    renameDoctrineModifier(doctrineArchives, fromId, toId) +
+    renameDropSourceModifier(dropSources, fromId, toId) +
+    renameUnlockedUniqueModifier(unlockedUniques, fromId, toId);
   for (const implicit of corruptionPools.flatMap((pool) => pool.entries).flatMap(corruptionPoolReferences)) {
     if (implicit.inlineText === undefined && implicit.modifierId === fromId) {
       implicit.modifierId = toId;
@@ -166,8 +177,13 @@ export function referenceIssues(
   doctrineArchives: readonly DoctrineArchive[] = [],
   corruptionPools: readonly CorruptionPoolModel[] = [],
   dropSources: DropSourcesModel = NO_DROP_SOURCES,
+  unlockedUniques: readonly UnlockedUniquesModel[] = [],
 ): string[] {
-  const issues: string[] = [...doctrineReferenceIssues(doctrineArchives, catalogue), ...dropSourceIssues(dropSources, catalogue)];
+  const issues: string[] = [
+    ...doctrineReferenceIssues(doctrineArchives, catalogue),
+    ...dropSourceIssues(dropSources, catalogue),
+    ...unlockedUniqueIssues(unlockedUniques, catalogue),
+  ];
   for (const definition of definitions) {
     for (const group of referenceGroups(definition)) {
       for (const entry of poolEntries(definition, group.key)) {
@@ -203,9 +219,9 @@ export function referenceIssues(
       }
       const modifier = catalogue.get(implicit.modifierId);
       if (!modifier) {
-        issues.push(`The ${pool.label.toLowerCase()} lists ${implicit.modifierId}, which is not a modifier`);
+        issues.push(`${pool.label} lists ${implicit.modifierId}, which is not a modifier`);
       } else if (modifier.slot !== 'implicit') {
-        issues.push(`The ${pool.label.toLowerCase()} lists ${modifier.id}, but it is a ${modifier.slot}`);
+        issues.push(`${pool.label} lists ${modifier.id}, but it is a ${modifier.slot}`);
       }
     }
   }

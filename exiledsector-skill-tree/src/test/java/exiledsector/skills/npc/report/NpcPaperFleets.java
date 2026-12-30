@@ -45,7 +45,6 @@ import exiledsector.skills.npc.build.RealSkillData;
 import exiledsector.testkit.paper.PaperStatSheet;
 import exiledsector.testkit.paper.VanillaCombatData;
 import exiledsector.testkit.paper.VanillaHullModEffects;
-import exiledsector.skills.npc.elite.NpcEliteAuraTable;
 import exiledsector.skills.npc.elite.TestEliteAuras;
 import exiledsector.skills.npc.faction.TestFactionVolumes;
 import exiledsector.skills.npc.flux.NpcFluxBalance;
@@ -374,8 +373,6 @@ public final class NpcPaperFleets implements AutoCloseable {
         TestFactionVolumes.load(game.settings(), NpcCohesionData.rows("data/config/exiledSector/npc_faction_volumes.csv"));
         TestCsv.serve(game.settings(), NpcFactionTech.FACTION_COLUMN, NpcFactionTech.DATA_PATH, NpcCohesionData.rows(NpcFactionTech.DATA_PATH));
         NpcFactionTech.load();
-        TestCsv.serve(game.settings(), NpcEliteAuraTable.SOURCE_COLUMN, NpcEliteAuraTable.DATA_PATH, NpcCohesionData.rows(NpcEliteAuraTable.DATA_PATH));
-        NpcEliteAuraTable.load();
         TestEliteAuras.register();
         WormholeAnchorLinks.install();
         TestCsv.serve(game.settings(), NpcConvertedHangar.HULL_SIZE_COLUMN, NpcConvertedHangar.DATA_PATH,

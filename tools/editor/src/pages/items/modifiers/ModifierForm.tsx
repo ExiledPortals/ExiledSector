@@ -19,6 +19,7 @@ import {
   MODIFIER_SLOT_LABELS,
   familySlots,
   newModifierLine,
+  sizeValuesIssue,
   suggestedModifierId,
   TAGLESS,
   uniqueModifierId,
@@ -43,7 +44,7 @@ function draftCatalogue(draft: Draft<ItemsModel>, family: ItemFamily): ItemModif
 function referenceFiles(family: ItemFamily): string {
   return family === 'chart'
     ? 'star_charts.csv and star_chart_implicits.csv'
-    : 'subroutines.csv, hull_items.csv, hull_item_implicits.csv, doctrine_archives.csv, the corruption pools, biome_modifiers.csv and prototype_implicits.csv';
+    : 'subroutines.csv, hull_items.csv, hull_item_implicits.csv, doctrine_archives.csv, the corruption pools, biome_modifiers.csv, prototype_implicits.csv, unique_weapons.csv and unique_lpcs.csv';
 }
 
 export function ModifierForm({ document, model, vocabulary, family, modifier, index, usage, descriptions, onSelect }: ModifierFormProps) {
@@ -63,7 +64,16 @@ export function ModifierForm({ document, model, vocabulary, family, modifier, in
       if (isChart) {
         renameModifierReferences(draft.charts.definitions, draft.chartImplicits.rows, oldId, newId);
       } else {
-        renameModifierReferences(draft.ship.definitions, draft.hullImplicits.rows, oldId, newId, draft.doctrines.archives, draft.corruptionPools, draft.dropSources);
+        renameModifierReferences(
+          draft.ship.definitions,
+          draft.hullImplicits.rows,
+          oldId,
+          newId,
+          draft.doctrines.archives,
+          draft.corruptionPools,
+          draft.dropSources,
+          draft.unlockedUniques,
+        );
       }
     });
 
@@ -184,8 +194,9 @@ export function ModifierForm({ document, model, vocabulary, family, modifier, in
           key={lineIndex}
           line={line}
           index={lineIndex}
-          perHullSizeAllowed={!isImplicit && !isChart}
+          perSizeAllowed={!isChart && sizeValuesIssue(modifier.slot, modifier.itemTypes) === null}
           family={family}
+          itemTypes={modifier.itemTypes}
           effectEditable
           removable={modifier.lines.length > 1}
           vocabulary={vocabulary}
@@ -198,7 +209,7 @@ export function ModifierForm({ document, model, vocabulary, family, modifier, in
         variant="default"
         w="fit-content"
         leftSection={<IconPlus size={14} />}
-        onClick={() => edit((draft) => void draft.lines.push(newModifierLine(family, vocabulary, draft.slot)))}
+        onClick={() => edit((draft) => void draft.lines.push(newModifierLine(family, vocabulary, draft.slot, draft.itemTypes)))}
       >
         Add line (makes a hybrid)
       </Button>

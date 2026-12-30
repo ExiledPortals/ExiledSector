@@ -31,6 +31,7 @@ public final class NpcElitePlans {
     static final String TREE_FOCUS_COLUMN = "tree_focus";
     static final String OFFICER_SKILLS_COLUMN = "officer_skills";
     static final String SPLASH_CHANCE_COLUMN = "splash_chance";
+    static final String AURAS_COLUMN = "auras";
     private static final Logger LOG = Logger.getLogger(NpcElitePlans.class);
     private static final CsvTable<List<NpcElitePlan>> PLANS = new CsvTable<>(DATA_PATH, PLAN_COLUMN, LOG, List.of(), NpcElitePlans::parseTable);
 
@@ -68,7 +69,8 @@ public final class NpcElitePlans {
             plans.add(new NpcElitePlan(planId, techPosition, weaponWeights(csv, row, planId),
                     csv.weights(row, ROLES_COLUMN, planId, roleIds),
                     csv.weights(row, WEAPON_BIAS_COLUMN, planId, weaponBiasTags), treeFocus(csv, row, planId),
-                    csv.weights(row, OFFICER_SKILLS_COLUMN, planId, null), splashChance(csv, row, planId)));
+                    csv.weights(row, OFFICER_SKILLS_COLUMN, planId, null), splashChance(csv, row, planId),
+                    csv.weights(row, AURAS_COLUMN, planId, null)));
         });
         return List.copyOf(plans);
     }

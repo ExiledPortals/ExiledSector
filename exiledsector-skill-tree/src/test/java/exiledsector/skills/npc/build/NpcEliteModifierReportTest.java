@@ -9,7 +9,6 @@ import exiledsector.skills.npc.build.NpcArchetypes.Archetype;
 import exiledsector.skills.npc.elite.NpcAuraReservation;
 import exiledsector.skills.npc.elite.NpcCriticalStrikeNodes;
 import exiledsector.skills.npc.elite.NpcEliteModifiers;
-import exiledsector.skills.npc.elite.NpcEliteShips;
 import exiledsector.skills.npc.elite.TestEliteAuras;
 import exiledsector.skills.npc.identity.NpcSafetyOverrides;
 import exiledsector.skills.npc.identity.NpcWeaponFamily;
@@ -177,7 +176,7 @@ class NpcEliteModifierReportTest {
             }
             String seedLabel = archetype.name() + "#" + buildIndex + (nodeCount == NODE_COUNT ? "" : " at " + nodeCount);
             NpcTreeBuild build = NpcSkillTreeBuilder.generate(request, new Random(seedLabel.hashCode()));
-            float flatChance = criticalStrikeShip ? NpcEliteShips.CRITICAL_STRIKE_CHANCE : 0f;
+            float flatChance = criticalStrikeShip ? 15f : 0f;
             float increasedChance = 0f;
             for (AllocatedNode allocated : AllocatedNode.of(build.shipData())) {
                 SkillType type = allocated.effectiveType();

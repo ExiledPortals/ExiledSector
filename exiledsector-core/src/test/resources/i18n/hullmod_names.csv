@@ -94,6 +94,9 @@ ix_point_defense_small,Sentinel PD Array - Small
 ix_reactive_combat_shields,Reactive Combat Shields
 kol_refit,Knight Refit
 kol_shields,Primitive Shields
+loa_microgravmast,Gravimetric Targeting Mast
+loa_spatiallensing,Spatial Lensing
+loamt_floodedinjectors,Flooded Injectors
 logi_oracle,Oracle Sensor Suite
 magazines,Expanded Magazines
 mhmods_FuelAdditive,Fuel Additive

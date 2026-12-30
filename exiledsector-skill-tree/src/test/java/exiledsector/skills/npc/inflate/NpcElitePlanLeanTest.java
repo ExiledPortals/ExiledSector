@@ -31,7 +31,7 @@ class NpcElitePlanLeanTest {
     }
 
     private static NpcElitePlan planLeaningOn(Map<String, Float> weaponBias) {
-        return new NpcElitePlan("plan", 50f, Map.of(), Map.of(), weaponBias, Map.of(), Map.of(), null);
+        return new NpcElitePlan("plan", 50f, Map.of(), Map.of(), weaponBias, Map.of(), Map.of(), null, Map.of());
     }
 
     @Test

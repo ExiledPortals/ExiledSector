@@ -15,7 +15,7 @@ import { isNumberText } from '../../../shared/decimalText.ts';
 import { isUnshippedImagePath } from '../../../shared/imagePaths.ts';
 import { uniqueSuffixedId } from '../../../shared/rowIds.ts';
 import { DOCTRINE_TYPE } from './doctrines.ts';
-import { isFamilyEffect, MODIFIER_FILE_NAMES, type ItemFamily } from './itemFamily.ts';
+import { MODIFIER_FILE_NAMES, type ItemFamily } from './itemFamily.ts';
 import {
   MODIFIER_REFERENCE_MARK,
   parseModifierLine,
@@ -530,7 +530,7 @@ interface ListedLine {
 function inlineLineIssues(label: string, inlineText: string, vocabulary: Vocabulary): { issues: string[]; listed: ListedLine } {
   const line = parseModifierLine(inlineText);
   const issues: string[] = [];
-  if (!isFamilyEffect('ship', vocabulary, line.effect)) {
+  if (!vocabulary.effectInfo.has(line.effect)) {
     issues.push(`${label}: line "${inlineText}" uses unknown effect ${line.effect || '(none)'}`);
   }
   if (line.extraField !== undefined || line.tierGroups) {

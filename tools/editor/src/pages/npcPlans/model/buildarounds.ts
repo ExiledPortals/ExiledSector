@@ -4,7 +4,8 @@ import { humanise } from './planNames.ts';
 
 const WEAPON_RULE_GROUPS = ['ballistic', 'energy', 'non_beam_energy', 'beam', 'missile', 'non_beam'];
 const WEAPON_RULE_DAMAGE_TYPES = ['kinetic', 'high_explosive', 'fragmentation', 'energy_damage', 'emp'];
-const WEAPON_RULE_AXES = ['burst', 'sustain', 'shield_pressure', 'armour_cracking', 'disable', 'point_defense', 'range', 'strike'];
+const WEAPON_RULE_GUIDANCE = ['torpedo', 'guided', 'good_tracking'];
+const WEAPON_RULE_SCORES = ['shield_spike', 'burst', 'sustain', 'shield_pressure', 'armour_cracking', 'disable', 'point_defense', 'range', 'strike'];
 const WEAPON_PROPERTY_NAMES: Record<string, string> = {
   non_beam: 'non-beam',
   non_beam_energy: 'non-beam energy',
@@ -73,7 +74,7 @@ export function weaponRuleShare(rule: WeaponRule): number | null {
 }
 
 export function weaponRuleProperties(ranges: readonly string[]): string[] {
-  return [...WEAPON_RULE_GROUPS, ...ranges, ...WEAPON_RULE_DAMAGE_TYPES, ...WEAPON_RULE_AXES];
+  return [...WEAPON_RULE_GROUPS, ...ranges, ...WEAPON_RULE_DAMAGE_TYPES, ...WEAPON_RULE_GUIDANCE, ...WEAPON_RULE_SCORES];
 }
 
 export function isWeaponRuleProperty(propertyId: string, properties: readonly string[]): boolean {

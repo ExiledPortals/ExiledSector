@@ -22,6 +22,7 @@ import {
 } from './buildarounds.ts';
 import { buildFacts, slotBuilds, slotHullIds, type BuildPlanFacts } from './facts.ts';
 import { factionNames, groupNoun, joinWords, tagName } from './planNames.ts';
+import { MAX_AURAS } from './auras.ts';
 import {
   parseWeights,
   slotBuildarounds,
@@ -45,6 +46,8 @@ const ENERGY_GROUPS = ['non_beam_energy', 'beam'];
 const STRIKECRAFT_GROUP = 'strikecraft';
 const PERCENT = 100;
 const SHARE_TOLERANCE = 0.0001;
+const MAX_CRITICAL_STRIKE_CHANCE = 100;
+const SAFETY_OVERRIDES_NODE = 'safety_overrides';
 
 export interface PlanCheckContext {
   npcPlans: NpcPlanVocabulary;
@@ -311,6 +314,35 @@ function dModProblems(dMods: string): Problem[] {
     : [problem('bad d-mod count', `D-mods "${dMods}" is not a whole number from 0 to ${MAX_D_MODS}`)];
 }
 
+function buildaroundTypeIds(buildaround: Buildaround, context: PlanCheckContext): string[] {
+  return buildaroundNodeEntries(buildaround).flatMap((entry) => {
+    const node = parseBuildaroundNode(entry, context.npcPlans.hullSizes);
+    return node ? buildaroundNodeTypeIds(node) : [];
+  });
+}
+
+function grantProblems(buildaround: Buildaround, context: PlanCheckContext): Problem[] {
+  const problems: Problem[] = [];
+  const { criticalStrikeChance, auraCount, auraShips } = buildaround;
+  if (criticalStrikeChance !== '' && !(Number(criticalStrikeChance) >= 0 && Number(criticalStrikeChance) <= MAX_CRITICAL_STRIKE_CHANCE)) {
+    problems.push(problem('bad base crit', `Base crit "${criticalStrikeChance}" is not a percentage from 0 to ${MAX_CRITICAL_STRIKE_CHANCE}`));
+  }
+  if (auraCount !== '' && !(WHOLE_NUMBER.test(auraCount) && Number(auraCount) <= MAX_AURAS)) {
+    problems.push(problem('bad aura count', `Auras "${auraCount}" is not a whole number from 0 to ${MAX_AURAS}`));
+  }
+  if (auraShips !== '' && !(WHOLE_NUMBER.test(auraShips) && Number(auraShips) >= 1)) {
+    problems.push(problem('bad aura ships', `Aura ships "${auraShips}" is not a whole number of 1 or more`));
+  }
+  if (Number(auraCount) > 0 && buildaroundTypeIds(buildaround, context).includes(SAFETY_OVERRIDES_NODE)) {
+    problems.push(problem('auras with safety overrides', 'A ship with Safety Overrides carries no auras'));
+  }
+  return [...problems, ...auraWeightProblems(buildaround.auras)];
+}
+
+function auraWeightProblems(auras: string): Problem[] {
+  return weightProblems('Aura', auras, () => true, '');
+}
+
 function rootProblems(root: string): Problem[] {
   return root === '' || AFFINITY_TAGS.includes(root) ? [] : [problem('unknown root', `Root "${root}" is not ${joinWords(AFFINITY_TAGS, 'or')}`)];
 }
@@ -342,6 +374,7 @@ export function buildaroundIssues(buildaround: Buildaround, context: PlanCheckCo
     ...wingProblems(buildaround),
     ...wingRoleProblems(buildaround.wingRole),
     ...dModProblems(buildaround.dMods),
+    ...grantProblems(buildaround, context),
   ];
   return problems.map((found) => buildaroundProblem(buildaround, found));
 }
@@ -442,7 +475,7 @@ function planIdProblems(plan: BuildPlan, plans: readonly BuildPlan[], context: P
   } else if (!elitePlan) {
     problems.push(problem('unused plan', `${plan.id} is not an elite plan in npc_elite_plans.csv, so no fleet uses it`));
   } else {
-    problems.push(...weaponWeightProblems(elitePlan, facts));
+    problems.push(...weaponWeightProblems(elitePlan, facts), ...auraWeightProblems(elitePlan.auras));
     if (parseTechPosition(elitePlan.tech) === null) {
       problems.push(problem('bad tech', `Tech "${elitePlan.tech}" is not a number from 0 to 100, so the game skips the archetype`));
     }

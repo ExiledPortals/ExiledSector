@@ -101,7 +101,6 @@ import exiledsector.persistence.ShipSkillDataManager;
 import exiledsector.persistence.SkillTreeTemplateStore;
 import exiledsector.skills.link.TreeLinkCustody;
 import exiledsector.skills.link.TreeLinks;
-import exiledsector.skills.npc.elite.NpcEliteAuraTable;
 import exiledsector.skills.npc.identity.NpcConvertedHangar;
 import exiledsector.skills.npc.elite.NpcEliteShips;
 import exiledsector.skills.npc.audit.NpcFleetAudits;
@@ -268,7 +267,6 @@ public final class SkillTreeDomain implements ExiledSectorDomain {
         NpcRoles.load();
         NpcElitePlans.load();
         NpcConvertedHangar.load();
-        NpcEliteAuraTable.load();
         NpcFleetRules.load();
         NpcJobs.load();
         NpcAxisTags.load();

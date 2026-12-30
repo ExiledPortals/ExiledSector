@@ -166,7 +166,7 @@ class ModEditorDataTest {
                     List.of(new EditorSource(ITEM_MODIFIERS_MODEL, "MODIFIER_COLUMNS")), true),
             new Pin("star_chart_implicits.csv columns", STAR_CHART_IMPLICITS, List.of("load", "register"),
                     List.of(new EditorSource(HULL_ITEM_IMPLICITS_MODEL, "serializeStarChartImplicitsCsv")), true),
-            new Pin("subroutine_corruption_implicits.csv and hull_item_corruption_implicits.csv columns", CORRUPTION_IMPLICIT_POOL,
+            new Pin("corruption implicit pool columns", CORRUPTION_IMPLICIT_POOL,
                     List.of("parseImplicits"),
                     List.of(new EditorSource(HULL_ITEM_IMPLICITS_MODEL, "serializeCorruptionPoolCsv")), true),
             new Pin("wormhole_anchors.csv columns", WORMHOLE_ANCHOR_DEFINITIONS, List.of("parseAnchors"),
@@ -188,7 +188,7 @@ class ModEditorDataTest {
             new Pin("npc_ship_builds.csv columns", NPC_SHIP_BUILDS, List.of("parseBuild"),
                     List.of(new EditorSource(NPC_BUILD_PLANS_MODEL, "SHIP_BUILD_COLUMNS")), true),
             new Pin("npc_buildarounds.csv columns", NPC_BUILDAROUNDS, List.of("parseBuildaround", "officerSkillIds", "affinityTag", "hullSizes", "rootTag", "wingRole",
-                    "dModCount"),
+                    "dModCount", "criticalStrikeChance", "auraRule"),
                     List.of(new EditorSource(NPC_BUILD_PLANS_MODEL, "BUILDAROUND_COLUMNS")), true),
             new Pin("npc_faction_tech.csv columns", NPC_FACTION_TECH, List.of("parseTable"),
                     List.of(new EditorSource(FACTION_TECH_MODEL, "OVERRIDE_COLUMNS")), true));

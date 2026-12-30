@@ -15,10 +15,11 @@ import java.util.EnumSet;
 import java.util.Map;
 import java.util.Set;
 
-record NpcWeaponMeasures(Map<NpcWeaponAxis, Float> rawByAxis, boolean missileLike, boolean guided, boolean limitedAmmo, float hitStrength) {
+record NpcWeaponMeasures(Map<NpcWeaponAxis, Float> rawByAxis, boolean missileLike, boolean guided, boolean limitedAmmo, float hitStrength,
+                         float shieldSpike) {
 
     static final float BEAM_HIT_STRENGTH_SHARE = 0.5f;
-    static final float BEAM_HARD_FLUX_SHARE = 0.25f;
+    static final float SOFT_FLUX_SHARE = 0.25f;
     static final float LIMITED_AMMO_BURST_MULT = 1.5f;
     static final float LIMITED_AMMO_PRESSURE_SHARE = 0.25f;
     static final float FLUX_EFFICIENCY_FLOOR = 0.5f;
@@ -31,6 +32,8 @@ record NpcWeaponMeasures(Map<NpcWeaponAxis, Float> rawByAxis, boolean missileLik
     private static final Set<AIHints> MAIN_POINT_DEFENSE_HINTS = EnumSet.of(AIHints.PD, AIHints.PD_ONLY);
     private static final Set<AIHints> SECONDARY_POINT_DEFENSE_HINTS = EnumSet.of(AIHints.PD_ALSO, AIHints.ANTI_FTR);
     private static final Set<AIHints> STRIKE_HINTS = EnumSet.of(AIHints.STRIKE, AIHints.BOMB);
+    private static final Set<DamageType> SHIELD_SPIKE_DAMAGE_TYPES = EnumSet.of(DamageType.KINETIC, DamageType.ENERGY);
+    private static final String SOFT_FLUX_TAG = "damage_soft_flux";
     private static final String BEHAVIOR_KEY = "behavior";
     private static final String MIRV_BEHAVIOR = "MIRV";
     private static final String SUBMUNITION_DAMAGE_KEY = "damage";
@@ -46,7 +49,7 @@ record NpcWeaponMeasures(Map<NpcWeaponAxis, Float> rawByAxis, boolean missileLik
     static NpcWeaponMeasures of(WeaponSpecAPI spec) {
         Set<AIHints> hints = hintsOf(spec);
         FiringStats firing = FiringStats.of(spec);
-        boolean guided = !Collections.disjoint(hints, GUIDANCE_HINTS);
+        boolean guided = isGuided(hints);
         boolean missileLike = guided || spec.usesAmmo() && !spec.isBeam() && firing.fluxPerDamage() <= 0f;
         DamageType damageType = spec.getDamageType() == null ? DamageType.OTHER : spec.getDamageType();
         Map<NpcWeaponAxis, Float> rawByAxis = new EnumMap<>(NpcWeaponAxis.class);
@@ -58,7 +61,8 @@ record NpcWeaponMeasures(Map<NpcWeaponAxis, Float> rawByAxis, boolean missileLik
         rawByAxis.put(NpcWeaponAxis.POINT_DEFENSE, pointDefense(firing, hints, damageType, spec.getTurnRate()));
         rawByAxis.put(NpcWeaponAxis.RANGE, missileLike ? 0f : positive(spec.getMaxRange()));
         rawByAxis.put(NpcWeaponAxis.STRIKE, strike(firing, hints, damageType));
-        return new NpcWeaponMeasures(rawByAxis, missileLike, guided, firing.limitedAmmo(), firing.hitStrength());
+        return new NpcWeaponMeasures(rawByAxis, missileLike, guided, firing.limitedAmmo(), firing.hitStrength(),
+                shieldSpike(firing, damageType, dealsSoftFlux(spec)));
     }
 
     private record FiringStats(float dps, float sustainedDps, float fluxPerDamage, float hitStrength, float volleyDamage, float empPerSecond,
@@ -131,8 +135,20 @@ record NpcWeaponMeasures(Map<NpcWeaponAxis, Float> rawByAxis, boolean missileLik
 
     private static float shieldPressure(FiringStats firing, DamageType damageType, boolean beam) {
         float pressureDps = firing.limitedAmmo() ? firing.dps() * LIMITED_AMMO_PRESSURE_SHARE : firing.sustainedDps();
-        float hardFluxShare = beam ? BEAM_HARD_FLUX_SHARE : 1f;
+        float hardFluxShare = beam ? SOFT_FLUX_SHARE : 1f;
         return damageType.getShieldMult() * hardFluxShare * firing.fluxEfficiency() * (float) Math.sqrt(pressureDps);
+    }
+
+    private static float shieldSpike(FiringStats firing, DamageType damageType, boolean softFlux) {
+        if (!SHIELD_SPIKE_DAMAGE_TYPES.contains(damageType)) {
+            return 0f;
+        }
+        return firing.volleyDamage() * damageType.getShieldMult() * (softFlux ? SOFT_FLUX_SHARE : 1f);
+    }
+
+    private static boolean dealsSoftFlux(WeaponSpecAPI spec) {
+        Set<String> tags = spec.getTags();
+        return spec.isBeam() || tags != null && tags.contains(SOFT_FLUX_TAG);
     }
 
     private static float disable(FiringStats firing) {
@@ -158,6 +174,10 @@ record NpcWeaponMeasures(Map<NpcWeaponAxis, Float> rawByAxis, boolean missileLik
         float largeShipMult = (damageType.getArmorMult() + damageType.getHullMult()) / 2f;
         float hintMult = Collections.disjoint(hints, STRIKE_HINTS) ? 1f : STRIKE_HINT_MULT;
         return firing.hitStrength() * largeShipMult * hintMult;
+    }
+
+    static boolean isGuided(Set<AIHints> hints) {
+        return !Collections.disjoint(hints, GUIDANCE_HINTS);
     }
 
     static Set<AIHints> hintsOf(WeaponSpecAPI spec) {

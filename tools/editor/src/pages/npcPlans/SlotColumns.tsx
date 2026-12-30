@@ -1,6 +1,7 @@
 import { Box, Group, Paper, Stack, Text, Tooltip } from '@mantine/core';
 import { useState, type ReactNode } from 'react';
 import type { NpcPlanVocabulary } from '../../api/vocabulary.ts';
+import type { BuildaroundEdits } from './BuildaroundGrants.tsx';
 import { slotBuilds, type BuildPlanFacts } from './model/facts.ts';
 import { archetypesUsing, type PlacementEdit, type PlacementsModel } from './model/placements.ts';
 import { issuesOf, type PlanCheckContext, type PlanIssue } from './model/planChecks.ts';
@@ -161,9 +162,10 @@ interface SlotHeaderProps {
   actualShare: number | null;
   model: PlacementsModel;
   onEdit: PlacementEdit;
+  buildaroundEdits: BuildaroundEdits;
 }
 
-function SlotHeader({ plan, slot, slotIndex, builds, issues, context, skillTypeIcons, facts, slotHulls, actualShare, model, onEdit }: SlotHeaderProps) {
+function SlotHeader({ plan, slot, slotIndex, builds, issues, context, skillTypeIcons, facts, slotHulls, actualShare, model, onEdit, buildaroundEdits }: SlotHeaderProps) {
   const { npcPlans } = context;
   const otherArchetypes = archetypesUsing(model, slot.slot).filter((otherPlanId) => otherPlanId !== plan.id);
   const helperBuildarounds = slotHulls?.status === 'done' ? (slotHulls.result.slots.find((hullFacts) => hullFacts.slot === slot.slot)?.buildarounds ?? []) : [];
@@ -206,6 +208,7 @@ function SlotHeader({ plan, slot, slotIndex, builds, issues, context, skillTypeI
           skillTypeIcons={skillTypeIcons}
           facts={facts}
           helperFacts={helperBuildarounds.find((helperFacts) => helperFacts.id === entry.id) ?? null}
+          edits={buildaroundEdits}
         />
       ))}
       <QualifyingHulls slotId={slot.slot} slotHulls={slotHulls} />
@@ -223,6 +226,7 @@ interface SlotColumnsProps {
   fleets: readonly GeneratedFleet[];
   model: PlacementsModel;
   onEdit: PlacementEdit;
+  buildaroundEdits: BuildaroundEdits;
 }
 
 function AddSlotColumn({ planId, model, onEdit }: { planId: string; model: PlacementsModel; onEdit: PlacementEdit }) {
@@ -236,7 +240,7 @@ function AddSlotColumn({ planId, model, onEdit }: { planId: string; model: Place
   );
 }
 
-export function SlotColumns({ plan, issues, context, skillTypeIcons, facts, slotHulls, fleets, model, onEdit }: SlotColumnsProps) {
+export function SlotColumns({ plan, issues, context, skillTypeIcons, facts, slotHulls, fleets, model, onEdit, buildaroundEdits }: SlotColumnsProps) {
   const columns = shipColumns(
     fleets,
     plan.slots.map((slot) => slot.slot),
@@ -271,6 +275,7 @@ export function SlotColumns({ plan, issues, context, skillTypeIcons, facts, slot
                 actualShare={generated ? columnShare(ships, columns.totalDp) : null}
                 model={model}
                 onEdit={onEdit}
+                buildaroundEdits={buildaroundEdits}
               />
             }
           />

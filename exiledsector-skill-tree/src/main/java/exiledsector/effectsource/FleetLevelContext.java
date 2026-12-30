@@ -35,7 +35,7 @@ record FleetLevelContext(MemoryAPI fleetMemory, NpcFleetSeeds seeds, List<Intege
         NpcEliteFleets.decide(npcFleet);
         NpcFleetSeeds seeds = NpcFleetSeeds.of(npcFleet);
         NpcBuildQuality buildQuality = NpcBuildQuality.of(npcFleet);
-        NpcEliteShips.pickAtLevelling(npcFleet, buildQuality);
+        NpcEliteShips.pickAtLevelling(npcFleet);
         MemoryAPI fleetMemory = npcFleet.getMemoryWithoutUpdate();
         String fleetFactionId = FleetFactions.realFactionIdOf(npcFleet);
         FleetLevelRange chartRange = FleetDifficulties.levelRange(fleetMemory);
