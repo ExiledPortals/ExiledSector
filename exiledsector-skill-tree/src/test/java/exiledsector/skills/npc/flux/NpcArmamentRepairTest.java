@@ -14,7 +14,10 @@ import exiledsector.skills.npc.weapon.NpcArmamentRules;
 import exiledsector.skills.npc.weapon.NpcJobs;
 import exiledsector.skills.npc.weapon.NpcWeaponCaps;
 import exiledsector.skills.npc.weapon.NpcWeaponProfiles;
+import exiledsector.skills.npc.weapon.NpcSlotArmament;
 import exiledsector.skills.npc.weapon.NpcWeaponRange;
+import exiledsector.skills.npc.weapon.NpcWeaponRule;
+import exiledsector.skills.npc.weapon.NpcWeaponRules;
 import exiledsector.testkit.TestGame;
 import exiledsector.testkit.TestHullSpec;
 import exiledsector.testkit.TestVariant;
@@ -31,6 +34,7 @@ import java.util.Set;
 
 import static exiledsector.skills.npc.flux.NpcFluxWeapons.slot;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class NpcArmamentRepairTest {
@@ -85,6 +89,26 @@ class NpcArmamentRepairTest {
         NpcArmamentRepair.Setup setup = new NpcArmamentRepair.Setup(judge, new NpcFluxWeapons.HullOrdnance(), List.of(palette), Set.of(), rules,
                 false);
         return new NpcArmamentRepair(variant, NpcFluxUnit.of(variant, true), setup).repair();
+    }
+
+    private static Set<NpcArmamentRules.Rule> repairForRules(ShipVariantAPI variant, List<String> ruleTexts, WeaponSpecAPI... palette) {
+        Set<NpcWeaponFamily> groups = Set.of(NpcWeaponFamily.BALLISTIC);
+        NpcFluxJudge judge = NpcFluxJudge.of("line", NpcWeaponProfiles.fittedWeaponIds(variant), groups, NpcBuildQuality.FACTION, false);
+        NpcSlotArmament armament = new NpcSlotArmament(groups, Set.of(), Set.of(), 0f, Float.MAX_VALUE,
+                new NpcWeaponRules(ruleTexts.stream().map(NpcWeaponRule::parse).toList()));
+        NpcArmamentRules rules = NpcArmamentRules.forSlot(groups, armament, NpcWeaponRange.UNMODIFIED, NpcArmamentRules.ShipFacts.GUNSHIP);
+        NpcArmamentRepair.Setup setup = new NpcArmamentRepair.Setup(judge, new NpcFluxWeapons.HullOrdnance(), List.of(palette), Set.of(), rules, false);
+        return new NpcArmamentRepair(variant, NpcFluxUnit.of(variant, true), setup).repair();
+    }
+
+    @Test
+    void aBuildaroundThatAsksForPointDefenseIsOfferedPointDefenseWeapons() {
+        ShipVariantAPI variant = ship(Map.of(BALLISTIC_FIRST, weapons.autocannon, HYBRID_FIRST, weapons.autocannon, HYBRID_SECOND, weapons.autocannon));
+
+        Set<NpcArmamentRules.Rule> broken = repairForRules(variant, List.of("point_defense>=0.2"), weapons.autocannon, weapons.pointDefenseLaser);
+
+        assertFalse(broken.contains(NpcArmamentRules.Rule.BUILDAROUND), NpcArmamentRules.fittedWeapons(variant).toString());
+        assertTrue(NpcArmamentRules.fittedWeapons(variant).contains(weapons.pointDefenseLaser));
     }
 
     @Test

@@ -53,7 +53,6 @@ export interface BuildPlanFacts {
   weapons: Record<string, WeaponFacts>;
   wings: Record<string, WingFacts>;
   plans: Record<string, PlanFacts>;
-  factionNames: Record<string, string>;
   skillNames: Record<string, string>;
 }
 
@@ -126,7 +125,6 @@ export async function fetchBuildPlanFacts(plans: readonly PlanFactsRequest[]): P
           weapons: body.weapons ?? {},
           wings: body.wings ?? {},
           plans: body.plans,
-          factionNames: body.factionNames ?? {},
           skillNames: body.skillNames ?? {},
         },
       };

@@ -3,11 +3,19 @@ import type { Vocabulary } from '../../../api/vocabulary.ts';
 import { compareText } from '../../../shared/arrays.ts';
 import { csvCell, parseCsvTable, type CsvRecords } from '../../../shared/csv.ts';
 import { techCell } from '../../../shared/techLine.ts';
-import { factionsRolling, type TechPlacement } from '../../factionTech/model/factionTech.ts';
+import {
+  FACTION_TECH_RESOURCE,
+  factionsRolling,
+  parseOverridesCsv,
+  type FactionTechRow,
+  type TechOverrides,
+  type TechPlacement,
+} from '../../factionTech/model/factionTech.ts';
 import type { ModifierLine } from '../../items/model/modifiers.ts';
-import { hullItemLinesOf } from './auras.ts';
+import { auraItemIds, aurasWithIds, aurasWithWeight, auraEntries, hullItemLinesOf } from './auras.ts';
+import type { PlanCheckContext, PlanFaction } from './checkProblems.ts';
 import type { PlacementsModel } from './placements.ts';
-import type { PlanCheckContext } from './planChecks.ts';
+import { capitalise, titleCase } from './planNames.ts';
 import {
   BUILD_PLANS_RESOURCE,
   BUILDAROUNDS_RESOURCE,
@@ -44,6 +52,7 @@ export const NPC_PLANS_RESOURCES = [
   SKILL_TYPES_RESOURCE,
   HULL_ITEMS_RESOURCE,
   ITEM_MODIFIERS_RESOURCE,
+  FACTION_TECH_RESOURCE,
 ];
 export const VANILLA_FLEET_TYPES = ['patrolSmall', 'patrolMedium', 'patrolLarge', 'taskForce', 'raider', 'inspectionFleet'];
 
@@ -56,6 +65,13 @@ export interface NpcPlansModel extends PlacementsModel {
   skillTypeNames: Map<string, string>;
   skillTypeIcons: Map<string, string>;
   hullItemLines: Map<string, ModifierLine[]>;
+  techOverrides: TechOverrides;
+  removedAuraWeights: Record<string, Record<string, string>>;
+}
+
+export interface AuraOwner {
+  kind: 'archetype' | 'buildaround';
+  id: string;
 }
 
 function idColumn(text: string, column: string): string[] {
@@ -98,6 +114,8 @@ export function parseNpcPlansModel(files: DataFiles): NpcPlansModel {
     skillTypeNames: skillTypeNamesOf(files[SKILL_TYPES_RESOURCE].content),
     skillTypeIcons: skillTypeIconsOf(files[SKILL_TYPES_RESOURCE].content),
     hullItemLines: hullItemLinesOf(files[HULL_ITEMS_RESOURCE].content, files[ITEM_MODIFIERS_RESOURCE].content),
+    techOverrides: parseOverridesCsv(files[FACTION_TECH_RESOURCE].content),
+    removedAuraWeights: {},
   };
 }
 
@@ -124,17 +142,40 @@ export function setSplashChance(model: NpcPlansModel, planId: string, splashChan
   }
 }
 
-export function setArchetypeAuras(model: NpcPlansModel, planId: string, auras: string): void {
-  const record = elitePlanRecord(model, planId);
-  if (record) {
-    record.auras = auras;
-  }
+function buildaroundRecord(model: NpcPlansModel, buildaroundId: string): Buildaround | undefined {
+  return model.buildaroundsFile.records.find((candidate) => candidate.id === buildaroundId);
 }
 
 export function setBuildaroundGrants(model: NpcPlansModel, buildaroundId: string, changes: Partial<Buildaround>): void {
-  const record = model.buildaroundsFile.records.find((candidate) => candidate.id === buildaroundId);
+  const record = buildaroundRecord(model, buildaroundId);
   if (record) {
     Object.assign(record, changes);
+  }
+}
+
+function auraRecord(model: NpcPlansModel, owner: AuraOwner): Pick<Buildaround, 'auras'> | undefined {
+  return owner.kind === 'archetype' ? elitePlanRecord(model, owner.id) : buildaroundRecord(model, owner.id);
+}
+
+export function pickAuras(model: NpcPlansModel, owner: AuraOwner, auraIds: readonly string[]): void {
+  const record = auraRecord(model, owner);
+  if (!record) {
+    return;
+  }
+  const removedWeights = (model.removedAuraWeights[`${owner.kind} ${owner.id}`] ??= {});
+  const listedAuras = auraEntries(record.auras);
+  record.auras = aurasWithIds(record.auras, auraIds, removedWeights);
+  for (const entry of listedAuras) {
+    if (!auraIds.includes(entry.id)) {
+      removedWeights[entry.id] = entry.weight;
+    }
+  }
+}
+
+export function setAuraWeight(model: NpcPlansModel, owner: AuraOwner, auraId: string, weight: string): void {
+  const record = auraRecord(model, owner);
+  if (record) {
+    record.auras = aurasWithWeight(record.auras, auraId, weight);
   }
 }
 
@@ -159,6 +200,10 @@ function byFirstId<Row extends { id: string }>(rows: readonly Row[]): Map<string
   return byId;
 }
 
+function planFactionOf({ faction, loaded }: FactionTechRow): PlanFaction {
+  return { id: faction.id, name: loaded ? capitalise(faction.name) : titleCase(faction.id), vanilla: loaded && faction.mod === undefined };
+}
+
 export function planCheckContext(model: NpcPlansModel, vocabulary: Vocabulary, techPlacement: TechPlacement | null): PlanCheckContext {
   const elitePlans = elitePlansOf(model.elitePlansFile);
   return {
@@ -166,22 +211,41 @@ export function planCheckContext(model: NpcPlansModel, vocabulary: Vocabulary, t
     shipThemeTags: new Set(shipThemeTagIds(vocabulary)),
     roleIds: new Set(model.roleIds),
     jobIds: new Set(model.jobIds),
+    auraIds: new Set(auraItemIds(model.hullItemLines)),
     elitePlans: new Map(elitePlans.map((plan) => [plan.id, plan])),
-    factionsByPlan: new Map(techPlacement === null ? [] : elitePlans.map((plan) => [plan.id, factionsRolling(techPlacement, plan.tech).map((row) => row.faction.id)])),
+    factionsByPlan: new Map(techPlacement === null ? [] : elitePlans.map((plan) => [plan.id, factionsRolling(techPlacement, plan.tech).map(planFactionOf)])),
     shipBuilds: byFirstId(model.shipBuildsFile.records),
     buildarounds: byFirstId(model.buildaroundsFile.records),
     skillTypeNames: model.skillTypeNames,
   };
 }
 
-export function factionsOfPlan(context: PlanCheckContext, planId: string): readonly string[] {
+export function factionsOfPlan(context: PlanCheckContext, planId: string): readonly PlanFaction[] {
   return context.factionsByPlan.get(planId) ?? [];
+}
+
+export function vanillaFactionIdsOfPlan(context: PlanCheckContext, planId: string): string[] {
+  return factionsOfPlan(context, planId)
+    .filter((faction) => faction.vanilla)
+    .map((faction) => faction.id);
 }
 
 export function weightedWeaponsOfPlan(context: PlanCheckContext, planId: string): string[] {
   return (context.elitePlans.get(planId)?.weaponWeights ?? []).map((entry) => entry.id);
 }
 
-export function planFactionOptions(planIds: readonly string[], context: PlanCheckContext): string[] {
-  return [...new Set(planIds.flatMap((planId) => factionsOfPlan(context, planId)))].sort(compareText);
+export interface FactionOption {
+  value: string;
+  label: string;
+}
+
+export function factionOptions(factions: readonly { id: string; name: string }[]): FactionOption[] {
+  const nameCounts = new Map<string, number>();
+  factions.forEach((faction) => nameCounts.set(faction.name, (nameCounts.get(faction.name) ?? 0) + 1));
+  return factions.map((faction) => ({ value: faction.id, label: (nameCounts.get(faction.name) ?? 0) > 1 ? `${faction.name} (${faction.id})` : faction.name }));
+}
+
+export function planFactionOptions(planIds: readonly string[], context: PlanCheckContext): FactionOption[] {
+  const factionById = new Map(planIds.flatMap((planId) => factionsOfPlan(context, planId)).map((faction) => [faction.id, faction]));
+  return factionOptions([...factionById.values()].sort((first, second) => compareText(first.id, second.id)));
 }

@@ -45,6 +45,7 @@ export interface ModifierLineRequest {
   min?: number;
   max?: number;
   hullValues?: number[];
+  weaponSizes?: { min: number; max: number }[];
   tierGroups?: { group: string; min: number; max: number }[];
 }
 

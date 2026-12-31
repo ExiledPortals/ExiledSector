@@ -1,5 +1,6 @@
 import { Group, NumberInput, Slider, Text, Tooltip } from '@mantine/core';
 import { useEffect, useState } from 'react';
+import { CommitNumberInput } from '../../shared/CommitInputs.tsx';
 import { clampTech, formatTech, parseTechPosition, TECH_LEVELS, TECH_MAX, TECH_MIN } from '../../shared/techLine.ts';
 import { reachedFactions, type TechPlacement } from '../factionTech/model/factionTech.ts';
 import { splashChanceFromPercent, splashChancePercent, type ElitePlan } from './model/plans.ts';
@@ -15,12 +16,10 @@ const TECH_NOTE =
 const SPLASH_NOTE =
   "How often each ship in this archetype's fleets swaps a weapon or wing for one its faction does not know. Empty uses the fleet's splash rates. Automated ships never splash.";
 
-
 export interface ArchetypeEdits {
   techPlacement: TechPlacement | null;
   onTech: (planId: string, position: number) => void;
   onSplashChance: (planId: string, splashChance: string) => void;
-  onAuras: (planId: string, auras: string) => void;
 }
 
 function percentOf(value: number | string): number | null {
@@ -34,11 +33,9 @@ interface ArchetypeSettingsProps {
 }
 
 export function ArchetypeSettings({ elitePlan, edits }: ArchetypeSettingsProps) {
-
   return (
     <Group gap="md" wrap="nowrap" align="center">
       <Group gap={6} wrap="nowrap">
-
         <Tooltip multiline maw={TOOLTIP_WIDTH} label={TECH_NOTE}>
           <Text size="xs" fw={700}>
             Tech
@@ -103,18 +100,14 @@ function TechSlider({ planId, position, techPlacement, onTech }: TechSliderProps
         onChangeEnd={(value) => onTech(value)}
         styles={{ bar: { insetInlineStart: `${bandStart}%`, width: `${bandEnd - bandStart}%`, opacity: 0.45 } }}
       />
-      <NumberInput
+      <CommitNumberInput
         size="xs"
         w={TECH_INPUT_WIDTH}
         aria-label={`${planId} tech`}
-        min={TECH_MIN}
-        max={TECH_MAX}
-        allowDecimal={false}
-        allowNegative={false}
         value={position}
-        onChange={(value) => {
-          if (value !== '' && Number.isFinite(Number(value))) {
-            onTech(clampTech(Number(value)));
+        onCommit={(typedPosition) => {
+          if (Number.isFinite(typedPosition)) {
+            onTech(clampTech(typedPosition));
           }
         }}
       />

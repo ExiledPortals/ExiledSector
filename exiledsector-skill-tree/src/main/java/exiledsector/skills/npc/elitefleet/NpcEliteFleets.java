@@ -142,7 +142,7 @@ public final class NpcEliteFleets {
 
     public static String planNameOf(CampaignFleetAPI fleet) {
         String planId = fleet == null ? null : NpcElitePlanRecord.planIdOf(fleet.getMemoryWithoutUpdate());
-        return planId == null ? null : nameFor(NpcFleetIdentity.planFactionIdOf(fleet), planId);
+        return planId == null ? null : I18n.forGameText(() -> planName(planId));
     }
 
     public static String nameFor(String factionId, String planId) {
@@ -151,9 +151,12 @@ public final class NpcEliteFleets {
             if (Translation.has(factionKey)) {
                 return Translation.text(factionKey);
             }
-            String planKey = NAME_KEY_PREFIX + planId;
-            boolean mayUsePlanName = !NpcFleetIdentity.FACTIONS_NAMED_IN_FULL.contains(factionId);
-            return mayUsePlanName && Translation.has(planKey) ? Translation.text(planKey) : null;
+            return NpcFleetIdentity.FACTIONS_NAMED_IN_FULL.contains(factionId) ? null : planName(planId);
         });
+    }
+
+    private static String planName(String planId) {
+        String planKey = NAME_KEY_PREFIX + planId;
+        return Translation.has(planKey) ? Translation.text(planKey) : null;
     }
 }

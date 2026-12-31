@@ -1,11 +1,11 @@
 import type { NpcPlanVocabulary } from '../../../api/vocabulary.ts';
 import { splitList } from '../../../shared/csv.ts';
+import { isUnsignedNumberText } from '../../../shared/decimalText.ts';
 import type { BuildPlanFacts } from './facts.ts';
 import { capitalise, groupNoun, hullNeeds, hullsPhrase, humanise, joinWords, rangeName, skillName, tagNoun } from './planNames.ts';
 import { parseWeights, type PlanSlot, type ShipBuild } from './plans.ts';
 
 const PERCENT = 100;
-const NUMBER = /^[0-9]*\.?[0-9]+$/;
 const DEFAULT_WEIGHT = 1;
 const DAMAGE_JOBS = [
   { field: 'pressure', word: 'pressure' },
@@ -51,7 +51,7 @@ export function slotMainGroup(builds: readonly ShipBuild[]): string {
 
 export function byWeight(text: string): string[] {
   return parseWeights(text)
-    .map((entry, order) => ({ id: entry.id, order, weight: NUMBER.test(entry.weight) ? Number(entry.weight) : DEFAULT_WEIGHT }))
+    .map((entry, order) => ({ id: entry.id, order, weight: isUnsignedNumberText(entry.weight) ? Number(entry.weight) : DEFAULT_WEIGHT }))
     .filter((entry) => entry.id !== '' && entry.weight > 0)
     .sort((first, second) => second.weight - first.weight || first.order - second.order)
     .map((entry) => entry.id);

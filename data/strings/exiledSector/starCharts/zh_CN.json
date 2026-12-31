@@ -751,7 +751,7 @@
     "chart.anomaly.excavation_sites.encounter.reengage": "继续深入洞穴",
     "chart.anomaly.excavation_sites.encounter.leave": "返回地表",
     "chart.anomaly.excavation_sites.fleet.garrison": "洞穴守军",
-    "chart.anomaly.excavation_sites.fleet.derelict": "废弃哨戒舰队",
+    "chart.anomaly.excavation_sites.fleet.derelict": "废弃巡逻队",
     "chart.anomaly.excavation_sites.objective.name": "避难洞穴储藏",
     "chart.anomaly.excavation_sites.objective.tooltip": "守军封存在瓦砾下的东西。",
     "chart.anomaly.excavation_sites.dialog.both": "{planet}的地壳下藏着一处AI战争时期的避难洞穴，有两条入口。一条钻凿的竖井仍然通畅，下方洞穴中有东西在回应你的勘测无人机；另一条早已坍塌，只有徒步的陆战队才能穿过瓦砾。",

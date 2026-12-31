@@ -53,8 +53,7 @@ public final class NpcFactionTech {
             String positionText = ModCsv.text(row, TECH_COLUMN);
             Float position = positionText.isEmpty() ? null : parsePosition(positionText);
             if (!positionText.isEmpty() && position == null) {
-                csv.skipRow(factionId, "its tech '" + positionText + "' is not a number from 0 to 100");
-                return;
+                csv.problem(factionId, TECH_COLUMN, positionText + " (needs a number from 0 to 100)");
             }
             Boolean market = csv.optionalFlag(row, MARKET_COLUMN, factionId);
             if (position != null || market != null) {

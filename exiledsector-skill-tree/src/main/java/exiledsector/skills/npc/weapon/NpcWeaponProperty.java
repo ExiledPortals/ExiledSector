@@ -6,6 +6,7 @@ import com.fs.starfarer.api.combat.WeaponAPI.DerivedWeaponStatsAPI;
 import com.fs.starfarer.api.combat.WeaponAPI.WeaponType;
 import com.fs.starfarer.api.loading.WeaponSpecAPI;
 import exiledsector.skills.npc.identity.NpcWeaponFamily;
+import exiledsector.skills.npc.plan.NpcPlanRange;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -13,12 +14,11 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Function;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 public record NpcWeaponProperty(String id, Function<WeaponSpecAPI, Float> matchOf) {
 
-    public static final float MID_RANGE = 600f;
-    public static final float LONG_RANGE = 900f;
     static final float EMP_OVER_DAMAGE = 2f;
     public static final String ALL_OF = "+";
     public static final String ONE_OF = "|";
@@ -26,6 +26,7 @@ public record NpcWeaponProperty(String id, Function<WeaponSpecAPI, Float> matchO
     public static final String RANGE_OVER_PREFIX = "over_";
     private static final String ALTERNATIVES_OPEN = "(";
     private static final String ALTERNATIVES_CLOSE = ")";
+    private static final Pattern ID_SEPARATORS = Pattern.compile("[+|()]");
     private static final Map<String, NpcWeaponProperty> PROPERTIES_BY_ID = index();
 
     public float match(WeaponSpecAPI weapon) {
@@ -80,6 +81,10 @@ public record NpcWeaponProperty(String id, Function<WeaponSpecAPI, Float> matchO
         });
     }
 
+    public boolean asksForPointDefense() {
+        return ID_SEPARATORS.splitAsStream(id).anyMatch(NpcWeaponAxis.POINT_DEFENSE.id()::equals);
+    }
+
     public static List<String> ids() {
         return List.copyOf(PROPERTIES_BY_ID.keySet());
     }
@@ -109,9 +114,9 @@ public record NpcWeaponProperty(String id, Function<WeaponSpecAPI, Float> matchO
         }
         properties.add(new NpcWeaponProperty("energy", weapon -> isEnergy(weapon) ? 1f : 0f));
         properties.add(new NpcWeaponProperty("non_beam", weapon -> weapon.isBeam() ? 0f : 1f));
-        properties.add(new NpcWeaponProperty("close", weapon -> weapon.getMaxRange() < MID_RANGE ? 1f : 0f));
-        properties.add(new NpcWeaponProperty("mid", weapon -> weapon.getMaxRange() >= MID_RANGE && weapon.getMaxRange() < LONG_RANGE ? 1f : 0f));
-        properties.add(new NpcWeaponProperty("long", weapon -> weapon.getMaxRange() >= LONG_RANGE ? 1f : 0f));
+        properties.add(new NpcWeaponProperty("close", weapon -> NpcPlanRange.CLOSE.holds(weapon.getMaxRange()) ? 1f : 0f));
+        properties.add(new NpcWeaponProperty("mid", weapon -> NpcPlanRange.MID.holds(weapon.getMaxRange()) ? 1f : 0f));
+        properties.add(new NpcWeaponProperty("long", weapon -> NpcPlanRange.LONG.holds(weapon.getMaxRange()) ? 1f : 0f));
         properties.add(damageType("kinetic", DamageType.KINETIC));
         properties.add(damageType("high_explosive", DamageType.HIGH_EXPLOSIVE));
         properties.add(damageType("fragmentation", DamageType.FRAGMENTATION));

@@ -6,7 +6,9 @@ import exiledsector.i18n.I18n;
 import exiledsector.i18n.RealCatalogue;
 import exiledsector.ExiledSector;
 import exiledsector.charts.StarChartsDomain;
+import exiledsector.items.lpc.UnlockedLpcs;
 import exiledsector.items.unlocked.UnlockedItemsDomain;
+import exiledsector.items.weapon.UnlockedWeapons;
 import exiledsector.skills.SkillTreeDomain;
 import exiledsector.skills.npc.build.RealSkillData;
 import exiledsector.skills.npc.modpool.GameContent;
@@ -33,6 +35,8 @@ public final class EditorDescribeServer {
         PrintStream protocolOut = new PrintStream(new FileOutputStream(FileDescriptor.out), true, StandardCharsets.UTF_8);
         System.setOut(System.err);
         ExiledSector.install(List.of(new SkillTreeDomain(), new StarChartsDomain(), new UnlockedItemsDomain()));
+        UnlockedWeapons.EFFECTS.register();
+        UnlockedLpcs.EFFECTS.register();
         try (HeadlessGameText ignored = HeadlessGameText.install(() -> true)) {
             I18n.install(RealCatalogue.english(), RealCatalogue.english());
             RealSkillData.load();

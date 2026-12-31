@@ -1,11 +1,8 @@
 import { splitList } from '../../../shared/csv.ts';
+import { isUnsignedNumberText, isWholeNumberText } from '../../../shared/decimalText.ts';
 import type { Buildaround } from './plans.ts';
 import { humanise } from './planNames.ts';
 
-const WEAPON_RULE_GROUPS = ['ballistic', 'energy', 'non_beam_energy', 'beam', 'missile', 'non_beam'];
-const WEAPON_RULE_DAMAGE_TYPES = ['kinetic', 'high_explosive', 'fragmentation', 'energy_damage', 'emp'];
-const WEAPON_RULE_GUIDANCE = ['torpedo', 'guided', 'good_tracking'];
-const WEAPON_RULE_SCORES = ['shield_spike', 'burst', 'sustain', 'shield_pressure', 'armour_cracking', 'disable', 'point_defense', 'range', 'strike'];
 const WEAPON_PROPERTY_NAMES: Record<string, string> = {
   non_beam: 'non-beam',
   non_beam_energy: 'non-beam energy',
@@ -16,11 +13,11 @@ const WEAPON_PROPERTY_NAMES: Record<string, string> = {
 };
 const WEAPON_RULE = /^([^<>=]*)(>=|<=)(.*)$/;
 const RANGE_OVER = /^over_([1-9][0-9]*)$/;
-const NUMBER = /^[0-9]*\.?[0-9]+$/;
 const ALL_OF = '+';
 const ONE_OF = '|';
 const GROUP_OPEN = '(';
 const GROUP_CLOSE = ')';
+const NODE_ENTRY = /^([^()]*)(?:\(([^()]*)\))?$/;
 const CONDITION_SEPARATOR = ',';
 const IF_ELIGIBLE = 'if eligible';
 const INTEGRATED = 'integrated';
@@ -30,14 +27,9 @@ const ARC_PREFIX = 'arc ';
 const CHANCE_PREFIX = 'chance ';
 const IF_PREFIX = 'if ';
 const FACT_ID = /^[a-z][a-z0-9_]*$/;
-const ARC_DEGREES = /^[0-9]+$/;
+const HULL_LAYERS = ['shield_hull', 'armour_hull', 'phase_hull'];
 const FULL_CIRCLE = 360;
 const PERCENT = 100;
-export const PERSONALITY_IDS = ['aggressive', 'cautious', 'reckless', 'steady', 'timid'];
-export const AFFINITY_TAGS = ['high_tech', 'midline', 'low_tech'];
-export const WING_ROLES = ['assault', 'bomber', 'fighter', 'interceptor', 'support'];
-export const MAX_D_MODS = 5;
-export const D_MOD_COUNTS = Array.from({ length: MAX_D_MODS + 1 }, (_, count) => String(count));
 
 export interface WeaponRule {
   property: string;
@@ -55,6 +47,7 @@ export interface BuildaroundNode {
   chance: number | null;
   optional: boolean;
   shipFact: string | null;
+  hullLayer: string | null;
 }
 
 export function parseWeaponRule(text: string): WeaponRule | null {
@@ -66,15 +59,11 @@ export function parseWeaponRule(text: string): WeaponRule | null {
 }
 
 export function weaponRuleShare(rule: WeaponRule): number | null {
-  if (!NUMBER.test(rule.shareText)) {
+  if (!isUnsignedNumberText(rule.shareText)) {
     return null;
   }
   const share = Number(rule.shareText);
   return share <= 1 ? share : null;
-}
-
-export function weaponRuleProperties(ranges: readonly string[]): string[] {
-  return [...WEAPON_RULE_GROUPS, ...ranges, ...WEAPON_RULE_DAMAGE_TYPES, ...WEAPON_RULE_GUIDANCE, ...WEAPON_RULE_SCORES];
 }
 
 export function isWeaponRuleProperty(propertyId: string, properties: readonly string[]): boolean {
@@ -153,6 +142,7 @@ function nodeWithTypeIds(typeIdText: string): BuildaroundNode | null {
     chance: null,
     optional: false,
     shipFact: null,
+    hullLayer: null,
   };
 }
 
@@ -161,19 +151,13 @@ export function buildaroundNodeTypeIds(node: BuildaroundNode): string[] {
 }
 
 export function parseBuildaroundNode(entry: string, hullSizes: readonly string[]): BuildaroundNode | null {
-  const trimmed = entry.trim();
-  const openIndex = trimmed.indexOf(GROUP_OPEN);
-  if (openIndex < 0) {
-    return nodeWithTypeIds(trimmed);
+  const match = NODE_ENTRY.exec(entry.trim());
+  const node = match && nodeWithTypeIds(match[1]);
+  const conditionText = match?.[2];
+  if (!node || conditionText === undefined) {
+    return node;
   }
-  if (!trimmed.endsWith(GROUP_CLOSE)) {
-    return null;
-  }
-  const node = nodeWithTypeIds(trimmed.slice(0, openIndex));
-  if (!node) {
-    return null;
-  }
-  for (const condition of trimmed.slice(openIndex + 1, trimmed.lastIndexOf(GROUP_CLOSE)).split(CONDITION_SEPARATOR)) {
+  for (const condition of conditionText.split(CONDITION_SEPARATOR)) {
     const conditionId = condition.trim().replace(/\s+/g, ' ').toLowerCase();
     if (conditionId === IF_ELIGIBLE) {
       node.ifEligible = true;
@@ -182,10 +166,12 @@ export function parseBuildaroundNode(entry: string, hullSizes: readonly string[]
     } else if (conditionId === OPTIONAL) {
       node.optional = true;
     } else if (conditionId.startsWith(IF_PREFIX)) {
-      node.shipFact = conditionId.slice(IF_PREFIX.length).trim();
-      if (!FACT_ID.test(node.shipFact)) {
+      const factId = conditionId.slice(IF_PREFIX.length).trim();
+      const conditionKind = HULL_LAYERS.includes(factId) ? 'hullLayer' : 'shipFact';
+      if (!FACT_ID.test(factId) || node[conditionKind] !== null) {
         return null;
       }
+      node[conditionKind] = factId;
     } else if (conditionId.startsWith(CHANCE_PREFIX)) {
       node.chance = chanceOf(conditionId.slice(CHANCE_PREFIX.length));
       if (node.chance === null) {
@@ -202,18 +188,18 @@ export function parseBuildaroundNode(entry: string, hullSizes: readonly string[]
       return null;
     }
   }
-  return node;
+  return node.optional && node.arcTarget !== null ? null : node;
 }
 
 function chanceOf(chanceText: string): number | null {
   const trimmed = chanceText.trim();
-  const chance = NUMBER.test(trimmed) ? Number(trimmed) : 0;
+  const chance = isUnsignedNumberText(trimmed) ? Number(trimmed) : 0;
   return chance > 0 && chance <= 1 ? chance : null;
 }
 
 function arcTargetOf(degreesText: string): number | null {
   const trimmed = degreesText.trim();
-  const degrees = ARC_DEGREES.test(trimmed) ? Number(trimmed) : 0;
+  const degrees = isWholeNumberText(trimmed) ? Number(trimmed) : 0;
   return degrees > 0 && degrees <= FULL_CIRCLE ? degrees : null;
 }
 
@@ -256,7 +242,7 @@ export function buildaroundNodeConditions(node: BuildaroundNode): string[] {
     ...(node.arcTarget === null ? [] : [`shield arc to ${node.arcTarget}°`]),
     ...(node.chance === null ? [] : [`${percent(node.chance)} of ships`]),
     ...(node.optional ? ['once the others are held'] : []),
-    ...(node.shipFact === null ? [] : [`if ${humanise(node.shipFact).toLowerCase()}`]),
+    ...[node.hullLayer, node.shipFact].flatMap((factId) => (factId === null ? [] : [`if ${humanise(factId).toLowerCase()}`])),
   ];
 }
 

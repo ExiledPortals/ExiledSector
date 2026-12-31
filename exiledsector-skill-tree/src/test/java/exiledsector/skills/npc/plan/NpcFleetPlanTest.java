@@ -79,6 +79,21 @@ class NpcFleetPlanTest {
     }
 
     @Test
+    void aSlotRememberedInFleetMemoryOutlastsItsVariantTagAndTheFleetsOwnAssignment() {
+        FleetMemberAPI beamCruiser = member("beam_cruiser", HullSize.CRUISER, WeaponType.ENERGY);
+        CampaignFleetAPI fleet = TestFleet.fleet().faction("hegemony").members(beamCruiser).build();
+        fleet.getMemoryWithoutUpdate().set(NpcElitePlanRecord.PLAN_MEMORY_KEY, NpcTestPlans.LINE);
+        NpcSlotBuild lineHolder = NpcBuildPlans.byId(NpcTestPlans.GAZE).slot("line_holder").with(NpcShipBuilds.byId("ballistic_brawler"));
+        NpcShipSlot.remember(fleet.getMemoryWithoutUpdate(), beamCruiser, NpcTestPlans.GAZE, lineHolder);
+
+        NpcFleetPlan fleetPlan = NpcFleetPlan.of(fleet);
+
+        assertEquals("line_holder", fleetPlan.slotFor(beamCruiser).slotId());
+        assertEquals("ballistic_brawler", fleetPlan.slotFor(beamCruiser).buildId());
+        assertEquals(NpcTestPlans.GAZE, fleetPlan.planIdFor(beamCruiser));
+    }
+
+    @Test
     void aFleetWithoutAPlanAssignsNothing() {
         FleetMemberAPI beamCruiser = member("beam_cruiser", HullSize.CRUISER, WeaponType.ENERGY);
         CampaignFleetAPI fleet = TestFleet.fleet().faction("some_modded_faction").members(beamCruiser).build();

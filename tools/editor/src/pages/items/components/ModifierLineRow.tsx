@@ -1,4 +1,4 @@
-import { ActionIcon, Checkbox, Group, Stack, Text, Tooltip } from '@mantine/core';
+import { ActionIcon, Checkbox, Group, Stack, Text, TextInput, Tooltip } from '@mantine/core';
 import { IconX } from '@tabler/icons-react';
 import type { ChartTierGroup, Vocabulary } from '../../../api/vocabulary.ts';
 import { CommitSwitch } from '../../../shared/CommitInputs.tsx';
@@ -34,6 +34,13 @@ interface ModifierLineRowProps {
 
 function tierGroupLabel(tierGroup: ChartTierGroup): string {
   return `Tiers ${tierGroup.minTier}-${tierGroup.maxTier} (${tierGroup.id})`;
+}
+
+const PARTIAL_WEAPON_SIZE_VALUE = /^[-\d.]*$/;
+
+function sizeSwitchTooltip(perWeaponSize: boolean, labels: readonly string[]): string {
+  const sizes = labels.join('/').toLowerCase();
+  return perWeaponSize ? `Separate values per weapon size (${sizes}), each a number or min-max` : `Fixed values per hull size (${sizes}) instead of a rolled range`;
 }
 
 function tierGroupTooltip(vocabulary: Vocabulary): string {
@@ -167,7 +174,7 @@ export function ModifierLineRow({
           </Tooltip>
         )}
         {(!isChart || line.sizeValues) && (
-          <Tooltip label={`Fixed values per ${perWeaponSize ? 'weapon' : 'hull'} size (${labels.join('/').toLowerCase()}) instead of a rolled range`}>
+          <Tooltip label={sizeSwitchTooltip(perWeaponSize, labels)}>
             <CommitSwitch
               label={perWeaponSize ? 'Per weapon size' : 'Per hull size'}
               checked={Boolean(line.sizeValues)}
@@ -182,16 +189,29 @@ export function ModifierLineRow({
             {lowestTierText(line, vocabulary)}
           </Text>
         ) : line.sizeValues ? (
-          sizeInputs.map((value, sizeIndex) => (
-            <DecimalInput
-              key={sizeIndex}
-              style={{ flex: 1 }}
-              label={labels[sizeIndex] ?? 'Extra (clear to remove)'}
-              aria-label={`${line.effect} ${labels[sizeIndex] ?? 'extra'}`}
-              value={value}
-              onChange={(text) => onEdit((draft) => setSizeValue(draft, sizeIndex, text, labels))}
-            />
-          ))
+          sizeInputs.map((value, sizeIndex) => {
+            const inputProps = {
+              style: { flex: 1 },
+              label: labels[sizeIndex] ?? 'Extra (clear to remove)',
+              'aria-label': `${line.effect} ${labels[sizeIndex] ?? 'extra'}`,
+              value,
+            };
+            const commit = (text: string) => onEdit((draft) => setSizeValue(draft, sizeIndex, text, labels));
+            return perWeaponSize ? (
+              <TextInput
+                key={sizeIndex}
+                {...inputProps}
+                onChange={(event) => {
+                  const text = event.currentTarget.value.trim();
+                  if (PARTIAL_WEAPON_SIZE_VALUE.test(text)) {
+                    commit(text);
+                  }
+                }}
+              />
+            ) : (
+              <DecimalInput key={sizeIndex} {...inputProps} onChange={commit} />
+            );
+          })
         ) : (
           <>
             <DecimalInput

@@ -397,7 +397,7 @@ class NpcVolumeGrantsTest {
         try (MockedStatic<GrantedNodes> grantedNodes = Mockito.mockStatic(GrantedNodes.class);
              MockedStatic<NpcBonusScale> bonusScale = Mockito.mockStatic(NpcBonusScale.class)) {
             grantedNodes.when(() -> GrantedNodes.withoutTree(anyList(), any(), anyString())).thenAnswer(call -> grantedFlux(call.getArgument(0)));
-            bonusScale.when(() -> NpcBonusScale.forShip(any(), any())).thenReturn(NPC_BONUS_SCALE);
+            bonusScale.when(() -> NpcBonusScale.forShip(any())).thenReturn(NPC_BONUS_SCALE);
             contributions = NpcGrantSource.INSTANCE.contributions(context);
             volumeShipScale = SkillTreeEffectSource.INSTANCE.bonusScale(context);
             otherShipScale = SkillTreeEffectSource.INSTANCE.bonusScale(new ShipEffectContext(null, chartOnly, chartOnly.getVariant(), HullSize.CRUISER));

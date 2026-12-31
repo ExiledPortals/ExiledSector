@@ -1,5 +1,5 @@
 import { Group, Loader, SegmentedControl, Stack, Text, Tooltip } from '@mantine/core';
-import { moddedSummary, type ModdedContent, type SampleContent } from './model/sampleFleets.ts';
+import { moddedSummary, type ModdedContent, type SampleContent } from './sampleContent.ts';
 
 const SUMMARY_WIDTH = 360;
 const CONTENT_OPTIONS = [

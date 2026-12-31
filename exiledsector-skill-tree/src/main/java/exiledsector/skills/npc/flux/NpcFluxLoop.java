@@ -417,7 +417,8 @@ final class NpcFluxLoop {
     private List<WeaponSpecAPI> refillOrder(NpcFluxUnit unit) {
         List<WeaponSpecAPI> offered = new ArrayList<>();
         for (WeaponSpecAPI weapon : palette) {
-            boolean clearedStray = judge.clearsStrays() && judge.standingOf(weapon) == NpcFluxStanding.STRAY;
+            boolean clearedStray = judge.clearsStrays() && judge.standingOf(weapon) == NpcFluxStanding.STRAY
+                    && !armamentRules.weaponRules().wants(weapon);
             if (!clearedStray && judge.valueOf(weapon) > 0f && Float.isFinite(meter.fluxPerSecond(weapon)) && unit.fitsEverySlot(variant, weapon)) {
                 offered.add(weapon);
             }

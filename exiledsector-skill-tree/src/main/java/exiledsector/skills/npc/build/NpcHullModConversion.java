@@ -4,6 +4,7 @@ import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillTree;
 import exiledsector.skills.SkillType;
+import exiledsector.skills.allocation.AllocatedNode;
 import exiledsector.skills.npc.identity.NpcSafetyOverrides;
 
 import java.util.ArrayList;
@@ -14,6 +15,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
+import java.util.stream.Collectors;
 
 final class NpcHullModConversion {
 
@@ -24,6 +26,7 @@ final class NpcHullModConversion {
     private final NpcPathAllocator allocator;
     private final Map<String, List<SkillNode>> equivalentsByHullMod;
     private final Set<String> pendingHullModIds;
+    private final List<String> clearedForBuildaroundIds = new ArrayList<>();
     private Iterator<String> unweighedHullModIds;
     private List<Candidate> weighedCandidates;
     private boolean attemptedThisPass;
@@ -62,18 +65,40 @@ final class NpcHullModConversion {
     }
 
     private void removeHullModsBlockingTheBuildaround() {
-        for (String hullModId : List.copyOf(pendingHullModIds)) {
-            if (blocksTheBuildaround(equivalentsByHullMod.get(hullModId))) {
-                removeWithoutConverting(hullModId);
+        Set<String> keptHullModIds = new TreeSet<>(fit.hullMods().removable());
+        keptHullModIds.removeAll(fit.stripped());
+        for (String hullModId : keptHullModIds) {
+            if (blocksAnyOf(hullModId, context.buildaroundNeeds().requiredTypeIds())) {
+                fit.strip(hullModId);
+                pendingHullModIds.remove(hullModId);
+                clearedForBuildaroundIds.add(hullModId);
             }
         }
     }
 
-    private boolean blocksTheBuildaround(List<SkillNode> equivalentNodes) {
+    void settleClearedHullMods() {
+        Set<String> heldTypeIds = AllocatedNode.of(context.shipData()).stream().map(AllocatedNode::skillTypeId).collect(Collectors.toSet());
+        List<String> heldRequiredTypeIds = context.buildaroundNeeds().requiredTypeIds().stream().filter(heldTypeIds::contains).toList();
+        for (String hullModId : clearedForBuildaroundIds) {
+            if (blocksAnyOf(hullModId, heldRequiredTypeIds)) {
+                convertedOp += fit.opCost(hullModId);
+                logRemoval(hullModId);
+            } else {
+                fit.restore(hullModId);
+            }
+        }
+        if (!clearedForBuildaroundIds.isEmpty()) {
+            budget.settle(convertedOp);
+        }
+    }
+
+    private boolean blocksAnyOf(String hullModId, List<String> requiredTypeIds) {
         NpcBuildaroundNeeds needs = context.buildaroundNeeds();
+        List<SkillNode> equivalentNodes = equivalentsByHullMod.getOrDefault(hullModId, List.of());
         boolean blocks = false;
-        for (String requiredTypeId : needs.requiredTypeIds()) {
+        for (String requiredTypeId : requiredTypeIds) {
             SkillType requiredType = SkillTree.getType(requiredTypeId);
+            blocks |= requiredType != null && requiredType.getExclusiveAndOwnHullModIds().contains(hullModId);
             for (SkillNode node : equivalentNodes) {
                 String equivalentTypeId = node.getType().getId();
                 if (equivalentTypeId.equals(requiredTypeId) || needs.alternativesTo(requiredTypeId).contains(equivalentTypeId)) {
@@ -89,7 +114,13 @@ final class NpcHullModConversion {
         convertedOp += fit.opCost(hullModId);
         fit.strip(hullModId);
         pendingHullModIds.remove(hullModId);
-        context.log(equivalentsByHullMod.get(hullModId).get(0).getId(), NpcBuildStep.HULLMOD_REMOVED + hullModId);
+        logRemoval(hullModId);
+    }
+
+    private void logRemoval(String hullModId) {
+        List<SkillNode> equivalentNodes = equivalentsByHullMod.getOrDefault(hullModId, List.of());
+        String loggedNodeId = equivalentNodes.isEmpty() ? context.rootId() : equivalentNodes.get(0).getId();
+        context.log(loggedNodeId, NpcBuildStep.HULLMOD_REMOVED + hullModId);
     }
 
     private Map<String, List<SkillNode>> equivalentNodesByHullMod(Set<String> removableHullModIds) {

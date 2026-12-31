@@ -8,6 +8,7 @@ import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillTree;
 import exiledsector.skills.SkillType;
 import exiledsector.skills.npc.build.NpcArchetypes.Archetype;
+import exiledsector.skills.npc.faction.NpcTechLevel;
 import exiledsector.skills.npc.ship.NpcFreedOp;
 import exiledsector.skills.npc.ship.NpcHullMods;
 import exiledsector.skills.tags.NodeRequirements;
@@ -29,7 +30,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class NpcGenerationDataTest {
 
-    private static final List<String> DESIGN_TYPES = Arrays.asList("Low Tech", "Midline", "High Tech", null);
+    private static final List<NpcTechLevel> ROOT_TECHS = Arrays.asList(NpcTechLevel.LOW_TECH, NpcTechLevel.MIDLINE, NpcTechLevel.HIGH_TECH, null);
     private static final List<Integer> NODE_COUNTS = List.of(8, 30);
     private static final int HULLMOD_OP = 10;
     private static final int OP_PER_NODE = 2;
@@ -45,11 +46,11 @@ class NpcGenerationDataTest {
         List<String> problems = new ArrayList<>();
         int combination = 0;
         for (Archetype archetype : NpcArchetypes.ALL) {
-            for (String designType : DESIGN_TYPES) {
+            for (NpcTechLevel rootTech : ROOT_TECHS) {
                 for (int count : NODE_COUNTS) {
-                    String label = archetype.name() + " / " + designType + " / " + count + " / " + combination++;
+                    String label = archetype.name() + " / " + rootTech + " / " + count + " / " + combination++;
                     NpcTreeBuild build = NpcSkillTreeBuilder.generate(archetype.fitted(NpcBuildRequestFixture.of(archetype.profile(), count)
-                            .designType(designType).build()), new Random(label.hashCode()));
+                            .rootTech(rootTech).build()), new Random(label.hashCode()));
                     check(label, build, archetype, problems);
                     long charged = build.steps().stream().filter(NpcBuildSimulator::isCharged).count();
                     if (charged != count) {
@@ -66,10 +67,10 @@ class NpcGenerationDataTest {
     void everyAffinityNodeAnNpcTakesMatchesItsRoot() {
         List<String> problems = new ArrayList<>();
         for (Archetype archetype : NpcArchetypes.ALL) {
-            for (String designType : DESIGN_TYPES) {
-                String label = archetype.name() + " / " + designType;
+            for (NpcTechLevel rootTech : ROOT_TECHS) {
+                String label = archetype.name() + " / " + rootTech;
                 NpcTreeBuild build = NpcSkillTreeBuilder.generate(archetype.fitted(NpcBuildRequestFixture.of(archetype.profile(), 30)
-                        .designType(designType).build()), new Random(label.hashCode()));
+                        .rootTech(rootTech).build()), new Random(label.hashCode()));
                 ShipSkillData data = build.shipData();
                 SkillNode root = SkillTree.get(ShipTrees.resolveStartingRootId(data));
                 Set<String> rootEffects = new TreeSet<>();
@@ -110,7 +111,7 @@ class NpcGenerationDataTest {
             for (int count : NODE_COUNTS) {
                 String label = archetype.name() + " / hullmods " + removable + " / " + count;
                 NpcTreeBuild build = NpcSkillTreeBuilder.generate(archetype.fitted(NpcBuildRequestFixture.of(archetype.profile(), count)
-                        .designType("Midline").hullMods(new NpcHullMods(removable, Set.of()))
+                        .rootTech(NpcTechLevel.MIDLINE).hullMods(new NpcHullMods(removable, Set.of()))
                         .freedOp(freedOp).build()),
                         new Random(label.hashCode()));
                 check(label, build, archetype, problems);

@@ -63,12 +63,13 @@ final class NpcTreeGeneration {
             case HULL_MODS -> {
                 if (!hullModConversion.step()) {
                     hullModConversion.settleBudget();
-                    hullModConversion = null;
                     stage = Stage.BUILDAROUND;
                 }
             }
             case BUILDAROUND -> {
                 if (!buildaroundNodes.takeNext()) {
+                    hullModConversion.settleClearedHullMods();
+                    hullModConversion = null;
                     goals.countFirstGoals(buildaroundNodes.taken());
                     stage = Stage.ROLES;
                 }

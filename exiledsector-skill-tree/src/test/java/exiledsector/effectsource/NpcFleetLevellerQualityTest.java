@@ -34,7 +34,7 @@ class NpcFleetLevellerQualityTest {
     }
 
     private void hegemonyEliteSharePercent(int elitePercent) throws Exception {
-        TestFleetRules.load(game.settings(), new JSONArray("[{\"id\": \"hegemony\", \"category\": \"faction\", \"cap\": \"\", \"elite\": \""
+        TestFleetRules.load(game.settings(), new JSONArray("[{\"id\": \"hegemony\", \"category\": \"faction\", \"elite\": \""
                 + elitePercent + "\"}]"));
     }
 

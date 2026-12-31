@@ -2,11 +2,12 @@ import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/re
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { findLabelled, getLabelled, queryLabelled } from '../../test/labelledQueries.ts';
 import { renderWithProviders } from '../../test/renderWithProviders.tsx';
-import { readRepositoryFile, startTestServer, type TestServer } from '../../test/testServer.ts';
+import { startTestServer, type TestServer } from '../../test/testServer.ts';
 import { FactionTechPage } from './FactionTechPage.tsx';
 import type { FactionTech } from './model/factionTech.ts';
 
 const OVERRIDES_FILE = 'data/config/exiledSector/npc_faction_tech.csv';
+const OVERRIDES_CSV = 'faction,market,tech,note\r\nhegemony,yes,,\r\nlions_guard,yes,,\r\ntritachyon,yes,,\r\nindependent,yes,,\r\nremnant,,,automated\r\n';
 const REACH = 20;
 
 const FACTIONS: FactionTech[] = [
@@ -22,13 +23,17 @@ const FACTIONS: FactionTech[] = [
 
 let server: TestServer | undefined;
 const techRequests: Record<string, unknown>[] = [];
+let techFails = false;
 
 function jsonResponse(body: unknown): Response {
   return new Response(JSON.stringify(body), { status: 200, headers: { 'content-type': 'application/json' } });
 }
 
 beforeEach(() => {
-  server = startTestServer([OVERRIDES_FILE]);
+  const testServer = startTestServer([OVERRIDES_FILE]);
+  testServer.writeProjectFile(OVERRIDES_FILE, OVERRIDES_CSV);
+  server = testServer;
+  techFails = false;
   techRequests.length = 0;
   const serverFetch = globalThis.fetch;
   vi.stubGlobal('fetch', async (input: RequestInfo | URL, init?: RequestInit) => {
@@ -38,6 +43,9 @@ beforeEach(() => {
     const request = JSON.parse(String(init?.body)) as { factionTech?: Record<string, unknown> };
     if (request.factionTech) {
       techRequests.push(request.factionTech);
+      if (techFails) {
+        return jsonResponse({ error: 'The factions could not be read' });
+      }
       const factions = request.factionTech.content === 'modded' ? FACTIONS : FACTIONS.filter((faction) => faction.mod === undefined);
       return jsonResponse({ content: request.factionTech.content, reach: REACH, factions });
     }
@@ -95,7 +103,6 @@ describe('Faction tech page', () => {
 
   it('marks a faction as a market faction to put it on the line, moves it with an override and clears both back out of the file', async () => {
     const line = await openPage();
-    const repositoryText = readRepositoryFile(OVERRIDES_FILE);
 
     fireEvent.click(screen.getByRole('switch', { name: 'Every faction' }));
     fireEvent.change(getLabelled('iron_raiders market'), { target: { value: 'yes' } });
@@ -104,12 +111,34 @@ describe('Faction tech page', () => {
     fireEvent.change(getLabelled('iron_raiders override'), { target: { value: '65' } });
     expect(getLabelled('iron_raiders tech').textContent).toBe('65');
     expect(getLabelled('Place iron_raiders', line).getAttribute('title')).toBe('Iron Raiders (iron_raiders): 65');
-    await saveAndExpect(`${repositoryText}iron_raiders,yes,65,\r\n`);
+    await saveAndExpect(`${OVERRIDES_CSV}iron_raiders,yes,65,\r\n`);
 
     fireEvent.change(getLabelled('iron_raiders override'), { target: { value: '' } });
     fireEvent.change(getLabelled('iron_raiders market'), { target: { value: 'derived' } });
     expect(queryLabelled('Place iron_raiders', line)).toBeNull();
-    await saveAndExpect(repositoryText);
+    await saveAndExpect(OVERRIDES_CSV);
+  }, 60000);
+
+  it('keeps the row of an unloaded faction in sight and in place while its override is cleared and typed again', async () => {
+    const fileText = OVERRIDES_CSV.replace('lions_guard,yes,,', 'gone_faction,,40,');
+    server?.writeProjectFile(OVERRIDES_FILE, fileText);
+    await openPage();
+    fireEvent.click(screen.getByRole('switch', { name: 'Every faction' }));
+
+    fireEvent.change(getLabelled('gone_faction override'), { target: { value: '' } });
+    expect(getLabelled('Faction gone_faction')).toBeTruthy();
+    fireEvent.change(getLabelled('gone_faction override'), { target: { value: '45' } });
+    await saveAndExpect(fileText.replace('40', '45'));
+  }, 60000);
+
+  it('offers to ask again when the factions could not be read', async () => {
+    techFails = true;
+    renderWithProviders(<FactionTechPage />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Retry' }));
+    await waitFor(() => expect(techRequests).toHaveLength(2));
+    techFails = false;
+    fireEvent.click(await screen.findByRole('button', { name: 'Retry' }));
+    expect(await findLabelled('Tech line')).toBeTruthy();
   }, 60000);
 
   it('takes a faction Nexerelin lists off the line when it is marked as no market faction', async () => {
@@ -118,7 +147,7 @@ describe('Faction tech page', () => {
     fireEvent.change(getLabelled('iron_legion market'), { target: { value: 'no' } });
 
     expect(queryLabelled('Place iron_legion', line)).toBeNull();
-    await saveAndExpect(`${readRepositoryFile(OVERRIDES_FILE)}iron_legion,no,,\r\n`);
+    await saveAndExpect(`${OVERRIDES_CSV}iron_legion,no,,\r\n`);
   }, 60000);
 
   it('shows the vanilla factions alone under Vanilla', async () => {

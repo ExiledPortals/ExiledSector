@@ -243,7 +243,11 @@ public final class PostScript extends AnomalyRunScript implements FleetEventList
     }
 
     public boolean defended() {
-        return guard() != null || !guardingLookouts().isEmpty() || armedPost() != null;
+        return lookoutsGathering() || armedPost() != null;
+    }
+
+    boolean lookoutsGathering() {
+        return guard() != null || !guardingLookouts().isEmpty();
     }
 
     float purgeReduction(ChartRun run) {

@@ -78,7 +78,7 @@ public final class SkillTreeEffectSource implements ShipEffectSource {
     @Override
     public float bonusScale(ShipEffectContext context) {
         boolean scaledLikeNpcTree = SkillDataResolver.isNpcTree(context.variant()) || NpcGrantSource.grantsTreeNodes(context.member());
-        return scaledLikeNpcTree ? NpcBonusScale.forShip(context.member(), context.variant()) : 1f;
+        return scaledLikeNpcTree ? NpcBonusScale.forShip(context.variant()) : 1f;
     }
 
     @Override

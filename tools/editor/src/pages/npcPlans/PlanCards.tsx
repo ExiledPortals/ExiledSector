@@ -1,8 +1,8 @@
 import { Anchor, Group, Paper, ScrollArea, Select, SimpleGrid, Stack, Text } from '@mantine/core';
 import { useState } from 'react';
-import type { BuildPlanFacts } from './model/facts.ts';
 import { placementsOf, placeSlot, shareTotals, shareTotalsText, type PlacementEdit, type PlacementsModel } from './model/placements.ts';
-import { issuesOf, type PlanCheckContext, type PlanIssue } from './model/planChecks.ts';
+import type { PlanCheckContext, PlanFaction } from './model/checkProblems.ts';
+import { issuesOf, type PlanIssue } from './model/planChecks.ts';
 import { humanise, planFactionsText, planName } from './model/planNames.ts';
 import type { BuildPlan } from './model/plans.ts';
 import { ArchetypeSettings, type ArchetypeEdits } from './ArchetypeSettings.tsx';
@@ -14,7 +14,7 @@ const DROP_OUTLINE = { outline: '2px dashed var(--mantine-color-blue-filled)' };
 
 export interface PlanCardView {
   plan: BuildPlan;
-  factions: readonly string[];
+  factions: readonly PlanFaction[];
   issues: PlanIssue[];
 }
 
@@ -44,18 +44,16 @@ export function AddSlotSelect({ planId, model, onEdit }: AddSlotProps) {
   );
 }
 
-
 interface PlanCardProps {
   card: PlanCardView;
   context: PlanCheckContext;
-  facts: BuildPlanFacts | null;
   model: PlacementsModel;
   onEdit: PlacementEdit;
   archetypeEdits: ArchetypeEdits;
   onOpen: (planId: string) => void;
 }
 
-function PlanCard({ card, context, facts, model, onEdit, archetypeEdits, onOpen }: PlanCardProps) {
+function PlanCard({ card, context, model, onEdit, archetypeEdits, onOpen }: PlanCardProps) {
   const [dropping, setDropping] = useState(false);
   const { plan, factions, issues } = card;
   const elitePlan = context.elitePlans.get(plan.id);
@@ -70,7 +68,7 @@ function PlanCard({ card, context, facts, model, onEdit, archetypeEdits, onOpen 
           {elitePlan ? <ArchetypeSettings elitePlan={elitePlan} edits={archetypeEdits} /> : null}
           {archetypeEdits.techPlacement ? (
             <Text size="sm" c="dimmed">
-              {planFactionsText(facts, factions)}
+              {planFactionsText(factions)}
             </Text>
           ) : null}
           <WarningCount problems={issues} label={plan.id} />
@@ -91,7 +89,6 @@ function PlanCard({ card, context, facts, model, onEdit, archetypeEdits, onOpen 
 interface PlanCardsProps {
   cards: readonly PlanCardView[];
   context: PlanCheckContext;
-  facts: BuildPlanFacts | null;
   model: PlacementsModel;
   onEdit: PlacementEdit;
   archetypeEdits: ArchetypeEdits;

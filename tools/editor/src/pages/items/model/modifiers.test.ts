@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { parseItemDefinitions } from './definitions.ts';
-import { parseImplicitsCsv } from './implicits.ts';
+import { parseItemDefinitions, type ItemDefinition } from './definitions.ts';
+import { parseImplicitsCsv, type ImplicitRow } from './implicits.ts';
+import { definitionReferences, implicitRowReferences } from './modifierReferences.ts';
 import { modifierUsage, referenceIssues, renameModifierReferences } from './modifierUsage.ts';
 import {
   formatModifierLines,
+  freeSuggestedModifierId,
   modifierById,
   newModifier,
   parseModifierLines,
@@ -14,7 +16,9 @@ import {
   suggestedModifierId,
   TAGLESS,
   togglePerSize,
+  untaggedModifierIssues,
   validateModifiers,
+  weaponSizeRange,
 } from './modifiers.ts';
 import { testVocabulary } from '../../../test/testVocabulary.ts';
 
@@ -42,6 +46,10 @@ const IMPLICITS_CSV = 'section,implicits\narmor_plating,@HYBRID_ARMOR_HULL\n';
 
 function definitions() {
   return parseItemDefinitions(SUBROUTINES_CSV, HULL_ITEMS_CSV).definitions;
+}
+
+function hullReferences(items: ItemDefinition[], implicitRows: ImplicitRow[]) {
+  return [...definitionReferences(items), ...implicitRowReferences(implicitRows, 'hull_item', 'hull_item_implicits.csv')];
 }
 
 describe('item modifiers', () => {
@@ -73,7 +81,7 @@ describe('item modifiers', () => {
     expect(serializeModifiersCsv(ungrouped)).toBe('id,affix,scopes,lines,name\nHULL_MULT,prefix,hull_item,HULL_MULT:4:6,Reinforced\n');
     ungrouped.modifiers[0].exclusiveGroups = ['bad group'];
     expect(serializeModifiersCsv(ungrouped)).toBe('id,affix,scopes,lines,name,exclusive_groups\nHULL_MULT,prefix,hull_item,HULL_MULT:4:6,Reinforced,bad group\n');
-    expect(validateModifiers(ungrouped.modifiers, vocabulary, modifierUsage(definitions(), []))).toContain(
+    expect(validateModifiers(ungrouped.modifiers, vocabulary, modifierUsage(definitionReferences(definitions())))).toContain(
       'HULL_MULT: exclusive group "bad group" must be letters, digits and underscores',
     );
   });
@@ -90,7 +98,7 @@ describe('item modifiers', () => {
     untagged.modifiers[0].tags = ['hull'];
     expect(serializeModifiersCsv(untagged)).toBe('id,affix,scopes,lines,name,tags\nHULL_MULT,prefix,hull_item,HULL_MULT:4:6,Reinforced,hull\n');
     untagged.modifiers[0].tags = [TAGLESS, 'low hull'];
-    expect(validateModifiers(untagged.modifiers, vocabulary, modifierUsage(definitions(), []))).toEqual(
+    expect(validateModifiers(untagged.modifiers, vocabulary, modifierUsage(definitionReferences(definitions())))).toEqual(
       expect.arrayContaining([
         'HULL_MULT: none marks a modifier with no tags, so it cannot sit beside other tags',
         'HULL_MULT: tag "low hull" must be letters, digits and underscores',
@@ -113,6 +121,41 @@ describe('item modifiers', () => {
     expect(suggestedModifierId(parseModifierLines('ARMOR_PERCENT:1:2; HULL_MULT:1:2'))).toBe('HYBRID_ARMOR_HULL');
   });
 
+  it('suggests a qualified id when another modifier file already has the bare effect name', () => {
+    const lines = parseModifierLines('HULL_MULT:1:2');
+    const suggest = (...takenIds: string[]) => freeSuggestedModifierId({ lines, slot: 'implicit' }, [], new Set(takenIds));
+
+    expect(suggest()).toBe('HULL_MULT');
+    expect(suggest('HULL_MULT')).toBe('HULL_MULT_IMPLICIT');
+    expect(suggest('HULL_MULT', 'HULL_MULT_IMPLICIT')).toMatch(/^HULL_MULT_IMPLICIT_\d+$/);
+  });
+
+  it('names the file that already has an id', () => {
+    const modifiers = parseModifiersCsv('id,affix,scopes,lines,name\nHULL_MULT,prefix,hull_item,HULL_MULT:4:6,Reinforced\n').modifiers;
+
+    expect(validateModifiers(modifiers, vocabulary, new Map(), 'ship', new Map([['HULL_MULT', 'weapon_modifiers.csv']]))).toEqual([
+      'HULL_MULT: weapon_modifiers.csv already has this id, and ids must be unique across every modifier file',
+    ]);
+  });
+
+  it('flags modifiers without tags once the file has a tags column', () => {
+    const rows = (tags: string) => `HULL_MULT,prefix,hull_item,HULL_MULT:4:6,Reinforced${tags}\n`;
+
+    expect(untaggedModifierIssues(parseModifiersCsv(`id,affix,scopes,lines,name\n${rows('')}`))).toEqual([]);
+    expect(untaggedModifierIssues(parseModifiersCsv(`id,affix,scopes,lines,name,tags\n${rows(',none')}`))).toEqual([]);
+    expect(untaggedModifierIssues(parseModifiersCsv(`id,affix,scopes,lines,name,tags\n${rows(',')}`))).toEqual([
+      'HULL_MULT: has no tags; list its theme tags, or none for a modifier without any',
+    ]);
+  });
+
+  it('reads weapon size values as a number or a min-max range on either side of zero', () => {
+    expect(weaponSizeRange('40')).toEqual({ min: 40, max: 40 });
+    expect(weaponSizeRange('40-60')).toEqual({ min: 40, max: 60 });
+    expect(weaponSizeRange('-2--1.5')).toEqual({ min: -2, max: -1.5 });
+    expect(weaponSizeRange('4-')).toBeNull();
+    expect(weaponSizeRange('')).toBeNull();
+  });
+
   it('switches a line to per-hull-size values and back to the original range', () => {
     const [line] = parseModifierLines('HULL_MULT:4:6');
     togglePerSize(line, true, sizeLabels(['hull_item']));
@@ -132,14 +175,12 @@ describe('item modifiers', () => {
         'ARMOR_FLAT,suffix,hull_item,ARMOR_FLAT:1/2/3,\n' +
         'UNNAMED_PERCENT,prefix,hull_item,UNNAMED_PERCENT:1:2,\n',
     ).modifiers;
-    const usage = modifierUsage(definitions(), []);
+    const usage = modifierUsage(definitionReferences(definitions()));
 
     expect(validateModifiers(modifiers, vocabulary, usage)).toEqual([
       'HULL_MULT: subroutines only roll corrupted implicits, so remove subroutine from its item types or make it an implicit',
-      'HULL_MULT: a hull_item rolls it, so item types must include hull_item',
       'HULL_MULT: id is used more than once',
       'HULL_MULT: subroutines only roll corrupted implicits, so remove subroutine from its item types or make it an implicit',
-      'HULL_MULT: a hull_item rolls it, so item types must include hull_item',
       'bad id: id must use only letters, digits and underscores',
       'bad id: slot must be one of implicit, prefix, suffix, unique',
       'bad id: it has no lines',
@@ -160,7 +201,7 @@ describe('item modifiers', () => {
   it('lets subroutines roll corrupted implicits', () => {
     const modifiers = parseModifiersCsv('id,affix,scopes,lines,name\nHULL_MULT_SUBROUTINE_IMPLICIT,implicit,subroutine,HULL_MULT:4:6,\n').modifiers;
 
-    expect(validateModifiers(modifiers, vocabulary, modifierUsage(definitions(), []))).toEqual([]);
+    expect(validateModifiers(modifiers, vocabulary, modifierUsage(definitionReferences(definitions())))).toEqual([]);
   });
 
   it('checks unlocked weapon and LPC modifiers against their own effects', () => {
@@ -223,19 +264,14 @@ describe('item modifiers', () => {
   it('finds every use and renames references in pools and implicits', () => {
     const items = definitions();
     const implicitRows = parseImplicitsCsv(IMPLICITS_CSV, vocabulary).rows;
-    const usage = modifierUsage(items, implicitRows);
+    const usage = modifierUsage(hullReferences(items, implicitRows));
 
-    expect(usage.get('HULL_MULT')).toEqual({
-      items: ['chip', 'plate'],
-      nonUniqueItems: ['chip', 'plate'],
-      itemTypes: ['hull_item'],
-      implicitSections: [],
-    });
-    expect(usage.get('UNNAMED_PERCENT')).toEqual({ items: ['relic'], nonUniqueItems: [], itemTypes: ['hull_item'], implicitSections: [] });
-    expect(usage.get('HYBRID_ARMOR_HULL')).toEqual({ items: [], nonUniqueItems: [], itemTypes: ['hull_item'], implicitSections: ['armor_plating'] });
+    expect(usage.get('HULL_MULT')).toEqual({ ownersByKind: { item: ['chip', 'plate'] }, commonlyNamedItems: ['chip', 'plate'] });
+    expect(usage.get('UNNAMED_PERCENT')).toEqual({ ownersByKind: { item: ['relic'] }, commonlyNamedItems: [] });
+    expect(usage.get('HYBRID_ARMOR_HULL')).toEqual({ ownersByKind: { implicit: ['armor_plating'] }, commonlyNamedItems: [] });
 
-    expect(renameModifierReferences(items, implicitRows, 'HYBRID_ARMOR_HULL', 'HYBRID_ARMOR_HULL_PLATING')).toBe(1);
-    expect(renameModifierReferences(items, implicitRows, 'HULL_MULT', 'HULL_MULT_CHIP')).toBe(2);
+    expect(renameModifierReferences(hullReferences(items, implicitRows), 'HYBRID_ARMOR_HULL', 'HYBRID_ARMOR_HULL_PLATING')).toBe(1);
+    expect(renameModifierReferences(hullReferences(items, implicitRows), 'HULL_MULT', 'HULL_MULT_CHIP')).toBe(2);
     expect(items.find((item) => item.id === 'chip')?.prefixes).toEqual([{ modifierId: 'HULL_MULT_CHIP', weight: '5' }]);
     expect(implicitRows[0].implicits).toEqual([{ modifierId: 'HYBRID_ARMOR_HULL_PLATING' }]);
   });
@@ -251,7 +287,7 @@ describe('item modifiers', () => {
       'id,name,icon,rarity,unique,kind,description,lines,source,unlock\nlattice,Lattice,,10,true,UNIQUE,,@HULL_MULT_RELIC; HULL_MULT:1:1,site:wreck,\n',
       'id,section,name,rarity,unique,prefixes,suffixes\n',
     ).definitions;
-    const usage = modifierUsage(items, []);
+    const usage = modifierUsage(definitionReferences(items));
     const modifiers = parseModifiersCsv(
       'id,affix,scopes,lines,name\n' +
         'HULL_MULT_RELIC,suffix,hull_item,HULL_MULT:4:6,\n' +
@@ -259,13 +295,16 @@ describe('item modifiers', () => {
     ).modifiers;
 
     expect(shipItemTypes(withUniques)).toEqual(['unique_subroutine', 'hull_item']);
-    expect(usage.get('HULL_MULT_RELIC')).toEqual({ items: ['lattice'], nonUniqueItems: [], itemTypes: ['unique_subroutine'], implicitSections: [] });
+    expect(usage.get('HULL_MULT_RELIC')).toEqual({ ownersByKind: { item: ['lattice'] }, commonlyNamedItems: [] });
     expect(validateModifiers(modifiers, withUniques, usage)).toEqual([
-      'HULL_MULT_RELIC: a unique_subroutine rolls it, so item types must include unique_subroutine',
       'HULL_MULT_SUFFIX: unique subroutine lines are unique modifiers, so a modifier for unique_subroutine must be unique',
     ]);
-    expect(referenceIssues(items, [], modifierById(modifiers))).toEqual(['lattice lists HULL_MULT_RELIC as a unique, but it is a suffix']);
-    expect(renameModifierReferences(items, [], 'HULL_MULT_RELIC', 'HULL_MULT_SALVAGED')).toBe(1);
+    expect(referenceIssues(definitionReferences(items), modifierById(modifiers))).toEqual(['lattice lists HULL_MULT_RELIC as a unique, but it is a suffix']);
+    modifiers[0].slot = 'unique';
+    expect(referenceIssues(definitionReferences(items), modifierById(modifiers))).toEqual([
+      'lattice lists HULL_MULT_RELIC, which does not list unique_subroutine in its item types',
+    ]);
+    expect(renameModifierReferences(definitionReferences(items), 'HULL_MULT_RELIC', 'HULL_MULT_SALVAGED')).toBe(1);
     expect(items[0].lines).toEqual([{ modifierId: 'HULL_MULT_SALVAGED', weight: '' }, { modifierId: '', weight: '', inlineText: 'HULL_MULT:1:1' }]);
   });
 
@@ -277,7 +316,7 @@ describe('item modifiers', () => {
       ).modifiers,
     );
 
-    expect(referenceIssues(definitions(), implicitRows, catalogue)).toEqual([
+    expect(referenceIssues(hullReferences(definitions(), implicitRows), catalogue)).toEqual([
       'chip lists HULL_MULT as a prefix, but it is a suffix',
       'relic lists UNNAMED_PERCENT, which is not a modifier',
       'plate lists HULL_MULT as a prefix, but it is a suffix',

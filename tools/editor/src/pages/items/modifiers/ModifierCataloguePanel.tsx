@@ -8,9 +8,9 @@ import { hullItemKinds } from '../itemOptions.ts';
 import type { ItemsPanelProps } from '../itemsDocument.ts';
 import { isTrueText, ITEM_TYPE_LABELS } from '../model/definitions.ts';
 import type { ItemFamily } from '../model/itemFamily.ts';
-import { isUsed, usageRollSource, type RollSource } from '../model/modifierUsage.ts';
-import { familyItemTypes, familySlots, MODIFIER_SLOT_LABELS, newModifier, type ItemModifier, type ModifierSlot, type ModifierUsage } from '../model/modifiers.ts';
-import { chartModifierUsage, modifiersOf, sectionRollableModifiers, shipModifierUsage } from '../model/workspace.ts';
+import { isRolled, usageRollSource, type ModifierUsage, type RollSource } from '../model/modifierUsage.ts';
+import { familyItemTypes, familySlots, MODIFIER_SLOT_LABELS, newModifier, type ItemModifier, type ModifierSlot } from '../model/modifiers.ts';
+import { familyModifierUsage, modifiersOf, otherModifierFiles, sectionRollableModifiers } from '../model/workspace.ts';
 import { ModifierForm } from './ModifierForm.tsx';
 
 const CATALOGUE_COLUMN_WIDTH = 340;
@@ -23,6 +23,7 @@ const ROLL_SOURCE_GROUPS: { source: RollSource; label: string; color: string }[]
   { source: 'base', label: 'Base pools', color: 'blue' },
   { source: 'prototype', label: 'Prototype implicits', color: 'grape' },
   { source: 'biome', label: 'Biome drops', color: 'teal' },
+  { source: 'engram', label: 'Engrams', color: 'orange' },
   { source: 'corruption', label: 'Corruption', color: 'red' },
 ];
 
@@ -119,7 +120,7 @@ function CatalogueColumn({ slot, shown, family, selectedIndex, usage, sourceOf, 
                     index={index}
                     family={family}
                     selected={index === selectedIndex}
-                    used={isUsed(usage.get(modifier.id))}
+                    used={isRolled(usage.get(modifier.id))}
                     descriptions={descriptions}
                     onSelect={onSelect}
                   />
@@ -141,7 +142,7 @@ export function ModifierCataloguePanel({ document, model, vocabulary, family }: 
   const [searchText, setSearchText] = useState('');
   const modifiers = modifiersOf(model, family);
   const descriptions = useLineDescriptions(modifierLinesOf(modifiers, (modifier) => displayItemType(modifier, family)));
-  const usage = family === 'chart' ? chartModifierUsage(model) : shipModifierUsage(model);
+  const usage = familyModifierUsage(model, family);
   const rollable = family === 'ship' && sectionFilter ? sectionRollableModifiers(model, sectionFilter) : null;
   const sourceOf = (modifier: ItemModifier): RollSource => (rollable ? (rollable.get(modifier.id) ?? 'base') : usageRollSource(usage.get(modifier.id)));
   const needle = searchText.trim().toLowerCase();
@@ -156,7 +157,7 @@ export function ModifierCataloguePanel({ document, model, vocabulary, family }: 
   const selected = modifiers[selectedIndex];
 
   const addModifier = (slot: ModifierSlot) => {
-    const otherIds = new Set(modifiersOf(model, family === 'chart' ? 'ship' : 'chart').map((modifier) => modifier.id));
+    const otherIds = new Set(otherModifierFiles(model, family).keys());
     document.update((draft) => {
       const catalogue = family === 'chart' ? draft.chartModifiers : draft.shipModifiers;
       catalogue.modifiers.push(newModifier(catalogue.modifiers, slot, vocabulary, family, otherIds));

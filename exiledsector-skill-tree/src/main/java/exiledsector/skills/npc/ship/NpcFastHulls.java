@@ -1,7 +1,5 @@
 package exiledsector.skills.npc.ship;
 
-import com.fs.starfarer.api.Global;
-import com.fs.starfarer.api.SettingsAPI;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import com.fs.starfarer.api.combat.ShipHullSpecAPI;
 import com.fs.starfarer.api.combat.ShipHullSpecAPI.ShipTypeHints;
@@ -20,8 +18,7 @@ public final class NpcFastHulls {
     public static final float FAST_SHARE = 0.25f;
     static final Set<ShipTypeHints> NON_COMBAT_HINTS = EnumSet.of(ShipTypeHints.STATION, ShipTypeHints.MODULE, ShipTypeHints.CIVILIAN);
 
-    private static List<ShipHullSpecAPI> measuredHulls;
-    private static Map<HullSize, Float> thresholdBySize = Map.of();
+    private static final LoadedHullMeasure<Map<HullSize, Float>> THRESHOLD_BY_SIZE = new LoadedHullMeasure<>(Map.of(), NpcFastHulls::thresholdsOf);
 
     private NpcFastHulls() {
     }
@@ -39,16 +36,7 @@ public final class NpcFastHulls {
     }
 
     public static Map<HullSize, Float> thresholds() {
-        SettingsAPI settings = Global.getSettings();
-        List<ShipHullSpecAPI> hulls = settings == null ? null : settings.getAllShipHullSpecs();
-        if (hulls == null) {
-            return Map.of();
-        }
-        if (hulls != measuredHulls) {
-            measuredHulls = hulls;
-            thresholdBySize = thresholdsOf(hulls);
-        }
-        return thresholdBySize;
+        return THRESHOLD_BY_SIZE.current();
     }
 
     static Map<HullSize, Float> thresholdsOf(List<ShipHullSpecAPI> hulls) {

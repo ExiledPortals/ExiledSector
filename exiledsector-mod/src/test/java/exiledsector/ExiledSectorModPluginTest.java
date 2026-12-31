@@ -30,6 +30,7 @@ import exiledsector.skills.shiptree.StartingRoots;
 import exiledsector.skills.shiptree.SkillDataResolver;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTree;
+import exiledsector.skills.npc.faction.NpcFactionTech;
 import exiledsector.skills.npc.faction.NpcFactionVolumes;
 import exiledsector.skills.npc.scoring.NpcFocus;
 import exiledsector.skills.npc.level.NpcFleetRules;
@@ -130,7 +131,9 @@ class ExiledSectorModPluginTest {
         when(settings.getMergedSpreadsheetDataForMod("system", "data/config/exiledSector/npc_ship_system_focus.csv", "exiledSector"))
                 .thenReturn(new JSONArray("[{\"system\": \"damper\", \"focus\": \"armour:2\"}]"));
         when(settings.getMergedSpreadsheetDataForMod("id", "data/config/exiledSector/npc_fleet_rules.csv", "exiledSector"))
-                .thenReturn(new JSONArray("[{\"id\": \"remnant\", \"category\": \"ai\", \"cap\": \"\"}]"));
+                .thenReturn(new JSONArray("[{\"id\": \"remnant\", \"category\": \"ai\"}]"));
+        when(settings.getMergedSpreadsheetDataForMod("faction", "data/config/exiledSector/npc_faction_tech.csv", "exiledSector"))
+                .thenReturn(new JSONArray("[{\"faction\": \"hegemony\", \"market\": \"yes\"}]"));
         when(settings.getMergedSpreadsheetDataForMod("id", "data/config/exiledSector/subroutines.csv", "exiledSector"))
                 .thenReturn(new JSONArray("[{\"id\": \"chip\", \"kind\": \"MODSPEC_CACHE\"}]"));
         when(settings.getMergedSpreadsheetDataForMod("id", "data/config/exiledSector/hull_items.csv", "exiledSector"))
@@ -363,6 +366,7 @@ class ExiledSectorModPluginTest {
                 Arguments.of("NPC faction volumes", (Supplier<Object>) () -> NpcFactionVolumes.volumeFor("hegemony"), "hegemony"),
                 Arguments.of("NPC focus", (Supplier<Object>) () -> NpcFocus.of("hegemony", "damper"), List.of(Map.of("armour", 2f), Map.of("armour", 2f))),
                 Arguments.of("NPC fleet rules", (Supplier<Object>) () -> NpcFleetRules.categoryFor("remnant", false, false), NpcFleetCategory.AI),
+                Arguments.of("NPC market factions", (Supplier<Object>) () -> NpcFactionTech.isMarketFaction("hegemony"), true),
                 Arguments.of("aura reservations", (Supplier<Object>) () -> AuraReservations.percentOf(Aura.GRAVITY_DRAG), 12f));
     }
 

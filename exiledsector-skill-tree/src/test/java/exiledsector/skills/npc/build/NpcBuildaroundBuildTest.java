@@ -2,7 +2,9 @@ package exiledsector.skills.npc.build;
 
 import com.fs.starfarer.api.combat.ShieldAPI.ShieldType;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
+import exiledsector.TestCsv;
 import exiledsector.skills.LogisticsNodes;
+import exiledsector.skills.npc.scoring.NpcNodeTags;
 import exiledsector.skills.npc.ship.NpcFreedOp;
 import exiledsector.skills.npc.ship.NpcHullMods;
 import exiledsector.skills.shiptree.ShipSkillData;
@@ -11,6 +13,8 @@ import exiledsector.skills.TestTrees;
 import exiledsector.skills.tags.ShipProfile;
 import exiledsector.skills.tags.ShipProfileFixture;
 import exiledsector.skills.tags.WeaponKind;
+import org.json.JSONArray;
+import org.json.JSONException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -43,8 +47,12 @@ class NpcBuildaroundBuildTest {
 
     private static NpcTreeBuild build(List<String> requiredTypeIds, List<String> integratedTypeIds) {
         NpcBuildRequest request = NpcBuildRequestFixture.of(BALLISTIC_CRUISER, 12).build()
-                .withBuildaroundNeeds(new NpcBuildaroundNeeds(requiredTypeIds, integratedTypeIds, null));
+                .withBuildaroundNeeds(new NpcBuildaroundNeeds(requiredTypeIds, integratedTypeIds, null, Map.of(), List.of(), null));
         return NpcSkillTreeBuilder.generate(request, new Random(1L));
+    }
+
+    private static NpcBuildaroundNeeds needingEither(String requiredTypeId, String alternativeTypeId) {
+        return new NpcBuildaroundNeeds(List.of(requiredTypeId), List.of(), null, Map.of(requiredTypeId, List.of(alternativeTypeId)), List.of(), null);
     }
 
     @Test
@@ -67,8 +75,7 @@ class NpcBuildaroundBuildTest {
     void aRequiredNodeCountsAsTakenWhenTheShipAlreadyHoldsOneOfItsAlternatives() {
         notable("targeting_unit", List.of());
         notable("targeting_core", List.of());
-        NpcBuildaroundNeeds eitherTargeting = new NpcBuildaroundNeeds(List.of("targeting_core"), List.of(), null,
-                Map.of("targeting_core", List.of("targeting_unit")));
+        NpcBuildaroundNeeds eitherTargeting = needingEither("targeting_core", "targeting_unit");
 
         NpcTreeBuild granted = NpcSkillTreeBuilder.generate(NpcBuildRequestFixture.of(BALLISTIC_CRUISER, 12).grantedNodeIds(List.of("targeting_unit_1"))
                 .build().withBuildaroundNeeds(eitherTargeting), new Random(1L));
@@ -87,9 +94,9 @@ class NpcBuildaroundBuildTest {
         registered(type("missing", SkillTier.NOTABLE).build());
 
         NpcTreeBuild complete = NpcSkillTreeBuilder.generate(NpcBuildRequestFixture.of(BALLISTIC_CRUISER, 12).build()
-                .withBuildaroundNeeds(new NpcBuildaroundNeeds(List.of("held"), List.of(), null, Map.of(), List.of("extra"))), new Random(1L));
+                .withBuildaroundNeeds(new NpcBuildaroundNeeds(List.of("held"), List.of(), null, Map.of(), List.of("extra"), null)), new Random(1L));
         NpcTreeBuild missed = NpcSkillTreeBuilder.generate(NpcBuildRequestFixture.of(BALLISTIC_CRUISER, 12).build()
-                .withBuildaroundNeeds(new NpcBuildaroundNeeds(List.of("held", "missing"), List.of(), null, Map.of(), List.of("extra"))), new Random(1L));
+                .withBuildaroundNeeds(new NpcBuildaroundNeeds(List.of("held", "missing"), List.of(), null, Map.of(), List.of("extra"), null)), new Random(1L));
 
         assertTrue(complete.steps().contains(new NpcBuildStep("extra_1", NpcBuildStep.BUILDAROUND)));
         assertTrue(missed.steps().contains(new NpcBuildStep("root", NpcBuildStep.BUILDAROUND_MISSED + "missing")));
@@ -104,15 +111,49 @@ class NpcBuildaroundBuildTest {
         NpcBuildRequest request = NpcBuildRequestFixture.of(BALLISTIC_CRUISER, 12).hullMods(new NpcHullMods(Set.of("heavyarmor"), Set.of()))
                 .freedOp(new NpcFreedOp(1, Map.of("heavyarmor", 3), 60)).build();
 
-        NpcTreeBuild critical = NpcSkillTreeBuilder.generate(request.withBuildaroundNeeds(new NpcBuildaroundNeeds(List.of("critical_armor"),
-                List.of(), null)), new Random(1L));
-        NpcTreeBuild either = NpcSkillTreeBuilder.generate(request.withBuildaroundNeeds(new NpcBuildaroundNeeds(List.of("critical_armor"),
-                List.of(), null, Map.of("critical_armor", List.of("heavy_armor")))), new Random(1L));
+        NpcTreeBuild critical = NpcSkillTreeBuilder.generate(request.withBuildaroundNeeds(NpcBuildaroundNeeds.requiring(List.of("critical_armor"))), new Random(1L));
+        NpcTreeBuild either = NpcSkillTreeBuilder.generate(request.withBuildaroundNeeds(needingEither("critical_armor", "heavy_armor")), new Random(1L));
 
         assertTrue(critical.shipData().isAllocated("critical_armor_1"));
         assertFalse(critical.shipData().isAllocated("heavy_armor_1"));
         assertTrue(critical.steps().contains(new NpcBuildStep("heavy_armor_1", NpcBuildStep.HULLMOD_REMOVED + "heavyarmor")));
         assertTrue(either.shipData().isAllocated("heavy_armor_1"));
+    }
+
+    @Test
+    void aCarriedHullModWithoutANodeOfItsOwnIsRemovedForTheRequiredNodeThatExcludesItAndKeptWhenThatNodeIsMissed() {
+        TestTrees.node("wide_shield_1", registered(type("wide_shield", SkillTier.NOTABLE).exclusiveHullModIds(List.of("wide_shield_mod", "frontemitter")).build()), "lead_1");
+        registered(type("missing", SkillTier.NOTABLE).exclusiveHullModIds(List.of("missing_mod", "ruggedframe")).build());
+        NpcBuildRequest request = NpcBuildRequestFixture.of(BALLISTIC_CRUISER, 12).hullMods(new NpcHullMods(Set.of("frontemitter", "ruggedframe"), Set.of()))
+                .freedOp(new NpcFreedOp(1, Map.of("frontemitter", 3, "ruggedframe", 3), 60)).build();
+
+        NpcTreeBuild build = NpcSkillTreeBuilder.generate(request.withBuildaroundNeeds(NpcBuildaroundNeeds.requiring(List.of("wide_shield", "missing"))),
+                new Random(1L));
+
+        assertTrue(build.shipData().isAllocated("wide_shield_1"));
+        List<String> removals = build.steps().stream().map(NpcBuildStep::toString).filter(step -> step.contains(NpcBuildStep.HULLMOD_REMOVED)).toList();
+        assertEquals(1, removals.size(), removals.toString());
+        assertTrue(removals.get(0).contains("frontemitter"), removals.toString());
+    }
+
+    @Test
+    void aRequiredNodeIsTakenEvenWhenAConvertedHullModPointsTheTreeTheOtherWay() throws JSONException {
+        TestCsv.load("type", NpcNodeTags.DATA_PATH, new JSONArray("[{\"type\": \"targeting_unit\", \"tags\": \"long_range\"},"
+                + " {\"type\": \"injector\", \"tags\": \"long_range:-1\"}]"), NpcNodeTags::load);
+        TestTrees.node("targeting_unit_1", registered(type("targeting_unit", SkillTier.NOTABLE).exclusiveHullModIds(List.of("targetingunit"))
+                .build()), "lead_1");
+        notable("injector", List.of());
+        NpcBuildRequest request = NpcBuildRequestFixture.of(BALLISTIC_CRUISER, 12).hullMods(new NpcHullMods(Set.of("targetingunit"), Set.of()))
+                .freedOp(new NpcFreedOp(1, Map.of("targetingunit", 3), 60)).build();
+
+        ShipSkillData required = NpcSkillTreeBuilder.generate(request.withBuildaroundNeeds(NpcBuildaroundNeeds.requiring(List.of("injector"))),
+                new Random(1L)).shipData();
+        ShipSkillData unplanned = NpcSkillTreeBuilder.generate(request, new Random(1L)).shipData();
+
+        assertTrue(required.isAllocated("targeting_unit_1"));
+        assertTrue(required.isAllocated("injector_1"));
+        assertTrue(unplanned.isAllocated("targeting_unit_1"));
+        assertFalse(unplanned.isAllocated("injector_1"));
     }
 
     @Test

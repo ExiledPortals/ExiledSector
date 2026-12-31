@@ -27,6 +27,10 @@ public enum NpcPlanRange {
         return maxAnchor;
     }
 
+    public boolean holds(float weaponRange) {
+        return weaponRange >= minAnchor && weaponRange < maxAnchor;
+    }
+
     public static NpcPlanRange byId(String rangeId) {
         for (NpcPlanRange range : values()) {
             if (range.id.equals(rangeId)) {

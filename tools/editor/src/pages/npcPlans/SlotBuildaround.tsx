@@ -1,6 +1,7 @@
 import { Badge, Group, Image, Stack, Text, Tooltip } from '@mantine/core';
 import { IconAnchor, IconLock } from '@tabler/icons-react';
 import type { ReactNode } from 'react';
+import type { NpcPlanVocabulary } from '../../api/vocabulary.ts';
 import { splitList } from '../../shared/csv.ts';
 import { fileUrl } from '../../shared/imagePaths.ts';
 import {
@@ -142,8 +143,9 @@ interface SlotBuildaroundProps {
   slotId: string;
   buildaroundId: string;
   weightShare: number | null;
+  otherSlotIds: readonly string[];
   buildaround: Buildaround | null;
-  hullSizes: readonly string[];
+  npcPlans: NpcPlanVocabulary;
   skillTypeNames: ReadonlyMap<string, string>;
   skillTypeIcons: ReadonlyMap<string, string>;
   facts: BuildPlanFacts | null;
@@ -160,7 +162,9 @@ function wingText(entry: string, facts: BuildPlanFacts | null): string {
   return wing.everyBay ? `${name} in every bay` : name;
 }
 
-export function SlotBuildaround({ slotId, buildaroundId, weightShare, buildaround, hullSizes, skillTypeNames, skillTypeIcons, facts, helperFacts, edits }: SlotBuildaroundProps) {
+export function SlotBuildaround(props: SlotBuildaroundProps) {
+  const { slotId, buildaroundId, weightShare, otherSlotIds, buildaround, npcPlans, skillTypeNames, skillTypeIcons, facts, helperFacts, edits } = props;
+  const { hullSizes } = npcPlans;
   const helperNodes = new Map((helperFacts?.nodes ?? []).map((node) => [node.id, node]));
   return (
     <Stack gap={4} aria-label={`${slotId} buildaround`} p={6} style={{ border: '1px solid var(--mantine-color-default-border)', borderRadius: 'var(--mantine-radius-sm)' }}>
@@ -178,6 +182,11 @@ export function SlotBuildaround({ slotId, buildaroundId, weightShare, buildaroun
         )}
         <LockBadge slotId={slotId} helperFacts={helperFacts} />
       </Group>
+      {otherSlotIds.length === 0 ? null : (
+        <Text size="xs" aria-label={`${slotId} ${buildaroundId} other slots`}>
+          Also in {otherSlotIds.map(humanise).join(', ')}
+        </Text>
+      )}
       {buildaround ? (
         <>
           {buildaroundNodeEntries(buildaround).map((entry) => {
@@ -198,7 +207,7 @@ export function SlotBuildaround({ slotId, buildaroundId, weightShare, buildaroun
           <ChipLine label="Wing role" chips={buildaround.wingRole === '' ? [] : [capitalise(buildaround.wingRole)]} />
           <ChipLine label="D-mods" chips={buildaround.dMods === '' ? [] : [buildaround.dMods]} />
           <ChipLine label="Preferred hull mods" chips={splitList(buildaround.preferredHullMods).map(humanise)} />
-          <BuildaroundGrants slotId={slotId} buildaround={buildaround} edits={edits} />
+          <BuildaroundGrants slotId={slotId} buildaround={buildaround} maxAuras={npcPlans.maxAuras} edits={edits} />
         </>
       ) : null}
     </Stack>

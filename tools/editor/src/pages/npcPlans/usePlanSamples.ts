@@ -1,9 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
 import { useCallback, useRef, useState } from 'react';
 import { codeRevision } from '../../api/tooltipCode.ts';
+import { ANSWER_QUERY_OPTIONS } from '../../shared/sampleContent/answerQuery.ts';
 import { fetchSampleFleet, fetchSlotHulls, type GeneratedFleet, type SampleSettings, type SlotHullsResult } from './model/sampleFleets.ts';
-
-const PENDING_RETRY_MS = 1500;
 
 export interface GeneratedFleets {
   fleets: GeneratedFleet[];
@@ -51,8 +50,7 @@ export function useSlotHulls(planId: string, settings: SampleSettings): SlotHull
     queryKey: ['slotHulls', codeRevision(), planId, settings.content, settings.faction, settings.gates],
     queryFn: () => fetchSlotHulls(planId, settings),
     enabled: settings.faction !== '',
-    staleTime: Infinity,
-    refetchInterval: (current) => (current.state.data && 'pending' in current.state.data && current.state.data.pending ? PENDING_RETRY_MS : false),
+    ...ANSWER_QUERY_OPTIONS,
   });
   const answer = query.data;
   if (!answer || ('pending' in answer && answer.pending)) {

@@ -10,6 +10,8 @@ import org.json.JSONObject;
 
 import java.awt.Color;
 import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -24,6 +26,7 @@ public final class CsvRows {
     static final Set<String> YES = Set.of("yes", "true", "y", "1");
     static final Set<String> NO = Set.of("no", "false", "n", "0");
     static final int MAX_LOGGED_PROBLEMS = 20;
+    private static final Pattern WHOLE_NUMBER = Pattern.compile("-?\\d{1,9}");
     private static final Pattern HEX_COLOUR = Pattern.compile("#?([0-9a-fA-F]{6}|[0-9a-fA-F]{8})");
 
     private final String path;
@@ -31,6 +34,10 @@ public final class CsvRows {
 
     public interface IdRowHandler {
         void accept(String id, JSONObject row) throws JSONException;
+    }
+
+    public interface IdRowParser<T> {
+        T parse(String id, JSONObject row) throws JSONException;
     }
 
     public record WeightedEntry(String key, float weight, String text) {
@@ -47,6 +54,21 @@ public final class CsvRows {
                 handler.accept(id, row);
             }
         });
+    }
+
+    public <T> Map<String, T> rowsById(JSONArray rows, String idColumn, IdRowParser<T> parser) throws JSONException {
+        Map<String, T> parsedById = new LinkedHashMap<>();
+        forEachIdRow(rows, idColumn, (id, row) -> {
+            if (parsedById.containsKey(id)) {
+                skipRow(id, "another row already has this " + idColumn + " id");
+                return;
+            }
+            T parsed = parser.parse(id, row);
+            if (parsed != null) {
+                parsedById.put(id, parsed);
+            }
+        });
+        return Collections.unmodifiableMap(parsedById);
     }
 
     public static void forEachRow(JSONArray rows, String path, Logger log, ModCsv.RowHandler parser) throws JSONException {
@@ -127,6 +149,52 @@ public final class CsvRows {
             problem(rowLabel, column, text);
             return fallback;
         }
+    }
+
+    public int wholeNumber(JSONObject row, String column, int fallback, int min, int max, String rowLabel) {
+        String text = ModCsv.text(row, column).trim();
+        if (text.isEmpty()) {
+            return fallback;
+        }
+        if (WHOLE_NUMBER.matcher(text).matches()) {
+            int number = Integer.parseInt(text);
+            if (number >= min && number <= max) {
+                return number;
+            }
+        }
+        problem(rowLabel, column, text + (max == Integer.MAX_VALUE ? " (needs a whole number of " + min + " or more)"
+                : " (needs a whole number from " + min + " to " + max + ")"));
+        return fallback;
+    }
+
+    public <T> T oneOf(JSONObject row, String column, String rowLabel, Map<String, T> valuesById) {
+        String id = ModCsv.text(row, column).trim();
+        return id.isEmpty() ? null : known(id, column, rowLabel, valuesById);
+    }
+
+    public <T> List<T> manyOf(JSONObject row, String column, String rowLabel, Map<String, T> valuesById) {
+        List<T> values = new ArrayList<>();
+        for (String id : entries(ModCsv.text(row, column))) {
+            T value = known(id, column, rowLabel, valuesById);
+            if (value != null && !values.contains(value)) {
+                values.add(value);
+            }
+        }
+        return values;
+    }
+
+    private <T> T known(String id, String column, String rowLabel, Map<String, T> valuesById) {
+        T value = valuesById.get(id);
+        if (value == null) {
+            problem(rowLabel, column, id + " (needs one of " + String.join(", ", valuesById.keySet()) + ")");
+        }
+        return value;
+    }
+
+    public static Map<String, String> knownIds(Collection<String> ids) {
+        Map<String, String> idsById = new LinkedHashMap<>();
+        ids.forEach(id -> idsById.put(id, id));
+        return idsById;
     }
 
     public float number(JSONObject row, String column, float fallback, String rowLabel) {

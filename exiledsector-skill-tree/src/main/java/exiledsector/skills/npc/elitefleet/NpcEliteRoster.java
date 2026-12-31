@@ -18,6 +18,7 @@ import exiledsector.skills.npc.plan.NpcFleetPlan;
 import exiledsector.skills.npc.plan.NpcPlanHull;
 import exiledsector.skills.npc.plan.NpcPlanSwaps;
 import exiledsector.skills.npc.fleet.NpcFleetSeeds;
+import exiledsector.skills.npc.grant.NpcGrants;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -65,14 +66,15 @@ public final class NpcEliteRoster {
         Random random = NpcFleetSeeds.fleetRandom(fleet, SEED_PURPOSE);
         for (NpcPlanSwaps.Swap swap : swaps) {
             List<String> variantIds = variantIdsByHull.get(swap.hullId());
-            replace(fleetData, membersById.get(swap.shipId()), variantIds.get(random.nextInt(variantIds.size())));
+            replace(fleet, membersById.get(swap.shipId()), variantIds.get(random.nextInt(variantIds.size())));
         }
         fleetData.sort();
         fleetData.setSyncNeeded();
         fleetData.syncIfNeeded();
     }
 
-    private static void replace(FleetDataAPI fleetData, FleetMemberAPI member, String variantId) {
+    private static void replace(CampaignFleetAPI fleet, FleetMemberAPI member, String variantId) {
+        FleetDataAPI fleetData = fleet.getFleetData();
         FleetMemberAPI replacement = Global.getFactory().createFleetMember(FleetMemberType.SHIP, variantId);
         replacement.setShipName(member.getShipName());
         PersonAPI captain = member.getCaptain();
@@ -81,6 +83,7 @@ public final class NpcEliteRoster {
             replacement.setCaptain(captain);
         }
         fleetData.addFleetMember(replacement);
+        NpcGrants.moveMemberGrants(fleet, member.getId(), replacement.getId());
         replacement.getRepairTracker().setCR(replacement.getRepairTracker().getMaxCR());
     }
 

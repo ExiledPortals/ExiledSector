@@ -73,7 +73,8 @@ final class NpcPathfinder {
         if (fitState.shieldInvested() && removesShield(effectiveType)) {
             return false;
         }
-        if (NpcGoalTier.isGoal(node.getType().getTier()) && context.momentum().conflicts(effectiveType)) {
+        boolean requiredByBuildaround = context.requiredTypeIds().contains(effectiveType.getId());
+        if (!requiredByBuildaround && NpcGoalTier.isGoal(node.getType().getTier()) && context.momentum().conflicts(effectiveType)) {
             return false;
         }
         return fitState.allows(node, chosenOption);

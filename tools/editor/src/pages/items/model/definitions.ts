@@ -23,6 +23,8 @@ import {
   STAR_CHART_TYPE,
   SUBROUTINE_TYPE,
   UNIQUE_SUBROUTINE_TYPE,
+  UNLOCKED_LPC_TYPE,
+  UNLOCKED_WEAPON_TYPE,
   type ItemModifier,
 } from './modifiers.ts';
 
@@ -39,6 +41,8 @@ export const ITEM_TYPE_LABELS: Record<string, string> = {
   [DOCTRINE_TYPE]: 'Doctrine Archive',
   [HULL_ITEM_TYPE]: 'Hull item',
   [STAR_CHART_TYPE]: 'Star chart',
+  [UNLOCKED_WEAPON_TYPE]: 'DRM-unlocked weapon',
+  [UNLOCKED_LPC_TYPE]: 'DRM-unlocked LPC',
 };
 const NODE_ID_TEXT = /^[A-Za-z0-9_.-]+$/;
 const UNIQUE_SOURCE_ID = /^[A-Za-z0-9_.-]+$/;

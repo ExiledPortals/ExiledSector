@@ -1,6 +1,7 @@
 package exiledsector.skills.npc.build;
 
 import exiledsector.skills.npc.build.NpcArchetypes.Archetype;
+import exiledsector.skills.npc.faction.NpcTechLevel;
 import exiledsector.skills.npc.ship.NpcFreedOp;
 import exiledsector.skills.npc.ship.NpcHullMods;
 import org.json.JSONException;
@@ -17,7 +18,7 @@ import java.util.TreeSet;
 
 public final class NpcBuildSimulator {
 
-    static final String USAGE = "Usage: NpcBuildSimulator <archetype> <designType|-> <nodeCount> <seed>"
+    static final String USAGE = "Usage: NpcBuildSimulator <archetype> <techLevel|-> <nodeCount> <seed>"
             + " [opCostPerNode] [removableHullMod=opCost,csv] [permanentHullMods,csv]";
 
     private NpcBuildSimulator() {
@@ -43,7 +44,7 @@ public final class NpcBuildSimulator {
             out.println("Unknown archetype. Archetypes: " + NpcArchetypes.ALL.stream().map(Archetype::name).toList());
             return;
         }
-        String designType = "-".equals(args[1]) ? null : args[1];
+        NpcTechLevel rootTech = NpcTechLevel.byTag(args[1]);
         int opCostPerNode = args.length > 4 ? Integer.parseInt(args[4]) : 1;
         Map<String, Integer> costs = new TreeMap<>();
         for (String entry : args.length > 5 ? csv(args[5]) : Set.<String>of()) {
@@ -53,8 +54,8 @@ public final class NpcBuildSimulator {
         NpcHullMods hullMods = new NpcHullMods(costs.keySet(), args.length > 6 ? csv(args[6]) : Set.of());
         NpcFreedOp freedOp = new NpcFreedOp(opCostPerNode, costs, NpcSkillTreeBuilder.MAX_NODE_COUNT);
         NpcTreeBuild build = NpcSkillTreeBuilder.generate(archetype.fitted(NpcBuildRequestFixture.of(archetype.profile(), Integer.parseInt(args[2]))
-                .designType(designType).hullMods(hullMods).freedOp(freedOp).build()), new Random(Long.parseLong(args[3])));
-        out.println(archetype.name() + ", " + designType + ", " + args[2] + " nodes, seed " + args[3]);
+                .rootTech(rootTech).hullMods(hullMods).freedOp(freedOp).build()), new Random(Long.parseLong(args[3])));
+        out.println(archetype.name() + ", " + rootTech + ", " + args[2] + " nodes, seed " + args[3]);
         int count = 0;
         for (NpcBuildStep step : build.steps()) {
             String number = isCharged(step) ? String.format("%2d", ++count) : "  ";

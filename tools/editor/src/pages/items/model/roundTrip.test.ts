@@ -3,7 +3,7 @@ import { readRepositoryFile } from '../../../test/testServer.ts';
 import { repositoryVocabulary } from '../../../test/testVocabulary.ts';
 import { parseWormholeAnchorsCsv, serializeWormholeAnchorsCsv } from './anchors.ts';
 import { parseDoctrineArchivesCsv, serializeDoctrineArchivesCsv } from './doctrines.ts';
-import { parseDropSources, renameDropSourceModifier, serializeBiomeModifiersCsv, serializePrototypeImplicitsCsv } from './dropSources.ts';
+import { parseDropSources, serializeBiomeModifiersCsv, serializePrototypeImplicitsCsv } from './dropSources.ts';
 import {
   parseFamilyDefinitions,
   parseItemDefinitions,
@@ -22,7 +22,9 @@ import {
   serializeImplicitsCsv,
   serializeStarChartImplicitsCsv,
 } from './implicits.ts';
-import { isUsed, modifierUsage, referenceIssues, renameModifierReferences, usedByText } from './modifierUsage.ts';
+import { MODIFIER_COLUMNS_FILES, parseModifierColumnsCsv, serializeModifierColumnsCsv } from './modifierColumns.ts';
+import { corruptionReferences, dropSourceReferences, unlockedUniqueReferences } from './modifierReferences.ts';
+import { isRolled, modifierUsage, referenceIssues, renameModifierReferences, usedByText } from './modifierUsage.ts';
 import { modifierById, parseModifiersCsv, serializeModifiersCsv } from './modifiers.ts';
 import { parseUnlockedUniquesCsv, serializeUnlockedUniquesCsv, UNLOCKED_UNIQUES_FILES } from './unlockedUniques.ts';
 
@@ -136,26 +138,34 @@ describe('saving unchanged item data reproduces the files byte for byte', () => 
     }
   });
 
+  it('engrams.csv, star_chart_prefix_rewards.csv and modifier_id_aliases.csv', () => {
+    for (const file of MODIFIER_COLUMNS_FILES) {
+      const text = readConfigFile(file.fileName);
+      expect(serializeModifierColumnsCsv(parseModifierColumnsCsv(text, file)), file.fileName).toBe(text);
+    }
+  });
+
   it('knows what uses every unlocked weapon and LPC modifier, and renames them where they are listed', () => {
     const pools = CORRUPTION_POOLS.map((pool) => parseCorruptionPoolCsv(readConfigFile(pool.fileName), pool));
     const uniques = UNLOCKED_UNIQUES_FILES.map((file) => parseUnlockedUniquesCsv(readConfigFile(file.fileName), file));
+    const references = () => [...corruptionReferences(pools), ...unlockedUniqueReferences(uniques)];
     const modifiers = parseModifiersCsv(readConfigFile('item_modifiers.csv')).modifiers;
     const unlockedIds = modifiers.filter((modifier) => modifier.itemTypes.some((itemType) => itemType.startsWith('unlocked_'))).map((modifier) => modifier.id);
-    const usage = modifierUsage([], [], undefined, [], pools, undefined, uniques);
+    const usage = modifierUsage(references());
 
     expect(unlockedIds.length).toBeGreaterThan(0);
-    expect(unlockedIds.filter((id) => !isUsed(usage.get(id)))).toEqual([]);
+    expect(unlockedIds.filter((id) => !isRolled(usage.get(id)))).toEqual([]);
     expect(usedByText(usage.get('UNLOCKED_LPC_HULL_PERCENT_CORRUPTION_IMPLICIT'))).toBe('DRM-unlocked LPC corruption pool');
     expect(usedByText(usage.get('UNLOCKED_WEAPON_HOMING_MISSILES_FEAR_THE_REAPER'))).toBe('unique_weapon_fear_the_reaper');
-    expect(referenceIssues([], [], modifierById(modifiers), [], pools, undefined, uniques)).toEqual([]);
+    expect(referenceIssues(references(), modifierById(modifiers))).toEqual([]);
 
-    expect(renameModifierReferences([], [], 'UNLOCKED_WEAPON_HOMING_MISSILES_FEAR_THE_REAPER', 'HOMING_RENAMED', [], pools, undefined, uniques)).toBe(1);
-    expect(renameModifierReferences([], [], 'UNLOCKED_LPC_HULL_PERCENT_CORRUPTION_IMPLICIT', 'HULL_RENAMED', [], pools, undefined, uniques)).toBe(1);
+    expect(renameModifierReferences(references(), 'UNLOCKED_WEAPON_HOMING_MISSILES_FEAR_THE_REAPER', 'HOMING_RENAMED')).toBe(1);
+    expect(renameModifierReferences(references(), 'UNLOCKED_LPC_HULL_PERCENT_CORRUPTION_IMPLICIT', 'HULL_RENAMED')).toBe(1);
     expect(serializeUnlockedUniquesCsv(uniques[0])).toBe(readConfigFile('unique_weapons.csv').replace('@UNLOCKED_WEAPON_HOMING_MISSILES_FEAR_THE_REAPER', '@HOMING_RENAMED'));
     expect(serializeCorruptionPoolCsv(pools[3])).toBe(readConfigFile('unlocked_lpc_corruption_implicits.csv').replace('@UNLOCKED_LPC_HULL_PERCENT_CORRUPTION_IMPLICIT', '@HULL_RENAMED'));
-    expect(referenceIssues([], [], modifierById(modifiers), [], pools, undefined, uniques)).toEqual([
-      'unique_weapon_fear_the_reaper lists HOMING_RENAMED, which is not a modifier',
+    expect(referenceIssues(references(), modifierById(modifiers))).toEqual([
       'DRM-unlocked LPC corruption pool lists HULL_RENAMED, which is not a modifier',
+      'unique_weapon_fear_the_reaper lists HOMING_RENAMED, which is not a modifier',
     ]);
   });
 
@@ -163,8 +173,8 @@ describe('saving unchanged item data reproduces the files byte for byte', () => 
     const biomeText = readConfigFile('biome_modifiers.csv');
     const prototypeText = readConfigFile('prototype_implicits.csv');
     const model = parseDropSources(biomeText, prototypeText);
-    expect(renameDropSourceModifier(model, 'TIMEFLOW_PERCENT_ABYSSAL_RIFT', 'TIMEFLOW_PERCENT_RIFT')).toBe(1);
-    expect(renameDropSourceModifier(model, 'SYSTEM_CHARGES_FLAT_PROTOTYPE_IMPLICIT', 'SYSTEM_CHARGES_PROTOTYPE')).toBe(1);
+    expect(renameModifierReferences(dropSourceReferences(model), 'TIMEFLOW_PERCENT_ABYSSAL_RIFT', 'TIMEFLOW_PERCENT_RIFT')).toBe(1);
+    expect(renameModifierReferences(dropSourceReferences(model), 'SYSTEM_CHARGES_FLAT_PROTOTYPE_IMPLICIT', 'SYSTEM_CHARGES_PROTOTYPE')).toBe(1);
     expect(serializeBiomeModifiersCsv(model)).toBe(biomeText.replace('TIMEFLOW_PERCENT_ABYSSAL_RIFT,', 'TIMEFLOW_PERCENT_RIFT,'));
     expect(serializePrototypeImplicitsCsv(model)).toBe(prototypeText.replace('@SYSTEM_CHARGES_FLAT_PROTOTYPE_IMPLICIT;', '@SYSTEM_CHARGES_PROTOTYPE;'));
   });

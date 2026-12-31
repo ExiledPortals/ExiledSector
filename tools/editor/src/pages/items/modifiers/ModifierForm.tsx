@@ -12,21 +12,21 @@ import { displayItemType, type LineDescriptions } from '../describedLines.ts';
 import type { ItemsPanelProps } from '../itemsDocument.ts';
 import { AFFIX_GROUPS, ITEM_TYPE_LABELS, poolShares, type ItemDefinition } from '../model/definitions.ts';
 import { familyTagScope, type ItemFamily } from '../model/itemFamily.ts';
-import { isUsed, renameModifierReferences, usedByText } from '../model/modifierUsage.ts';
+import { isReferenced, REFERENCE_KIND_LABELS, referencingFileNames, renameModifierReferences, usageGroups, usedByText, type ModifierUsage } from '../model/modifierUsage.ts';
 import {
   familyItemTypes,
   idConventionIssue,
   MODIFIER_SLOT_LABELS,
   familySlots,
+  freeSuggestedModifierId,
+  missingTagsIssue,
   newModifierLine,
   sizeValuesIssue,
-  suggestedModifierId,
   TAGLESS,
   uniqueModifierId,
   type ItemModifier,
-  type ModifierUsage,
 } from '../model/modifiers.ts';
-import { modifiersOf, type ItemsModel } from '../model/workspace.ts';
+import { familyCatalogue, familyReferences, modifiersOf, otherModifierFiles, type ItemsModel } from '../model/workspace.ts';
 
 interface ModifierFormProps extends ItemsPanelProps {
   family: ItemFamily;
@@ -41,10 +41,9 @@ function draftCatalogue(draft: Draft<ItemsModel>, family: ItemFamily): ItemModif
   return family === 'chart' ? draft.chartModifiers.modifiers : draft.shipModifiers.modifiers;
 }
 
-function referenceFiles(family: ItemFamily): string {
-  return family === 'chart'
-    ? 'star_charts.csv and star_chart_implicits.csv'
-    : 'subroutines.csv, hull_items.csv, hull_item_implicits.csv, doctrine_archives.csv, the corruption pools, biome_modifiers.csv, prototype_implicits.csv, unique_weapons.csv and unique_lpcs.csv';
+function renamedReferencesText(fileNames: string[]): string {
+  const listed = fileNames.length > 1 ? `${fileNames.slice(0, -1).join(', ')} and ${fileNames[fileNames.length - 1]}` : fileNames[0];
+  return listed ? `Its references in ${listed} are renamed and saved with it. ` : '';
 }
 
 export function ModifierForm({ document, model, vocabulary, family, modifier, index, usage, descriptions, onSelect }: ModifierFormProps) {
@@ -52,29 +51,15 @@ export function ModifierForm({ document, model, vocabulary, family, modifier, in
   useEffect(() => setIdText(modifier.id), [modifier.id]);
   const isImplicit = modifier.slot === 'implicit';
   const isChart = family === 'chart';
-  const otherIds = new Set(modifiersOf(model, isChart ? 'ship' : 'chart').map((other) => other.id));
+  const otherIds = new Set(otherModifierFiles(model, family).keys());
 
   const edit = (recipe: (draft: ItemModifier) => void) => document.update((draft) => recipe(draftCatalogue(draft, family)[index]));
 
   const renameTo = (newId: string) =>
     document.update((draft) => {
       const draftModifier = draftCatalogue(draft, family)[index];
-      const oldId = draftModifier.id;
+      renameModifierReferences(familyReferences(draft, family), draftModifier.id, newId);
       draftModifier.id = newId;
-      if (isChart) {
-        renameModifierReferences(draft.charts.definitions, draft.chartImplicits.rows, oldId, newId);
-      } else {
-        renameModifierReferences(
-          draft.ship.definitions,
-          draft.hullImplicits.rows,
-          oldId,
-          newId,
-          draft.doctrines.archives,
-          draft.corruptionPools,
-          draft.dropSources,
-          draft.unlockedUniques,
-        );
-      }
     });
 
   const commitId = async (newId: string) => {
@@ -87,7 +72,7 @@ export function ModifierForm({ document, model, vocabulary, family, modifier, in
         message:
           'Saved games store this id on every item that rolled it. Items whose id matches its effect name still find it, but other ids are only matched by ' +
           'their effect within the same slot, and common items whose frozen name used it take the word of their current first prefix or suffix. ' +
-          `References in ${referenceFiles(family)} are renamed and saved with it. ` +
+          renamedReferencesText(referencingFileNames(familyReferences(model, family), modifier.id)) +
           `Its socketable.modifier.${modifier.loadedId} key in zh_CN.json keeps the old id and must be renamed by hand.`,
         confirmLabel: 'Rename',
         danger: true,
@@ -113,9 +98,17 @@ export function ModifierForm({ document, model, vocabulary, family, modifier, in
   };
 
   const conventionIssue = idConventionIssue(modifier);
-  const suggestedId = suggestedModifierId(modifier.lines);
+  const suggestedId = freeSuggestedModifierId(
+    modifier,
+    modifiersOf(model, family).filter((_, otherIndex) => otherIndex !== index),
+    otherIds,
+  );
   const tags = modifier.tags ?? [];
   const tagIssues = tags.includes(TAGLESS) ? [] : themeTagIssues(vocabulary, familyTagScope(family), tags);
+  const missingTags = missingTagsIssue(familyCatalogue(model, family), modifier);
+  if (missingTags) {
+    tagIssues.push(`This modifier ${missingTags}`);
+  }
 
   return (
     <Stack gap="sm" maw={1100}>
@@ -216,18 +209,13 @@ export function ModifierForm({ document, model, vocabulary, family, modifier, in
       {isChart && !isImplicit && <ChartRolls document={document} model={model} modifier={modifier} />}
       <Divider />
       <Title order={5}>Used by</Title>
-      {isUsed(usage) ? (
+      {isReferenced(usage) ? (
         <Stack gap={2}>
-          {usage && usage.items.length > 0 && <Text size="sm">Items: {usage.items.join(', ')}</Text>}
-          {usage && usage.implicitSections.length > 0 && <Text size="sm">Implicit of: {usage.implicitSections.join(', ')}</Text>}
-          {usage?.doctrineArchives && usage.doctrineArchives.length > 0 && <Text size="sm">Doctrine archives: {usage.doctrineArchives.join(', ')}</Text>}
-          {usage?.corruptionPools?.map((label) => (
-            <Text key={label} size="sm">
-              {label}
+          {usageGroups(usage).map(({ kind, owners }) => (
+            <Text key={kind} size="sm">
+              {REFERENCE_KIND_LABELS[kind]}: {owners.join(', ')}
             </Text>
           ))}
-          {usage?.biomeDrops && usage.biomeDrops.length > 0 && <Text size="sm">Biome drops: {usage.biomeDrops.join(', ')}</Text>}
-          {usage?.prototypes && usage.prototypes.length > 0 && <Text size="sm">Prototype implicits: {usage.prototypes.join(', ')}</Text>}
         </Stack>
       ) : (
         <Text size="sm" c="dimmed">
@@ -244,7 +232,7 @@ export function ModifierForm({ document, model, vocabulary, family, modifier, in
           rowId={modifier.id}
           message="Nothing references it now, but items players already own may carry it, and their frozen names lose its word."
           index={index}
-          refusal={isUsed(usage) ? `${modifier.id} is used by ${usedByText(usage)}. Remove those references first.` : undefined}
+          refusal={isReferenced(usage) ? `${modifier.id} is used by ${usedByText(usage)}. Remove those references first.` : undefined}
           onDelete={() => document.update((draft) => void draftCatalogue(draft, family).splice(index, 1))}
           onSelect={onSelect}
         />

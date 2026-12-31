@@ -5,13 +5,15 @@ import { ArchetypeSettings, type ArchetypeEdits } from './ArchetypeSettings.tsx'
 import { AuraSelect } from './AuraSelect.tsx';
 import type { BuildaroundEdits } from './BuildaroundGrants.tsx';
 import { ElitePlanWeapons } from './ElitePlanWeapons.tsx';
+import { DEFAULT_CONTENT, type ModdedContent, type SampleContent } from '../../shared/sampleContent/sampleContent.ts';
+import { useModdedContent } from '../../shared/sampleContent/useModdedContent.ts';
+import type { PlanCheckContext, PlanFaction } from './model/checkProblems.ts';
 import type { BuildPlanFacts } from './model/facts.ts';
 import type { PlacementEdit, PlacementsModel } from './model/placements.ts';
-import { issuesOf, type PlanCheckContext, type PlanIssue } from './model/planChecks.ts';
-import { factionName, groupNoun, joinWords, planFactionsText, planName } from './model/planNames.ts';
+import { issuesOf, type PlanIssue } from './model/planChecks.ts';
+import { groupNoun, joinWords, planFactionsText, planName } from './model/planNames.ts';
 import type { BuildPlan, ElitePlan } from './model/plans.ts';
 import {
-  DEFAULT_CONTENT,
   DEFAULT_FLEET_POINTS,
   DEFAULT_LEVEL,
   DEFAULT_SEED,
@@ -19,14 +21,12 @@ import {
   measureText,
   nextSeed,
   type GeneratedFleet,
-  type ModdedContent,
-  type SampleContent,
   type SampleSettings,
 } from './model/sampleFleets.ts';
-import { PlanToolbar, type FactionOption } from './PlanToolbar.tsx';
+import { factionOptions } from './model/workspace.ts';
+import { PlanToolbar } from './PlanToolbar.tsx';
 import { SlotColumns } from './SlotColumns.tsx';
 import { useGeneratedFleets, useSlotHulls } from './usePlanSamples.ts';
-import { useModdedContent } from './useModdedContent.ts';
 import { InlineWarnings, WarningCount } from './Warnings.tsx';
 
 const AURAS_WIDTH = 760;
@@ -35,7 +35,7 @@ const AURAS_NOTE = 'The auras this archetype\'s aura ships roll from. A buildaro
 
 interface PlanDetailProps {
   plan: BuildPlan;
-  factions: readonly string[];
+  factions: readonly PlanFaction[];
   elitePlan: ElitePlan | null;
   fleetTypes: readonly string[];
   issues: readonly PlanIssue[];
@@ -43,6 +43,7 @@ interface PlanDetailProps {
   skillTypeIcons: ReadonlyMap<string, string>;
   facts: BuildPlanFacts | null;
   factsNote: string | null;
+  factionProblem: string | null;
   model: PlacementsModel;
   onEdit: PlacementEdit;
   archetypeEdits: ArchetypeEdits;
@@ -52,18 +53,21 @@ interface PlanDetailProps {
   onBack: () => void;
 }
 
-function factionOptions(factions: readonly string[], facts: BuildPlanFacts | null, modded: ModdedContent | null): FactionOption[] {
-  const options = factions.map((factionId) => ({ value: factionId, label: factionName(facts, factionId) }));
-  const moddedFactions = (modded?.factions ?? []).filter((faction) => !factions.includes(faction.id));
-  options.push(...moddedFactions.map((faction) => ({ value: faction.id, label: faction.name })));
-  const labelCounts = new Map<string, number>();
-  options.forEach((option) => labelCounts.set(option.label, (labelCounts.get(option.label) ?? 0) + 1));
-  return options.map((option) => ((labelCounts.get(option.label) ?? 0) > 1 ? { ...option, label: `${option.label} (${option.value})` } : option));
+function sampleFactions(factions: readonly PlanFaction[], content: SampleContent, modded: ModdedContent | null): { id: string; name: string }[] {
+  if (content === 'vanilla') {
+    return factions.filter((faction) => faction.vanilla);
+  }
+  const listedIds = new Set(factions.map((faction) => faction.id));
+  return [...factions, ...(modded?.factions ?? []).filter((faction) => !listedIds.has(faction.id))];
 }
 
-function rollingFaction(settings: SampleSettings, factions: readonly string[]): string {
-  const mayStay = settings.faction !== '' && (settings.content === 'modded' || factions.includes(settings.faction));
-  return mayStay ? settings.faction : (factions[0] ?? '');
+function rollingFaction({ faction, content }: SampleSettings, factions: readonly PlanFaction[]): string {
+  const vanillaFactions = factions.filter((candidate) => candidate.vanilla);
+  const mayStay = faction !== '' && (content === 'modded' || vanillaFactions.some((candidate) => candidate.id === faction));
+  if (mayStay) {
+    return faction;
+  }
+  return (content === 'vanilla' ? vanillaFactions[0] : (vanillaFactions[0] ?? factions[0]))?.id ?? '';
 }
 
 function FleetLine({ planId, generated }: { planId: string; generated: GeneratedFleet }) {
@@ -85,8 +89,8 @@ function FleetLine({ planId, generated }: { planId: string; generated: Generated
 }
 
 export function PlanDetail(props: PlanDetailProps) {
-  const { plan, factions, elitePlan, fleetTypes, issues, context, skillTypeIcons, facts, factsNote, model, onEdit, archetypeEdits, buildaroundEdits, unsaved, onSave, onBack } =
-    props;
+  const { plan, factions, elitePlan, fleetTypes, issues, context, skillTypeIcons, facts, factsNote, factionProblem, model, onEdit, archetypeEdits, buildaroundEdits, unsaved } = props;
+  const { onSave, onBack } = props;
   const [pickedSettings, setSettings] = useState<SampleSettings>({
     content: DEFAULT_CONTENT,
     faction: '',
@@ -100,7 +104,7 @@ export function PlanDetail(props: PlanDetailProps) {
   const { modded, note, loading } = useModdedContent(settings.content);
   const generatedFleets = useGeneratedFleets(plan.id);
   const slotHulls = useSlotHulls(plan.id, settings);
-  const pickedFactions = factionOptions(factions, facts, settings.content === 'modded' ? modded : null);
+  const pickedFactions = factionOptions(sampleFactions(factions, settings.content, modded));
   const switchContent = (content: SampleContent) => setSettings({ ...settings, content });
   const savedFirst = async () => !unsaved || onSave();
   const generate = async () => {
@@ -131,7 +135,7 @@ export function PlanDetail(props: PlanDetailProps) {
             {elitePlan ? <ArchetypeSettings elitePlan={elitePlan} edits={archetypeEdits} /> : null}
             {archetypeEdits.techPlacement ? (
               <Text size="sm" c="dimmed">
-                {planFactionsText(facts, factions)}
+                {planFactionsText(factions)}
               </Text>
             ) : null}
             <WarningCount problems={issues} label={plan.id} />
@@ -142,7 +146,7 @@ export function PlanDetail(props: PlanDetailProps) {
             ) : null}
           </Group>
           {elitePlan ? (
-            <Group gap={6} wrap="nowrap" maw={AURAS_WIDTH}>
+            <Group gap={6} wrap="nowrap" align="flex-start" maw={AURAS_WIDTH}>
               <Tooltip label={AURAS_NOTE} multiline maw={NOTE_WIDTH}>
                 <Text size="xs" fw={700}>
                   Auras
@@ -150,10 +154,10 @@ export function PlanDetail(props: PlanDetailProps) {
               </Tooltip>
               <AuraSelect
                 label={`${plan.id} auras`}
+                owner={{ kind: 'archetype', id: plan.id }}
                 auras={elitePlan.auras}
-                auraOptions={buildaroundEdits.auraOptions}
                 placeholder="None"
-                onChange={(auras) => archetypeEdits.onAuras(plan.id, auras)}
+                edits={buildaroundEdits.auraEdits}
               />
             </Group>
           ) : null}
@@ -161,7 +165,9 @@ export function PlanDetail(props: PlanDetailProps) {
           <Group gap="md" align="flex-end" justify="space-between">
             {factions.length === 0 ? (
               <Text size="xs" c="dimmed">
-                {archetypeEdits.techPlacement ? 'No market faction is within reach of its tech, so there is no fleet to build.' : 'Checking which factions roll it...'}
+                {archetypeEdits.techPlacement
+                  ? 'No market faction is within reach of its tech, so there is no fleet to build.'
+                  : (factionProblem ?? 'Checking which factions roll it...')}
               </Text>
             ) : (
               <PlanToolbar
@@ -182,6 +188,7 @@ export function PlanDetail(props: PlanDetailProps) {
             )}
             <ElitePlanWeapons elitePlan={elitePlan} unknownWeapons={facts?.plans[plan.id]?.unknownWeapons ?? []} facts={facts} />
           </Group>
+          {factions.length > 0 && settings.faction === '' ? <Text size="xs">No vanilla faction is within reach of its tech.</Text> : null}
           {generatedFleets.loading ? (
             <Group gap="xs">
               <Loader size="xs" />
@@ -209,7 +216,7 @@ export function PlanDetail(props: PlanDetailProps) {
           context={context}
           skillTypeIcons={skillTypeIcons}
           facts={facts}
-          slotHulls={factions.length === 0 ? null : slotHulls}
+          slotHulls={settings.faction === '' ? null : slotHulls}
           fleets={generatedFleets.fleets}
           model={model}
           onEdit={onEdit}

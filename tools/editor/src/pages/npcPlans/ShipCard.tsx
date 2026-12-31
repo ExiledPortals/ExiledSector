@@ -1,6 +1,7 @@
 import { Anchor, Badge, Group, Paper, Stack, Text, Tooltip } from '@mantine/core';
 import { IconCheck, IconMinus, IconX } from '@tabler/icons-react';
 import { Fragment, useState, type ReactNode } from 'react';
+import type { SampleContent } from '../../shared/sampleContent/sampleContent.ts';
 import { buildaroundName } from './model/buildarounds.ts';
 import { capitalise, gameHullSizeName, groupNoun, humanise, tagNoun } from './model/planNames.ts';
 import {
@@ -13,7 +14,6 @@ import {
   smallNodeCounts,
   type GearLine,
   type SampleBuildaround,
-  type SampleContent,
   type SampleShip,
   type UnslottedReason,
 } from './model/sampleFleets.ts';

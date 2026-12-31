@@ -183,18 +183,17 @@ class ModEditorDataTest {
                     List.of(new EditorSource(NPC_BUILD_PLANS_MODEL, "PLAN_COLUMNS")), true),
             new Pin("npc_slots.csv columns", NPC_SLOTS, List.of("parseSlot"),
                     List.of(new EditorSource(NPC_BUILD_PLANS_MODEL, "SLOT_COLUMNS")), true),
-            new Pin("npc_elite_plans.csv columns", NPC_ELITE_PLANS, List.of("parseTable", "weaponWeights", "splashChance", "treeFocus"),
+            new Pin("npc_elite_plans.csv columns", NPC_ELITE_PLANS, List.of("parseTable", "weaponWeights", "splashChance"),
                     List.of(new EditorSource(NPC_BUILD_PLANS_MODEL, "ELITE_PLAN_COLUMNS")), true),
             new Pin("npc_ship_builds.csv columns", NPC_SHIP_BUILDS, List.of("parseBuild"),
                     List.of(new EditorSource(NPC_BUILD_PLANS_MODEL, "SHIP_BUILD_COLUMNS")), true),
-            new Pin("npc_buildarounds.csv columns", NPC_BUILDAROUNDS, List.of("parseBuildaround", "officerSkillIds", "affinityTag", "hullSizes", "rootTag", "wingRole",
-                    "dModCount", "criticalStrikeChance", "auraRule"),
+            new Pin("npc_buildarounds.csv columns", NPC_BUILDAROUNDS, List.of("parseBuildaround", "nodes", "weaponRules", "wings", "criticalStrikeChance", "auraRule"),
                     List.of(new EditorSource(NPC_BUILD_PLANS_MODEL, "BUILDAROUND_COLUMNS")), true),
             new Pin("npc_faction_tech.csv columns", NPC_FACTION_TECH, List.of("parseTable"),
                     List.of(new EditorSource(FACTION_TECH_MODEL, "OVERRIDE_COLUMNS")), true));
 
     private static final String JAVA_KEY_READ_PREFIX = "(?:\\.\\s*(?:opt|get|has|isNull)[A-Za-z]*\\s*\\(\\s*"
-            + "|\\bModCsv\\.(?:text|isTrue)\\s*\\([^,()\"]*,\\s*|\\bModCsv\\.(?:load|rows(?:OrEmpty)?)\\s*\\(\\s*|\\bcsv\\.(?:integer|number|flag|optionalFlag|fraction|weights)\\s*\\([^,()\"]*,\\s*"
+            + "|\\bModCsv\\.(?:text|isTrue)\\s*\\([^,()\"]*,\\s*|\\bModCsv\\.(?:load|rows(?:OrEmpty)?)\\s*\\(\\s*|\\bcsv\\.(?:integer|number|flag|optionalFlag|fraction|weights|oneOf|manyOf|wholeNumber)\\s*\\([^,()\"]*,\\s*"
             + "|\\bTreeJson\\.(?:floatOf|floatOr)\\s*\\([^,()\"]*,\\s*)";
     private static final Pattern JAVA_KEY_READ = Pattern.compile(JAVA_KEY_READ_PREFIX + "\"([^\"\\\\]*)\"");
     private static final Pattern JAVA_CONSTANT_KEY_READ = Pattern.compile(JAVA_KEY_READ_PREFIX + "([A-Z][A-Z0-9_]*)\\s*[,)]");

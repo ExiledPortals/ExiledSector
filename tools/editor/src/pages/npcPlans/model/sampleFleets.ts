@@ -1,12 +1,9 @@
-import { SERVER_HINT } from '../../../api/client.ts';
+import { describeRequest, type SampleAnswer, type SampleContent } from '../../../shared/sampleContent/sampleContent.ts';
 import { weaponRuleCheckText } from './buildarounds.ts';
 import type { ShipBuild } from './plans.ts';
 import type { ShipPicture } from './shipPicture.ts';
 
-export const SAMPLE_CONTENTS = ['vanilla', 'modded'] as const;
-export type SampleContent = (typeof SAMPLE_CONTENTS)[number];
 export type GateSetting = 'met' | 'unmet';
-export const DEFAULT_CONTENT: SampleContent = 'modded';
 export const DEFAULT_FLEET_POINTS = 200;
 export const DEFAULT_LEVEL = 50;
 export const DEFAULT_SEED = 1;
@@ -189,19 +186,6 @@ export interface SlotHullsResult {
   content: SampleContent;
 }
 
-export interface ModdedFaction {
-  id: string;
-  name: string;
-}
-
-export interface ModdedContent {
-  mods: { id: string; name: string }[];
-  addedDependencies: string[];
-  missing: string[];
-  skipped: { id: string; reason: string }[];
-  factions: ModdedFaction[];
-}
-
 export interface SampleSettings {
   content: SampleContent;
   faction: string;
@@ -211,8 +195,6 @@ export interface SampleSettings {
   seed: number;
   gates: GateSetting;
 }
-
-export type SampleAnswer<TResult> = { result: TResult } | { note: string; pending: boolean };
 
 export function fleetTypeName(fleetType: string): string {
   return fleetType
@@ -238,23 +220,6 @@ function requestOf(planId: string, settings: SampleSettings) {
   };
 }
 
-export async function describeRequest<TResult>(body: unknown, isResult: (answer: Record<string, unknown>) => boolean): Promise<SampleAnswer<TResult>> {
-  try {
-    const response = await fetch('/api/describe', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'X-Skill-Tree-Editor': '1' },
-      body: JSON.stringify(body),
-    });
-    const answer = (await response.json()) as Record<string, unknown> & { pending?: boolean; message?: string; error?: string };
-    if (isResult(answer)) {
-      return { result: answer as unknown as TResult };
-    }
-    return { note: answer.message || answer.error || 'Preparing the fleet builder...', pending: Boolean(answer.pending) };
-  } catch {
-    return { note: `Building fleets needs the editor server - ${SERVER_HINT}.`, pending: false };
-  }
-}
-
 function withContent<TResult>(answer: SampleAnswer<TResult>, content: SampleContent): SampleAnswer<TResult & { content: SampleContent }> {
   return 'result' in answer ? { result: { ...answer.result, content } } : answer;
 }
@@ -268,23 +233,6 @@ export async function fetchSampleFleet(planId: string, settings: SampleSettings)
 export async function fetchSlotHulls(planId: string, settings: SampleSettings): Promise<SampleAnswer<SlotHullsResult>> {
   const answer = await describeRequest<Omit<SlotHullsResult, 'content'>>({ slotHulls: requestOf(planId, settings) }, (response) => 'slots' in response);
   return withContent(answer, settings.content);
-}
-
-export function fetchModdedContent(): Promise<SampleAnswer<ModdedContent>> {
-  return describeRequest({ sampleContent: { content: 'modded' } }, (answer) => 'factions' in answer);
-}
-
-const NO_CONTENT_REASON = 'no weapons, hulls, hull mods or factions';
-
-export function moddedSummary(modded: ModdedContent): string[] {
-  const libraries = modded.skipped.filter((skip) => skip.reason === NO_CONTENT_REASON).length;
-  const otherSkips = modded.skipped.filter((skip) => skip.reason !== NO_CONTENT_REASON);
-  return [
-    `${modded.mods.length} mods with ships, weapons or factions loaded from the Starsector install${modded.addedDependencies.length > 0 ? `, ${modded.addedDependencies.length} of them as dependencies` : ''}.`,
-    libraries > 0 ? `${libraries} enabled mods add none, so they are left out.` : '',
-    ...otherSkips.map((skip) => `Left out ${skip.id}: ${skip.reason}.`),
-    modded.missing.length > 0 ? `Enabled but not found: ${modded.missing.join(', ')}.` : '',
-  ].filter((line) => line !== '');
 }
 
 const BIG_TIERS = ['KEYSTONE', 'NOTABLE'];

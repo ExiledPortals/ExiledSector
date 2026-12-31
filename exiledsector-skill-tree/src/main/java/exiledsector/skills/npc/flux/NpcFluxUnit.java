@@ -5,6 +5,7 @@ import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.loading.WeaponSlotAPI;
 import com.fs.starfarer.api.loading.WeaponSpecAPI;
 import exiledsector.skills.npc.inflate.NpcSlotPairs;
+import exiledsector.skills.npc.splash.NpcAutofitRules;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -102,7 +103,7 @@ record NpcFluxUnit(List<String> slotIds) {
     boolean fitsEverySlot(ShipVariantAPI variant, WeaponSpecAPI weapon) {
         for (String slotId : slotIds) {
             WeaponSlotAPI slot = variant.getHullSpec().getWeaponSlotAPI(slotId);
-            if (slot == null || !slot.weaponFits(weapon)) {
+            if (slot == null || !slot.weaponFits(weapon) || !NpcAutofitRules.arcAllows(slot, weapon)) {
                 return false;
             }
         }

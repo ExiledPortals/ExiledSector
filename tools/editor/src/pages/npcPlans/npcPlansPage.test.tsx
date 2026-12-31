@@ -1,46 +1,38 @@
 import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { findLabelled, getLabelled, queryLabelled } from '../../test/labelledQueries.ts';
+import { commitField, commitInput, findLabelled, getLabelled, queryLabelled } from '../../test/labelledQueries.ts';
 import type { ModifierLineRequest } from '../../api/describe.ts';
 import { renderWithProviders } from '../../test/renderWithProviders.tsx';
-import { readRepositoryFile, startTestServer, type TestServer } from '../../test/testServer.ts';
+import { startTestServer, type TestServer } from '../../test/testServer.ts';
+import type { FactionTech } from '../factionTech/model/factionTech.ts';
 import { forgetDescriptionsForTests } from '../items/describedLines.ts';
 import type { BuildPlanFacts, HullFacts, PlanFactsRequest } from './model/facts.ts';
 import { parseBuildaroundsCsv, parseElitePlansCsv } from './model/plans.ts';
-import type { ModdedContent, SampleBuildaround, SampleFleet, SampleFleetResult, SampleShip, SlotHullsResult } from './model/sampleFleets.ts';
+import type { ModdedContent } from '../../shared/sampleContent/sampleContent.ts';
+import type { SampleBuildaround, SampleFleet, SampleFleetResult, SampleShip, SlotHullsResult } from './model/sampleFleets.ts';
 import { NpcPlansPage } from './NpcPlansPage.tsx';
+import { BUILDAROUNDS_FILE, ELITE_PLANS_FILE, FACTION_TECH_FILE, PLAN_FILES, PLANS_FILE, SLOTS_FILE } from './testPlanFiles.ts';
 
 const LOAD_TIMEOUT = { timeout: 30000 };
-const PLANS_FILE = 'data/config/exiledSector/npc_build_plans.csv';
-const SLOTS_FILE = 'data/config/exiledSector/npc_slots.csv';
-const ELITE_PLANS_FILE = 'data/config/exiledSector/npc_elite_plans.csv';
-const BUILDAROUNDS_FILE = 'data/config/exiledSector/npc_buildarounds.csv';
 const PROJECT_FILES = [
   'tools/editor_vocabulary.json',
-  PLANS_FILE,
-  SLOTS_FILE,
-  'data/config/exiledSector/npc_ship_builds.csv',
-  BUILDAROUNDS_FILE,
   'data/config/exiledSector/npc_roles.csv',
   'data/config/exiledSector/npc_jobs.csv',
-  ELITE_PLANS_FILE,
   'data/skilltrees/skill_types.json',
-  'data/config/exiledSector/npc_faction_tech.csv',
   'data/config/exiledSector/hull_items.csv',
   'data/config/exiledSector/item_modifiers.csv',
 ];
-const TECH_FACTIONS = {
-  content: 'modded',
-  reach: 20,
-  factions: [
+const TECH_REACH = 20;
+const VANILLA_TECH: FactionTech[] = [
     { id: 'hegemony', name: 'Hegemony', hulls: 30, shares: {}, derived: 15, automated: false, nexerelin: false },
     { id: 'pirates', name: 'Pirates', hulls: 25, shares: {}, derived: 17, automated: false, nexerelin: false },
     { id: 'sindrian_diktat', name: 'Sindrian Diktat', hulls: 20, shares: {}, derived: 50, automated: false, nexerelin: false },
     { id: 'lions_guard', name: "Lion's Guard", hulls: 9, shares: {}, derived: 50, automated: false, nexerelin: false },
     { id: 'tritachyon', name: 'Tri-Tachyon', hulls: 25, shares: {}, derived: 96, automated: false, nexerelin: false },
     { id: 'remnant', name: 'Remnants', hulls: 8, shares: {}, derived: 22, automated: true, nexerelin: false },
-  ],
-};
+];
+const IRON_LEGION: FactionTech = { id: 'iron_legion', name: 'Iron Legion', hulls: 12, shares: {}, derived: 73, automated: false, nexerelin: true, mod: 'Iron Mod' };
+const TECH_FAILURE = 'The factions could not be read';
 const UNFIT_SLOT = 'objective_runner';
 const UNFIT_PLAN = 'black_ops_detachment';
 const UNFIT_BUILDS = ['ballistic_runner', 'energy_runner'];
@@ -90,7 +82,6 @@ function stubFacts(plans: PlanFactsRequest[]): BuildPlanFacts {
       tpc: { name: 'Thermal Pulse Cannon', group: 'non_beam_energy', type: 'ENERGY', size: 'LARGE', range: 600, damageType: 'ENERGY', pointDefense: false },
     },
     wings: { talon_wing: { name: 'Talon', role: 'INTERCEPTOR', range: 4000 } },
-    factionNames: { tritachyon: 'Tri-Tachyon', hegemony: 'Hegemony', sindrian_diktat: 'Sindrian Diktat', lions_guard: "Lion's Guard", pirates: 'pirates' },
     skillNames: { gunnery_implants: 'Gunnery Implants', energy_weapon_mastery: 'Energy Weapon Mastery' },
     plans: Object.fromEntries(
       plans.map((plan) => [
@@ -297,6 +288,8 @@ const sampleRequests: SampleRequest[] = [];
 const slotHullsRequests: Record<string, unknown>[] = [];
 const moddedContentRequests: Record<string, unknown>[] = [];
 let factsRequest: PlanFactsRequest[] = [];
+let moddedTech: FactionTech[] = [];
+let factionTechFails = false;
 let releaseSamples: () => void = () => undefined;
 let releaseModdedContent: () => void = () => undefined;
 
@@ -305,12 +298,16 @@ function jsonResponse(body: unknown): Response {
 }
 
 beforeEach(() => {
-  server = startTestServer(PROJECT_FILES);
+  const testServer = startTestServer(PROJECT_FILES);
+  Object.entries(PLAN_FILES).forEach(([file, text]) => testServer.writeProjectFile(file, text));
+  server = testServer;
   forgetDescriptionsForTests();
   sampleRequests.length = 0;
   slotHullsRequests.length = 0;
   moddedContentRequests.length = 0;
   factsRequest = [];
+  moddedTech = [];
+  factionTechFails = false;
   const serverFetch = globalThis.fetch;
   vi.stubGlobal('fetch', async (input: RequestInfo | URL, init?: RequestInit) => {
     if (String(input) !== '/api/describe') {
@@ -325,7 +322,11 @@ beforeEach(() => {
       return jsonResponse(stubFacts(request.buildPlanFacts.plans));
     }
     if (request.factionTech) {
-      return jsonResponse(TECH_FACTIONS);
+      if (factionTechFails) {
+        return jsonResponse({ error: TECH_FAILURE });
+      }
+      const { content } = request.factionTech;
+      return jsonResponse({ content, reach: TECH_REACH, factions: content === 'modded' ? [...VANILLA_TECH, ...moddedTech] : VANILLA_TECH });
     }
     if (request.slotHulls) {
       slotHullsRequests.push(request.slotHulls);
@@ -423,7 +424,7 @@ describe('NPC plans page', () => {
   it('shows each plan as coloured slot bars whose length is the share, each with the slot name and its share fields, and narrows the cards to one faction', async () => {
     const cards = await openPage();
 
-    expect(planIds(cards)).toHaveLength(12);
+    expect(planIds(cards)).toHaveLength(6);
     const gazeBatteryFacts = factsRequest.find((plan) => plan.id === GAZE_BATTERY);
     expect(gazeBatteryFacts?.builds.map((build) => build.id)).toEqual(['beam_artillery', 'beam_brawler', 'beam_escort', 'ballistic_runner', 'energy_runner']);
     expect(gazeBatteryFacts?.builds[0]).toEqual({ id: 'beam_artillery', hulls: 'cruiser; capital', main: 'beam', complement: 'missile' });
@@ -457,7 +458,6 @@ describe('NPC plans page', () => {
     expect(await screen.findByText('No Tri-Tachyon hull fits')).toBeTruthy();
   }, 90000);
 
-
   it('opens a plan detail with one column per slot in plan order, an unslotted column, an add slot column and no note for the file', async () => {
     const detail = await openPlan(SIEGE_LINE);
 
@@ -489,8 +489,8 @@ describe('NPC plans page', () => {
     const savedPlans = server?.readProjectFile(PLANS_FILE) ?? '';
     expect(savedPlans).toContain(`${SIEGE_LINE},frigate_escort,0.1 optional,`);
     expect(savedPlans).not.toContain(`${SIEGE_LINE},he_breaker,`);
-    expect(server?.readProjectFile(SLOTS_FILE)).toBe(readRepositoryFile(SLOTS_FILE));
-    expect(server?.readProjectFile(ELITE_PLANS_FILE)).toBe(readRepositoryFile(ELITE_PLANS_FILE));
+    expect(server?.readProjectFile(SLOTS_FILE)).toBe(PLAN_FILES[SLOTS_FILE]);
+    expect(server?.readProjectFile(ELITE_PLANS_FILE)).toBe(PLAN_FILES[ELITE_PLANS_FILE]);
   }, 90000);
 
   it('places an archetype on the tech line beside its title, counts the factions within reach and saves it into the elite plans', async () => {
@@ -500,7 +500,7 @@ describe('NPC plans page', () => {
     expect(getLabelled(`Plan ${SIEGE_LINE}`).textContent).toContain('Hegemony, Pirates');
     expect(getLabelled(`Plan ${DAGGERSTORM}`).textContent).toContain("Sindrian Diktat, Lion's Guard");
 
-    fireEvent.change(getLabelled(`${SIEGE_LINE} tech`), { target: { value: '40' } });
+    commitField(`${SIEGE_LINE} tech`, '40');
     await waitFor(() => expect(getLabelled(`${SIEGE_LINE} reached factions`).textContent).toBe('2 factions'));
     await waitFor(() => expect(getLabelled(`Plan ${SIEGE_LINE}`).textContent).toContain("Sindrian Diktat, Lion's Guard"));
 
@@ -523,20 +523,20 @@ describe('NPC plans page', () => {
     const savedElitePlans = parseElitePlansCsv(server?.readProjectFile(ELITE_PLANS_FILE) ?? '');
     expect(savedElitePlans.find((plan) => plan.id === GAZE_BATTERY)?.splashChance).toBe('0.45');
     expect(savedElitePlans.find((plan) => plan.id === SIEGE_LINE)?.splashChance).toBe('0.3');
-    expect(server?.readProjectFile(PLANS_FILE)).toBe(readRepositoryFile(PLANS_FILE));
+    expect(server?.readProjectFile(PLANS_FILE)).toBe(PLAN_FILES[PLANS_FILE]);
   }, 90000);
 
   it('sets the base crit, auras and aura ships of a buildaround on its slot column and saves them into the buildarounds', async () => {
     const detail = await openPlan(GAZE_BATTERY);
     const baseCrit = getLabelled('beam_anchor lions_gaze_battery base crit', detail);
-    const shippedCrit = parseBuildaroundsCsv(readRepositoryFile(BUILDAROUNDS_FILE)).records.find((buildaround) => buildaround.id === 'lions_gaze_battery')?.criticalStrikeChance;
-    expect(baseCrit).toHaveProperty('value', `${shippedCrit}%`);
+    expect(baseCrit).toHaveProperty('value', '15%');
     expect(queryLabelled('beam_anchor lions_gaze_battery aura ships', detail)).toBeNull();
 
     fireEvent.change(baseCrit, { target: { value: '30' } });
     fireEvent.change(getLabelled('beam_anchor lions_gaze_battery auras', detail), { target: { value: '2' } });
     const auraShips = await findLabelled('beam_anchor lions_gaze_battery aura ships', detail);
-    expect(auraShips).toHaveProperty('value', '1');
+    expect(auraShips).toHaveProperty('value', '');
+    expect(auraShips.getAttribute('placeholder')).toBe('1');
     fireEvent.change(auraShips, { target: { value: '3' } });
     fireEvent.click(getLabelled('beam_anchor lions_gaze_battery aura list', detail));
     fireEvent.click(await screen.findByRole('option', { name: /^Vitality/ }));
@@ -549,21 +549,45 @@ describe('NPC plans page', () => {
       auraShips: '3',
       auras: 'unique_vitality:1',
     });
-    const unchanged = parseBuildaroundsCsv(readRepositoryFile(BUILDAROUNDS_FILE)).records.filter((buildaround) => buildaround.id !== 'lions_gaze_battery');
+    const unchanged = parseBuildaroundsCsv(PLAN_FILES[BUILDAROUNDS_FILE]).records.filter((buildaround) => buildaround.id !== 'lions_gaze_battery');
     expect(saved.filter((buildaround) => buildaround.id !== 'lions_gaze_battery')).toEqual(unchanged);
   }, 90000);
 
   it('adds an aura to the list of an archetype and keeps the weights of the others', async () => {
     const detail = await openPlan(GAZE_BATTERY);
-    const before = parseElitePlansCsv(readRepositoryFile(ELITE_PLANS_FILE)).find((plan) => plan.id === GAZE_BATTERY)?.auras ?? '';
-    expect(before).not.toContain('unique_vitality');
-
     fireEvent.click(getLabelled(`${GAZE_BATTERY} auras`, detail));
     fireEvent.click(await screen.findByRole('option', { name: /^Vitality/ }));
     await saveAnyway();
 
     const savedElitePlans = parseElitePlansCsv(server?.readProjectFile(ELITE_PLANS_FILE) ?? '');
-    expect(savedElitePlans.find((plan) => plan.id === GAZE_BATTERY)?.auras).toBe(`${before}; unique_vitality:1`);
+    expect(savedElitePlans.find((plan) => plan.id === GAZE_BATTERY)?.auras).toBe(
+      'unique_prismatic_cascade_emitter:3; unique_clarity:1.5; unique_vitality:1',
+    );
+  }, 90000);
+
+  it('keeps offering an aura it removes, gives it its weight back and edits the weights next to the list', async () => {
+    const detail = await openPlan(GAZE_BATTERY);
+    const clarityWeight = `${GAZE_BATTERY} auras unique_clarity weight`;
+    expect(getLabelled(clarityWeight, detail)).toHaveProperty('value', '1.5');
+
+    fireEvent.click(getLabelled(`${GAZE_BATTERY} auras`, detail));
+    fireEvent.click(await screen.findByRole('option', { name: /^Coureuse|^Clarity/ }));
+    await waitFor(() => expect(queryLabelled(clarityWeight, detail)).toBeNull());
+    fireEvent.click(await screen.findByRole('option', { name: /^Coureuse|^Clarity/ }));
+    expect(await findLabelled(clarityWeight, detail)).toHaveProperty('value', '1.5');
+
+    commitInput(getLabelled(`${GAZE_BATTERY} auras unique_prismatic_cascade_emitter weight`, detail), '2');
+    await saveAnyway();
+    const savedElitePlans = parseElitePlansCsv(server?.readProjectFile(ELITE_PLANS_FILE) ?? '');
+    expect(savedElitePlans.find((plan) => plan.id === GAZE_BATTERY)?.auras).toBe('unique_prismatic_cascade_emitter:2; unique_clarity:1.5');
+  }, 90000);
+
+  it('names the other slots that follow the same buildaround, as its grants change in all of them', async () => {
+    const detail = await openPlan(GAZE_BATTERY);
+
+    expect(getLabelled('beam_anchor lions_gaze_battery other slots', detail).textContent).toBe('Also in Graviton escort');
+    expect(getLabelled('graviton_escort lions_gaze_battery other slots', detail).textContent).toBe('Also in Beam anchor');
+    expect(queryLabelled('hil_brawler scatter_overrides other slots', detail)).toBeNull();
   }, 90000);
 
   it('shows the tooltip lines of each aura under its name in the aura list', async () => {
@@ -656,10 +680,7 @@ describe('NPC plans page', () => {
 
     const siegeLine = await openPlanFromCards(SIEGE_LINE);
     expect(getLabelled('carrier_support slot additions', siegeLine).textContent).toBe('Slot adds officer skills: Point Defense');
-    const carrier = getLabelled('carrier_support pd_escort_carrier weight', siegeLine).closest<HTMLElement>('[aria-label="carrier_support buildaround"]');
-    if (!carrier) {
-      throw new Error('No PD escort carrier buildaround panel');
-    }
+    const carrier = getLabelled('carrier_support buildaround', siegeLine);
     expect(getLabelled('Required node escort_package', carrier).textContent).toContain('if eligible');
     expect(getLabelled('Wings', carrier).textContent).toBe('Wings:Xyphos wing');
   }, 90000);
@@ -854,6 +875,62 @@ describe('NPC plans page', () => {
     await waitFor(() => expect(sampleRequests).toHaveLength(2));
     expect(sampleRequests[1].sampleFleet).toMatchObject({ content: 'vanilla', faction: 'sindrian_diktat' });
     releaseSamples();
+  }, 90000);
+
+  it('rolls only vanilla factions under Vanilla, asks no hull facts for modded ones and can switch back when none is left', async () => {
+    moddedTech = [IRON_LEGION];
+    const elitePlans = PLAN_FILES[ELITE_PLANS_FILE];
+    server?.writeProjectFile(ELITE_PLANS_FILE, elitePlans.replace('siege_line,15,', 'siege_line,73,').replace('daggerstorm,50,', 'daggerstorm,60,'));
+    await openPage();
+    await waitFor(() => expect(getLabelled(`Plan ${DAGGERSTORM}`).textContent).toContain('Iron Legion'), LOAD_TIMEOUT);
+    expect(factsRequest.find((plan) => plan.id === DAGGERSTORM)?.factions).not.toContain('iron_legion');
+
+    fireEvent.click(getLabelled(`Open ${DAGGERSTORM}`));
+    const daggerstorm = await findLabelled(`Plan detail ${DAGGERSTORM}`);
+    fireEvent.click(within(getLabelled('Sample content', daggerstorm)).getByText('Vanilla'));
+    fireEvent.click(getLabelled('Faction', getLabelled('Generate fleet', daggerstorm)));
+    expect(await screen.findByRole('option', { name: 'Sindrian Diktat' })).toBeTruthy();
+    expect(screen.queryByRole('option', { name: 'Iron Legion' })).toBeNull();
+
+    const siegeLine = await openPlanFromCards(SIEGE_LINE);
+    fireEvent.click(within(getLabelled('Sample content', siegeLine)).getByText('Vanilla'));
+    expect(await within(siegeLine).findByText('No vanilla faction is within reach of its tech.')).toBeTruthy();
+    fireEvent.click(within(getLabelled('Sample content', siegeLine)).getByText('Modded'));
+    await waitFor(() => expect(slotHullsRequests.at(-1)).toMatchObject({ content: 'modded', plan: SIEGE_LINE, faction: 'iron_legion' }));
+  }, 90000);
+
+  it('keeps a card under the faction filter while its tech is being typed', async () => {
+    const cards = await openPage();
+    await pick('Faction filter', 'Hegemony');
+    await waitFor(() => expect(planIds(cards)).toEqual([SIEGE_LINE]));
+
+    fireEvent.change(getLabelled(`${SIEGE_LINE} tech`), { target: { value: '8' } });
+    fireEvent.change(getLabelled(`${SIEGE_LINE} tech`), { target: { value: '80' } });
+    expect(planIds(cards)).toEqual([SIEGE_LINE]);
+    fireEvent.blur(getLabelled(`${SIEGE_LINE} tech`));
+    await waitFor(() => expect(planIds(cards)).toEqual([]));
+  }, 90000);
+
+  it('reads a faction tech changed on disk when the page reloads its files', async () => {
+    await openPage();
+    await waitFor(() => expect(getLabelled(`Plan ${SIEGE_LINE}`).textContent).toContain('Hegemony, Pirates'), LOAD_TIMEOUT);
+
+    server?.writeProjectFile(FACTION_TECH_FILE, PLAN_FILES[FACTION_TECH_FILE].replace('hegemony,yes,,', 'hegemony,yes,90,'));
+    fireEvent.click(screen.getByRole('button', { name: 'Reload from disk' }));
+
+    await waitFor(() => expect(getLabelled(`Plan ${SIEGE_LINE}`).textContent).not.toContain('Hegemony'), LOAD_TIMEOUT);
+    expect(getLabelled(`Plan ${UNFIT_PLAN}`).textContent).toContain('Hegemony, Tri-Tachyon');
+  }, 90000);
+
+  it('says why the factions could not be read and asks again on Retry', async () => {
+    factionTechFails = true;
+    renderWithProviders(<NpcPlansPage />);
+    expect((await findLabelled('Faction tech problem')).textContent).toBe(TECH_FAILURE);
+
+    factionTechFails = false;
+    fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
+    await waitFor(() => expect(getLabelled(`Plan ${SIEGE_LINE}`).textContent).toContain('Hegemony, Pirates'), LOAD_TIMEOUT);
+    expect(queryLabelled('Faction tech problem')).toBeNull();
   }, 90000);
 
   it('generates a plan for a modded faction under Modded', async () => {

@@ -31,6 +31,9 @@ import exiledsector.skills.SkillTier;
 import exiledsector.skills.npc.identity.NpcDefenceLayer;
 import exiledsector.skills.npc.identity.NpcWeaponFamily;
 import exiledsector.skills.npc.officer.NpcOfficerSkills;
+import exiledsector.skills.npc.plan.NpcAuraRule;
+import exiledsector.skills.npc.plan.NpcBuildaround;
+import exiledsector.skills.npc.plan.NpcBuildarounds;
 import exiledsector.skills.npc.plan.NpcPlanHullFact;
 import exiledsector.skills.npc.plan.NpcPlanHulls;
 import exiledsector.skills.npc.plan.NpcPlanRange;
@@ -38,6 +41,9 @@ import exiledsector.skills.npc.plan.NpcPlanShare;
 import exiledsector.skills.npc.scoring.NpcNodeTags;
 import exiledsector.skills.npc.ship.NpcRoleFact;
 import exiledsector.skills.npc.elitefleet.NpcEliteFleets;
+import exiledsector.skills.npc.elitefleet.NpcElitePlan;
+import exiledsector.skills.npc.faction.NpcTechLevel;
+import exiledsector.skills.npc.weapon.NpcWeaponProperty;
 import exiledsector.skills.radius.RadiusSize;
 import exiledsector.skills.tags.NodeRequirements;
 import exiledsector.skills.tags.VolumeToggles;
@@ -147,6 +153,13 @@ public final class EditorVocabulary {
                 .append(", \"optionalShare\": ").append(quote(NpcPlanShare.OPTIONAL))
                 .append(", \"npcTags\": ").append(list(NpcNodeTags.VOCABULARY))
                 .append(", \"officerSkills\": ").append(list(NpcOfficerSkills.MANAGED_SKILL_IDS))
+                .append(", \"weaponRuleProperties\": ").append(list(NpcWeaponProperty.ids()))
+                .append(", \"weaponBiasTags\": ").append(list(NpcElitePlan.WEAPON_BIAS_TAGS))
+                .append(", \"personalities\": ").append(list(NpcBuildarounds.PERSONALITY_IDS.stream().sorted().toList()))
+                .append(", \"techTags\": ").append(list(NpcTechLevel.tags()))
+                .append(", \"wingRoles\": ").append(list(NpcBuildarounds.wingRoleIds()))
+                .append(", \"maxAuras\": ").append(NpcAuraRule.MAX_AURAS)
+                .append(", \"maxDMods\": ").append(NpcBuildaround.MAX_D_MODS)
                 .append(", \"elitePlanNames\": ").append(object(elitePlanNames())).append("},\n");
         json.append("  \"chartSystemTypes\": ").append(list(StarChartDefinitions.SYSTEM_TYPES)).append("\n");
         return json.append("}\n").toString();

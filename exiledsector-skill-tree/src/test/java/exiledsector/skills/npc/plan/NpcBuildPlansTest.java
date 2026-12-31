@@ -105,7 +105,7 @@ class NpcBuildPlansTest {
                 "first builds = 'beam_artilery (not a Ship Build in " + NpcShipBuilds.DATA_PATH + ")'",
                 "first tree_focus = 'not_a_tag (not a ship theme tag or NPC tag)'",
                 "first officer_skills = 'gunery:1 (unknown id)'",
-                "first skipped: another row already defines this slot",
+                "first skipped: another row already has this slot id",
                 "no_builds builds = 'railgun_boat (not a Ship Build in " + NpcShipBuilds.DATA_PATH + ")'",
                 "no_builds skipped: it names no known Ship Build from " + NpcShipBuilds.DATA_PATH,
                 "no_buildaround skipped: its buildaround 'gazing' is not in " + NpcBuildarounds.DATA_PATH), problems);

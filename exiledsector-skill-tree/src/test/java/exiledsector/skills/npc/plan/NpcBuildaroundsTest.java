@@ -3,7 +3,10 @@ package exiledsector.skills.npc.plan;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import com.fs.starfarer.api.impl.campaign.ids.Personalities;
 import com.fs.starfarer.api.loading.WingRole;
+import exiledsector.skills.npc.faction.NpcTechLevel;
 import exiledsector.skills.npc.officer.NpcOfficerSkills;
+import exiledsector.skills.npc.plan.NpcRequiredNode.Conditions;
+import exiledsector.skills.npc.plan.NpcRequiredNode.Taking;
 import exiledsector.skills.npc.identity.NpcDefenceLayer;
 import exiledsector.skills.npc.ship.NpcRoleFact;
 import exiledsector.skills.tags.RealThemeTags;
@@ -15,6 +18,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Random;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -32,6 +36,24 @@ class NpcBuildaroundsTest {
         RealThemeTags.load();
     }
 
+    private static Conditions conditions(Set<HullSize> hullSizes, boolean integrated, boolean ifEligible) {
+        Conditions none = NpcRequiredNode.always("any").conditions();
+        return new Conditions(hullSizes, integrated, ifEligible, none.arcTarget(), none.chance(), false, null, null);
+    }
+
+    private static NpcRequiredNode node(String typeId, Set<HullSize> hullSizes, boolean integrated, boolean ifEligible) {
+        return new NpcRequiredNode(typeId, List.of(), conditions(hullSizes, integrated, ifEligible));
+    }
+
+    @Test
+    void contradictingOrBrokenConditionsAreRefusedInsteadOfReadHalfway() {
+        assertNull(NpcRequiredNode.parse("nav_relay (if beam_third, if ballistic_half)"));
+        assertNull(NpcRequiredNode.parse("nav_relay (if shield_hull, if phase_hull)"));
+        assertNull(NpcRequiredNode.parse("nav_relay (optional) (integrated)"));
+        assertNull(NpcRequiredNode.parse("shield_arc (optional, arc 300)"));
+        assertEquals(Taking.CONDITIONAL, NpcRequiredNode.parse("nav_relay (if beam_third, if shield_hull)").taking());
+    }
+
     @Test
     void aBuildaroundCarriesItsNodesWithTheirConditionsItsWingsPersonalityWeaponRulesLeanAndTreeFocus() throws Exception {
         assertEquals(List.of(), NpcBuildarounds.register(new JSONArray("[{\"buildaround\": \"pd_carrier\","
@@ -41,11 +63,11 @@ class NpcBuildaroundsTest {
 
         NpcBuildaround pdCarrier = NpcBuildarounds.byId("pd_carrier");
 
-        assertEquals(List.of(NpcRequiredNode.always("defensive_targeting_array"), new NpcRequiredNode("rift_harmonics", Set.of(), true, false),
-                new NpcRequiredNode("escort_package", Set.of(), false, true),
-                new NpcRequiredNode("heavy_armor", Set.of(HullSize.DESTROYER, HullSize.CRUISER), false, false),
+        assertEquals(List.of(NpcRequiredNode.always("defensive_targeting_array"), node("rift_harmonics", Set.of(), true, false),
+                node("escort_package", Set.of(), false, true),
+                node("heavy_armor", Set.of(HullSize.DESTROYER, HullSize.CRUISER), false, false),
                 NpcRequiredNode.always("integrated_point_defense_ai")), pdCarrier.nodes());
-        assertEquals(List.of("xyphos_wing"), pdCarrier.wingIds());
+        assertEquals(List.of("xyphos_wing"), pdCarrier.wings().wingIds());
         assertEquals(Personalities.RECKLESS, pdCarrier.personalityId());
         assertEquals(List.of(NpcWeaponRule.parse("point_defense>=0.3"), NpcWeaponRule.parse("missile<=0.2")), pdCarrier.weaponRules().rules());
         assertEquals(Map.of("disable", 4f), pdCarrier.weaponLean());
@@ -61,11 +83,13 @@ class NpcBuildaroundsTest {
 
         assertEquals(List.of(
                 "typos nodes = 'escort_package (corvette) (needs a node type, optionally followed in brackets by the hull sizes"
-                        + " that take it, if eligible when only hulls able to take it need it, integrated when it must be integrated, and arc and a"
-                        + " number of degrees when it is taken as often as it takes to bring the shield arc up to that, and chance and a share from 0 to 1"
+                        + " that take it, if eligible when only hulls able to take it need it, integrated when it must be integrated, if shield_hull,"
+                        + " if armour_hull or if phase_hull when only hulls with that main defence take it, if and a ship fact when only ships holding it take it,"
+                        + " arc and a number of degrees when it is taken as often as it takes to bring the shield arc up to that, chance and a share from 0 to 1"
                         + " when only that share of ships take it, and optional when it is taken only once every other node is held, such as"
                         + " rift_harmonics (integrated), escort_package (if eligible), shield_arc (arc 300), nav_relay (chance 0.5) or"
-                        + " restriction_breeds_creativity (optional), with node types joined by | when any one of them will do)'",
+                        + " restriction_breeds_creativity (optional), with node types joined by | when any one of them will do;"
+                        + " a node takes one ship fact and one main defence, and optional doesn't go with arc)'",
                 "typos personality = 'brave (needs one of aggressive, cautious, reckless, steady, timid)'",
                 "typos weapons = 'lasers>=0.5 (needs property>=share or property<=share with a share from 0 to 1, property one of "
                         + String.join(", ", NpcWeaponProperty.ids()) + RULE_JOINING + ")'",
@@ -81,10 +105,10 @@ class NpcBuildaroundsTest {
     void nodeTypesJoinedByABarAreAlternativesSharingTheirConditions() {
         NpcRequiredNode targeting = NpcRequiredNode.parse("integrated_targeting_unit | dedicated_targeting_core|integrated_targeting_unit (capital)");
 
-        assertEquals(new NpcRequiredNode("integrated_targeting_unit", Set.of(HullSize.CAPITAL_SHIP), false, false, NpcRequiredNode.NO_ARC_TARGET,
-                List.of("dedicated_targeting_core")), targeting);
+        assertEquals(new NpcRequiredNode("integrated_targeting_unit", List.of("dedicated_targeting_core"),
+                conditions(Set.of(HullSize.CAPITAL_SHIP), false, false)), targeting);
         assertEquals(List.of("integrated_targeting_unit", "dedicated_targeting_core"), targeting.typeIds());
-        assertEquals(new NpcRequiredNode("dedicated_targeting_core", Set.of(HullSize.CAPITAL_SHIP), false, false),
+        assertEquals(node("dedicated_targeting_core", Set.of(HullSize.CAPITAL_SHIP), false, false),
                 targeting.resolvedTo("dedicated_targeting_core"));
         assertNull(NpcRequiredNode.parse("heavy_armor|"));
         assertNull(NpcRequiredNode.parse("|heavy_armor (capital)"));
@@ -97,29 +121,29 @@ class NpcBuildaroundsTest {
                 + "{\"buildaround\": \"odd\", \"nodes\": \"heavy_armor\", \"hulls\": \"titan\", \"root\": \"hi_tech\"}]"));
 
         assertEquals(List.of("odd hulls = 'titan (needs one of frigate, destroyer, cruiser, capital)'",
-                "odd root = 'hi_tech (needs one of high_tech, midline, low_tech)'"), problems);
+                "odd root = 'hi_tech (needs one of low_tech, midline, high_tech)'"), problems);
         assertEquals(Set.of(HullSize.CRUISER, HullSize.CAPITAL_SHIP), NpcBuildarounds.byId("bulwark").hullSizes());
-        assertEquals("midline", NpcBuildarounds.byId("bulwark").rootTag());
+        assertEquals(NpcTechLevel.MIDLINE, NpcBuildarounds.byId("bulwark").root());
         assertEquals(List.of(true, false), List.of(NpcBuildarounds.byId("bulwark").takesHullSize(HullSize.CAPITAL_SHIP),
                 NpcBuildarounds.byId("bulwark").takesHullSize(HullSize.DESTROYER)));
         assertEquals(Set.of(), NpcBuildarounds.byId("odd").hullSizes());
-        assertNull(NpcBuildarounds.byId("odd").rootTag());
+        assertNull(NpcBuildarounds.byId("odd").root());
     }
 
     @Test
     void aChanceConditionIsTheShareOfShipsTakingTheNodeAndAWingRoleNamesAWingRole() throws Exception {
         assertEquals(0.5f, NpcRequiredNode.parse("nav_relay (chance 0.5)").chance());
-        assertTrue(NpcRequiredNode.parse("nav_relay (chance 0.5)").sometimes());
-        assertFalse(NpcRequiredNode.parse("nav_relay").sometimes());
+        assertEquals(Taking.SOMETIMES, NpcRequiredNode.parse("nav_relay (chance 0.5)").taking());
+        assertEquals(Taking.REQUIRED, NpcRequiredNode.parse("nav_relay").taking());
         assertNull(NpcRequiredNode.parse("nav_relay (chance 0)"));
         assertNull(NpcRequiredNode.parse("nav_relay (chance 1.5)"));
         List<String> problems = NpcBuildarounds.register(new JSONArray("["
                 + "{\"buildaround\": \"bombers\", \"nodes\": \"nav_relay\", \"wing_role\": \"bomber\"},"
                 + "{\"buildaround\": \"gunboats\", \"nodes\": \"nav_relay\", \"wing_role\": \"gunboat\"}]"));
 
-        assertEquals(List.of("gunboats wing_role = 'gunboat (needs one of assault, bomber, fighter, interceptor, support)'"), problems);
-        assertEquals(WingRole.BOMBER, NpcBuildarounds.byId("bombers").wingRole());
-        assertNull(NpcBuildarounds.byId("gunboats").wingRole());
+        assertEquals(List.of("gunboats wing_role = 'gunboat (needs one of bomber, fighter, interceptor, assault, support)'"), problems);
+        assertEquals(WingRole.BOMBER, NpcBuildarounds.byId("bombers").wings().role());
+        assertNull(NpcBuildarounds.byId("gunboats").wings().role());
     }
 
     @Test
@@ -132,22 +156,22 @@ class NpcBuildaroundsTest {
         String wingRule = " (needs a wing id, which one wing of the row may follow with (every bay) to fill every bay the others leave)";
         assertEquals(List.of("odd wings = 'talon_wing (every bay)" + wingRule + "'", "odd wings = 'perdition_wing (two bays)" + wingRule + "'",
                 "odd wing_role = 'bomber (dagger_wing already fills every bay)'"), problems);
-        assertEquals(List.of("xyphos_wing", "dagger_wing"), NpcBuildarounds.byId("daggers").wingIds());
-        assertEquals("dagger_wing", NpcBuildarounds.byId("daggers").everyBayWingId());
-        assertEquals("dagger_wing", NpcBuildarounds.byId("odd").everyBayWingId());
-        assertNull(NpcBuildarounds.byId("odd").wingRole());
+        assertEquals(List.of("xyphos_wing", "dagger_wing"), NpcBuildarounds.byId("daggers").wings().wingIds());
+        assertEquals("dagger_wing", NpcBuildarounds.byId("daggers").wings().everyBayWingId());
+        assertEquals("dagger_wing", NpcBuildarounds.byId("odd").wings().everyBayWingId());
+        assertNull(NpcBuildarounds.byId("odd").wings().role());
     }
 
     @Test
     void anIfConditionNamesTheShipFactThatDecidesWhetherTheNodeIsTaken() {
         NpcRequiredNode beamNode = NpcRequiredNode.parse("voltage_regulation_system (if beam_third)");
 
-        assertEquals(NpcRoleFact.BEAM_THIRD, beamNode.shipFact());
-        assertTrue(beamNode.conditional());
-        assertTrue(beamNode.takenBy(fact -> fact == NpcRoleFact.BEAM_THIRD));
-        assertFalse(beamNode.takenBy(fact -> fact == NpcRoleFact.BALLISTIC_HALF));
-        assertTrue(NpcRequiredNode.parse("weapon_inhibitor").takenBy(fact -> false));
-        assertFalse(NpcRequiredNode.parse("militarized_subsystems (if eligible)").conditional());
+        assertEquals(NpcRoleFact.BEAM_THIRD, beamNode.conditions().shipFact());
+        assertEquals(Taking.CONDITIONAL, beamNode.taking());
+        assertTrue(beamNode.rolls(fact -> fact == NpcRoleFact.BEAM_THIRD, new Random(1)));
+        assertFalse(beamNode.rolls(fact -> fact == NpcRoleFact.BALLISTIC_HALF, new Random(1)));
+        assertTrue(NpcRequiredNode.parse("weapon_inhibitor").rolls(fact -> false, new Random(1)));
+        assertEquals(Taking.REQUIRED, NpcRequiredNode.parse("militarized_subsystems (if eligible)").taking());
         assertNull(NpcRequiredNode.parse("weapon_inhibitor (if made_up_fact)"));
     }
 
@@ -157,8 +181,8 @@ class NpcBuildaroundsTest {
 
         assertEquals(NpcDefenceLayer.SHIELD, arcNode.hullLayer());
         assertEquals(300, arcNode.arcTarget());
-        assertTrue(arcNode.onlyOnSomeHullLayer());
-        assertFalse(arcNode.conditional());
+        assertTrue(arcNode.neverTurnsHullsAway());
+        assertEquals(Taking.REQUIRED, arcNode.taking());
         assertEquals(NpcDefenceLayer.ARMOUR, NpcRequiredNode.parse("heavy_armor (if armour_hull)").hullLayer());
         assertEquals(NpcDefenceLayer.PHASE, NpcRequiredNode.parse("adaptive_phase_coils (if phase_hull)").hullLayer());
         assertNull(NpcRequiredNode.parse("fuel_additive (if phase)").hullLayer());
@@ -166,8 +190,8 @@ class NpcBuildaroundsTest {
 
     @Test
     void anOptionalNodeIsMarkedAndADModCountAndPreferredHullModsAreRead() throws Exception {
-        assertTrue(NpcRequiredNode.parse("restriction_breeds_creativity (Optional)").optional());
-        assertFalse(NpcRequiredNode.parse("restriction_breeds_creativity").optional());
+        assertEquals(Taking.OPTIONAL, NpcRequiredNode.parse("restriction_breeds_creativity (Optional)").taking());
+        assertEquals(Taking.REQUIRED, NpcRequiredNode.parse("restriction_breeds_creativity").taking());
         List<String> problems = NpcBuildarounds.register(new JSONArray("["
                 + "{\"buildaround\": \"scarred\", \"nodes\": \"nav_relay\", \"d_mods\": \"5\", \"preferred_hull_mods\": \"rugged; solar_shielding\"},"
                 + "{\"buildaround\": \"plain\", \"nodes\": \"nav_relay\"},"
@@ -190,7 +214,7 @@ class NpcBuildaroundsTest {
                 + "{\"buildaround\": \"nobody\", \"nodes\": \"nav_relay\", \"aura_count\": \"1\", \"aura_ships\": \"0\"},"
                 + "{\"buildaround\": \"overrides\", \"nodes\": \"safety_overrides\", \"aura_count\": \"1\"}]"));
 
-        assertEquals(List.of("unlucky critical_strike_chance = '120 (needs a percentage from 0 to 100)'",
+        assertEquals(List.of("unlucky critical_strike_chance = '120.0 (needs a percentage from 0 to 100)'",
                 "unlucky aura_count = '4 (needs a whole number from 0 to 3)'",
                 "nobody aura_ships = '0 (needs a whole number of 1 or more)'",
                 "overrides aura_count = '1 (a ship with Safety Overrides carries no auras)'"), problems);
@@ -205,7 +229,7 @@ class NpcBuildaroundsTest {
 
     @Test
     void conditionsInBracketsAreHullSizesIfEligibleAndIntegrated() {
-        assertEquals(new NpcRequiredNode("escort_package", Set.of(HullSize.FRIGATE), true, true),
+        assertEquals(node("escort_package", Set.of(HullSize.FRIGATE), true, true),
                 NpcRequiredNode.parse("escort_package (frigate,  If  Eligible , integrated)"));
         assertNull(NpcRequiredNode.parse("rift_harmonics (integrated"));
         assertNull(NpcRequiredNode.parse("rift_harmonics (soon)"));
@@ -214,7 +238,8 @@ class NpcBuildaroundsTest {
 
     @Test
     void anArcConditionNamesTheShieldArcTheNodeIsRepeatedUpTo() {
-        assertEquals(new NpcRequiredNode("shield_arc", Set.of(), false, false, 300), NpcRequiredNode.parse("shield_arc (arc 300)"));
+        assertEquals(300, NpcRequiredNode.parse("shield_arc (arc 300)").arcTarget());
+        assertFalse(NpcRequiredNode.parse("shield_arc").hasArcTarget());
         assertNull(NpcRequiredNode.parse("shield_arc (arc wide)"));
         assertNull(NpcRequiredNode.parse("shield_arc (arc 400)"));
     }
@@ -227,10 +252,10 @@ class NpcBuildaroundsTest {
 
         assertEquals(List.of(
                 "typos officer_skills = 'field_modulator (needs one of " + String.join(", ", NpcOfficerSkills.MANAGED_SKILL_IDS) + ")'",
-                "typos affinity = 'hi_tech (needs one of high_tech, midline, low_tech)'"), problems);
+                "typos affinity = 'hi_tech (needs one of low_tech, midline, high_tech)'"), problems);
         assertEquals(List.of("field_modulation"), NpcBuildarounds.byId("shield_tank").officerSkillIds());
-        assertEquals("high_tech", NpcBuildarounds.byId("shield_tank").affinityTag());
+        assertEquals(NpcTechLevel.HIGH_TECH, NpcBuildarounds.byId("shield_tank").affinity());
         assertEquals(List.of(), NpcBuildarounds.byId("typos").officerSkillIds());
-        assertNull(NpcBuildarounds.byId("typos").affinityTag());
+        assertNull(NpcBuildarounds.byId("typos").affinity());
     }
 }

@@ -1,6 +1,6 @@
 import { parseCsvRecords, serializeCsvRecords, type CsvColumn, type CsvRecord, type CsvRecords } from '../../../shared/csv.ts';
 import { parseTechPosition, techCell, TECH_MAX, withinReach } from '../../../shared/techLine.ts';
-import { describeRequest, type SampleAnswer, type SampleContent } from '../../npcPlans/model/sampleFleets.ts';
+import { describeRequest, type SampleAnswer, type SampleContent } from '../../../shared/sampleContent/sampleContent.ts';
 
 export const FACTION_TECH_RESOURCE = 'npc-faction-tech';
 const PERCENT = 100;
@@ -68,8 +68,16 @@ export function parseOverridesCsv(text: string): TechOverrides {
   return parseCsvRecords(text, OVERRIDE_COLUMNS);
 }
 
+function overridesNothing(record: TechOverride): boolean {
+  return [record.market, record.tech, record.note].every((cell) => cell.trim() === '');
+}
+
 export function serializeOverridesCsv(model: TechOverrides): string {
-  return serializeCsvRecords(model.table, model.records, OVERRIDE_COLUMNS);
+  return serializeCsvRecords(
+    model.table,
+    model.records.filter((record) => !overridesNothing(record)),
+    OVERRIDE_COLUMNS,
+  );
 }
 
 export function parseMarket(text: string): boolean | null {
@@ -101,9 +109,6 @@ function updateRecord(model: TechOverrides, factionId: string, change: (record: 
     model.records.push(record);
   }
   change(record);
-  if ([record.market, record.tech, record.note].every((cell) => cell.trim() === '')) {
-    model.records.splice(model.records.indexOf(record), 1);
-  }
 }
 
 export function setOverride(model: TechOverrides, factionId: string, position: number | null): void {
@@ -139,7 +144,6 @@ export function techRows(factions: readonly FactionTech[], model: TechOverrides)
   const unloaded = model.records
     .map((record) => record.id.trim())
     .filter((factionId) => factionId !== '' && !loadedIds.has(factionId))
-    .filter((factionId) => overrideOf(model, factionId) !== null || marketOverrideOf(model, factionId) !== null)
     .map((factionId) => rowOf({ id: factionId, name: factionId, hulls: 0, shares: {}, derived: null, automated: false, nexerelin: false }, model, false));
   return [...factions.map((faction) => rowOf(faction, model, true)), ...unloaded];
 }

@@ -291,23 +291,6 @@ export function renameDoctrineArchive(archives: DoctrineArchive[], fromId: strin
   return renamed;
 }
 
-export function doctrineReferenceIssues(archives: readonly DoctrineArchive[], catalogue: Map<string, ItemModifier>): string[] {
-  const issues: string[] = [];
-  for (const archive of archives) {
-    for (const reference of doctrineModifierReferences(archive)) {
-      const modifier = catalogue.get(reference.modifierId);
-      if (!modifier) {
-        issues.push(`${archive.id} in ${DOCTRINE_ARCHIVE_FILE_NAME} lists ${reference.modifierId}, which is not a modifier`);
-      } else if (modifier.slot !== 'prefix') {
-        issues.push(`${archive.id} in ${DOCTRINE_ARCHIVE_FILE_NAME} lists ${modifier.id}, but doctrine lines are prefixes and it is a ${modifier.slot}`);
-      } else if (!modifier.itemTypes.includes(DOCTRINE_TYPE)) {
-        issues.push(`${archive.id} in ${DOCTRINE_ARCHIVE_FILE_NAME} lists ${modifier.id}, which does not list ${DOCTRINE_TYPE} in its item types`);
-      }
-    }
-  }
-  return issues;
-}
-
 export function uncoveredDoctrines(archives: DoctrineArchive[], doctrineSubroutineIds: readonly string[]): string[] {
   const covered = new Set(archives.map((archive) => archive.id));
   return doctrineSubroutineIds.filter((doctrineId) => !covered.has(doctrineId));

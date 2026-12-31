@@ -1,21 +1,20 @@
 import { Group, NumberInput, Stack, Text, Tooltip } from '@mantine/core';
-import { AuraSelect } from './AuraSelect.tsx';
-import { MAX_AURAS, type AuraOption } from './model/auras.ts';
+import { AuraSelect, type AuraEdits } from './AuraSelect.tsx';
 import type { Buildaround } from './model/plans.ts';
 
 const INPUT_WIDTH = 64;
 const TOOLTIP_WIDTH = 300;
 const MAX_PERCENT = 100;
 const MAX_AURA_SHIPS = 30;
-const DEFAULT_AURA_SHIPS = 1;
+const DEFAULT_AURA_SHIPS = '1';
 const CRITICAL_STRIKE_NOTE = 'Critical strike chance every ship of this buildaround starts with. Their trees then favour critical strike nodes.';
 const AURA_COUNT_NOTE = 'How many auras each aura ship of this buildaround carries. Their trees then take flux reservation nodes.';
 const AURA_SHIPS_NOTE = 'How many ships per fleet carry the auras, largest first. The others follow the buildaround without auras.';
 
-export type BuildaroundGrantFields = Pick<Buildaround, 'criticalStrikeChance' | 'auraCount' | 'auraShips' | 'auras'>;
+export type BuildaroundGrantFields = Pick<Buildaround, 'criticalStrikeChance' | 'auraCount' | 'auraShips'>;
 
 export interface BuildaroundEdits {
-  auraOptions: readonly AuraOption[];
+  auraEdits: AuraEdits;
   onGrants: (buildaroundId: string, changes: Partial<BuildaroundGrantFields>) => void;
 }
 
@@ -27,10 +26,11 @@ interface GrantInputProps {
   min: number;
   max: number;
   suffix?: string;
+  placeholder?: string;
   onChange: (cell: string) => void;
 }
 
-function GrantInput({ text, note, label, value, min, max, suffix, onChange }: GrantInputProps) {
+function GrantInput({ text, note, label, value, min, max, suffix, placeholder, onChange }: GrantInputProps) {
   return (
     <Group gap={4} wrap="nowrap">
       <Tooltip multiline maw={TOOLTIP_WIDTH} label={note}>
@@ -43,6 +43,7 @@ function GrantInput({ text, note, label, value, min, max, suffix, onChange }: Gr
         w={INPUT_WIDTH}
         aria-label={label}
         suffix={suffix}
+        placeholder={placeholder}
         min={min}
         max={max}
         clampBehavior="strict"
@@ -63,10 +64,11 @@ function shownNumber(cell: string): number | '' {
 interface BuildaroundGrantsProps {
   slotId: string;
   buildaround: Buildaround;
+  maxAuras: number;
   edits: BuildaroundEdits;
 }
 
-export function BuildaroundGrants({ slotId, buildaround, edits }: BuildaroundGrantsProps) {
+export function BuildaroundGrants({ slotId, buildaround, maxAuras, edits }: BuildaroundGrantsProps) {
   const labelStart = `${slotId} ${buildaround.id}`;
   const change = (changes: Partial<BuildaroundGrantFields>) => edits.onGrants(buildaround.id, changes);
   return (
@@ -88,7 +90,7 @@ export function BuildaroundGrants({ slotId, buildaround, edits }: BuildaroundGra
           label={`${labelStart} auras`}
           value={shownNumber(buildaround.auraCount)}
           min={0}
-          max={MAX_AURAS}
+          max={maxAuras}
           onChange={(auraCount) => change({ auraCount })}
         />
         {buildaround.auraCount === '' ? null : (
@@ -96,7 +98,8 @@ export function BuildaroundGrants({ slotId, buildaround, edits }: BuildaroundGra
             text="Aura ships"
             note={AURA_SHIPS_NOTE}
             label={`${labelStart} aura ships`}
-            value={shownNumber(buildaround.auraShips) || DEFAULT_AURA_SHIPS}
+            value={shownNumber(buildaround.auraShips)}
+            placeholder={DEFAULT_AURA_SHIPS}
             min={1}
             max={MAX_AURA_SHIPS}
             onChange={(auraShips) => change({ auraShips })}
@@ -106,10 +109,10 @@ export function BuildaroundGrants({ slotId, buildaround, edits }: BuildaroundGra
       {buildaround.auraCount === '' ? null : (
         <AuraSelect
           label={`${labelStart} aura list`}
+          owner={{ kind: 'buildaround', id: buildaround.id }}
           auras={buildaround.auras}
-          auraOptions={edits.auraOptions}
           placeholder="The archetype's auras"
-          onChange={(auras) => change({ auras })}
+          edits={edits.auraEdits}
         />
       )}
     </Stack>

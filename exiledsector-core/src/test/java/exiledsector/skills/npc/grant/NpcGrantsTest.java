@@ -70,6 +70,22 @@ class NpcGrantsTest {
     }
 
     @Test
+    void theGrantsOfASwappedShipMoveToItsReplacementInEveryOrigin() {
+        CampaignFleetAPI fleet = fleetOf("replacement", "other");
+        NpcGrants.writer(CHART).fleetNodes(List.of("chart_node")).memberElite("swapped").memberNodes("other", List.of("other_node")).writeTo(fleet);
+        NpcGrants.writer(VOLUME).memberNodes("swapped", List.of("volume_node")).writeTo(fleet);
+
+        NpcGrants.moveMemberGrants(fleet, "swapped", "replacement");
+
+        NpcGrantRecord record = NpcGrants.recorded(fleet.getMemoryWithoutUpdate());
+        assertEquals(List.of("chart_node", "volume_node"), record.nodeIdsFor("replacement"));
+        assertTrue(record.isElite("replacement"));
+        assertFalse(record.isElite("swapped"));
+        assertEquals(List.of("chart_node"), record.nodeIdsFor("swapped"));
+        assertEquals(List.of("chart_node", "other_node"), record.nodeIdsFor("other"));
+    }
+
+    @Test
     void eachOriginKeepsItsOwnGrantsAndRewritingOneLeavesTheOthersAlone() {
         CampaignFleetAPI fleet = fleetOf("first");
         MemoryAPI memory = fleet.getMemoryWithoutUpdate();

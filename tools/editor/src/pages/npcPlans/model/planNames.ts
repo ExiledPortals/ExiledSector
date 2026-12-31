@@ -149,17 +149,8 @@ export function hullsPhrase(needs: HullNeeds, count: 'one' | 'many'): string {
   return factPhrases.length === 0 ? ships : `${ships} with ${joinWords(factPhrases)}`;
 }
 
-export function factionName(facts: BuildPlanFacts | null, factionId: string): string {
-  const gameName = facts?.factionNames[factionId];
-  return gameName ? capitalise(gameName) : titleCase(factionId);
-}
-
-export function factionNames(facts: BuildPlanFacts | null, factionIds: readonly string[]): string[] {
-  return factionIds.map((factionId) => factionName(facts, factionId));
-}
-
-export function planFactionsText(facts: BuildPlanFacts | null, factionIds: readonly string[]): string {
-  return factionIds.length > 0 ? factionNames(facts, factionIds).join(', ') : 'No faction';
+export function planFactionsText(factions: readonly { name: string }[]): string {
+  return factions.length > 0 ? factions.map((faction) => faction.name).join(', ') : 'No faction';
 }
 
 export function skillName(facts: BuildPlanFacts | null, skillId: string): string {

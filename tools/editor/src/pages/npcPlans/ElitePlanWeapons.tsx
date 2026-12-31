@@ -1,7 +1,7 @@
 import { Badge, Group, Stack, Text, Tooltip } from '@mantine/core';
 import type { BuildPlanFacts } from './model/facts.ts';
 import { weaponName } from './model/planNames.ts';
-import type { ElitePlan, WeightedEntry } from './model/plans.ts';
+import { weightOf, type ElitePlan, type WeightedEntry } from './model/plans.ts';
 
 const PANEL_WIDTH = 280;
 const TOOLTIP_WIDTH = 320;
@@ -12,13 +12,13 @@ type WeaponStanding = 'known' | 'added' | 'keptOut';
 const STANDING_COLOURS: Record<WeaponStanding, string> = { known: 'blue', added: 'grape', keptOut: 'gray' };
 
 function standingOf(entry: WeightedEntry, unknownWeapons: ReadonlySet<string>): WeaponStanding {
-  if (Number(entry.weight) <= KEPT_OUT_WEIGHT) {
+  if (weightOf(entry) <= KEPT_OUT_WEIGHT) {
     return 'keptOut';
   }
   return unknownWeapons.has(entry.id) ? 'added' : 'known';
 }
 
-function standingText(standing: WeaponStanding, weight: string): string {
+function standingText(standing: WeaponStanding, weight: number): string {
   switch (standing) {
     case 'keptOut':
       return 'Weight 0: elite fleets on this plan never fit it.';
@@ -55,14 +55,14 @@ export function ElitePlanWeapons({ elitePlan, unknownWeapons, facts }: ElitePlan
         {elitePlan.weaponWeights.map((entry) => {
           const standing = standingOf(entry, unknown);
           return (
-            <Tooltip key={entry.id} multiline maw={TOOLTIP_WIDTH} label={standingText(standing, entry.weight)}>
+            <Tooltip key={entry.id} multiline maw={TOOLTIP_WIDTH} label={standingText(standing, weightOf(entry))}>
               <Badge
                 size="sm"
                 variant="light"
                 color={STANDING_COLOURS[standing]}
                 tt="none"
                 td={standing === 'keptOut' ? 'line-through' : undefined}
-                rightSection={standing === 'keptOut' ? null : entry.weight}
+                rightSection={standing === 'keptOut' ? null : weightOf(entry)}
                 aria-label={`Weapon weight ${entry.id}`}
               >
                 {weaponName(facts, entry.id)}

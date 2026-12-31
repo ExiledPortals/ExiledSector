@@ -1,13 +1,19 @@
 import { describe, expect, it } from 'vitest';
+import { parseCsvTable } from '../../../shared/csv.ts';
 import { readRepositoryFile } from '../../../test/testServer.ts';
 import { repositoryVocabulary } from '../../../test/testVocabulary.ts';
+import { auraItemIds, hullItemLinesOf } from './auras.ts';
 import { slotHullIds, type BuildPlanFacts, type HullFacts } from './facts.ts';
-import { buildaroundIssues, parseShare, planIssues, type PlanCheckContext } from './planChecks.ts';
-import { parseBuildaroundsCsv, type Buildaround, type BuildPlan, type ElitePlan, type PlanSlot, type ShipBuild, type WeightedEntry } from './plans.ts';
+import { buildaroundIssues } from './buildaroundChecks.ts';
+import type { PlanCheckContext, PlanFaction } from './checkProblems.ts';
+import { parseShare, planIssues } from './planChecks.ts';
+import { parseBuildaroundsCsv, parseElitePlansCsv, parseWeights, type Buildaround, type BuildPlan, type ElitePlan, type PlanSlot, type ShipBuild, type WeightedEntry } from './plans.ts';
 import { blankBuildaround, blankShipBuild, blankSlot } from './testSlots.ts';
 import { shipThemeTagIds, skillTypeNamesOf } from './workspace.ts';
 
 const vocabulary = repositoryVocabulary();
+const HEGEMONY: PlanFaction = { id: 'hegemony', name: 'Hegemony', vanilla: true };
+const IRON_LEGION: PlanFaction = { id: 'iron_legion', name: 'Iron Legion', vanilla: false };
 const SHIP_BUILDS: ShipBuild[] = [
   build({ id: 'gun', complement: 'missile', spike: 'missile', treeFocus: 'ballistic:2; long_range:1', officerSkills: 'ballistic_mastery:2' }),
   build({ id: 'line', hulls: 'cruiser; no_phase' }),
@@ -29,7 +35,7 @@ const SHIP_BUILDS: ShipBuild[] = [
 const BUILDAROUNDS: Buildaround[] = [
   blankBuildaround({
     id: 'lions_gaze_battery',
-    nodes: 'lions_gaze; additional_beam_splits; safety_overrides (Integrated); lions_gaze (cruiser, capital, if eligible)',
+    nodes: 'lions_gaze; additional_beam_splits; safety_overrides (Integrated); lions_gaze|additional_beam_splits (cruiser, capital, if eligible)',
     wings: 'xyphos_wing',
     personality: 'reckless',
     weapons: 'beam>=0.5; missile<=0.15; close<=0.2; burst>=0; non_beam+(kinetic|energy_damage)>=0.2; missile + high_explosive<=0.1',
@@ -61,6 +67,8 @@ const BUILDAROUNDS: Buildaround[] = [
     auras: 'unique_clarity:lots',
   }),
   blankBuildaround({ id: 'too_many_auras', nodes: 'lions_gaze', criticalStrikeChance: '20', auraCount: '4', auraShips: '2', auras: 'unique_clarity:2' }),
+  blankBuildaround({ id: 'decimal_auras', nodes: 'lions_gaze', auraCount: '2.0', auraShips: '1.0', auras: 'unique_clarity; unique_clarty:1' }),
+  blankBuildaround({ id: 'repeated_nodes', nodes: 'lions_gaze; lions_gaze (capital); lions_gaze|safety_overrides; lions_gaze|safety_overrides (integrated)' }),
   blankBuildaround({ id: 'odd_wings', nodes: 'lions_gaze', wings: 'xyphos_wing; dagger_wing (every bay); talon_wing (every bay); perdition_wing (two bays)', wingRole: 'bomber' }),
   blankBuildaround({ id: 'no_nodes', nodes: '', weapons: '' }),
 ];
@@ -69,6 +77,7 @@ const context: PlanCheckContext = {
   shipThemeTags: new Set(['ballistic', 'energy', 'beam', 'missile', 'armour', 'strikecraft', 'hull']),
   roleIds: new Set(['artillery', 'brawler', 'carrier']),
   jobIds: new Set(['anchor', 'line', 'pure_carrier']),
+  auraIds: new Set(['unique_clarity']),
   elitePlans: new Map([
     ['siege_line', elitePlan('siege_line', [{ id: 'hellbore', weight: '2' }])],
     [
@@ -81,9 +90,21 @@ const context: PlanCheckContext = {
     ],
     ['odd_splash', { ...elitePlan('odd_splash', []), splashChance: '1.5' }],
     ['odd_tech', { ...elitePlan('odd_tech', []), tech: '140' }],
+    ['blank_weight', elitePlan('blank_weight', [{ id: 'hellbore', weight: '' }])],
+    [
+      'odd_leans',
+      {
+        ...elitePlan('odd_leans', []),
+        roles: parseWeights('brawler:2; sniper:1'),
+        weaponBias: parseWeights('burst:1; sparkle:1'),
+        treeFocus: parseWeights('armour:2; glitter:1'),
+        officerSkills: parseWeights('helmsmanship:x; gunnery:1'),
+        auras: 'unique_clarity:1; unique_claritty:1',
+      },
+    ],
     ['set_splash', { ...elitePlan('set_splash', []), splashChance: '0.3' }],
   ]),
-  factionsByPlan: new Map(['siege_line', 'odd_weights', 'odd_splash', 'odd_tech', 'set_splash'].map((planId) => [planId, ['hegemony']])),
+  factionsByPlan: new Map(['siege_line', 'odd_weights', 'odd_splash', 'odd_tech', 'set_splash'].map((planId) => [planId, [HEGEMONY]])),
   shipBuilds: new Map(SHIP_BUILDS.map((shipBuild) => [shipBuild.id, shipBuild])),
   buildarounds: new Map(BUILDAROUNDS.map((buildaround) => [buildaround.id, buildaround])),
   skillTypeNames: new Map([
@@ -100,7 +121,6 @@ function build(fields: Partial<ShipBuild>): ShipBuild {
 function elitePlan(id: string, weaponWeights: WeightedEntry[]): ElitePlan {
   return {
     id,
-
     tech: '15',
     weaponWeights,
     roles: [],
@@ -218,6 +238,35 @@ describe('build plan checks', () => {
     ]);
   });
 
+  it('flags aura counts and aura ships written with a decimal, which the game cannot read, and auras that are no aura item', () => {
+    const plan: BuildPlan = { id: 'siege_line', slots: [slot({ buildaround: 'decimal_auras' })] };
+    expect(messages(plan)).toEqual([
+      '0: Buildaround decimal_auras: Auras "2.0" is not a whole number from 0 to 3',
+      '0: Buildaround decimal_auras: Aura ships "1.0" is not a whole number of 1 or more',
+      '0: Buildaround decimal_auras: Aura "unique_clarty" is not an aura item in hull_items.csv',
+    ]);
+  });
+
+  it('flags the same node type listed twice in one buildaround', () => {
+    const plan: BuildPlan = { id: 'siege_line', slots: [slot({ buildaround: 'repeated_nodes' })] };
+    expect(messages(plan)).toEqual([
+      '0: Buildaround repeated_nodes: Node "lions_gaze (capital)" lists lions_gaze a second time, and the game keeps only the first',
+      '0: Buildaround repeated_nodes: Node "lions_gaze|safety_overrides (integrated)" lists lions_gaze|safety_overrides a second time, and the game keeps only the first',
+    ]);
+  });
+
+  it("flags an archetype's unknown roles, weapon bias tags, tree focus tags, officer skills and auras", () => {
+    expect(messages({ id: 'odd_leans', slots: [slot({})] })).toEqual([
+      'Role "sniper" is not in npc_roles.csv',
+      'Weapon bias "sparkle" is not a weapon bias tag',
+      'Tree focus "glitter" is not a theme or NPC tag',
+      'Officer skill entry "helmsmanship:x" needs a weight of 0 or more',
+      'Officer skill "gunnery" is not one the NPC builder manages',
+      'Aura "unique_claritty" is not an aura item in hull_items.csv',
+    ]);
+    expect(messages({ id: 'blank_weight', slots: [slot({})] })).toEqual([]);
+  });
+
   it('flags bad buildaround nodes, personalities, weapon rules, weapon lean, tree focus, hull sizes and roots, and a buildaround without nodes', () => {
     const plan: BuildPlan = {
       id: 'siege_line',
@@ -228,24 +277,24 @@ describe('build plan checks', () => {
       '0: Buildaround odd_rules: Node "made_up_alternative" is not a skill tree node type in skill_types.json',
       '0: Buildaround odd_rules: Node "escort_package" is not a skill tree node type in skill_types.json',
       '0: Buildaround odd_rules: Node "escort_package (if eligble)" names ship fact "eligble", which is neither a fact id of npc_node_tags.csv nor shield_hull, armour_hull or phase_hull',
-      '0: Buildaround odd_rules: Node "heavy_armor (destroyer" is not a node type, or node types joined by |, optionally followed in brackets by hull sizes, if eligible, integrated, optional, arc followed by up to 360 degrees, chance followed by a share from 0 to 1 or if followed by a ship fact',
-      '0: Buildaround odd_rules: Node "safety_overrides (arc 400)" is not a node type, or node types joined by |, optionally followed in brackets by hull sizes, if eligible, integrated, optional, arc followed by up to 360 degrees, chance followed by a share from 0 to 1 or if followed by a ship fact',
-      '0: Buildaround odd_rules: Node "safety_overrides (chance 2)" is not a node type, or node types joined by |, optionally followed in brackets by hull sizes, if eligible, integrated, optional, arc followed by up to 360 degrees, chance followed by a share from 0 to 1 or if followed by a ship fact',
-      '0: Buildaround odd_rules: Node "safety_overrides|" is not a node type, or node types joined by |, optionally followed in brackets by hull sizes, if eligible, integrated, optional, arc followed by up to 360 degrees, chance followed by a share from 0 to 1 or if followed by a ship fact',
+      '0: Buildaround odd_rules: Node "heavy_armor (destroyer" is not a node type, or node types joined by |, optionally followed in one pair of brackets by hull sizes, if eligible, integrated, optional, arc followed by up to 360 degrees, chance followed by a share from 0 to 1 or if followed by a ship fact, with at most one ship fact, one of shield_hull, armour_hull and phase_hull, and no arc beside optional',
+      '0: Buildaround odd_rules: Node "safety_overrides (arc 400)" is not a node type, or node types joined by |, optionally followed in one pair of brackets by hull sizes, if eligible, integrated, optional, arc followed by up to 360 degrees, chance followed by a share from 0 to 1 or if followed by a ship fact, with at most one ship fact, one of shield_hull, armour_hull and phase_hull, and no arc beside optional',
+      '0: Buildaround odd_rules: Node "safety_overrides (chance 2)" is not a node type, or node types joined by |, optionally followed in one pair of brackets by hull sizes, if eligible, integrated, optional, arc followed by up to 360 degrees, chance followed by a share from 0 to 1 or if followed by a ship fact, with at most one ship fact, one of shield_hull, armour_hull and phase_hull, and no arc beside optional',
+      '0: Buildaround odd_rules: Node "safety_overrides|" is not a node type, or node types joined by |, optionally followed in one pair of brackets by hull sizes, if eligible, integrated, optional, arc followed by up to 360 degrees, chance followed by a share from 0 to 1 or if followed by a ship fact, with at most one ship fact, one of shield_hull, armour_hull and phase_hull, and no arc beside optional',
       '0: Buildaround odd_rules: Personality "brave" is not aggressive, cautious, reckless, steady or timid',
       '0: Buildaround odd_rules: Weapon rule "beam>0.5" is not property>=share or property<=share, with properties joined by + or grouped as (a|b)',
-      '0: Buildaround odd_rules: Weapon rule "lasers>=0.5" names "lasers", which is not a weapon group, range band, range threshold such as over_700, damage type or weapon axis',
+      '0: Buildaround odd_rules: Weapon rule "lasers>=0.5" names "lasers", which is not a weapon group, range band, range threshold such as over_700, damage type, missile guidance or weapon axis',
       '0: Buildaround odd_rules: Weapon rule "missile<=1.5" has share 1.5, which is not from 0 to 1',
       '0: Buildaround odd_rules: Weapon rule "energy>=lots" has share lots, which is not from 0 to 1',
-      '0: Buildaround odd_rules: Weapon rule "non_beam+(kinetic|lasers)>=0.6" names "lasers", which is not a weapon group, range band, range threshold such as over_700, damage type or weapon axis',
+      '0: Buildaround odd_rules: Weapon rule "non_beam+(kinetic|lasers)>=0.6" names "lasers", which is not a weapon group, range band, range threshold such as over_700, damage type, missile guidance or weapon axis',
       '0: Buildaround odd_rules: Weapon rule "missile++kinetic>=0.1" is not property>=share or property<=share, with properties joined by + or grouped as (a|b)',
-      '0: Buildaround odd_rules: Weapon rule "over_far>=0.5" names "over_far", which is not a weapon group, range band, range threshold such as over_700, damage type or weapon axis',
+      '0: Buildaround odd_rules: Weapon rule "over_far>=0.5" names "over_far", which is not a weapon group, range band, range threshold such as over_700, damage type, missile guidance or weapon axis',
       '0: Buildaround odd_rules: Lean "sparkle" is not a weapon bias tag',
       '0: Buildaround odd_rules: Tree focus entry "ballistic:x" needs a weight of 0 or more',
       '0: Buildaround odd_rules: Officer skill "gunnery" is not one the NPC builder manages',
-      '0: Buildaround odd_rules: Affinity "hi_tech" is not high_tech, midline or low_tech',
+      '0: Buildaround odd_rules: Affinity "hi_tech" is not low_tech, midline or high_tech',
       '0: Buildaround odd_rules: Hull size "titan" is not frigate, destroyer, cruiser or capital',
-      '0: Buildaround odd_rules: Root "hi_tech" is not high_tech, midline or low_tech',
+      '0: Buildaround odd_rules: Root "hi_tech" is not low_tech, midline or high_tech',
       '0: Buildaround odd_rules: Wing role "gunboat" is not assault, bomber, fighter, interceptor or support',
       '0: Buildaround odd_rules: D-mods "6" is not a whole number from 0 to 5',
       '1: Buildaround no_nodes: Names no node type, so the game skips it',
@@ -279,16 +328,25 @@ describe('build plan checks', () => {
     ]);
   });
 
-
-  it('finds no problem in the buildarounds of the repository', () => {
+  it('finds no problem in the buildarounds and elite plans of the repository', () => {
+    const elitePlans = parseElitePlansCsv(readRepositoryFile('data/config/exiledSector/npc_elite_plans.csv', { stripByteOrderMark: true }));
     const repositoryContext: PlanCheckContext = {
       ...context,
       shipThemeTags: new Set(shipThemeTagIds(vocabulary)),
+      roleIds: new Set(parseCsvTable(readRepositoryFile('data/config/exiledSector/npc_roles.csv')).rows.map((cells) => cells[0])),
+      auraIds: new Set(auraItemIds(hullItemLinesOf(readRepositoryFile('data/config/exiledSector/hull_items.csv'), readRepositoryFile('data/config/exiledSector/item_modifiers.csv')))),
+      elitePlans: new Map(elitePlans.map((plan) => [plan.id, plan])),
       skillTypeNames: skillTypeNamesOf(readRepositoryFile('data/skilltrees/skill_types.json')),
     };
     const buildarounds = parseBuildaroundsCsv(readRepositoryFile('data/config/exiledSector/npc_buildarounds.csv', { stripByteOrderMark: true })).records;
     expect(buildarounds.length).toBeGreaterThan(0);
     expect(buildarounds.flatMap((buildaround) => buildaroundIssues(buildaround, repositoryContext)).map((found) => found.message)).toEqual([]);
+    expect(elitePlans.length).toBeGreaterThan(0);
+    const planMessages = elitePlans.flatMap(({ id }) => {
+      const plan = { id, slots: [slot({})] };
+      return planIssues(plan, [plan], repositoryContext, null).filter((issue) => issue.slotIndex === null);
+    });
+    expect(planMessages.map((issue) => issue.message)).toEqual([]);
   });
 
   it('flags shares that cannot fill the fleet, a second rest slot and plan ids that match no elite plan', () => {
@@ -315,7 +373,6 @@ describe('build plan checks', () => {
       hulls: {},
       weapons: {},
       wings: {},
-      factionNames: { hegemony: 'Hegemony' },
       skillNames: {},
       plans: {
         siege_line: {
@@ -352,6 +409,22 @@ describe('build plan checks', () => {
     ]);
   });
 
+  it('checks and names only the vanilla factions of a plan, as the hull facts know no others', () => {
+    const plan: BuildPlan = { id: 'siege_line', slots: [slot({ builds: 'phase_beam' })] };
+    const facts: BuildPlanFacts = {
+      factions: ['hegemony'],
+      hulls: {},
+      weapons: {},
+      wings: {},
+      skillNames: {},
+      plans: { siege_line: { knownHulls: [], builds: { phase_beam: { hulls: [], groups: { beam: [] } } } } },
+    };
+    const issuesFor = (factions: PlanFaction[]) =>
+      planIssues(plan, [plan], { ...context, factionsByPlan: new Map([[plan.id, factions]]) }, facts).map((issue) => issue.message);
+    expect(issuesFor([HEGEMONY, IRON_LEGION])).toEqual(['No Hegemony hull fits', 'Ship Build phase_beam: Hegemony knows no beams']);
+    expect(issuesFor([IRON_LEGION])).toEqual([]);
+  });
+
   it('flags a tech that is not a number from 0 to 100', () => {
     expect(messages({ id: 'odd_tech', slots: [slot({})] })).toEqual(['Tech "140" is not a number from 0 to 100, so the game skips the archetype']);
   });
@@ -377,7 +450,6 @@ describe('build plan checks', () => {
       hulls: { wolf: speedHull('Wolf', 150), onslaught: speedHull('Onslaught', 50) },
       weapons: {},
       wings: {},
-      factionNames: { hegemony: 'Hegemony' },
       skillNames: {},
       plans: {
         siege_line: {

@@ -5,6 +5,8 @@ import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.loading.FighterWingSpecAPI;
 import com.fs.starfarer.api.loading.WingRole;
 import exiledsector.GameSpecs;
+import exiledsector.skills.npc.plan.NpcSlotBuild;
+import exiledsector.skills.npc.plan.NpcWingRule;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -16,6 +18,16 @@ import java.util.Set;
 final class NpcRequiredWings {
 
     private NpcRequiredWings() {
+    }
+
+    static void fit(NpcOrdnance ordnance, ShipVariantAPI variant, NpcSlotBuild slotBuild, Collection<FighterWingSpecAPI> knownWings) {
+        if (slotBuild == null) {
+            return;
+        }
+        NpcWingRule wings = slotBuild.buildaround().wings();
+        install(ordnance, variant, wings.wingIds());
+        fillBays(ordnance, variant, wings.everyBayWingId(), wings.wingIds());
+        installRole(ordnance, variant, wings.role(), knownWings);
     }
 
     static void install(NpcOrdnance ordnance, ShipVariantAPI variant, List<String> requiredWingIds) {

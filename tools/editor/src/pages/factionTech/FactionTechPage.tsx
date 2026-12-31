@@ -1,13 +1,13 @@
-import { Badge, Box, Divider, Group, Loader, NativeSelect, NumberInput, ScrollArea, Stack, Switch, Table, Text, TextInput, Tooltip, UnstyledButton } from '@mantine/core';
+import { Badge, Box, Button, Divider, Group, Loader, NativeSelect, NumberInput, ScrollArea, Stack, Switch, Table, Text, TextInput, Tooltip, UnstyledButton } from '@mantine/core';
 import { useElementSize } from '@mantine/hooks';
 import { useEffect, useRef, useState } from 'react';
 import { DataToolbar } from '../../shared/DataToolbar.tsx';
 import { DocumentState } from '../../shared/DocumentState.tsx';
 import { clampTech, formatTech, TECH_LEVELS, TECH_MAX, TECH_MIN } from '../../shared/techLine.ts';
 import { useDataDocument, type DataDocument } from '../../shared/useDataDocument.ts';
-import type { SampleContent } from '../npcPlans/model/sampleFleets.ts';
-import { SampleContentSwitch } from '../npcPlans/SampleContentSwitch.tsx';
-import { useModdedContent } from '../npcPlans/useModdedContent.ts';
+import { DEFAULT_CONTENT, type SampleContent } from '../../shared/sampleContent/sampleContent.ts';
+import { SampleContentSwitch } from '../../shared/sampleContent/SampleContentSwitch.tsx';
+import { useModdedContent } from '../../shared/sampleContent/useModdedContent.ts';
 import {
   FACTION_TECH_RESOURCE,
   isOnLine,
@@ -76,7 +76,7 @@ function colourOf(row: FactionTechRow): string {
 }
 
 function FactionTechView({ model, document }: { model: TechOverrides; document: DataDocument<TechOverrides> }) {
-  const [content, setContent] = useState<SampleContent>('modded');
+  const [content, setContent] = useState<SampleContent>(DEFAULT_CONTENT);
   const [search, setSearch] = useState('');
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [everyFaction, setEveryFaction] = useState(false);
@@ -105,6 +105,11 @@ function FactionTechView({ model, document }: { model: TechOverrides; document: 
             <Text size="sm" c="dimmed" aria-label="Faction tech note">
               {factionTech.note ?? 'Reading the factions...'}
             </Text>
+            {factionTech.failed ? (
+              <Button size="xs" variant="default" onClick={factionTech.retry}>
+                Retry
+              </Button>
+            ) : null}
           </Group>
         ) : (
           <Stack gap="md" p="md">

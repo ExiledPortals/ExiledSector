@@ -12,7 +12,8 @@ import {
   validateDoctrineArchives,
   type DoctrineArchive,
 } from './doctrines.ts';
-import { isUsed, modifierUsage, referenceIssues, renameModifierReferences } from './modifierUsage.ts';
+import { doctrineReferences } from './modifierReferences.ts';
+import { isRolled, modifierUsage, referenceIssues, renameModifierReferences } from './modifierUsage.ts';
 import { modifierById, validateModifiers, type ItemModifier } from './modifiers.ts';
 import { testVocabulary } from '../../../test/testVocabulary.ts';
 
@@ -146,18 +147,17 @@ describe('doctrine archives', () => {
   });
 
   it('counts doctrine archives as users of their modifiers', () => {
-    const usage = modifierUsage([], [], 'hull_item', archives());
+    const usage = modifierUsage(doctrineReferences(archives()));
 
-    expect(usage.get('ARMOR_PERCENT_DOCTRINE')?.doctrineArchives).toEqual(['doc_augment']);
-    expect(usage.get('ARMOR_PERCENT_DOCTRINE')?.itemTypes).toEqual(['doctrine']);
-    expect(isUsed(usage.get('ARMOR_PERCENT_DOCTRINE'))).toBe(true);
-    expect(isUsed(usage.get('ARMOR_PERCENT_PLATE'))).toBe(false);
+    expect(usage.get('ARMOR_PERCENT_DOCTRINE')?.ownersByKind).toEqual({ doctrine: ['doc_augment'] });
+    expect(isRolled(usage.get('ARMOR_PERCENT_DOCTRINE'))).toBe(true);
+    expect(isRolled(usage.get('ARMOR_PERCENT_PLATE'))).toBe(false);
   });
 
   it('renames doctrine modifier references and keeps their weights', () => {
     const current = archives();
 
-    expect(renameModifierReferences([], [], 'ARMOR_PERCENT_DOCTRINE', 'ARMOR_PERCENT_RENAMED', current)).toBe(1);
+    expect(renameModifierReferences(doctrineReferences(current), 'ARMOR_PERCENT_DOCTRINE', 'ARMOR_PERCENT_RENAMED')).toBe(1);
     expect(current[1].modifiers).toBe('@ARMOR_PERCENT_RENAMED:2');
     expect(current[0].modifiers).toBe('');
   });
@@ -167,10 +167,10 @@ describe('doctrine archives', () => {
     broken[1].modifiers = '@GONE; @ARMOR_PERCENT_PLATE; @SUFFIX_DOCTRINE';
     const catalogue = modifierById([...MODIFIERS, modifier('SUFFIX_DOCTRINE', ['doctrine'], 'suffix')]);
 
-    expect(referenceIssues([], [], catalogue, broken)).toEqual([
+    expect(referenceIssues(doctrineReferences(broken), catalogue)).toEqual([
       'doc_augment in doctrine_archives.csv lists GONE, which is not a modifier',
       'doc_augment in doctrine_archives.csv lists ARMOR_PERCENT_PLATE, which does not list doctrine in its item types',
-      'doc_augment in doctrine_archives.csv lists SUFFIX_DOCTRINE, but doctrine lines are prefixes and it is a suffix',
+      'doc_augment in doctrine_archives.csv lists SUFFIX_DOCTRINE as a prefix, but it is a suffix',
     ]);
   });
 });

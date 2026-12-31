@@ -54,7 +54,7 @@ record FleetLevelContext(MemoryAPI fleetMemory, NpcFleetSeeds seeds, List<Intege
         if (memberChartLevels != null) {
             return Easing.unit(memberChartLevels.max() / (float) ShipLevelConfig.maxAllocatedNodesBesidesRoot());
         }
-        return Easing.unit(levelLimit.capFor(member.isFlagship()) / (float) ShipLevelConfig.maxLevel());
+        return Easing.unit(levelLimit.cap() / (float) ShipLevelConfig.maxLevel());
     }
 
     NpcNodeRange chartLevelsFor(FleetMemberAPI member) {

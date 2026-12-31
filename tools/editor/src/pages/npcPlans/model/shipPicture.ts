@@ -1,4 +1,4 @@
-import type { SampleContent } from './sampleFleets.ts';
+import type { SampleContent } from '../../../shared/sampleContent/sampleContent.ts';
 
 export const MARK_EMPTY_MOUNTS = true;
 

@@ -8,6 +8,8 @@ import exiledsector.i18n.LocaleChain;
 import exiledsector.i18n.RealCatalogue;
 import exiledsector.i18n.StyledText;
 import exiledsector.i18n.Translation;
+import exiledsector.items.lpc.UnlockedLpcs;
+import exiledsector.items.weapon.UnlockedWeapons;
 import exiledsector.skills.npc.build.RealSkillData;
 import exiledsector.ui.atlas.tree.AtlasTreeNodeText;
 import exiledsector.items.modifier.Luck;
@@ -87,6 +89,29 @@ class EditorDescriberTest {
         assertTrue(fleetSize.contains("increased enemy fleet size") && fleetSize.contains("15") && fleetSize.contains("70"), fleetSize);
         assertTrue(described.getString(1).contains("increased number of points of interest in the system"), described.getString(1));
         assertTrue(described.isNull(2), "without the star chart item type a chart effect is not a hull item effect");
+    }
+
+    @Test
+    void unlockedWeaponAndLpcLinesAreDescribedWithTheirOwnEffectsAndWeaponSizes() throws Exception {
+        UnlockedWeapons.EFFECTS.register();
+        UnlockedLpcs.EFFECTS.register();
+        JSONArray sizes = new JSONArray()
+                .put(new JSONObject().put("min", 40).put("max", 60))
+                .put(new JSONObject().put("min", 80).put("max", 120))
+                .put(new JSONObject().put("min", 120).put("max", 180));
+        JSONArray lines = new JSONArray()
+                .put(new JSONObject().put("effect", "UNLOCKED_WEAPON_DAMAGE_PERCENT").put("itemType", "unlocked_weapon").put("min", 5).put("max", 10))
+                .put(new JSONObject().put("effect", "UNLOCKED_WEAPON_RANGE_FLAT").put("itemType", "unlocked_weapon").put("weaponSizes", sizes))
+                .put(new JSONObject().put("effect", "UNLOCKED_LPC_HULL_PERCENT").put("itemType", "unlocked_lpc").put("min", 5).put("max", 10))
+                .put(new JSONObject().put("effect", "UNLOCKED_LPC_HULL_PERCENT").put("itemType", "unlocked_weapon").put("min", 5).put("max", 10));
+
+        JSONArray described = new JSONObject(new EditorDescriber().respond(new JSONObject().put("modifierLines", lines).toString()))
+                .getJSONArray("lines");
+
+        assertTrue(described.getString(0).contains("increased damage"), described.getString(0));
+        assertTrue(described.getString(1).contains("40-60/80-120/120-180"), described.getString(1));
+        assertTrue(described.getString(2).contains("increased strikecraft hull"), described.getString(2));
+        assertTrue(described.isNull(3), "an LPC effect is not a weapon effect");
     }
 
     @Test

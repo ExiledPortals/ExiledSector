@@ -22,7 +22,6 @@ import exiledsector.skills.npc.audit.NpcFleetAudits;
 import exiledsector.skills.npc.elite.NpcEliteShips;
 import exiledsector.skills.npc.flux.NpcFluxBalance;
 import exiledsector.skills.npc.flux.NpcFluxFit;
-import exiledsector.skills.npc.identity.NpcBuildIdentity;
 import exiledsector.skills.npc.identity.NpcConvertedHangar;
 import exiledsector.skills.npc.identity.NpcSafetyOverrides;
 import exiledsector.skills.npc.identity.NpcWeaponFamily;
@@ -32,7 +31,6 @@ import exiledsector.skills.npc.plan.NpcSlotBuild;
 import exiledsector.skills.npc.plan.NpcShipSlot;
 import exiledsector.skills.npc.role.NpcFleetDoctrine;
 import exiledsector.skills.npc.scoring.NpcFocus;
-import exiledsector.skills.npc.ship.NpcHullFrame;
 import exiledsector.skills.npc.ship.NpcWeaponShare;
 import exiledsector.skills.npc.splash.NpcSplashRates;
 import exiledsector.skills.npc.elitefleet.NpcElitePlanRecord;
@@ -182,14 +180,11 @@ final class NpcWeaponStep {
             }
             NpcTemplateHullMods.restorePermanent(fitted, shipFit.template());
             if (shipFit.slot() != null) {
-                NpcRequiredDMods.install(shipFit.member(), shipFit.slot().dModCount(), NpcFleetSeeds.shipRandom(fleet, shipFit.member(), D_MODS_SEED));
+                NpcRequiredDMods.install(shipFit.member(), shipFit.slot().buildaround().dModCount(), NpcFleetSeeds.shipRandom(fleet, shipFit.member(), D_MODS_SEED));
             }
             NpcSymmetry.mirrorShip(fitted, shipFit.template(), shipFit.asymmetric(), ordnance);
             Set<String> swappedSlotIds = NpcSlotSwap.applyAll(ordnance, fitted, NpcFleetAudits.swapsOf(fleetMemory, shipFit.member()));
-            NpcRequiredWings.install(ordnance, fitted, shipFit.slot() == null ? List.of() : shipFit.slot().requiredWingIds());
-            NpcRequiredWings.fillBays(ordnance, fitted, shipFit.slot() == null ? null : shipFit.slot().everyBayWingId(),
-                    shipFit.slot() == null ? List.of() : shipFit.slot().requiredWingIds());
-            NpcRequiredWings.installRole(ordnance, fitted, shipFit.slot() == null ? null : shipFit.slot().wingRole(), knownWings);
+            NpcRequiredWings.fit(ordnance, fitted, shipFit.slot(), knownWings);
             NpcFluxFit fluxFit = NpcFluxFit.of(fitted, palettesByMember.remove(shipFit.member()), shipFit.asymmetric(), ordnance, buildQuality, swappedSlotIds);
             NpcFluxBalance.enforceArmamentRules(shipFit.member(), fluxFit, jobOf(shipFit.member()), focusFamiliesOf(shipFit));
             NpcFluxBalance.afterFit(shipFit.member(), fluxFit);
@@ -246,6 +241,7 @@ final class NpcWeaponStep {
             ShipVariantAPI fitted = shipFit.member().getVariant();
             if (fittedMembers.contains(shipFit.member()) && shipFit.slot() != null && fitted != null) {
                 NpcShipSlot.store(fitted, shipFit.planId(), shipFit.slot());
+                NpcShipSlot.remember(fleet.getMemoryWithoutUpdate(), shipFit.member(), shipFit.planId(), shipFit.slot());
             }
         }
     }
@@ -262,8 +258,7 @@ final class NpcWeaponStep {
     private static Set<NpcWeaponFamily> focusFamiliesOf(ShipFit shipFit) {
         FleetMemberAPI member = shipFit.member();
         ShipVariantAPI stock = shipFit.template() != null ? shipFit.template() : member.getVariant();
-        NpcBuildIdentity stockFocus = NpcBuildIdentity.focusOf(NpcWeaponShare.of(stock), NpcHullFrame.of(member, ShipProfile.of(member)));
-        return shipFit.slot() == null ? stockFocus.focusFamilies() : shipFit.slot().focusFamilies(stockFocus);
+        return NpcShipSlot.focusFamiliesOf(member, stock, shipFit.slot());
     }
 
     NpcFluxFit rebuiltFluxFit(FleetMemberAPI member, List<WeaponSpecAPI> knownWeapons) {

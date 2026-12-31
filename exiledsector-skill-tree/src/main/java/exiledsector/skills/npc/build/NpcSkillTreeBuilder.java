@@ -19,7 +19,7 @@ public final class NpcSkillTreeBuilder {
 
     public static Growth start(NpcBuildRequest request, Random random) {
         int targetNodeCount = Math.max(0, Math.min(request.nodeCount(), request.freedOp().maxNodeCount()));
-        SkillNode rootNode = NpcTreeRoots.choose(request.designType(), random);
+        SkillNode rootNode = NpcTreeRoots.choose(request.rootTech(), random);
         ShipSkillData shipData = NpcTreeRoots.rootedTree(rootNode, targetNodeCount);
         if (shipData == null) {
             String rootId = rootNode == null ? "none" : rootNode.getId();

@@ -1,5 +1,6 @@
 package exiledsector.skills.npc.build;
 
+import exiledsector.skills.npc.faction.NpcTechLevel;
 import exiledsector.skills.npc.ship.NpcFreedOp;
 import exiledsector.skills.npc.ship.NpcHullMods;
 import exiledsector.skills.tags.ShipProfile;
@@ -11,7 +12,7 @@ final class NpcBuildRequestFixture {
 
     private final ShipProfile profile;
     private final int nodeCount;
-    private String designType;
+    private NpcTechLevel rootTech;
     private NpcHullMods hullMods;
     private NpcFreedOp freedOp;
     private List<Map<String, Float>> focusSources;
@@ -27,8 +28,8 @@ final class NpcBuildRequestFixture {
         return new NpcBuildRequestFixture(profile, nodeCount);
     }
 
-    NpcBuildRequestFixture designType(String designType) {
-        this.designType = designType;
+    NpcBuildRequestFixture rootTech(NpcTechLevel rootTech) {
+        this.rootTech = rootTech;
         return this;
     }
 
@@ -58,7 +59,7 @@ final class NpcBuildRequestFixture {
     }
 
     NpcBuildRequest build() {
-        return new NpcBuildRequest(profile, designType, hullMods, freedOp, nodeCount, null, hullId, focusSources,
+        return new NpcBuildRequest(profile, rootTech, hullMods, freedOp, nodeCount, null, hullId, focusSources,
                 grantedNodeIds);
     }
 }

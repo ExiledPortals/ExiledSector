@@ -1,6 +1,7 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import {
+  ENGRAMS_FILE,
   HULL_ITEMS_FILE,
   IMPLICITS_FILE,
   LOAD_TIMEOUT,
@@ -15,7 +16,7 @@ import {
   setUpItemsProject,
   tab,
 } from '../../test/itemsPageHarness.ts';
-import { commitInput, findLabelled } from '../../test/labelledQueries.ts';
+import { commitInput, findLabelled, getLabelled, queryLabelled } from '../../test/labelledQueries.ts';
 
 setUpItemsProject();
 
@@ -44,23 +45,23 @@ describe('hull item modifiers', () => {
 
   it('splits the catalogue into implicit, prefix and suffix columns and narrows it to what a section can roll', async () => {
     const modifiers = await openItems('Modifiers');
-    const column = (label: string) => within(modifiers).getByRole('region', { name: `${label} modifiers` });
+    const column = (label: string) => getLabelled(`${label} modifiers`, modifiers);
     await findLabelled('Select FUEL_USE_MULT_ENGINE_ROOM', modifiers);
-    expect(within(column('Implicit')).getByLabelText('Select TOP_SPEED_PERCENT_IMPLICIT')).toBeTruthy();
-    expect(within(column('Prefix')).getByLabelText('Select TOP_SPEED_PERCENT_ENGINE_ROOM')).toBeTruthy();
-    expect(within(column('Suffix')).getByLabelText('Select FUEL_USE_MULT_ENGINE_ROOM')).toBeTruthy();
-    expect(within(column('Prefix')).queryByLabelText('Select FUEL_USE_MULT_ENGINE_ROOM')).toBeNull();
-    const group = (name: string) => within(modifiers).getByRole('group', { name });
-    expect(within(group('Prefix biome drops')).getByLabelText('Select TIMEFLOW_PERCENT_ABYSSAL_RIFT')).toBeTruthy();
-    expect(within(group('Prefix base pools')).queryByLabelText('Select TIMEFLOW_PERCENT_ABYSSAL_RIFT')).toBeNull();
-    expect(within(group('Implicit prototype implicits')).getByLabelText('Select SYSTEM_CHARGES_FLAT_PROTOTYPE_IMPLICIT')).toBeTruthy();
-    expect(within(group('Implicit corruption')).getByLabelText('Select SUPPLIES_PER_MONTH_MULT_CORRUPTION_IMPLICIT')).toBeTruthy();
+    expect(getLabelled('Select TOP_SPEED_PERCENT_IMPLICIT', column('Implicit'))).toBeTruthy();
+    expect(getLabelled('Select TOP_SPEED_PERCENT_ENGINE_ROOM', column('Prefix'))).toBeTruthy();
+    expect(getLabelled('Select FUEL_USE_MULT_ENGINE_ROOM', column('Suffix'))).toBeTruthy();
+    expect(queryLabelled('Select FUEL_USE_MULT_ENGINE_ROOM', column('Prefix'))).toBeNull();
+    const group = (name: string) => getLabelled(name, modifiers);
+    expect(getLabelled('Select TIMEFLOW_PERCENT_ABYSSAL_RIFT', group('Prefix biome drops'))).toBeTruthy();
+    expect(queryLabelled('Select TIMEFLOW_PERCENT_ABYSSAL_RIFT', group('Prefix base pools'))).toBeNull();
+    expect(getLabelled('Select SYSTEM_CHARGES_FLAT_PROTOTYPE_IMPLICIT', group('Implicit prototype implicits'))).toBeTruthy();
+    expect(getLabelled('Select SUPPLIES_PER_MONTH_MULT_CORRUPTION_IMPLICIT', group('Implicit corruption'))).toBeTruthy();
 
-    const sourceChip = (label: string) => within(group('Source filter')).getByLabelText(label);
+    const sourceChip = (label: string) => getLabelled(label, group('Source filter'));
     fireEvent.click(sourceChip('Biome drops'));
-    await waitFor(() => expect(within(modifiers).queryByLabelText('Select TOP_SPEED_PERCENT_ENGINE_ROOM')).toBeNull());
-    expect(within(group('Prefix biome drops')).getByLabelText('Select TIMEFLOW_PERCENT_ABYSSAL_RIFT')).toBeTruthy();
-    expect(within(modifiers).queryByLabelText('Select SUPPLIES_PER_MONTH_MULT_CORRUPTION_IMPLICIT')).toBeNull();
+    await waitFor(() => expect(queryLabelled('Select TOP_SPEED_PERCENT_ENGINE_ROOM', modifiers)).toBeNull());
+    expect(getLabelled('Select TIMEFLOW_PERCENT_ABYSSAL_RIFT', group('Prefix biome drops'))).toBeTruthy();
+    expect(queryLabelled('Select SUPPLIES_PER_MONTH_MULT_CORRUPTION_IMPLICIT', modifiers)).toBeNull();
     fireEvent.click(sourceChip('Corruption'));
     expect(await findLabelled('Select SUPPLIES_PER_MONTH_MULT_CORRUPTION_IMPLICIT', modifiers)).toBeTruthy();
     fireEvent.click(sourceChip('Biome drops'));
@@ -69,16 +70,16 @@ describe('hull item modifiers', () => {
 
     fireEvent.click(await findLabelled('Section filter', modifiers));
     fireEvent.click(await screen.findByRole('option', { name: /^engine_room/ }));
-    await waitFor(() => expect(within(modifiers).queryByLabelText('Select PEAK_CR_DURATION_PERCENT_BRIDGE')).toBeNull());
-    expect(within(modifiers).queryByLabelText('Select CR_RECOVERY_RATE_PERCENT_IMPLICIT')).toBeNull();
-    expect(within(group('Implicit base pools')).getByLabelText('Select TOP_SPEED_PERCENT_IMPLICIT')).toBeTruthy();
-    expect(within(group('Prefix base pools')).getByLabelText('Select TOP_SPEED_PERCENT_ENGINE_ROOM')).toBeTruthy();
-    expect(within(group('Suffix base pools')).getByLabelText('Select FUEL_USE_MULT_ENGINE_ROOM')).toBeTruthy();
-    expect(within(group('Implicit corruption')).getByLabelText('Select SUPPLIES_PER_MONTH_MULT_CORRUPTION_IMPLICIT')).toBeTruthy();
-    expect(within(group('Implicit prototype implicits')).getByLabelText('Select RAM_PROW_COLLISION_DAMAGE_MULT_PROTOTYPE_IMPLICIT')).toBeTruthy();
-    expect(within(modifiers).queryByLabelText('Select SYSTEM_CHARGES_FLAT_PROTOTYPE_IMPLICIT')).toBeNull();
-    const biomeDrop = within(group('Suffix biome drops')).getByLabelText('Select MOVE_SLOW_BURN_LEVEL_FLAT_ABYSSAL_RIFT');
-    expect(within(modifiers).queryByLabelText('Select TIMEFLOW_PERCENT_ABYSSAL_RIFT')).toBeNull();
+    await waitFor(() => expect(queryLabelled('Select PEAK_CR_DURATION_PERCENT_BRIDGE', modifiers)).toBeNull());
+    expect(queryLabelled('Select CR_RECOVERY_RATE_PERCENT_IMPLICIT', modifiers)).toBeNull();
+    expect(getLabelled('Select TOP_SPEED_PERCENT_IMPLICIT', group('Implicit base pools'))).toBeTruthy();
+    expect(getLabelled('Select TOP_SPEED_PERCENT_ENGINE_ROOM', group('Prefix base pools'))).toBeTruthy();
+    expect(getLabelled('Select FUEL_USE_MULT_ENGINE_ROOM', group('Suffix base pools'))).toBeTruthy();
+    expect(getLabelled('Select SUPPLIES_PER_MONTH_MULT_CORRUPTION_IMPLICIT', group('Implicit corruption'))).toBeTruthy();
+    expect(getLabelled('Select RAM_PROW_COLLISION_DAMAGE_MULT_PROTOTYPE_IMPLICIT', group('Implicit prototype implicits'))).toBeTruthy();
+    expect(queryLabelled('Select SYSTEM_CHARGES_FLAT_PROTOTYPE_IMPLICIT', modifiers)).toBeNull();
+    const biomeDrop = getLabelled('Select MOVE_SLOW_BURN_LEVEL_FLAT_ABYSSAL_RIFT', group('Suffix biome drops'));
+    expect(queryLabelled('Select TIMEFLOW_PERCENT_ABYSSAL_RIFT', modifiers)).toBeNull();
 
     fireEvent.click(biomeDrop);
     expect(await within(modifiers).findByText(/Biome drops: abyssal_rift engine_room drops/)).toBeTruthy();
@@ -119,6 +120,44 @@ describe('hull item modifiers', () => {
     expect(readProjectFile(HULL_ITEMS_FILE)).toBe(before[HULL_ITEMS_FILE].replace('@FUEL_USE_MULT_ENGINE_ROOM', '@FUEL_USE_MULT_DRIVE'));
     expect(readProjectFile(IMPLICITS_FILE)).toBe(before[IMPLICITS_FILE]);
     expect(readProjectFile(SUBROUTINES_FILE)).toBe(before[SUBROUTINES_FILE]);
+  }, 90000);
+
+  it('names engrams.csv in the rename of an engram modifier and renames it there', async () => {
+    const engramId = /^[^,]+,([^,]+),([^,]+)/.exec(readProjectFile(ENGRAMS_FILE).split(/\r?\n/)[1])?.[2] ?? '';
+    const before = readProjectFiles(MODIFIERS_FILE, ENGRAMS_FILE);
+    const modifiers = await openItems('Modifiers');
+    fireEvent.change(await findLabelled('Search modifiers', modifiers), { target: { value: engramId } });
+    fireEvent.click(await findLabelled(`Select ${engramId}`, modifiers));
+    expect(within(modifiers).queryByText('unused')).toBeNull();
+
+    commitInput(await findLabelled('Id (saved games store it)', modifiers), `${engramId}_RENAMED`);
+    const rename = await screen.findByRole('button', { name: 'Rename' });
+    expect(screen.getByRole('dialog').textContent).toContain('Its references in engrams.csv are renamed and saved with it.');
+    fireEvent.click(rename);
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull(), LOAD_TIMEOUT);
+    await save(/^Saved .*engrams\.csv/);
+
+    expect(readProjectFile(ENGRAMS_FILE)).toBe(before[ENGRAMS_FILE].replace(engramId, `${engramId}_RENAMED`));
+    expect(readProjectFile(MODIFIERS_FILE)).toBe(before[MODIFIERS_FILE].replace(`${engramId},`, `${engramId}_RENAMED,`));
+  }, 90000);
+
+  it('takes a min-max range per weapon size and shows it as in-game text', async () => {
+    const weaponModifierId = /^(UNLOCKED_WEAPON_\w+),implicit,unlocked_weapon,\w+:\d+\/\d+\/\d+,/m.exec(readProjectFile(MODIFIERS_FILE))?.[1] ?? '';
+    const modifiers = await openItems('Modifiers');
+    fireEvent.change(await findLabelled('Search modifiers', modifiers), { target: { value: weaponModifierId } });
+    fireEvent.click(await findLabelled(`Select ${weaponModifierId}`, modifiers));
+
+    const smallInput = await waitFor(() => within(modifiers).getByLabelText(/^UNLOCKED_WEAPON_\w+ Small$/), LOAD_TIMEOUT);
+    fireEvent.change(smallInput, { target: { value: '4-' } });
+    expect(smallInput).toHaveProperty('value', '4-');
+    fireEvent.change(smallInput, { target: { value: '4-8' } });
+    expect(smallInput).toHaveProperty('value', '4-8');
+    fireEvent.change(smallInput, { target: { value: '4-8x' } });
+    expect(smallInput).toHaveProperty('value', '4-8');
+    await waitFor(() => expect(within(modifiers).getAllByText(/^4-8\//).length).toBeGreaterThan(0), LOAD_TIMEOUT);
+
+    await save('Saved item_modifiers.csv');
+    expect(readProjectFile(MODIFIERS_FILE)).toMatch(new RegExp(`^${weaponModifierId},implicit,unlocked_weapon,\\w+:4-8/`, 'm'));
   }, 90000);
 
   it('keeps retrying when the description helper fails and shows the in-game text once it answers', async () => {

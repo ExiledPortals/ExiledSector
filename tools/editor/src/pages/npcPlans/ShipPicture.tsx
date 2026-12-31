@@ -1,7 +1,7 @@
 import { Box, Group, Modal, Skeleton, Stack, Text, Tooltip, UnstyledButton } from '@mantine/core';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { loadGameImages, paintShip } from './model/paintShip.ts';
-import type { SampleContent } from './model/sampleFleets.ts';
+import type { SampleContent } from '../../shared/sampleContent/sampleContent.ts';
 import { graphicsUrl, instructionImages, shipDrawInstructions, type DrawInstruction, type PictureWing, type ShipPicture as ShipPictureData } from './model/shipPicture.ts';
 
 const THUMBNAIL_SIZE = 168;

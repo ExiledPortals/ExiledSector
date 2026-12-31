@@ -21,6 +21,7 @@ import exiledsector.skills.npc.plan.NpcAuraRule;
 import exiledsector.skills.npc.plan.NpcBuildaround;
 import exiledsector.skills.npc.plan.NpcFleetPlan;
 import exiledsector.skills.npc.plan.NpcSlotBuild;
+import exiledsector.skills.npc.plan.NpcShipSlot;
 import exiledsector.skills.npc.record.NpcTreeRecords;
 import exiledsector.skills.skilleffect.weapon.WeaponSkillEffect;
 
@@ -85,15 +86,18 @@ public final class NpcEliteShips {
             return;
         }
         NpcFleetPlan fleetPlan = NpcFleetPlan.of(fleet);
+        List<FleetMemberAPI> members = fleet.getFleetData().getMembersListCopy();
         Map<String, List<String>> otherAurasByMemberId = aurasByMemberId(fleetMemory);
+        otherAurasByMemberId.keySet().retainAll(members.stream().map(FleetMemberAPI::getId).toList());
         NpcGrantWriter writer = NpcGrants.writer(ORIGIN);
         List<AuraCandidate> auraCandidates = new ArrayList<>();
-        for (FleetMemberAPI member : fleet.getFleetData().getMembersListCopy()) {
+        for (FleetMemberAPI member : members) {
             NpcSlotBuild slotBuild = fleetPlan.slotFor(member);
-            NpcBuildaround buildaround = slotBuild == null ? null : slotBuild.buildaround();
-            if (buildaround == null) {
+            if (slotBuild == null) {
                 continue;
             }
+            NpcShipSlot.remember(fleetMemory, member, fleetPlan.planIdFor(member), slotBuild);
+            NpcBuildaround buildaround = slotBuild.buildaround();
             if (buildaround.criticalStrikeChance() > 0f) {
                 writer.memberEffects(member.getId(), Map.of(WeaponSkillEffect.CRITICAL_STRIKE_CHANCE_FLAT, buildaround.criticalStrikeChance()));
             }

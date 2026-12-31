@@ -76,14 +76,14 @@ class NpcShipBuildsTest {
 
         assertEquals(List.of(
                 "typos hulls = 'cruser (not a hull size or a hull fact)'",
-                "typos complement = 'misile (not one of ballistic, non_beam_energy, beam, missile, strikecraft)'",
+                "typos complement = 'misile (needs one of ballistic, non_beam_energy, beam, missile, strikecraft)'",
                 "typos range = 'far (needs close, mid or long)'",
-                "typos role = 'artilery (unknown id)'",
-                "typos job = 'anchr (unknown id)'",
+                "typos role = 'artilery (needs one of artillery, bastion)'",
+                "typos job = 'anchr (needs one of anchor, line)'",
                 "typos tree_focus = 'not_a_tag (not a ship theme tag or NPC tag)'",
                 "typos officer_skills = 'gunery:1 (unknown id)'",
                 "no_main skipped: its main group 'railguns' is not one of ballistic, non_beam_energy, beam, missile, strikecraft",
-                "typos skipped: another Ship Build has this id"), problems);
+                "typos skipped: another row already has this build id"), problems);
         assertEquals(Map.of("beam", 1f), NpcShipBuilds.byId("typos").treeFocus());
     }
 

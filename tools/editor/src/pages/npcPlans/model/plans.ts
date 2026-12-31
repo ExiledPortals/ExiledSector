@@ -8,23 +8,8 @@ export const ROLES_RESOURCE = 'npc-roles';
 export const JOBS_RESOURCE = 'npc-jobs';
 export const ELITE_PLANS_RESOURCE = 'npc-elite-plans';
 
-export const WEAPON_BIAS_TAGS = [
-  'long_range',
-  'short_range',
-  'point_defense',
-  'anti_fighter',
-  'strike',
-  'burst',
-  'sustain',
-  'shield_pressure',
-  'armour_cracking',
-  'disable',
-  'ballistic',
-  'energy',
-  'beam',
-  'missile',
-];
 const WEIGHT_SEPARATOR = ':';
+const DEFAULT_WEIGHT = 1;
 
 export interface SlotDefinition extends CsvRecord {
   builds: string;
@@ -292,9 +277,12 @@ export function parseWeights(text: string): WeightedEntry[] {
   });
 }
 
+export function weightOf(entry: WeightedEntry): number {
+  return entry.weight === '' ? DEFAULT_WEIGHT : Number(entry.weight) || 0;
+}
+
 export const ELITE_PLAN_COLUMNS: readonly CsvColumn<ElitePlanRecord>[] = [
   { column: 'plan', field: 'id' },
-
   { column: 'tech', field: 'tech' },
   { column: 'weapon_weights', field: 'weaponWeights' },
   { column: 'roles', field: 'roles' },

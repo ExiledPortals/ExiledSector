@@ -4,12 +4,9 @@ import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.campaign.FactionAPI;
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import com.fs.starfarer.api.characters.PersonAPI;
-import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.impl.campaign.ids.Factions;
-import exiledsector.Easing;
 import exiledsector.ExiledSector;
 import exiledsector.ModCsv;
-import exiledsector.VariantTags;
 import exiledsector.data.CsvRows;
 import exiledsector.data.CsvTable;
 import exiledsector.fleet.FleetDifficulties;
@@ -26,10 +23,6 @@ import java.util.function.Function;
 public final class NpcFleetRules {
 
     public static final int BOUNTY_FLAGSHIP_LEVELS = 3;
-    public static final String LEVELLED_TAG = "exiledSector_npcLevelled";
-    public static final String OLD_LEVEL_CAP_TAG_PREFIX = "exiledSector_npcLevelCap|";
-    public static final String RECOVERY_TAG_PREFIX = "exiledSector_npcTreeRecovery|";
-    public static final String ELITE_TAG_PREFIX = "exiledSector_npcElite|";
     public static final String FIXED_LEVEL_MEMORY_KEY = "$exiledSector_npcFixedLevel";
     static final String DATA_PATH = ExiledSector.configPath("npc_fleet_rules.csv");
     private static final String ID_COLUMN = "id";
@@ -138,8 +131,7 @@ public final class NpcFleetRules {
         MemoryAPI fleetMemory = fleet.getMemoryWithoutUpdate();
         Integer fixedLevel = fixedLevelOf(fleetMemory);
         if (fixedLevel != null) {
-            int clampedLevel = Math.min(fixedLevel, highestLevel());
-            return NpcLevelLimit.of(clampedLevel).fixedFrom(clampedLevel);
+            return NpcLevelLimit.fixedAt(Math.min(fixedLevel, highestLevel()));
         }
         if (isChartFleet(fleetMemory)) {
             return NpcLevelLimit.UNCAPPED;
@@ -149,8 +141,7 @@ public final class NpcFleetRules {
     }
 
     private static NpcLevelLimit eliteLimit(int flagshipLevels, float eliteShare) {
-        int levelCap = NpcElite.nodeCap(highestLevel(), eliteShare);
-        return new NpcLevelLimit(levelCap, levelCap, flagshipLevels);
+        return NpcLevelLimit.capped(NpcElite.nodeCap(highestLevel(), eliteShare), flagshipLevels);
     }
 
     public static void fixLevel(CampaignFleetAPI fleet, int level) {
@@ -218,63 +209,6 @@ public final class NpcFleetRules {
 
     public static NpcFleetCategory categoryOf(CampaignFleetAPI fleet) {
         return categoryFor(fleet, NpcBounties.find(fleet));
-    }
-
-    public static void tag(ShipVariantAPI variant, Boolean keepTree, float eliteShare) {
-        if (!variant.hasTag(LEVELLED_TAG)) {
-            variant.addTag(LEVELLED_TAG);
-        }
-        tagRecovery(variant, keepTree);
-        tagElite(variant, eliteShare);
-    }
-
-    public static boolean isTagged(ShipVariantAPI variant) {
-        return variant.hasTag(LEVELLED_TAG) || VariantTags.first(variant, OLD_LEVEL_CAP_TAG_PREFIX) != null;
-    }
-
-    public static void tagRecovery(ShipVariantAPI variant, Boolean keepTree) {
-        replaceTag(variant, RECOVERY_TAG_PREFIX, keepTree == null ? null : RECOVERY_TAG_PREFIX + (keepTree ? KEEP : WIPE));
-    }
-
-    public static boolean keepsTreeOnRecovery(ShipVariantAPI variant) {
-        String recoveryTag = VariantTags.first(variant, RECOVERY_TAG_PREFIX);
-        if (recoveryTag == null) {
-            return !NpcTreeConfig.recoveredShipsStartBlank();
-        }
-        return !WIPE.equals(recoveryTag.substring(RECOVERY_TAG_PREFIX.length()));
-    }
-
-    public static void tagElite(ShipVariantAPI variant, float eliteShare) {
-        int elitePercent = Math.round(Easing.unit(eliteShare) * FULL_ELITE_PERCENT);
-        replaceTag(variant, ELITE_TAG_PREFIX, elitePercent <= 0 ? null : ELITE_TAG_PREFIX + elitePercent);
-    }
-
-    public static float eliteShareOf(ShipVariantAPI variant) {
-        String eliteTag = VariantTags.first(variant, ELITE_TAG_PREFIX);
-        if (eliteTag == null) {
-            return 0f;
-        }
-        try {
-            return Easing.unit(Integer.parseInt(eliteTag.substring(ELITE_TAG_PREFIX.length())) / (float) FULL_ELITE_PERCENT);
-        } catch (NumberFormatException e) {
-            LOG.warn(ExiledSector.LOG_PREFIX + "Ignoring malformed elite tag " + eliteTag);
-            return 0f;
-        }
-    }
-
-    public static void removeTag(ShipVariantAPI variant) {
-        variant.removeTag(LEVELLED_TAG);
-        VariantTags.removeStartingWith(variant, OLD_LEVEL_CAP_TAG_PREFIX, RECOVERY_TAG_PREFIX, ELITE_TAG_PREFIX);
-    }
-
-    private static void replaceTag(ShipVariantAPI variant, String prefix, String wantedTag) {
-        if (wantedTag != null && wantedTag.equals(VariantTags.first(variant, prefix))) {
-            return;
-        }
-        VariantTags.removeStartingWith(variant, prefix);
-        if (wantedTag != null) {
-            variant.addTag(wantedTag);
-        }
     }
 
     public static NpcFleetCategory categoryFor(String factionId, boolean pirateBehavior, boolean aiCommander) {

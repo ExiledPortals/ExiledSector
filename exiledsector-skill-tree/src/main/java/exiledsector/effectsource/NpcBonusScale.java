@@ -3,11 +3,10 @@ package exiledsector.effectsource;
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
-import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import exiledsector.Easing;
 import exiledsector.ModSettings;
 import exiledsector.skills.npc.level.NpcElite;
-import exiledsector.skills.npc.level.NpcFleetRules;
+import exiledsector.skills.npc.record.NpcShipTags;
 
 import java.util.concurrent.atomic.AtomicReference;
 
@@ -45,12 +44,12 @@ public final class NpcBonusScale {
     private NpcBonusScale() {
     }
 
-    public static float forShip(FleetMemberAPI member, ShipVariantAPI variant) {
+    public static float forShip(ShipVariantAPI variant) {
         Snapshot snapshot = snapshot();
         if (snapshot == null) {
             return 1f;
         }
-        return eliteMultiplier(rounded(multiplier(snapshot.averageTreePower(), snapshot.config())), NpcFleetRules.eliteShareOf(variant), snapshot.config());
+        return eliteMultiplier(rounded(multiplier(snapshot.averageTreePower(), snapshot.config())), NpcShipTags.eliteShareOf(variant), snapshot.config());
     }
 
     static float eliteMultiplier(float scaledMultiplier, float eliteShare, Config config) {

@@ -240,6 +240,7 @@ public final class EditorDescriber {
     private static StyledText describeModifierLine(JSONObject lineJson) throws JSONException {
         String effectName = lineJson.getString("effect");
         JSONArray hullValuesJson = lineJson.optJSONArray("hullValues");
+        JSONArray weaponSizesJson = lineJson.optJSONArray("weaponSizes");
         JSONArray tierGroupsJson = lineJson.optJSONArray("tierGroups");
         ModifierLine line;
         if (tierGroupsJson != null) {
@@ -263,6 +264,15 @@ public final class EditorDescriber {
                 hullValues.add((float) hullValuesJson.getDouble(index));
             }
             line = ModifierLine.perHullSize(effectName, hullValues);
+        } else if (weaponSizesJson != null) {
+            List<Float> sizeLowValues = new ArrayList<>();
+            List<Float> sizeHighValues = new ArrayList<>();
+            for (int index = 0; index < weaponSizesJson.length(); index++) {
+                JSONObject sizeJson = weaponSizesJson.getJSONObject(index);
+                sizeLowValues.add((float) sizeJson.getDouble("min"));
+                sizeHighValues.add((float) sizeJson.getDouble("max"));
+            }
+            line = ModifierLine.perWeaponSizeRanges(effectName, sizeLowValues, sizeHighValues);
         } else {
             line = ModifierLine.range(effectName, (float) lineJson.getDouble("min"), (float) lineJson.getDouble("max"));
         }

@@ -14,6 +14,7 @@ import exiledsector.skills.SkillTypeEffect;
 import exiledsector.skills.npc.elite.NpcAuraReservation;
 import exiledsector.skills.npc.elite.NpcCriticalStrikeNodes;
 import exiledsector.skills.npc.elite.NpcEliteModifiers;
+import exiledsector.skills.npc.faction.NpcTechLevel;
 import exiledsector.skills.npc.identity.NpcBuildIdentity;
 import exiledsector.skills.npc.identity.NpcDefenceLayer;
 import exiledsector.skills.npc.identity.NpcSafetyOverrides;
@@ -51,7 +52,7 @@ final class NpcBuildContext {
     private final Set<String> requiredTypeIds;
     private final NpcBuildaroundNeeds buildaroundNeeds;
     private final Set<String> integratedTypeIds;
-    private final String affinityTag;
+    private final NpcTechLevel affinity;
     private final Set<String> openedVolumes = new HashSet<>();
     private final Map<SkillType, Boolean> eliteLeanByType = new IdentityHashMap<>();
     private NpcBuildIdentity identity;
@@ -74,7 +75,7 @@ final class NpcBuildContext {
         buildaroundTypeIds.addAll(buildaroundNeeds.optionalTypeIds());
         this.requiredTypeIds = Collections.unmodifiableSet(buildaroundTypeIds);
         this.integratedTypeIds = Set.copyOf(buildaroundNeeds.integratedTypeIds());
-        this.affinityTag = buildaroundNeeds.affinityTag();
+        this.affinity = buildaroundNeeds.affinity();
         this.random = random;
         this.momentum = NpcMomentum.over(topology);
         this.affinityValue = new NpcAffinityValue(profile.hullSize());
@@ -248,8 +249,8 @@ final class NpcBuildContext {
         return requiredTypeIds;
     }
 
-    String affinityTag() {
-        return affinityTag;
+    NpcTechLevel affinity() {
+        return affinity;
     }
 
     NodeEligibility.LogisticsRule logisticsRule() {

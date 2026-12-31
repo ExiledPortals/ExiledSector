@@ -1,11 +1,36 @@
-import { HULL_ITEM_TYPE, isTrueText, poolEntries, referenceGroups, type ItemDefinition } from './definitions.ts';
-import { DOCTRINE_TYPE, doctrineModifierReferences, doctrineReferenceIssues, renameDoctrineModifier, type DoctrineArchive } from './doctrines.ts';
-import { biomeDropText, dropSourceIssues, NO_DROP_SOURCES, prototypeReferences, prototypeText, renameDropSourceModifier, type DropSourcesModel } from './dropSources.ts';
-import { corruptionPoolReferences, type CorruptionPoolModel, type ImplicitRow } from './implicits.ts';
-import type { ItemModifier, ModifierUsage } from './modifiers.ts';
-import { renameUnlockedUniqueModifier, unlockedUniqueIssues, unlockedUniqueReferences, type UnlockedUniquesModel } from './unlockedUniques.ts';
+import type { ReferenceKind, ModifierReference } from './modifierReferences.ts';
+import type { ItemModifier, ModifierSlot } from './modifiers.ts';
 
-export type RollSource = 'base' | 'prototype' | 'biome' | 'corruption';
+export type RollSource = 'base' | 'prototype' | 'biome' | 'engram' | 'corruption';
+
+export const REFERENCE_KIND_LABELS: Record<ReferenceKind, string> = {
+  item: 'Items',
+  implicit: 'Implicit of',
+  doctrine: 'Doctrine archives',
+  prototype: 'Prototype implicits',
+  biome: 'Biome drops',
+  engram: 'Engrams',
+  corruption: 'Corruption pools',
+  reward: 'Chart prefix rewards',
+  alias: 'Older ids in saves',
+};
+
+const REFERENCE_KINDS = Object.keys(REFERENCE_KIND_LABELS) as ReferenceKind[];
+
+const ROLL_SOURCES: Partial<Record<ReferenceKind, RollSource>> = {
+  item: 'base',
+  implicit: 'base',
+  doctrine: 'base',
+  prototype: 'prototype',
+  biome: 'biome',
+  engram: 'engram',
+  corruption: 'corruption',
+};
+
+export interface ModifierUsage {
+  ownersByKind: Partial<Record<ReferenceKind, string[]>>;
+  commonlyNamedItems: string[];
+}
 
 function addOnce(values: string[], value: string): void {
   if (!values.includes(value)) {
@@ -13,217 +38,72 @@ function addOnce(values: string[], value: string): void {
   }
 }
 
-export function modifierUsage(
-  definitions: ItemDefinition[],
-  implicitRows: ImplicitRow[],
-  implicitItemType: string = HULL_ITEM_TYPE,
-  doctrineArchives: readonly DoctrineArchive[] = [],
-  corruptionPools: readonly CorruptionPoolModel[] = [],
-  dropSources: DropSourcesModel = NO_DROP_SOURCES,
-  unlockedUniques: readonly UnlockedUniquesModel[] = [],
-): Map<string, ModifierUsage> {
-  const usage = new Map<string, ModifierUsage>();
-  const usageOf = (modifierId: string) => {
-    let entry = usage.get(modifierId);
-    if (!entry) {
-      entry = { items: [], nonUniqueItems: [], itemTypes: [], implicitSections: [] };
-      usage.set(modifierId, entry);
-    }
-    return entry;
-  };
-  for (const definition of definitions) {
-    for (const group of referenceGroups(definition)) {
-      for (const entry of poolEntries(definition, group.key)) {
-        if (entry.inlineText !== undefined) {
-          continue;
-        }
-        const entryUsage = usageOf(entry.modifierId);
-        entryUsage.items.push(definition.id);
-        addOnce(entryUsage.itemTypes, group.itemType);
-        if (!isTrueText(definition.unique)) {
-          entryUsage.nonUniqueItems.push(definition.id);
-        }
-      }
+export function modifierUsage(references: readonly ModifierReference[]): Map<string, ModifierUsage> {
+  const usageById = new Map<string, ModifierUsage>();
+  for (const reference of references) {
+    const usage = usageById.get(reference.modifierId) ?? { ownersByKind: {}, commonlyNamedItems: [] };
+    usageById.set(reference.modifierId, usage);
+    const owners = (usage.ownersByKind[reference.kind] ??= []);
+    addOnce(owners, reference.owner);
+    if (reference.givesCommonName) {
+      addOnce(usage.commonlyNamedItems, reference.owner);
     }
   }
-  for (const row of implicitRows) {
-    for (const reference of row.implicits) {
-      if (reference.inlineText === undefined) {
-        const referenceUsage = usageOf(reference.modifierId);
-        referenceUsage.implicitSections.push(row.section);
-        addOnce(referenceUsage.itemTypes, implicitItemType);
-      }
-    }
-  }
-  for (const archive of doctrineArchives) {
-    for (const reference of doctrineModifierReferences(archive)) {
-      const referenceUsage = usageOf(reference.modifierId);
-      referenceUsage.doctrineArchives = referenceUsage.doctrineArchives ?? [];
-      addOnce(referenceUsage.doctrineArchives, archive.id);
-      addOnce(referenceUsage.itemTypes, DOCTRINE_TYPE);
-    }
-  }
-  for (const { pool, entries } of corruptionPools) {
-    for (const implicit of entries.flatMap(corruptionPoolReferences)) {
-      if (implicit.inlineText === undefined) {
-        const referenceUsage = usageOf(implicit.modifierId);
-        referenceUsage.corruptionPools = referenceUsage.corruptionPools ?? [];
-        addOnce(referenceUsage.corruptionPools, pool.label);
-        addOnce(referenceUsage.itemTypes, pool.itemType);
-      }
-    }
-  }
-  for (const row of dropSources.biomeModifiers) {
-    const referenceUsage = usageOf(row.modifierId);
-    referenceUsage.biomeDrops = referenceUsage.biomeDrops ?? [];
-    addOnce(referenceUsage.biomeDrops, biomeDropText(row));
-    addOnce(referenceUsage.itemTypes, HULL_ITEM_TYPE);
-  }
-  for (const { row, reference } of prototypeReferences(dropSources)) {
-    const referenceUsage = usageOf(reference.modifierId);
-    referenceUsage.prototypes = referenceUsage.prototypes ?? [];
-    addOnce(referenceUsage.prototypes, prototypeText(row));
-    addOnce(referenceUsage.itemTypes, HULL_ITEM_TYPE);
-  }
-  for (const { uniqueId, itemType, reference } of unlockedUniqueReferences(unlockedUniques)) {
-    const referenceUsage = usageOf(reference.modifierId);
-    addOnce(referenceUsage.items, uniqueId);
-    addOnce(referenceUsage.itemTypes, itemType);
-  }
-  return usage;
+  return usageById;
 }
 
-export function isUsed(usage: ModifierUsage | undefined): boolean {
-  return Boolean(
-    usage &&
-      (usage.items.length > 0 ||
-        usage.implicitSections.length > 0 ||
-        (usage.doctrineArchives?.length ?? 0) > 0 ||
-        (usage.corruptionPools?.length ?? 0) > 0 ||
-        (usage.biomeDrops?.length ?? 0) > 0 ||
-        (usage.prototypes?.length ?? 0) > 0),
-  );
+export function usageGroups(usage: ModifierUsage | undefined): { kind: ReferenceKind; owners: string[] }[] {
+  return REFERENCE_KINDS.flatMap((kind) => {
+    const owners = usage?.ownersByKind[kind];
+    return owners ? [{ kind, owners }] : [];
+  });
+}
+
+export function isReferenced(usage: ModifierUsage | undefined): boolean {
+  return usageGroups(usage).length > 0;
+}
+
+export function isRolled(usage: ModifierUsage | undefined): boolean {
+  return usageGroups(usage).some(({ kind }) => ROLL_SOURCES[kind] !== undefined);
 }
 
 export function usageRollSource(usage: ModifierUsage | undefined): RollSource {
-  if (!usage || usage.items.length > 0 || usage.implicitSections.length > 0 || (usage.doctrineArchives?.length ?? 0) > 0) {
-    return 'base';
-  }
-  if ((usage.prototypes?.length ?? 0) > 0) {
-    return 'prototype';
-  }
-  if ((usage.biomeDrops?.length ?? 0) > 0) {
-    return 'biome';
-  }
-  return (usage.corruptionPools?.length ?? 0) > 0 ? 'corruption' : 'base';
+  return usageGroups(usage).flatMap(({ kind }) => ROLL_SOURCES[kind] ?? [])[0] ?? 'base';
 }
 
 export function usedByText(usage: ModifierUsage | undefined): string {
-  return [
-    ...(usage?.items ?? []),
-    ...(usage?.implicitSections ?? []),
-    ...(usage?.doctrineArchives ?? []),
-    ...(usage?.corruptionPools ?? []),
-    ...(usage?.biomeDrops ?? []),
-    ...(usage?.prototypes ?? []),
-  ].join(', ');
+  return usageGroups(usage)
+    .flatMap(({ owners }) => owners)
+    .join(', ');
 }
 
-export function renameModifierReferences(
-  definitions: ItemDefinition[],
-  implicitRows: ImplicitRow[],
-  fromId: string,
-  toId: string,
-  doctrineArchives: DoctrineArchive[] = [],
-  corruptionPools: CorruptionPoolModel[] = [],
-  dropSources: DropSourcesModel = NO_DROP_SOURCES,
-  unlockedUniques: readonly UnlockedUniquesModel[] = [],
-): number {
-  let renamed =
-    renameDoctrineModifier(doctrineArchives, fromId, toId) +
-    renameDropSourceModifier(dropSources, fromId, toId) +
-    renameUnlockedUniqueModifier(unlockedUniques, fromId, toId);
-  for (const implicit of corruptionPools.flatMap((pool) => pool.entries).flatMap(corruptionPoolReferences)) {
-    if (implicit.inlineText === undefined && implicit.modifierId === fromId) {
-      implicit.modifierId = toId;
-      renamed++;
-    }
-  }
-  for (const definition of definitions) {
-    for (const group of referenceGroups(definition)) {
-      for (const entry of poolEntries(definition, group.key)) {
-        if (entry.inlineText === undefined && entry.modifierId === fromId) {
-          entry.modifierId = toId;
-          renamed++;
-        }
-      }
-    }
-  }
-  for (const row of implicitRows) {
-    for (const reference of row.implicits) {
-      if (reference.inlineText === undefined && reference.modifierId === fromId) {
-        reference.modifierId = toId;
-        renamed++;
-      }
-    }
-  }
-  return renamed;
+export function renameModifierReferences(references: readonly ModifierReference[], fromId: string, toId: string): number {
+  const matching = references.filter((reference) => reference.modifierId === fromId);
+  matching.forEach((reference) => reference.rename(toId));
+  return matching.length;
+}
+
+export function referencingFileNames(references: readonly ModifierReference[], modifierId: string): string[] {
+  return [...new Set(references.filter((reference) => reference.modifierId === modifierId).map((reference) => reference.fileName))];
+}
+
+function withArticle(slot: string): string {
+  return `${slot === 'implicit' ? 'an' : 'a'} ${slot}`;
 }
 
 export function referenceIssues(
-  definitions: ItemDefinition[],
-  implicitRows: ImplicitRow[],
+  references: readonly ModifierReference[],
   catalogue: Map<string, ItemModifier>,
-  doctrineArchives: readonly DoctrineArchive[] = [],
-  corruptionPools: readonly CorruptionPoolModel[] = [],
-  dropSources: DropSourcesModel = NO_DROP_SOURCES,
-  unlockedUniques: readonly UnlockedUniquesModel[] = [],
+  otherFiles: ReadonlyMap<string, string> = new Map(),
 ): string[] {
-  const issues: string[] = [
-    ...doctrineReferenceIssues(doctrineArchives, catalogue),
-    ...dropSourceIssues(dropSources, catalogue),
-    ...unlockedUniqueIssues(unlockedUniques, catalogue),
-  ];
-  for (const definition of definitions) {
-    for (const group of referenceGroups(definition)) {
-      for (const entry of poolEntries(definition, group.key)) {
-        if (entry.inlineText !== undefined) {
-          continue;
-        }
-        const modifier = catalogue.get(entry.modifierId);
-        if (!modifier) {
-          issues.push(`${definition.id} lists ${entry.modifierId}, which is not a modifier`);
-        } else if (modifier.slot !== group.singular) {
-          issues.push(`${definition.id} lists ${modifier.id} as a ${group.singular}, but it is a ${modifier.slot}`);
-        }
-      }
+  return references.flatMap(({ listing, modifierId, slots, itemType }) => {
+    const modifier = catalogue.get(modifierId);
+    if (!modifier) {
+      return otherFiles.has(modifierId) ? [] : [`${listing} ${modifierId}, which is not a modifier`];
     }
-  }
-  for (const row of implicitRows) {
-    for (const reference of row.implicits) {
-      if (reference.inlineText !== undefined) {
-        continue;
-      }
-      const modifier = catalogue.get(reference.modifierId);
-      if (!modifier) {
-        issues.push(`${row.section} implicits list ${reference.modifierId}, which is not a modifier`);
-      } else if (modifier.slot !== 'implicit') {
-        issues.push(`${row.section} implicits list ${modifier.id}, but it is a ${modifier.slot}`);
-      }
+    if (!slots.includes(modifier.slot as ModifierSlot)) {
+      return [`${listing} ${modifierId} as ${withArticle(slots.join(' or '))}, but it is ${withArticle(modifier.slot)}`];
     }
-  }
-  for (const { pool, entries } of corruptionPools) {
-    for (const implicit of entries.flatMap(corruptionPoolReferences)) {
-      if (implicit.inlineText !== undefined) {
-        continue;
-      }
-      const modifier = catalogue.get(implicit.modifierId);
-      if (!modifier) {
-        issues.push(`${pool.label} lists ${implicit.modifierId}, which is not a modifier`);
-      } else if (modifier.slot !== 'implicit') {
-        issues.push(`${pool.label} lists ${modifier.id}, but it is a ${modifier.slot}`);
-      }
-    }
-  }
-  return issues;
+    return itemType === undefined || modifier.itemTypes.includes(itemType) ? [] : [`${listing} ${modifierId}, which does not list ${itemType} in its item types`];
+  });
 }

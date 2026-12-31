@@ -6,39 +6,41 @@ import { codeRevision } from '../../api/tooltipCode.ts';
 import { useVocabulary, type Vocabulary } from '../../api/vocabulary.ts';
 import { DataToolbar } from '../../shared/DataToolbar.tsx';
 import { DocumentState } from '../../shared/DocumentState.tsx';
+import { ANSWER_QUERY_OPTIONS } from '../../shared/sampleContent/answerQuery.ts';
 import { useDataDocument, type DataDocument } from '../../shared/useDataDocument.ts';
 import { fetchBuildPlanFacts, planFactsRequests, type BuildPlanFactsResult } from './model/facts.ts';
 import { archetypeIds, blockingProblems, joinedPlan, joinedPlans, placementProblems, type PlacementEdit } from './model/placements.ts';
-import { planIssues, type PlanCheckContext } from './model/planChecks.ts';
-import { factionName } from './model/planNames.ts';
+import type { PlanCheckContext } from './model/checkProblems.ts';
+import { planIssues } from './model/planChecks.ts';
 import type { BuildPlan } from './model/plans.ts';
 import {
   elitePlanIds,
   factionsOfPlan,
   NPC_PLANS_RESOURCES,
   parseNpcPlansModel,
+  pickAuras,
   planCheckContext,
   planFactionOptions,
   serializeNpcPlansModel,
-  setArchetypeAuras,
+  setAuraWeight,
   setBuildaroundGrants,
   setSplashChance,
   setTechPosition,
   VANILLA_FLEET_TYPES,
+  vanillaFactionIdsOfPlan,
   weightedWeaponsOfPlan,
   type NpcPlansModel,
 } from './model/workspace.ts';
 import { PlanCards, type PlanCardView } from './PlanCards.tsx';
 import type { ArchetypeEdits } from './ArchetypeSettings.tsx';
+import type { AuraEdits } from './AuraSelect.tsx';
 import type { BuildaroundEdits } from './BuildaroundGrants.tsx';
-import { DEFAULT_CONTENT } from './model/sampleFleets.ts';
-import { techRows, type TechPlacement } from '../factionTech/model/factionTech.ts';
-import { useFactionTech, useTechOverrides } from '../factionTech/useFactionTech.ts';
+import { techRows, type TechOverrides, type TechPlacement } from '../factionTech/model/factionTech.ts';
+import { useFactionTech } from '../factionTech/useFactionTech.ts';
 import { PlanDetail } from './PlanDetail.tsx';
 import { SlotLibrary } from './SlotLibrary.tsx';
 import { useAuraOptions } from './useAuraOptions.ts';
 
-const FACTS_RETRY_MS = 1500;
 const FILL = { flex: 1, minHeight: 0 };
 
 export function NpcPlansPage() {
@@ -83,14 +85,28 @@ function NpcPlansDocument({ vocabulary }: { vocabulary: Vocabulary }) {
   );
 }
 
-function useTechPlacement(): { techPlacement: TechPlacement | null; settled: boolean } {
-  const { factions, reach, loading } = useFactionTech(DEFAULT_CONTENT);
-  const techOverrides = useTechOverrides();
+interface PlacedFactions {
+  techPlacement: TechPlacement | null;
+  settled: boolean;
+  problem: string | null;
+  retry: () => void;
+}
+
+function usePlacedFactions(techOverrides: TechOverrides): PlacedFactions {
+  const moddedTech = useFactionTech('modded');
+  const vanillaTech = useFactionTech('vanilla');
+  const { factions, reach } = moddedTech.factions ? moddedTech : vanillaTech;
   const techPlacement = useMemo(
-    () => (factions && reach !== null && techOverrides ? { rows: techRows(factions, techOverrides), reach } : null),
+    () => (factions && reach !== null ? { rows: techRows(factions, techOverrides), reach } : null),
     [factions, reach, techOverrides],
   );
-  return { techPlacement, settled: techPlacement !== null || (!loading && techOverrides !== null) };
+  const failedReads = [moddedTech, vanillaTech].filter((factionTech) => factionTech.failed);
+  return {
+    techPlacement,
+    settled: techPlacement !== null || (!moddedTech.loading && !vanillaTech.loading),
+    problem: failedReads[0]?.note ?? null,
+    retry: () => failedReads.forEach((factionTech) => factionTech.retry()),
+  };
 }
 
 function useBuildPlanFacts(plans: readonly BuildPlan[], context: PlanCheckContext, factionsSettled: boolean) {
@@ -99,7 +115,7 @@ function useBuildPlanFacts(plans: readonly BuildPlan[], context: PlanCheckContex
       planFactsRequests(
         plans,
         context.shipBuilds,
-        (planId) => factionsOfPlan(context, planId),
+        (planId) => vanillaFactionIdsOfPlan(context, planId),
         (planId) => weightedWeaponsOfPlan(context, planId),
       ),
     [plans, context],
@@ -109,9 +125,24 @@ function useBuildPlanFacts(plans: readonly BuildPlan[], context: PlanCheckContex
     queryFn: (): Promise<BuildPlanFactsResult> => fetchBuildPlanFacts(requests),
     enabled: factionsSettled,
     placeholderData: (previous) => previous,
-    refetchInterval: (query) => (query.state.data && 'pending' in query.state.data && query.state.data.pending ? FACTS_RETRY_MS : false),
-    staleTime: Infinity,
+    ...ANSWER_QUERY_OPTIONS,
   });
+}
+
+function FactionProblem({ problem, onRetry }: { problem: string | null; onRetry: () => void }) {
+  if (problem === null) {
+    return null;
+  }
+  return (
+    <Group gap={6} wrap="nowrap">
+      <Text size="xs" c="red" aria-label="Faction tech problem">
+        {problem}
+      </Text>
+      <Button size="compact-xs" variant="default" onClick={onRetry}>
+        Retry
+      </Button>
+    </Group>
+  );
 }
 
 interface NpcPlansViewProps {
@@ -124,7 +155,7 @@ function NpcPlansView({ model, vocabulary, document }: NpcPlansViewProps) {
   const [factionFilter, setFactionFilter] = useState<string | null>(null);
   const [openPlanId, setOpenPlanId] = useState<string | null>(null);
   const [libraryShown, setLibraryShown] = useState(true);
-  const { techPlacement, settled } = useTechPlacement();
+  const { techPlacement, settled, problem: factionProblem, retry: retryFactions } = usePlacedFactions(model.techOverrides);
   const context = useMemo(() => planCheckContext(model, vocabulary, techPlacement), [model, vocabulary, techPlacement]);
   const plans = useMemo(() => joinedPlans(model), [model]);
   const planIds = useMemo(() => archetypeIds(model, elitePlanIds(model)), [model]);
@@ -138,10 +169,14 @@ function NpcPlansView({ model, vocabulary, document }: NpcPlansViewProps) {
     techPlacement,
     onTech: (planId, position) => document.update((draft) => setTechPosition(draft as NpcPlansModel, planId, position)),
     onSplashChance: (planId, splashChance) => document.update((draft) => setSplashChance(draft as NpcPlansModel, planId, splashChance)),
-    onAuras: (planId, auras) => document.update((draft) => setArchetypeAuras(draft as NpcPlansModel, planId, auras)),
+  };
+  const auraEdits: AuraEdits = {
+    auraOptions: useAuraOptions(context, model.hullItemLines),
+    onPick: (owner, auraIds) => document.update((draft) => pickAuras(draft as NpcPlansModel, owner, auraIds)),
+    onWeight: (owner, auraId, weight) => document.update((draft) => setAuraWeight(draft as NpcPlansModel, owner, auraId, weight)),
   };
   const buildaroundEdits: BuildaroundEdits = {
-    auraOptions: useAuraOptions(context, model.hullItemLines),
+    auraEdits,
     onGrants: (buildaroundId, changes) => document.update((draft) => setBuildaroundGrants(draft as NpcPlansModel, buildaroundId, changes)),
   };
   const cards: PlanCardView[] = useMemo(
@@ -152,11 +187,10 @@ function NpcPlansView({ model, vocabulary, document }: NpcPlansViewProps) {
           return {
             plan,
             factions: factionsOfPlan(context, planId),
-
             issues: planIssues(plan, plans, context, facts),
           };
         })
-        .filter((row) => factionFilter === null || row.factions.includes(factionFilter)),
+        .filter((row) => factionFilter === null || row.factions.some((faction) => faction.id === factionFilter)),
     [planIds, plans, model, context, facts, factionFilter],
   );
   const openPlan = openPlanId === null ? undefined : (plans.find((plan) => plan.id === openPlanId) ?? joinedPlan(model, openPlanId));
@@ -169,13 +203,14 @@ function NpcPlansView({ model, vocabulary, document }: NpcPlansViewProps) {
           <Text size="xs" c={factsNote ? 'dimmed' : undefined} aria-label="Warning total">
             {factsNote ?? (facts ? `${warningCount} warnings` : 'Checking hulls and weapons...')}
           </Text>
+          <FactionProblem problem={factionProblem} onRetry={retryFactions} />
           <Select
             size="xs"
             w={200}
             placeholder="All factions"
             aria-label="Faction filter"
             clearable
-            data={planFactionOptions(planIds, context).map((factionId) => ({ value: factionId, label: factionName(facts, factionId) }))}
+            data={planFactionOptions(planIds, context)}
             value={factionFilter}
             onChange={setFactionFilter}
           />
@@ -205,6 +240,7 @@ function NpcPlansView({ model, vocabulary, document }: NpcPlansViewProps) {
             skillTypeIcons={model.skillTypeIcons}
             facts={facts}
             factsNote={factsNote}
+            factionProblem={factionProblem}
             model={model}
             onEdit={onEdit}
             archetypeEdits={archetypeEdits}
@@ -222,7 +258,7 @@ function NpcPlansView({ model, vocabulary, document }: NpcPlansViewProps) {
               </>
             ) : null}
             <Box style={{ flex: 1, minWidth: 0 }}>
-              <PlanCards cards={cards} context={context} facts={facts} model={model} onEdit={onEdit} archetypeEdits={archetypeEdits} onOpen={setOpenPlanId} />
+              <PlanCards cards={cards} context={context} model={model} onEdit={onEdit} archetypeEdits={archetypeEdits} onOpen={setOpenPlanId} />
             </Box>
           </Group>
         )}

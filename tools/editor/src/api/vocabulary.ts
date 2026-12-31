@@ -31,6 +31,13 @@ export interface NpcPlanVocabulary {
   optionalShare: string;
   npcTags: string[];
   officerSkills: string[];
+  weaponRuleProperties: string[];
+  weaponBiasTags: string[];
+  personalities: string[];
+  techTags: string[];
+  wingRoles: string[];
+  maxAuras: number;
+  maxDMods: number;
   elitePlanNames: Record<string, string>;
 }
 
@@ -45,6 +52,13 @@ const DEFAULT_NPC_PLAN_VOCABULARY: NpcPlanVocabulary = {
   optionalShare: 'optional',
   npcTags: [],
   officerSkills: [],
+  weaponRuleProperties: [],
+  weaponBiasTags: [],
+  personalities: [],
+  techTags: [],
+  wingRoles: [],
+  maxAuras: 3,
+  maxDMods: 5,
   elitePlanNames: {},
 };
 
@@ -84,7 +98,7 @@ export interface VocabularyFile {
   unlockedItemEffects?: Record<string, string[]>;
   chartAnomalies?: string[];
   chartSystemTypes?: string[];
-  npcPlans?: NpcPlanVocabulary;
+  npcPlans?: Partial<NpcPlanVocabulary>;
 }
 
 export interface Vocabulary {
@@ -132,7 +146,8 @@ function themeTagInfoOf(file: VocabularyFile): ThemeTagInfo[] {
   return (file.themeTags ?? shipOnly).map((tag) => ({ ...tag, scopes: tag.scopes.slice() }));
 }
 
-function npcPlanVocabularyOf(npcPlans: NpcPlanVocabulary): NpcPlanVocabulary {
+function npcPlanVocabularyOf(fileNpcPlans: Partial<NpcPlanVocabulary> = {}): NpcPlanVocabulary {
+  const npcPlans = { ...DEFAULT_NPC_PLAN_VOCABULARY, ...fileNpcPlans };
   return {
     ...npcPlans,
     groups: npcPlans.groups.slice(),
@@ -142,6 +157,11 @@ function npcPlanVocabularyOf(npcPlans: NpcPlanVocabulary): NpcPlanVocabulary {
     shipFacts: npcPlans.shipFacts.slice(),
     npcTags: npcPlans.npcTags.slice(),
     officerSkills: npcPlans.officerSkills.slice(),
+    weaponRuleProperties: npcPlans.weaponRuleProperties.slice(),
+    weaponBiasTags: npcPlans.weaponBiasTags.slice(),
+    personalities: npcPlans.personalities.slice(),
+    techTags: npcPlans.techTags.slice(),
+    wingRoles: npcPlans.wingRoles.slice(),
     elitePlanNames: { ...npcPlans.elitePlanNames },
   };
 }
@@ -184,7 +204,7 @@ export function buildVocabulary(file: VocabularyFile): Vocabulary {
     unlockedItemEffectNames: new Map(Object.entries(file.unlockedItemEffects ?? {}).map(([itemType, names]) => [itemType, names.slice()])),
     chartAnomalyIds: (file.chartAnomalies ?? []).slice(),
     chartSystemTypes: (file.chartSystemTypes ?? []).slice(),
-    npcPlans: npcPlanVocabularyOf(file.npcPlans ?? DEFAULT_NPC_PLAN_VOCABULARY),
+    npcPlans: npcPlanVocabularyOf(file.npcPlans),
   };
 }
 

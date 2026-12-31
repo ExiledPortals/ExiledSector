@@ -124,6 +124,45 @@ class CsvRowsTest {
     }
 
     @Test
+    void rowsByIdKeepsTheFirstRowOfARepeatedIdAndLeavesOutRowsTheParserRefuses() throws Exception {
+        CsvRows csv = new CsvRows("data/test.csv");
+        JSONArray rows = new JSONArray().put(new JSONObject().put("slot", "line").put("size", "1")).put(new JSONObject().put("slot", "line").put("size", "2"))
+                .put(new JSONObject().put("slot", "refused").put("size", "")).put(new JSONObject().put("slot", ""));
+
+        Map<String, String> sizesById = csv.rowsById(rows, "slot", (id, row) -> row.getString("size").isEmpty() ? null : row.getString("size"));
+
+        assertEquals(Map.of("line", "1"), sizesById);
+        assertEquals(List.of("line skipped: another row already has this slot id"), csv.problems());
+    }
+
+    @Test
+    void aWholeNumberOutsideItsRangeFallsBackAndNamesTheRange() throws Exception {
+        CsvRows csv = new CsvRows("data/test.csv");
+        JSONObject row = new JSONObject().put("good", "3").put("high", "6").put("text", "two").put("none", "0");
+
+        assertEquals(3, csv.wholeNumber(row, "good", 1, 0, 5, "row"));
+        assertEquals(1, csv.wholeNumber(row, "missing", 1, 0, 5, "row"));
+        assertEquals(1, csv.wholeNumber(row, "high", 1, 0, 5, "row"));
+        assertEquals(1, csv.wholeNumber(row, "text", 1, 0, 5, "row"));
+        assertEquals(1, csv.wholeNumber(row, "none", 1, 1, Integer.MAX_VALUE, "row"));
+        assertEquals(List.of("row high = '6 (needs a whole number from 0 to 5)'", "row text = 'two (needs a whole number from 0 to 5)'",
+                "row none = '0 (needs a whole number of 1 or more)'"), csv.problems());
+    }
+
+    @Test
+    void anUnknownIdIsNamedWithTheKnownOnesAndARepeatedIdCountsOnce() throws Exception {
+        CsvRows csv = new CsvRows("data/test.csv");
+        Map<String, String> knownIds = CsvRows.knownIds(List.of("steady", "reckless"));
+        JSONObject row = new JSONObject().put("one", " reckless ").put("wrong", "brave").put("many", "steady; brave; steady; reckless");
+
+        assertEquals("reckless", csv.oneOf(row, "one", "row", knownIds));
+        assertNull(csv.oneOf(row, "wrong", "row", knownIds));
+        assertNull(csv.oneOf(row, "missing", "row", knownIds));
+        assertEquals(List.of("steady", "reckless"), csv.manyOf(row, "many", "row", knownIds));
+        assertEquals(List.of("row wrong = 'brave (needs one of steady, reckless)'", "row many = 'brave (needs one of steady, reckless)'"), csv.problems());
+    }
+
+    @Test
     void aColourCellTakesSixOrEightHexDigitsAndReportsAnythingElse() throws Exception {
         CsvRows csv = new CsvRows("data/test.csv");
         JSONObject row = new JSONObject().put("opaque", "#FF3C50").put("translucent", "80FF3C50").put("short", "#FFF");

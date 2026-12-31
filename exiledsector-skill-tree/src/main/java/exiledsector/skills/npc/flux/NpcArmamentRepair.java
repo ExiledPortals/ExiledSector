@@ -88,9 +88,14 @@ final class NpcArmamentRepair {
     }
 
     private boolean moveTowards(NpcWeaponRule rule, NpcWeaponRules weaponRules) {
-        List<WeaponSpecAPI> offered = offeredFor(null, rule::favours);
+        List<WeaponSpecAPI> offered = offeredFor(null, rule::favours, rule.property().asksForPointDefense());
+        offered.sort(Comparator.comparingDouble(rule::fitOf).reversed());
         List<NpcFluxUnit> breaking = unitsByLeastValue(unit -> unit.weapons(variant).stream().noneMatch(rule::favours));
-        for (NpcFluxUnit unit : breaking) {
+        List<NpcFluxUnit> improvable = unitsByLeastValue(unit -> !breaking.contains(unit) && worstFitOf(unit, rule) < 1f);
+        improvable.sort(Comparator.comparingDouble(unit -> worstFitOf(unit, rule)));
+        List<NpcFluxUnit> breakingFirst = new ArrayList<>(breaking);
+        breakingFirst.addAll(improvable);
+        for (NpcFluxUnit unit : breakingFirst) {
             List<WeaponSpecAPI> fitting = offered.stream().filter(weapon -> unit.fitsEverySlot(variant, weapon)).toList();
             if (replaceWithFirst(unit, fitting, (before, after) -> weaponRules.shortfall(after) < weaponRules.shortfall(before) - OP_ROUNDING)) {
                 return true;
@@ -101,6 +106,14 @@ final class NpcArmamentRepair {
         }
         breaking.get(0).slotIds().forEach(variant::clearSlot);
         return true;
+    }
+
+    private float worstFitOf(NpcFluxUnit unit, NpcWeaponRule rule) {
+        float worstFit = 1f;
+        for (WeaponSpecAPI weapon : unit.weapons(variant)) {
+            worstFit = Math.min(worstFit, rule.fitOf(weapon));
+        }
+        return worstFit;
     }
 
     private void repairSlotGroups() {
@@ -221,10 +234,15 @@ final class NpcArmamentRepair {
     }
 
     private List<WeaponSpecAPI> offeredFor(NpcFluxUnit unit, Predicate<WeaponSpecAPI> wanted) {
+        return offeredFor(unit, wanted, false);
+    }
+
+    private List<WeaponSpecAPI> offeredFor(NpcFluxUnit unit, Predicate<WeaponSpecAPI> wanted, boolean pointDefenseToo) {
         List<WeaponSpecAPI> offered = new ArrayList<>();
         for (WeaponSpecAPI weapon : palette) {
-            boolean clearedStray = judge.clearsStrays() && judge.standingOf(weapon) == NpcFluxStanding.STRAY;
-            if (!clearedStray && !SpecTraits.isPointDefense(weapon) && wanted.test(weapon) && (unit == null || unit.fitsEverySlot(variant, weapon))) {
+            boolean clearedStray = judge.clearsStrays() && judge.standingOf(weapon) == NpcFluxStanding.STRAY && !rules.weaponRules().wants(weapon);
+            boolean pointDefenseAllowed = pointDefenseToo || !SpecTraits.isPointDefense(weapon);
+            if (!clearedStray && pointDefenseAllowed && wanted.test(weapon) && (unit == null || unit.fitsEverySlot(variant, weapon))) {
                 offered.add(weapon);
             }
         }

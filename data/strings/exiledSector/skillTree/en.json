@@ -687,7 +687,7 @@
     "settings.npcBonusScale.maxMultiplier.name": "Maximum Multiplier",
     "settings.npcBonusScale.maxMultiplier.tooltip": "1 turns scaling off.",
     "settings.npcElite.header": "Elite Fleets",
-    "settings.npcElite.about": "Star Chart bosses, bounty fleets and fleets of factions marked elite in npc_fleet_rules.csv are elite fleets. Each follows an elite plan that sets its weapons, trees and officers, and gets bigger trees, more ships with trees and stronger node bonuses. Bounties get these boosts in proportion to their difficulty, so only the hardest get the full boost. Other Star Chart fleets are never elite.",
+    "settings.npcElite.about": "Star Chart bosses, bounty fleets and fleets of factions marked elite in npc_fleet_rules.csv are elite fleets. They get bigger trees, more ships with trees and stronger node bonuses, and those of factions that hold markets also follow an elite plan that sets their weapons, trees and officers. Bounties get these boosts in proportion to their difficulty, so only the hardest get the full boost. Other Star Chart fleets are never elite.",
     "settings.npcElite.treeSizeMin.name": "Minimum (Percent of Your Ships)",
     "settings.npcElite.treeSizeMax.name": "Maximum (Percent of Your Ships)",
     "settings.npcElite.otherShipChance.name": "Chance for Other Ships",

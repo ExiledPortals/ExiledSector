@@ -23,7 +23,9 @@ import com.fs.starfarer.api.impl.campaign.ids.FleetTypes;
 import com.fs.starfarer.api.impl.campaign.ids.MemFlags;
 import com.fs.starfarer.api.loading.VariantSource;
 import com.fs.starfarer.campaign.rules.Memory;
+import com.fs.starfarer.api.impl.campaign.intel.PersonBountyIntel;
 import exiledsector.charts.ChartIds;
+import exiledsector.skills.npc.level.NpcFleetRules;
 import exiledsector.charts.generation.ChartTier;
 import exiledsector.charts.generation.ChartTiers;
 import exiledsector.compat.VariantsLibCompat;
@@ -52,7 +54,6 @@ import exiledsector.skills.npc.plan.NpcShipSlot;
 import exiledsector.skills.npc.faction.TestFactionVolumes;
 import exiledsector.skills.npc.inflate.NpcFleetInflater;
 import exiledsector.skills.npc.inflate.NpcInflaterAdoption;
-import exiledsector.skills.npc.level.NpcFleetRules;
 import exiledsector.skills.npc.level.NpcElite;
 import exiledsector.skills.npc.level.NpcTreeConfig;
 import exiledsector.skills.npc.level.TestFleetRules;
@@ -65,6 +66,7 @@ import exiledsector.skills.progression.SkillNodeOpCost;
 import exiledsector.testkit.TestFleet;
 import exiledsector.testkit.TestGame;
 import exiledsector.testkit.TestMember;
+import exiledsector.skills.npc.record.NpcShipTags;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.junit.jupiter.api.BeforeEach;
@@ -884,22 +886,6 @@ class NpcFleetLevellerTest {
     }
 
     @Test
-    void hullSkinsUseTheirBaseHullsDesignTypeWhenTheirOwnHasNoRoot() {
-        ShipHullSpecAPI base = mock(ShipHullSpecAPI.class);
-        when(base.getManufacturer()).thenReturn("Low Tech");
-        ShipHullSpecAPI skin = mock(ShipHullSpecAPI.class);
-        when(skin.getManufacturer()).thenReturn("Luddic Path");
-        when(skin.getBaseHull()).thenReturn(base);
-        ShipHullSpecAPI midline = mock(ShipHullSpecAPI.class);
-        when(midline.getManufacturer()).thenReturn("Midline");
-        when(midline.getBaseHull()).thenReturn(base);
-
-        assertEquals("Low Tech", NpcFleetLeveller.designType(skin));
-        assertEquals("Midline", NpcFleetLeveller.designType(midline));
-        assertNull(NpcFleetLeveller.designType(null));
-    }
-
-    @Test
     void aShipFittedWithConvertedHangarSwapsItForTheHangarNode() {
         SkillTree.register(new SkillNode("hangar_1", type("hangar", SkillTier.KEYSTONE).tags(List.of("req_no_strikecraft_bays"))
                 .exclusiveHullModIds(List.of("converted_hangar")).build(), List.of("root_1"), 0f, 0f, SkillNodeDecoration.NONE, List.of()));
@@ -971,6 +957,25 @@ class NpcFleetLevellerTest {
         assertTrue(cappedBoss >= 21 && cappedBoss <= NpcElite.nodeCap(ShipLevelConfig.maxAllocatedNodesBesidesRoot(), 1f), "capped boss level " + cappedBoss);
     }
 
+    @Test
+    void aBountyFleetsFlagshipGetsExtraLevels() {
+        registerLongChain();
+        when(playerStats.getLevel()).thenReturn(5);
+
+        assertEquals(bountyShipNodes(false) + NpcFleetRules.BOUNTY_FLAGSHIP_LEVELS, bountyShipNodes(true));
+    }
+
+    private int bountyShipNodes(boolean flagship) {
+        FleetMemberAPI officered = member("m1", statefulVariant(new LinkedHashSet<>(), new ArrayList<>()), true);
+        when(officered.isFlagship()).thenReturn(flagship);
+        CampaignFleetAPI bountyFleet = fleetOf(officered);
+        PersonBountyIntel bountyIntel = mock(PersonBountyIntel.class);
+        when(bountyIntel.getLevel()).thenReturn(1);
+        when(bountyFleet.getEventListeners()).thenReturn(List.of(bountyIntel));
+        NpcFleetLeveller.ensure(bountyFleet);
+        return NpcTreeTag.decode(NpcTreeTag.find(officered.getVariant())).getAllocatedNodeIds().size();
+    }
+
     private void registerLongChain() {
         String previous = "armor_1";
         for (int i = 0; i < 50; i++) {
@@ -1016,7 +1021,7 @@ class NpcFleetLevellerTest {
 
         NpcFleetLeveller.ensure(pirateFleet);
 
-        assertFalse(NpcFleetRules.keepsTreeOnRecovery(officered.getVariant()));
+        assertFalse(NpcShipTags.keepsTreeOnRecovery(officered.getVariant()));
     }
 
     @Test
@@ -1034,9 +1039,9 @@ class NpcFleetLevellerTest {
         NpcFleetLeveller.ensure(regularFleet);
 
         assertNotNull(NpcTreeTag.find(eliteCrew.getVariant()));
-        assertEquals(1f, NpcFleetRules.eliteShareOf(eliteCrew.getVariant()));
+        assertEquals(1f, NpcShipTags.eliteShareOf(eliteCrew.getVariant()));
         assertEquals(NpcTreeRecords.NOT_LEVELLED, records(regularFleet).get("m1"));
-        assertEquals(0f, NpcFleetRules.eliteShareOf(regularCrew.getVariant()));
+        assertEquals(0f, NpcShipTags.eliteShareOf(regularCrew.getVariant()));
     }
 
     @Test

@@ -6,12 +6,12 @@ import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.TestTrees;
-import exiledsector.skills.npc.level.NpcFleetRules;
 import exiledsector.skills.npc.record.NpcTreeRecords;
 import exiledsector.skills.npc.record.NpcTreeTag;
 import exiledsector.testkit.TestFleet;
 import exiledsector.testkit.TestGame;
 import exiledsector.testkit.TestMember;
+import exiledsector.skills.npc.record.NpcShipTags;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
 
@@ -37,7 +37,7 @@ class NpcFleetLevellerReapplyTest {
 
         NpcFleetLeveller.applyGrownTrees(fleet);
 
-        assertTrue(NpcFleetRules.isTagged(untaggedShip.getVariant()));
+        assertTrue(NpcShipTags.isTagged(untaggedShip.getVariant()));
         assertFalse(fleet.getMemoryWithoutUpdate().contains(NpcFleetLeveller.DOCTRINE_MEMORY_KEY));
     }
     @Test
@@ -45,7 +45,7 @@ class NpcFleetLevellerReapplyTest {
         SkillNode root = TestTrees.root("root_1", "Root");
         String treeTag = NpcTreeTag.encode(TestTrees.allocated(root, TestTrees.small("plain_node", "root_1")), null);
         FleetMemberAPI levelledShip = TestMember.member("levelled").hullSize(HullSize.CRUISER).build();
-        NpcFleetRules.tag(levelledShip.getVariant(), null, 0f);
+        NpcShipTags.tag(levelledShip.getVariant(), null, 0f);
         CampaignFleetAPI fleet = TestFleet.fleet().faction("hegemony").members(levelledShip).build();
         LocationAPI location = mock(LocationAPI.class);
         when(fleet.getContainingLocation()).thenReturn(location);

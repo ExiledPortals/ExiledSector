@@ -14,9 +14,11 @@ import exiledsector.skills.SkillTree;
 import exiledsector.skills.SkillType;
 import exiledsector.skills.SkillTypeEffect;
 import exiledsector.skills.TestTrees;
+import exiledsector.skills.npc.faction.NpcTechLevel;
 import exiledsector.skills.npc.identity.NpcCriticalPointArmor;
 import exiledsector.skills.npc.identity.NpcSafetyOverrides;
 import exiledsector.skills.npc.identity.NpcDefenceLayer;
+import exiledsector.skills.npc.plan.NpcRequiredNode.Taking;
 import exiledsector.skills.npc.ship.NpcRoleFact;
 import exiledsector.skills.skilleffect.defense.DefenseSkillEffect;
 import exiledsector.skills.skilleffect.shield.ShieldSkillEffect;
@@ -38,7 +40,7 @@ import java.util.Random;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.when;
@@ -75,7 +77,11 @@ class NpcBuildaroundFitTest {
     }
 
     private static NpcBuildaround buildaround(String... nodeEntries) {
-        return new NpcBuildaround("test", List.of(nodeEntries).stream().map(NpcRequiredNode::parse).toList(), List.of(), null, null, Map.of(), Map.of());
+        return NpcBuildaroundFixture.buildaround("test").nodes(nodeEntries).build();
+    }
+
+    private static List<String> integratedTypeIds(NpcBuildaround buildaround, ShipHullSpecAPI hullSpec) {
+        return NpcHullNodes.roll(buildaround, hullSpec, fact -> false, new Random(1)).integratedTypeIds();
     }
 
     @Test
@@ -89,16 +95,16 @@ class NpcBuildaroundFitTest {
         NpcBuildaround tank = buildaround(PLAIN, "wide_arc (arc 300)", "arc (arc 300)");
 
         assertEquals(List.of(PLAIN, "wide_arc", "arc", "arc", "arc", "arc"),
-                NpcBuildaroundFit.requiredTypeIds(tank, TestHullSpec.hullSpec("sunder").hullSize(HullSize.DESTROYER).frontShield(200f).build()));
+                NpcHullNodes.requiredTypeIds(tank, TestHullSpec.hullSpec("sunder").hullSize(HullSize.DESTROYER).frontShield(200f).build()));
         assertEquals(List.of(PLAIN, "wide_arc", "arc"),
-                NpcBuildaroundFit.requiredTypeIds(tank, TestHullSpec.hullSpec("medusa").hullSize(HullSize.DESTROYER).frontShield(250f).build()));
+                NpcHullNodes.requiredTypeIds(tank, TestHullSpec.hullSpec("medusa").hullSize(HullSize.DESTROYER).frontShield(250f).build()));
         assertEquals(List.of(PLAIN),
-                NpcBuildaroundFit.requiredTypeIds(tank, TestHullSpec.hullSpec("aurora").hullSize(HullSize.CRUISER).frontShield(300f).build()));
+                NpcHullNodes.requiredTypeIds(tank, TestHullSpec.hullSpec("aurora").hullSize(HullSize.CRUISER).frontShield(300f).build()));
         assertEquals(List.of(PLAIN, "wide_arc", "arc", "arc", "arc", "arc"),
-                NpcBuildaroundFit.requiredTypeIds(tank, TestHullSpec.hullSpec("tempest").hullSize(HullSize.FRIGATE).frontShield(60f).build()));
+                NpcHullNodes.requiredTypeIds(tank, TestHullSpec.hullSpec("tempest").hullSize(HullSize.FRIGATE).frontShield(60f).build()));
         assertEquals(List.of(PLAIN),
-                NpcBuildaroundFit.requiredTypeIds(tank, TestHullSpec.hullSpec("omen").hullSize(HullSize.FRIGATE).shieldType(ShieldType.OMNI).build()));
-        assertTrue(NpcBuildaroundFit.nodesFit(tank, TestHullSpec.hullSpec("sunder").hullSize(HullSize.DESTROYER).frontShield(200f).build()));
+                NpcHullNodes.requiredTypeIds(tank, TestHullSpec.hullSpec("omen").hullSize(HullSize.FRIGATE).shieldType(ShieldType.OMNI).build()));
+        assertNull(NpcBuildaroundFit.nodesShortfall(tank, TestHullSpec.hullSpec("sunder").hullSize(HullSize.DESTROYER).frontShield(200f).build()));
     }
 
     @Test
@@ -107,12 +113,12 @@ class NpcBuildaroundFitTest {
         ShipHullSpecAPI freighter = TestHullSpec.hullSpec("buffalo").hullSize(HullSize.DESTROYER).builtInMods(HullMods.CIVGRADE).build();
         ShipHullSpecAPI warship = TestHullSpec.hullSpec("enforcer").hullSize(HullSize.DESTROYER).build();
 
-        assertEquals(List.of(PLAIN, CIVILIAN_ONLY), NpcBuildaroundFit.requiredTypeIds(heartbeat, freighter));
-        assertEquals(List.of(PLAIN), NpcBuildaroundFit.requiredTypeIds(heartbeat, warship));
-        assertTrue(NpcBuildaroundFit.usable(heartbeat, Set.of()));
-        assertTrue(NpcBuildaroundFit.nodesFit(heartbeat, freighter));
-        assertTrue(NpcBuildaroundFit.nodesFit(heartbeat, warship));
-        assertFalse(NpcBuildaroundFit.nodesFit(buildaround(PLAIN, CIVILIAN_ONLY), warship));
+        assertEquals(List.of(PLAIN, CIVILIAN_ONLY), NpcHullNodes.requiredTypeIds(heartbeat, freighter));
+        assertEquals(List.of(PLAIN), NpcHullNodes.requiredTypeIds(heartbeat, warship));
+        assertNull(NpcBuildaroundFit.usableShortfall(heartbeat, Set.of()));
+        assertNull(NpcBuildaroundFit.nodesShortfall(heartbeat, freighter));
+        assertNull(NpcBuildaroundFit.nodesShortfall(heartbeat, warship));
+        assertNotNull(NpcBuildaroundFit.nodesShortfall(buildaround(PLAIN, CIVILIAN_ONLY), warship));
     }
 
     @Test
@@ -122,15 +128,15 @@ class NpcBuildaroundFitTest {
         ShipHullSpecAPI cruiser = TestHullSpec.hullSpec("eagle").hullSize(HullSize.CRUISER).build();
         NpcBuildaround nearestFirst = buildaround("far|plain");
 
-        assertEquals(List.of(PLAIN), NpcBuildaroundFit.requiredTypeIds(nearestFirst, cruiser));
-        assertEquals(Map.of(PLAIN, List.of("far")), NpcBuildaroundFit.alternativeTypeIdsByTypeId(nearestFirst, cruiser));
-        assertEquals(List.of(MID_SIZES), NpcBuildaroundFit.requiredTypeIds(buildaround("mid_sizes|plain"), cruiser));
-        assertEquals(List.of(PLAIN), NpcBuildaroundFit.requiredTypeIds(buildaround("mid_sizes|plain"), frigate));
-        assertTrue(NpcBuildaroundFit.nodesFit(buildaround("mid_sizes|plain"), frigate));
-        assertFalse(NpcBuildaroundFit.nodesFit(buildaround(MID_SIZES), frigate));
-        assertNull(NpcBuildaroundFit.nodeShortfall(NpcRequiredNode.parse("made_up|plain")));
+        assertEquals(List.of(PLAIN), NpcHullNodes.requiredTypeIds(nearestFirst, cruiser));
+        assertEquals(Map.of(PLAIN, List.of("far")), NpcHullNodes.alternativeTypeIdsByTypeId(nearestFirst, cruiser));
+        assertEquals(List.of(MID_SIZES), NpcHullNodes.requiredTypeIds(buildaround("mid_sizes|plain"), cruiser));
+        assertEquals(List.of(PLAIN), NpcHullNodes.requiredTypeIds(buildaround("mid_sizes|plain"), frigate));
+        assertNull(NpcBuildaroundFit.nodesShortfall(buildaround("mid_sizes|plain"), frigate));
+        assertNotNull(NpcBuildaroundFit.nodesShortfall(buildaround(MID_SIZES), frigate));
+        assertNull(NpcNodeFit.treeShortfall(NpcRequiredNode.parse("made_up|plain")));
         assertEquals(NpcBuildaroundShortfall.of(NpcBuildaroundShortfall.Reason.MISSING_NODE, "made_up"),
-                NpcBuildaroundFit.nodeShortfall(NpcRequiredNode.parse("made_up|also_made_up")));
+                NpcNodeFit.treeShortfall(NpcRequiredNode.parse("made_up|also_made_up")));
     }
 
     @Test
@@ -139,11 +145,11 @@ class NpcBuildaroundFitTest {
         ShipHullSpecAPI cruiser = TestHullSpec.hullSpec("eagle").hullSize(HullSize.CRUISER).build();
         NpcBuildaround sometimes = buildaround(PLAIN, "mid_sizes (chance 0.5)", "made_up (chance 0.5)");
 
-        assertEquals(List.of(PLAIN), NpcBuildaroundFit.requiredTypeIds(sometimes, cruiser));
-        assertEquals(List.of(MID_SIZES), NpcBuildaroundFit.sometimesNodes(sometimes, cruiser).stream().map(NpcRequiredNode::typeId).toList());
-        assertEquals(List.of(), NpcBuildaroundFit.sometimesNodes(sometimes, frigate));
-        assertTrue(NpcBuildaroundFit.usable(sometimes, Set.of()));
-        assertTrue(NpcBuildaroundFit.nodesFit(sometimes, frigate));
+        assertEquals(List.of(PLAIN), NpcHullNodes.requiredTypeIds(sometimes, cruiser));
+        assertEquals(List.of(MID_SIZES), NpcHullNodes.listed(sometimes, cruiser, Taking.SOMETIMES).stream().map(NpcRequiredNode::typeId).toList());
+        assertEquals(List.of(), NpcHullNodes.listed(sometimes, frigate, Taking.SOMETIMES));
+        assertNull(NpcBuildaroundFit.usableShortfall(sometimes, Set.of()));
+        assertNull(NpcBuildaroundFit.nodesShortfall(sometimes, frigate));
     }
 
     @Test
@@ -152,12 +158,12 @@ class NpcBuildaroundFitTest {
         ShipHullSpecAPI cruiser = TestHullSpec.hullSpec("eagle").hullSize(HullSize.CRUISER).build();
         NpcBuildaround optional = buildaround(PLAIN, "mid_sizes (optional)", "made_up (optional)");
 
-        assertEquals(List.of(PLAIN), NpcBuildaroundFit.requiredTypeIds(optional, cruiser));
-        assertEquals(List.of(MID_SIZES), NpcBuildaroundFit.optionalNodes(optional, cruiser).stream().map(NpcRequiredNode::typeId).toList());
-        assertEquals(List.of(), NpcBuildaroundFit.optionalNodes(optional, frigate));
-        assertEquals(List.of(), NpcBuildaroundFit.sometimesNodes(optional, cruiser));
-        assertTrue(NpcBuildaroundFit.usable(optional, Set.of()));
-        assertTrue(NpcBuildaroundFit.nodesFit(optional, frigate));
+        assertEquals(List.of(PLAIN), NpcHullNodes.requiredTypeIds(optional, cruiser));
+        assertEquals(List.of(MID_SIZES), NpcHullNodes.listed(optional, cruiser, Taking.OPTIONAL).stream().map(NpcRequiredNode::typeId).toList());
+        assertEquals(List.of(), NpcHullNodes.listed(optional, frigate, Taking.OPTIONAL));
+        assertEquals(List.of(), NpcHullNodes.listed(optional, cruiser, Taking.SOMETIMES));
+        assertNull(NpcBuildaroundFit.usableShortfall(optional, Set.of()));
+        assertNull(NpcBuildaroundFit.nodesShortfall(optional, frigate));
     }
 
     @Test
@@ -166,12 +172,12 @@ class NpcBuildaroundFitTest {
         ShipHullSpecAPI cruiser = TestHullSpec.hullSpec("eagle").hullSize(HullSize.CRUISER).build();
         NpcBuildaround conditional = buildaround(PLAIN, "mid_sizes (if beam_third)", "made_up (if ballistic_half)");
 
-        assertEquals(List.of(PLAIN), NpcBuildaroundFit.requiredTypeIds(conditional, cruiser));
-        assertEquals(List.of(MID_SIZES), NpcBuildaroundFit.conditionalNodes(conditional, cruiser).stream().map(NpcRequiredNode::typeId).toList());
-        assertEquals(List.of(), NpcBuildaroundFit.conditionalNodes(conditional, frigate));
-        assertEquals(List.of(), NpcBuildaroundFit.sometimesNodes(conditional, cruiser));
-        assertTrue(NpcBuildaroundFit.usable(conditional, Set.of()));
-        assertTrue(NpcBuildaroundFit.nodesFit(conditional, frigate));
+        assertEquals(List.of(PLAIN), NpcHullNodes.requiredTypeIds(conditional, cruiser));
+        assertEquals(List.of(MID_SIZES), NpcHullNodes.listed(conditional, cruiser, Taking.CONDITIONAL).stream().map(NpcRequiredNode::typeId).toList());
+        assertEquals(List.of(), NpcHullNodes.listed(conditional, frigate, Taking.CONDITIONAL));
+        assertEquals(List.of(), NpcHullNodes.listed(conditional, cruiser, Taking.SOMETIMES));
+        assertNull(NpcBuildaroundFit.usableShortfall(conditional, Set.of()));
+        assertNull(NpcBuildaroundFit.nodesShortfall(conditional, frigate));
     }
 
     @Test
@@ -179,8 +185,8 @@ class NpcBuildaroundFitTest {
         ShipHullSpecAPI cruiser = TestHullSpec.hullSpec("eagle").hullSize(HullSize.CRUISER).build();
         NpcSlotBuild slotBuild = new NpcSlotBuild(null, null, buildaround(PLAIN, "mid_sizes (if beam_third)"));
 
-        assertEquals(List.of(PLAIN, MID_SIZES), slotBuild.rolledTypeIds(cruiser, fact -> fact == NpcRoleFact.BEAM_THIRD, new Random(1)));
-        assertEquals(List.of(PLAIN), slotBuild.rolledTypeIds(cruiser, fact -> false, new Random(1)));
+        assertEquals(List.of(PLAIN, MID_SIZES), slotBuild.rollNeeds(cruiser, fact -> fact == NpcRoleFact.BEAM_THIRD, new Random(1)).requiredTypeIds());
+        assertEquals(List.of(PLAIN), slotBuild.rollNeeds(cruiser, fact -> false, new Random(1)).requiredTypeIds());
     }
 
     @Test
@@ -196,23 +202,22 @@ class NpcBuildaroundFitTest {
         when(shieldHull.getShieldSpec().getFluxPerDamageAbsorbed()).thenReturn(1f);
         when(game.settings().getAllShipHullSpecs()).thenReturn(List.of(shieldHull));
 
-        assertEquals(List.of(PLAIN, INTEGRABLE, "arc"), NpcBuildaroundFit.requiredTypeIds(barrage, shieldHull));
-        assertEquals(List.of(INTEGRABLE), NpcBuildaroundFit.integratedTypeIds(barrage, shieldHull));
-        assertEquals(List.of(PLAIN, MID_SIZES), NpcBuildaroundFit.requiredTypeIds(barrage, shieldlessHull));
-        assertEquals(List.of(PLAIN), NpcBuildaroundFit.requiredTypeIds(barrage, shieldlessCapital));
-        assertEquals(List.of(PLAIN, "burn_a"), NpcBuildaroundFit.requiredTypeIds(barrage, phaseHull));
-        assertTrue(NpcBuildaroundFit.usable(barrage, Set.of()));
-        assertTrue(NpcBuildaroundFit.nodesFit(barrage, shieldlessCapital));
-        assertEquals(NpcDefenceLayer.ARMOUR, NpcBuildaroundFit.followedLayer(barrage, shieldlessHull));
-        assertNull(NpcBuildaroundFit.followedLayer(buildaround(PLAIN), shieldlessHull));
+        assertEquals(List.of(PLAIN, INTEGRABLE, "arc"), NpcHullNodes.requiredTypeIds(barrage, shieldHull));
+        assertEquals(List.of(INTEGRABLE), integratedTypeIds(barrage, shieldHull));
+        assertEquals(List.of(PLAIN, MID_SIZES), NpcHullNodes.requiredTypeIds(barrage, shieldlessHull));
+        assertEquals(List.of(PLAIN), NpcHullNodes.requiredTypeIds(barrage, shieldlessCapital));
+        assertEquals(List.of(PLAIN, "burn_a"), NpcHullNodes.requiredTypeIds(barrage, phaseHull));
+        assertNull(NpcBuildaroundFit.usableShortfall(barrage, Set.of()));
+        assertNull(NpcBuildaroundFit.nodesShortfall(barrage, shieldlessCapital));
+        assertEquals(NpcDefenceLayer.ARMOUR, NpcHullNodes.followedLayer(barrage, shieldlessHull));
+        assertNull(NpcHullNodes.followedLayer(buildaround(PLAIN), shieldlessHull));
     }
 
     @Test
     void aWingRoleNeedsTheFactionToKnowAWingOfThatRoleAndTheHullAFreeBay() {
         game.fighterWings(TestWingSpec.wing("piranha_wing").role(WingRole.BOMBER).build(),
                 TestWingSpec.wing("talon_wing").role(WingRole.INTERCEPTOR).build());
-        NpcBuildaround bombers = new NpcBuildaround("bombers", List.of(NpcRequiredNode.always(PLAIN)), List.of(), null, null, Map.of(), Map.of(),
-                List.of(), null, Set.of(), null, WingRole.BOMBER);
+        NpcBuildaround bombers = NpcBuildaroundFixture.buildaround("bombers").nodes(PLAIN).wingRole(WingRole.BOMBER).build();
         ShipHullSpecAPI carrier = TestHullSpec.hullSpec("condor").hullSize(HullSize.DESTROYER).fighterBays(2).build();
         ShipHullSpecAPI gunship = TestHullSpec.hullSpec("enforcer").hullSize(HullSize.DESTROYER).build();
 
@@ -224,16 +229,16 @@ class NpcBuildaroundFitTest {
 
     @Test
     void aBuildaroundLimitedToHullSizesTurnsOtherHullsAwayAndItsRootReplacesTheDesignType() {
-        NpcBuildaround capitalsOnly = new NpcBuildaround("bulwark", List.of(NpcRequiredNode.always(PLAIN)), List.of(), null, null, Map.of(), Map.of(),
-                List.of(), null, Set.of(HullSize.CAPITAL_SHIP), "midline");
+        NpcBuildaround capitalsOnly = NpcBuildaroundFixture.buildaround("bulwark").nodes(PLAIN).hullSizes(HullSize.CAPITAL_SHIP)
+                .root(NpcTechLevel.MIDLINE).build();
         ShipHullSpecAPI cruiser = TestHullSpec.hullSpec("eagle").hullSize(HullSize.CRUISER).manufacturer("High Tech").build();
         ShipHullSpecAPI capital = TestHullSpec.hullSpec("onslaught").hullSize(HullSize.CAPITAL_SHIP).manufacturer("Low Tech").build();
 
         assertEquals(new NpcBuildaroundShortfall(NpcBuildaroundShortfall.Reason.HULL_SIZE_NOT_ALLOWED, "CRUISER", "capital", 0f, 0f),
                 NpcBuildaroundFit.hullSizeShortfall(capitalsOnly, cruiser));
         assertNull(NpcBuildaroundFit.hullSizeShortfall(capitalsOnly, capital));
-        assertEquals("Midline", NpcBuildaroundFit.rootDesignType(capitalsOnly, capital));
-        assertEquals("Low Tech", NpcBuildaroundFit.rootDesignType(buildaround(PLAIN), capital));
+        assertEquals(NpcTechLevel.MIDLINE, capitalsOnly.rootTech(capital));
+        assertEquals(NpcTechLevel.LOW_TECH, buildaround(PLAIN).rootTech(capital));
     }
 
     @Test
@@ -241,12 +246,12 @@ class NpcBuildaroundFitTest {
         ShipHullSpecAPI frigate = TestHullSpec.hullSpec("wolf").hullSize(HullSize.FRIGATE).build();
         ShipHullSpecAPI cruiser = TestHullSpec.hullSpec("eagle").hullSize(HullSize.CRUISER).build();
 
-        assertEquals(List.of(PLAIN), NpcBuildaroundFit.requiredTypeIds(buildaround(PLAIN, "mid_sizes (destroyer, cruiser)"), frigate));
-        assertEquals(List.of(PLAIN, MID_SIZES), NpcBuildaroundFit.requiredTypeIds(buildaround(PLAIN, "mid_sizes (destroyer, cruiser)"), cruiser));
-        assertEquals(List.of(PLAIN), NpcBuildaroundFit.requiredTypeIds(buildaround(PLAIN, "mid_sizes (if eligible)"), frigate));
-        assertTrue(NpcBuildaroundFit.nodesFit(buildaround(PLAIN, "mid_sizes (if eligible)"), frigate));
-        assertFalse(NpcBuildaroundFit.nodesFit(buildaround(PLAIN, MID_SIZES), frigate));
-        assertTrue(NpcBuildaroundFit.nodesFit(buildaround(PLAIN, MID_SIZES), cruiser));
+        assertEquals(List.of(PLAIN), NpcHullNodes.requiredTypeIds(buildaround(PLAIN, "mid_sizes (destroyer, cruiser)"), frigate));
+        assertEquals(List.of(PLAIN, MID_SIZES), NpcHullNodes.requiredTypeIds(buildaround(PLAIN, "mid_sizes (destroyer, cruiser)"), cruiser));
+        assertEquals(List.of(PLAIN), NpcHullNodes.requiredTypeIds(buildaround(PLAIN, "mid_sizes (if eligible)"), frigate));
+        assertNull(NpcBuildaroundFit.nodesShortfall(buildaround(PLAIN, "mid_sizes (if eligible)"), frigate));
+        assertNotNull(NpcBuildaroundFit.nodesShortfall(buildaround(PLAIN, MID_SIZES), frigate));
+        assertNull(NpcBuildaroundFit.nodesShortfall(buildaround(PLAIN, MID_SIZES), cruiser));
     }
 
     @Test
@@ -254,9 +259,9 @@ class NpcBuildaroundFitTest {
         ShipHullSpecAPI cruiser = TestHullSpec.hullSpec("eagle").hullSize(HullSize.CRUISER).build();
         NpcBuildaround burns = buildaround("burn_a", "burn_c", "burn_b (if eligible)");
 
-        assertEquals(List.of("burn_a", "burn_c", "burn_b"), NpcBuildaroundFit.requiredTypeIds(burns, cruiser));
-        assertTrue(NpcBuildaroundFit.nodesFit(burns, cruiser));
-        assertTrue(NpcBuildaroundFit.nodesFit(buildaround("burn_a", "burn_b", "burn_c"), cruiser));
+        assertEquals(List.of("burn_a", "burn_c", "burn_b"), NpcHullNodes.requiredTypeIds(burns, cruiser));
+        assertNull(NpcBuildaroundFit.nodesShortfall(burns, cruiser));
+        assertNull(NpcBuildaroundFit.nodesShortfall(buildaround("burn_a", "burn_b", "burn_c"), cruiser));
     }
 
     @Test
@@ -274,23 +279,23 @@ class NpcBuildaroundFitTest {
                 NpcBuildaroundFit.usableShortfall(buildaround(PLAIN, "gated"), Set.of()));
         assertEquals(NpcBuildaroundShortfall.of(NpcBuildaroundShortfall.Reason.GATED_NODE, "rift", TEST_GATE),
                 NpcBuildaroundFit.usableShortfall(buildaround(PLAIN, "rift"), Set.of()));
-        assertEquals(List.of(PLAIN), NpcBuildaroundFit.requiredTypeIds(buildaround(PLAIN, "gated (if eligible)"), cruiser));
+        assertEquals(List.of(PLAIN), NpcHullNodes.requiredTypeIds(buildaround(PLAIN, "gated (if eligible)"), cruiser));
 
         game.sector().getPlayerMemoryWithoutUpdate().set(FactionEncounterGate.REMNANT.flagKey(), true);
 
-        assertTrue(NpcBuildaroundFit.usable(buildaround(PLAIN, "gated"), Set.of()));
-        assertTrue(NpcBuildaroundFit.usable(buildaround(PLAIN, "rift"), Set.of()));
-        assertEquals(List.of(PLAIN, "gated"), NpcBuildaroundFit.requiredTypeIds(buildaround(PLAIN, "gated (if eligible)"), cruiser));
+        assertNull(NpcBuildaroundFit.usableShortfall(buildaround(PLAIN, "gated"), Set.of()));
+        assertNull(NpcBuildaroundFit.usableShortfall(buildaround(PLAIN, "rift"), Set.of()));
+        assertEquals(List.of(PLAIN, "gated"), NpcHullNodes.requiredTypeIds(buildaround(PLAIN, "gated (if eligible)"), cruiser));
     }
 
     @Test
     void anIntegratedNodeMustBeIntegrableAndIsListedForIntegration() {
         ShipHullSpecAPI cruiser = TestHullSpec.hullSpec("eagle").hullSize(HullSize.CRUISER).build();
 
-        assertTrue(NpcBuildaroundFit.usable(buildaround(PLAIN, "integrable (integrated)"), Set.of()));
-        assertFalse(NpcBuildaroundFit.usable(buildaround("plain (integrated)"), Set.of()));
-        assertEquals(List.of(INTEGRABLE), NpcBuildaroundFit.integratedTypeIds(buildaround(PLAIN, "integrable (integrated)"), cruiser));
-        assertFalse(NpcBuildaroundFit.usable(buildaround(PLAIN, "missing_type"), Set.of()));
+        assertNull(NpcBuildaroundFit.usableShortfall(buildaround(PLAIN, "integrable (integrated)"), Set.of()));
+        assertNotNull(NpcBuildaroundFit.usableShortfall(buildaround("plain (integrated)"), Set.of()));
+        assertEquals(List.of(INTEGRABLE), integratedTypeIds(buildaround(PLAIN, "integrable (integrated)"), cruiser));
+        assertNotNull(NpcBuildaroundFit.usableShortfall(buildaround(PLAIN, "missing_type"), Set.of()));
     }
 
     @Test
@@ -340,17 +345,14 @@ class NpcBuildaroundFitTest {
     @Test
     void requiredWingsNeedAFreeBayEachAndAWingTheFactionDoesNotKnowMustNotBeASplashExclusion() {
         game.fighterWings(TestWingSpec.wing("xyphos_wing").tags("fighter").build());
-        NpcBuildaround escortCarrier = new NpcBuildaround("escort", List.of(NpcRequiredNode.always(PLAIN)), List.of("xyphos_wing"), null, null,
-                Map.of(), Map.of());
+        NpcBuildaround escortCarrier = NpcBuildaroundFixture.buildaround("escort").nodes(PLAIN).wings("xyphos_wing").build();
         ShipHullSpecAPI condor = TestHullSpec.hullSpec("condor").fighterBays(2).build();
         ShipHullSpecAPI builtInOnly = TestHullSpec.hullSpec("drover").fighterBays(1).builtInWings("talon_wing").build();
 
-        assertTrue(NpcBuildaroundFit.usable(escortCarrier, Set.of("xyphos_wing")));
-        assertTrue(NpcBuildaroundFit.wingsFit(escortCarrier, condor));
-        assertFalse(NpcBuildaroundFit.wingsFit(escortCarrier, builtInOnly));
+        assertNull(NpcBuildaroundFit.usableShortfall(escortCarrier, Set.of("xyphos_wing")));
+        assertNull(NpcBuildaroundFit.wingsShortfall(escortCarrier, condor));
         assertEquals(new NpcBuildaroundShortfall(NpcBuildaroundShortfall.Reason.NO_FREE_BAY, null, null, 0f, 1f),
                 NpcBuildaroundFit.wingsShortfall(escortCarrier, builtInOnly));
-        assertFalse(NpcBuildaroundFit.usable(new NpcBuildaround("escort", List.of(NpcRequiredNode.always(PLAIN)), List.of("unknown_wing"), null, null,
-                Map.of(), Map.of()), Set.of()));
+        assertNotNull(NpcBuildaroundFit.usableShortfall(NpcBuildaroundFixture.buildaround("escort").nodes(PLAIN).wings("unknown_wing").build(), Set.of()));
     }
 }

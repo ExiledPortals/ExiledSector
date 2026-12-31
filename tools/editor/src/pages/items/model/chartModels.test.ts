@@ -180,10 +180,10 @@ describe('star chart modifiers', () => {
         'HULL_MULT,prefix,star_chart,HULL_MULT:1:2,\n' +
         'CHART_QUANTITY_PERCENT,suffix,star_chart,CHART_QUANTITY_PERCENT:1/2/3/4,\n',
     ).modifiers;
-    expect(validateModifiers(modifiers, vocabulary, new Map(), 'chart', new Set(['HULL_MULT']))).toEqual([
+    expect(validateModifiers(modifiers, vocabulary, new Map(), 'chart', new Map([['HULL_MULT', 'item_modifiers.csv']]))).toEqual([
       'CHART_EXTRA_FLEETS: CHART_EXTRA_FLEETS has the tier groups [high, mid]; list them in order without gaps up to high, as [low, mid, high], [mid, high] or [high]',
       'CHART_EXTRA_FLEETS: star chart modifiers must list only star_chart as their item type',
-      'HULL_MULT: item_modifiers.csv already has this id, and ids must be unique across both modifier files',
+      'HULL_MULT: item_modifiers.csv already has this id, and ids must be unique across every modifier file',
       'HULL_MULT: unknown star chart effect HULL_MULT',
       'CHART_QUANTITY_PERCENT: CHART_QUANTITY_PERCENT has hull size values, but star charts have no hull size; use tier groups or a min-max range',
     ]);
@@ -191,8 +191,8 @@ describe('star chart modifiers', () => {
 
   it('keeps tier groups out of ship modifiers', () => {
     const modifiers = parseModifiersCsv('id,affix,scopes,lines,name\nHULL_MULT,prefix,hull_item,HULL_MULT:low=1-2/mid=2-3/high=3-4,Reinforced\n').modifiers;
-    expect(validateModifiers(modifiers, vocabulary, new Map(), 'ship', new Set(['HULL_MULT']))).toEqual([
-      'HULL_MULT: star_chart_modifiers.csv already has this id, and ids must be unique across both modifier files',
+    expect(validateModifiers(modifiers, vocabulary, new Map(), 'ship', new Map([['HULL_MULT', 'star_chart_modifiers.csv']]))).toEqual([
+      'HULL_MULT: star_chart_modifiers.csv already has this id, and ids must be unique across every modifier file',
       'HULL_MULT: HULL_MULT has tier groups, but only star charts have a tier',
     ]);
   });

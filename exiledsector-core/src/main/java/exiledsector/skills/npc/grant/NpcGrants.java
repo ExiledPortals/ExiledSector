@@ -92,6 +92,16 @@ public final class NpcGrants {
         return moved;
     }
 
+    public static void moveMemberGrants(CampaignFleetAPI fleet, String fromMemberId, String toMemberId) {
+        NpcGrantRecord record = recorded(fleet);
+        if (record.sets().stream().noneMatch(set -> set.byMemberId().containsKey(fromMemberId))) {
+            return;
+        }
+        store(fleet.getMemoryWithoutUpdate(),
+                new NpcGrantRecord(record.sets().stream().map(set -> set.movingMember(fromMemberId, toMemberId)).toList()));
+        installSkillTreeHullMod(fleet);
+    }
+
     public static CampaignFleetAPI sourceFleetOf(FleetMemberAPI member) {
         if (member == null) {
             return null;

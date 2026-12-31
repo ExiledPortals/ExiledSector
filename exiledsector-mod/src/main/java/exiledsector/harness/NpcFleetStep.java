@@ -9,6 +9,7 @@ import com.fs.starfarer.api.impl.campaign.ids.Personalities;
 import exiledsector.effectsource.NpcFleetLeveller;
 import exiledsector.effectsource.SkillTreeHullMod;
 import exiledsector.skills.npc.build.NpcBuildRequest;
+import exiledsector.skills.npc.faction.NpcHullTech;
 import exiledsector.skills.npc.scoring.NpcFocus;
 import exiledsector.skills.npc.ship.NpcFreedOp;
 import exiledsector.skills.npc.level.NpcBuildQuality;
@@ -120,7 +121,7 @@ final class NpcFleetStep extends CampaignStep {
     private String generatedTree(CampaignFleetAPI npcFleet, FleetMemberAPI member, long memberSeed) {
         Random random = new Random(memberSeed);
         NpcHullMods hullMods = NpcHullMods.of(member.getVariant());
-        NpcBuildRequest request = new NpcBuildRequest(ShipProfile.of(member), member.getHullSpec().getManufacturer(), hullMods,
+        NpcBuildRequest request = new NpcBuildRequest(ShipProfile.of(member), NpcHullTech.of(member.getHullSpec()), hullMods,
                 NpcFreedOp.of(member, hullMods), options.nodes(), SkillTypeUnlockStatus.lockedFor(null),
                 member.getHullSpec().getHullId(), NpcFocus.of(options.factionId(), member.getHullSpec().getShipSystemId(), member.getHullSpec().getShipDefenseId()),
                 List.of())

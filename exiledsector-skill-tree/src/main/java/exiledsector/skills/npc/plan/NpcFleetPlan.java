@@ -1,10 +1,11 @@
 package exiledsector.skills.npc.plan;
 
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
+import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import com.fs.starfarer.api.combat.ShipHullSpecAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
-import exiledsector.effectsource.NpcFleetLeveller;
 import exiledsector.skills.npc.elitefleet.NpcElitePlanRecord;
+import exiledsector.skills.npc.fleet.NpcFleetSeeds;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -14,12 +15,14 @@ import java.util.Map;
 public final class NpcFleetPlan {
 
     static final String SLOT_SEED = "plan slots";
-    public static final NpcFleetPlan NONE = new NpcFleetPlan(null, Map.of());
+    public static final NpcFleetPlan NONE = new NpcFleetPlan(null, null, Map.of());
 
+    private final MemoryAPI fleetMemory;
     private final NpcBuildPlan plan;
     private final Map<String, NpcSlotBuild> slotBuildsByMemberId;
 
-    private NpcFleetPlan(NpcBuildPlan plan, Map<String, NpcSlotBuild> slotBuildsByMemberId) {
+    private NpcFleetPlan(MemoryAPI fleetMemory, NpcBuildPlan plan, Map<String, NpcSlotBuild> slotBuildsByMemberId) {
+        this.fleetMemory = fleetMemory;
         this.plan = plan;
         this.slotBuildsByMemberId = slotBuildsByMemberId;
     }
@@ -30,11 +33,11 @@ public final class NpcFleetPlan {
             return NONE;
         }
         NpcBuildaroundFit.HullCheck hullCheck = NpcBuildaroundFit.forFaction(fleet.getFaction());
-        return new NpcFleetPlan(plan, assign(plan, fleet.getFleetData().getMembersListCopy(), slotSeed(fleet), hullCheck));
+        return new NpcFleetPlan(fleet.getMemoryWithoutUpdate(), plan, assign(plan, fleet.getFleetData().getMembersListCopy(), slotSeed(fleet), hullCheck));
     }
 
     public static long slotSeed(CampaignFleetAPI fleet) {
-        return NpcFleetLeveller.fleetRandom(fleet, SLOT_SEED).nextLong();
+        return NpcFleetSeeds.fleetRandom(fleet, SLOT_SEED).nextLong();
     }
 
     public static NpcBuildPlan planFor(String elitePlanId) {
@@ -80,12 +83,18 @@ public final class NpcFleetPlan {
 
     public NpcSlotBuild slotFor(FleetMemberAPI member) {
         NpcSlotBuild storedSlot = NpcShipSlot.of(member);
-        return storedSlot != null ? storedSlot : slotBuildsByMemberId.get(member.getId());
+        NpcSlotBuild rememberedSlot = storedSlot != null ? storedSlot : NpcShipSlot.remembered(fleetMemory, member);
+        return rememberedSlot != null ? rememberedSlot : slotBuildsByMemberId.get(member.getId());
     }
 
     public String planIdFor(FleetMemberAPI member) {
-        String storedPlanId = NpcShipSlot.of(member) == null ? null : NpcShipSlot.planIdOf(member.getVariant());
-        return storedPlanId != null ? storedPlanId : plan == null ? null : plan.id();
+        if (NpcShipSlot.of(member) != null) {
+            return NpcShipSlot.planIdOf(member.getVariant());
+        }
+        if (NpcShipSlot.remembered(fleetMemory, member) != null) {
+            return NpcShipSlot.rememberedPlanId(fleetMemory, member);
+        }
+        return plan == null ? null : plan.id();
     }
 
     private static boolean takesASlot(FleetMemberAPI member) {

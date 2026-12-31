@@ -1,4 +1,4 @@
-import type { SampleContent } from './sampleFleets.ts';
+import type { SampleContent } from '../../../shared/sampleContent/sampleContent.ts';
 import { graphicsUrl, type BackgroundInstruction, type DrawInstruction, type EmptyMountInstruction, type SpriteInstruction } from './shipPicture.ts';
 
 const EMPTY_SPACE_COLOUR = '#000000';

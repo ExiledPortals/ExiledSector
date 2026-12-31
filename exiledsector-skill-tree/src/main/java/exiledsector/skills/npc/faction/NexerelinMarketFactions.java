@@ -35,8 +35,8 @@ public final class NexerelinMarketFactions {
                 }
             });
         } catch (IOException | JSONException | RuntimeException e) {
-            LOG.info(ExiledSector.LOG_PREFIX + "No Nexerelin faction list, so only factions marked in " + NpcFactionTech.DATA_PATH
-                    + " roll elite plans by tech");
+            LOG.warn(ExiledSector.LOG_PREFIX + "Could not read " + FACTION_LIST_PATH + ", so only factions marked in " + NpcFactionTech.DATA_PATH
+                    + " roll elite plans by tech", e);
         }
         marketFactionIds = Set.copyOf(loadedIds);
     }

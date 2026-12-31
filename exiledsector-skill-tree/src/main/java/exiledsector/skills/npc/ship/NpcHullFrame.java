@@ -108,11 +108,15 @@ public record NpcHullFrame(boolean carrierHint, boolean combatHint, int fighterB
             return;
         }
         for (WeaponSlotAPI slot : slots) {
-            WeaponType slotType = slot.getWeaponType();
-            if (slotType != null && !NOT_MOUNTS.contains(slotType) && !slot.isDecorative() && !slot.isSystemSlot() && !slot.isStationModule()) {
-                slotWeightByType.merge(slotType, NpcWeaponShare.mountWeight(slot.getSlotSize()), Float::sum);
+            if (isMount(slot)) {
+                slotWeightByType.merge(slot.getWeaponType(), NpcWeaponShare.mountWeight(slot.getSlotSize()), Float::sum);
             }
         }
+    }
+
+    public static boolean isMount(WeaponSlotAPI slot) {
+        WeaponType slotType = slot.getWeaponType();
+        return slotType != null && !NOT_MOUNTS.contains(slotType) && !slot.isDecorative() && !slot.isSystemSlot() && !slot.isStationModule();
     }
 
     public static boolean stockVariantsMostlyCarrySafetyOverrides(ShipHullSpecAPI hullSpec) {

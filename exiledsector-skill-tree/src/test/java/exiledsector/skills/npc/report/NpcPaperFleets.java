@@ -52,7 +52,6 @@ import exiledsector.skills.npc.identity.NpcConvertedHangar;
 import exiledsector.skills.npc.inflate.NpcFleetInflater;
 import exiledsector.skills.npc.inflate.VanillaShipData;
 import exiledsector.skills.npc.level.NpcBuildQuality;
-import exiledsector.skills.npc.level.NpcFleetCategory;
 import exiledsector.skills.npc.level.NpcFleetRules;
 import exiledsector.skills.npc.level.NpcTreeConfig;
 import exiledsector.skills.npc.level.TestFleetRules;
@@ -290,8 +289,7 @@ public final class NpcPaperFleets implements AutoCloseable {
     private static final float ELITE_SKILL_LEVEL = 2f;
     private static final float PLAIN_SKILL_LEVEL = 1f;
     private static final int PLAYER_LEVEL = 15;
-    private static final Map<NpcFleetCategory, Integer> LEVEL_BY_CATEGORY = Map.of(NpcFleetCategory.PIRATE, 15, NpcFleetCategory.FACTION, 25,
-            NpcFleetCategory.AI, 35);
+    private static final int DEFAULT_LEVEL = 25;
     private static final String SPLASH_PURPOSE = "splash";
     private static final String D_HULL_SUFFIX = "_default_D";
     private static final String LEVELS_PATH = ExiledSector.configPath("npc_fleet_rules.csv");
@@ -1345,7 +1343,7 @@ public final class NpcPaperFleets implements AutoCloseable {
         PersonAPI commander = members.get(0).getCaptain();
         when(fleet.getCommander()).thenReturn(commander);
         fleet.getMemoryWithoutUpdate().set(NpcElitePlanRecord.SEED_MEMORY_KEY, fleetId);
-        NpcFleetRules.fixLevel(fleet, servedNodeCount != null ? servedNodeCount : LEVEL_BY_CATEGORY.get(NpcFleetRules.categoryOf(fleet)));
+        NpcFleetRules.fixLevel(fleet, servedNodeCount != null ? servedNodeCount : DEFAULT_LEVEL);
         return fleet;
     }
 

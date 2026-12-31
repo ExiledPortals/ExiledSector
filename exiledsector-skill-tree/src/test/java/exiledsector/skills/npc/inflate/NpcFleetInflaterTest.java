@@ -9,7 +9,10 @@ import com.fs.starfarer.api.impl.campaign.ids.Factions;
 import com.fs.starfarer.api.impl.campaign.ids.HullMods;
 import com.fs.starfarer.api.loading.WeaponSpecAPI;
 import com.fs.starfarer.api.plugins.AutofitPlugin.AvailableWeapon;
+import exiledsector.skills.npc.elite.NpcEliteModifiers;
+import exiledsector.skills.npc.elite.NpcEliteShips;
 import exiledsector.skills.npc.elitefleet.NpcElitePlanRecord;
+import exiledsector.skills.npc.elitefleet.NpcElitePlans;
 import exiledsector.TestCsv;
 import exiledsector.compat.VariantsLibCompat;
 import exiledsector.effectsource.SkillTreeHullMod;
@@ -79,6 +82,7 @@ class NpcFleetInflaterTest {
         private boolean mainHullMayAddModuleMod;
         private List<AvailableWeapon> palette;
         private boolean safetyOverrides;
+        private boolean eliteModifiersPicked;
     }
 
     private final class AutofittingInflater extends NpcFleetInflater {
@@ -103,6 +107,7 @@ class NpcFleetInflaterTest {
                 fittedShip.moduleMayAddModuleMod = canAddRemoveHullmodInPlayerCampaignRefit(MODULE_MOD);
                 syncUIWithVariant(currVariant);
                 fittedShip.safetyOverrides = currVariant.hasHullMod(HullMods.SAFETYOVERRIDES);
+                fittedShip.eliteModifiersPicked = NpcEliteShips.of(fleet.getMemoryWithoutUpdate(), member.getId()) != NpcEliteModifiers.NONE;
                 fittedShip.mainHullMayAddModuleMod = canAddRemoveHullmodInPlayerCampaignRefit(MODULE_MOD);
                 fittedShip.mayAddOfferedMod = canAddRemoveHullmodInPlayerCampaignRefit(HullMods.HEAVYARMOR);
                 fittedShip.mayAddFluxCoil = canAddRemoveHullmodInPlayerCampaignRefit(FLUX_COIL_ADJUNCT);
@@ -321,9 +326,12 @@ class NpcFleetInflaterTest {
         TestTrees.node("safety_overrides_1", TestTrees.registered(TestTrees.type(NpcSafetyOverrides.TYPE_ID, SkillTier.KEYSTONE).build()), "root_1");
         NpcShipBuilds.register(new JSONArray("[{\"build\": \"brawler\", \"main\": \"ballistic\", \"range\": \"close\", \"role\": \"brawler\","
                 + " \"job\": \"line\"}]"));
-        NpcBuildarounds.register(new JSONArray("[{\"buildaround\": \"overrides\", \"nodes\": \"safety_overrides\"}]"));
+        NpcBuildarounds.register(new JSONArray("[{\"buildaround\": \"overrides\", \"nodes\": \"safety_overrides\","
+                + " \"critical_strike_chance\": \"25\"}]"));
         NpcPlanRows.register("[{\"plan\": \"planned_line\", \"slot\": \"brawlers\", \"share\": \"rest\", \"builds\": \"brawler\","
                 + " \"buildaround\": \"overrides\"}]");
+        TestCsv.serve(game.settings(), NpcElitePlans.PLAN_COLUMN, NpcElitePlans.DATA_PATH, new JSONArray("[{\"plan\": \"planned_line\", \"tech\": \"50\"}]"));
+        NpcElitePlans.load();
         ShipHullSpecAPI hull = mirroredHull();
         FleetMemberAPI member = member("m1", template(hull));
         CampaignFleetAPI fleet = TestFleet.fleet().faction("planned").members(member).build();
@@ -335,6 +343,7 @@ class NpcFleetInflaterTest {
         assertEquals("brawler", NpcFitRoles.stored(fleet.getMemoryWithoutUpdate(), member));
         assertEquals(NpcShipJobs.LINE, NpcShipJobs.stored(fleet.getMemoryWithoutUpdate(), member));
         assertTrue(inflater.fitOf("m1").safetyOverrides);
+        assertTrue(inflater.fitOf("m1").eliteModifiersPicked);
         assertEquals("brawlers", NpcShipSlot.of(member).slotId());
         assertEquals("brawler", NpcShipSlot.of(member).buildId());
         assertEquals("planned_line", NpcShipSlot.planIdOf(member.getVariant()));

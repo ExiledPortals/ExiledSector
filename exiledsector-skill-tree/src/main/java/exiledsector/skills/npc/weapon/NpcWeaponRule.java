@@ -27,11 +27,15 @@ public record NpcWeaponRule(NpcWeaponProperty property, boolean minimum, float s
         return property == null || !(share >= 0f && share <= 1f) ? null : new NpcWeaponRule(property, minimum, share);
     }
 
+    public static float ordnanceOf(WeaponSpecAPI weapon) {
+        return Math.max(0f, weapon.getOrdnancePointCost(null));
+    }
+
     public static float shareOf(NpcWeaponProperty property, Collection<WeaponSpecAPI> fitted) {
         float matchingOp = 0f;
         float totalOp = 0f;
         for (WeaponSpecAPI weapon : fitted) {
-            float weaponOp = Math.max(0f, weapon.getOrdnancePointCost(null));
+            float weaponOp = ordnanceOf(weapon);
             matchingOp += weaponOp * property.match(weapon);
             totalOp += weaponOp;
         }
@@ -54,6 +58,11 @@ public record NpcWeaponRule(NpcWeaponProperty property, boolean minimum, float s
     public boolean favours(WeaponSpecAPI weapon) {
         float match = property.match(weapon);
         return minimum ? match > 0f : match <= 0f;
+    }
+
+    public float fitOf(WeaponSpecAPI weapon) {
+        float match = property.match(weapon);
+        return minimum ? match : 1f - match;
     }
 
     public String text() {

@@ -58,7 +58,7 @@ public final class NpcOfficers {
 
     private static String slotPersonality(FleetMemberAPI member) {
         NpcSlotBuild slotBuild = NpcShipSlot.of(member);
-        return slotBuild == null ? null : slotBuild.personalityId();
+        return slotBuild == null ? null : slotBuild.buildaround().personalityId();
     }
 
     static String basePersonality(CampaignFleetAPI fleet, FleetMemberAPI member) {
@@ -116,7 +116,7 @@ public final class NpcOfficers {
         NpcSlotBuild slotBuild = NpcShipSlot.of(member);
         Map<String, Float> fleetSkillWeights = slotBuild != null ? slotBuild.officerSkills() : elitePlan == null ? Map.of() : elitePlan.officerSkills();
         NpcOfficerBuild officerBuild = NpcOfficerBuild.of(fit, roleOf(fit.roleId()), NpcShipJobs.stored(fleetMemory, member), ShipProfile.of(member),
-                fleetSkillWeights, skillIds(doctrine == null ? null : doctrine.getOfficerSkills()), slotBuild == null ? List.of() : slotBuild.officerSkillIds());
+                fleetSkillWeights, skillIds(doctrine == null ? null : doctrine.getOfficerSkills()), slotBuild == null ? List.of() : slotBuild.buildaround().officerSkillIds());
         NpcOfficerSkills.repick(captain.getStats(), officerBuild, NpcFleetSeeds.shipRandom(fleet, member, OFFICER_SEED));
         if (captain == fleet.getCommander()) {
             NpcCommanderSkills.lean(captain.getStats(), elitePlan, skillIds(doctrine == null ? null : doctrine.getCommanderSkills()),

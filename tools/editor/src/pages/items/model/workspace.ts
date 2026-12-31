@@ -41,6 +41,7 @@ import {
 import {
   CORRUPTION_POOLS,
   corruptionPoolReferences,
+  corruptionPoolTierIssues,
   HULL_ITEM_CORRUPTION_POOL,
   parseCorruptionPoolCsv,
   parseImplicitsCsv,
@@ -62,19 +63,43 @@ import {
   serializePrototypeImplicitsCsv,
   type DropSourcesModel,
 } from './dropSources.ts';
-import type { ItemFamily } from './itemFamily.ts';
-import { modifierUsage, referenceIssues, type RollSource } from './modifierUsage.ts';
+import { MODIFIER_FILE_NAMES, type ItemFamily } from './itemFamily.ts';
+import {
+  ENGRAMS_FILE,
+  ID_ALIASES_FILE,
+  MODIFIER_COLUMNS_FILES,
+  modifierFileIds,
+  parseModifierColumnsCsv,
+  PREFIX_REWARDS_FILE,
+  SEPARATE_MODIFIERS_FILES,
+  serializeModifierColumnsCsv,
+  type ModifierColumnsModel,
+} from './modifierColumns.ts';
+import {
+  columnReferences,
+  corruptionReferences,
+  definitionReferences,
+  doctrineReferences,
+  dropSourceReferences,
+  HULL_ITEMS_FILE_NAME,
+  implicitRowReferences,
+  STAR_CHARTS_FILE_NAME,
+  SUBROUTINES_FILE_NAME,
+  unlockedUniqueReferences,
+  type ModifierReference,
+} from './modifierReferences.ts';
+import { modifierUsage, referenceIssues, type ModifierUsage, type RollSource } from './modifierUsage.ts';
 import {
   modifierById,
   parseModifiersCsv,
   serializeModifiersCsv,
   STAR_CHART_TYPE,
+  untaggedModifierIssues,
   validateModifiers,
   type ItemModifier,
   type ModifiersModel,
-  type ModifierUsage,
 } from './modifiers.ts';
-import { parseUnlockedUniquesCsv, serializeUnlockedUniquesCsv, UNLOCKED_UNIQUES_FILES, type UnlockedUniquesModel } from './unlockedUniques.ts';
+import { parseUnlockedUniquesCsv, repeatedUniqueLineIssues, serializeUnlockedUniquesCsv, UNLOCKED_UNIQUES_FILES, type UnlockedUniquesModel } from './unlockedUniques.ts';
 
 export const TYPES_RESOURCE = 'types';
 const TREE_RESOURCE = 'tree';
@@ -85,25 +110,28 @@ export const SHIP_MODIFIERS_RESOURCE = 'item-modifiers';
 export const CHART_MODIFIERS_RESOURCE = 'star-chart-modifiers';
 const HULL_IMPLICITS_RESOURCE = 'hull-item-implicits';
 const CHART_IMPLICITS_RESOURCE = 'star-chart-implicits';
+const HULL_IMPLICITS_FILE_NAME = 'hull_item_implicits.csv';
+const CHART_IMPLICITS_FILE_NAME = 'star_chart_implicits.csv';
 
 export const RESOURCE_FILE_NAMES: Record<string, string> = {
   [TYPES_RESOURCE]: 'skill_types.json',
-  [SUBROUTINES_RESOURCE]: 'subroutines.csv',
-  [HULL_ITEMS_RESOURCE]: 'hull_items.csv',
-  [STAR_CHARTS_RESOURCE]: 'star_charts.csv',
-  [SHIP_MODIFIERS_RESOURCE]: 'item_modifiers.csv',
-  [CHART_MODIFIERS_RESOURCE]: 'star_chart_modifiers.csv',
-  [HULL_IMPLICITS_RESOURCE]: 'hull_item_implicits.csv',
-  [CHART_IMPLICITS_RESOURCE]: 'star_chart_implicits.csv',
+  [SUBROUTINES_RESOURCE]: SUBROUTINES_FILE_NAME,
+  [HULL_ITEMS_RESOURCE]: HULL_ITEMS_FILE_NAME,
+  [STAR_CHARTS_RESOURCE]: STAR_CHARTS_FILE_NAME,
+  [SHIP_MODIFIERS_RESOURCE]: MODIFIER_FILE_NAMES.ship,
+  [CHART_MODIFIERS_RESOURCE]: MODIFIER_FILE_NAMES.chart,
+  [HULL_IMPLICITS_RESOURCE]: HULL_IMPLICITS_FILE_NAME,
+  [CHART_IMPLICITS_RESOURCE]: CHART_IMPLICITS_FILE_NAME,
   [DOCTRINE_ARCHIVE_RESOURCE]: 'doctrine_archives.csv',
   [WORMHOLE_ANCHOR_RESOURCE]: 'wormhole_anchors.csv',
   ...Object.fromEntries(CORRUPTION_POOLS.map((pool) => [pool.resource, pool.fileName])),
   ...Object.fromEntries(UNLOCKED_UNIQUES_FILES.map((file) => [file.resource, file.fileName])),
   [BIOME_MODIFIERS_RESOURCE]: BIOME_MODIFIERS_FILE_NAME,
   [PROTOTYPE_IMPLICITS_RESOURCE]: PROTOTYPE_IMPLICITS_FILE_NAME,
+  ...Object.fromEntries(MODIFIER_COLUMNS_FILES.map((file) => [file.resource, file.fileName])),
 };
 
-export const ITEMS_RESOURCES: string[] = [...Object.keys(RESOURCE_FILE_NAMES), TREE_RESOURCE];
+export const ITEMS_RESOURCES: string[] = [...Object.keys(RESOURCE_FILE_NAMES), ...SEPARATE_MODIFIERS_FILES.map((file) => file.resource), TREE_RESOURCE];
 
 export interface ItemsModel {
   ship: FamilyDefinitions;
@@ -115,6 +143,10 @@ export interface ItemsModel {
   corruptionPools: CorruptionPoolModel[];
   dropSources: DropSourcesModel;
   unlockedUniques: UnlockedUniquesModel[];
+  engrams: ModifierColumnsModel;
+  prefixRewards: ModifierColumnsModel;
+  idAliases: ModifierColumnsModel;
+  separateModifierFiles: { fileName: string; ids: string[] }[];
   doctrines: DoctrineArchivesModel;
   anchors: WormholeAnchorsModel;
   skillTypes: SkillType[];
@@ -140,6 +172,10 @@ export function parseItemsModel(files: DataFiles, vocabulary: Vocabulary): Items
     corruptionPools: CORRUPTION_POOLS.map((pool) => parseCorruptionPoolCsv(files[pool.resource].content, pool)),
     dropSources: parseDropSources(files[BIOME_MODIFIERS_RESOURCE].content, files[PROTOTYPE_IMPLICITS_RESOURCE].content),
     unlockedUniques: UNLOCKED_UNIQUES_FILES.map((file) => parseUnlockedUniquesCsv(files[file.resource].content, file)),
+    engrams: parseModifierColumnsCsv(files[ENGRAMS_FILE.resource].content, ENGRAMS_FILE),
+    prefixRewards: parseModifierColumnsCsv(files[PREFIX_REWARDS_FILE.resource].content, PREFIX_REWARDS_FILE),
+    idAliases: parseModifierColumnsCsv(files[ID_ALIASES_FILE.resource].content, ID_ALIASES_FILE),
+    separateModifierFiles: SEPARATE_MODIFIERS_FILES.map((file) => ({ fileName: file.fileName, ids: modifierFileIds(files[file.resource].content) })),
     doctrines: parseDoctrineArchivesCsv(files[DOCTRINE_ARCHIVE_RESOURCE].content),
     anchors: parseWormholeAnchorsCsv(files[WORMHOLE_ANCHOR_RESOURCE].content),
     skillTypes: parseSkillTypes(typesText, RESOURCE_FILE_NAMES[TYPES_RESOURCE]),
@@ -167,6 +203,7 @@ export function serializeItemsModel(model: ItemsModel): Record<string, string> {
     ...Object.fromEntries(model.unlockedUniques.map((uniques) => [uniques.file.resource, serializeUnlockedUniquesCsv(uniques)])),
     [BIOME_MODIFIERS_RESOURCE]: serializeBiomeModifiersCsv(model.dropSources),
     [PROTOTYPE_IMPLICITS_RESOURCE]: serializePrototypeImplicitsCsv(model.dropSources),
+    ...Object.fromEntries([model.engrams, model.prefixRewards, model.idAliases].map((columns) => [columns.file.resource, serializeModifierColumnsCsv(columns)])),
     [DOCTRINE_ARCHIVE_RESOURCE]: serializeDoctrineArchivesCsv(model.doctrines),
     [WORMHOLE_ANCHOR_RESOURCE]: serializeWormholeAnchorsCsv(model.anchors),
     [TYPES_RESOURCE]: serializeSkillTypesText(model.skillTypes, model.typesLineEnding),
@@ -185,20 +222,47 @@ export function savedItemsMessage(changed: readonly string[]): string {
   return `Saved ${names.length === 1 ? names[0] : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`}`;
 }
 
-export function shipModifierUsage(model: ItemsModel): Map<string, ModifierUsage> {
-  return modifierUsage(
-    model.ship.definitions,
-    model.hullImplicits.rows,
-    HULL_ITEM_TYPE,
-    model.doctrines.archives,
-    model.corruptionPools,
-    model.dropSources,
-    model.unlockedUniques,
-  );
+function aliasReferences(model: ItemsModel, family: ItemFamily): ModifierReference[] {
+  const chartIds = new Set(idsOf(model.chartModifiers.modifiers));
+  return columnReferences(model.idAliases).filter((reference) => chartIds.has(reference.modifierId) === (family === 'chart'));
 }
 
-export function chartModifierUsage(model: ItemsModel): Map<string, ModifierUsage> {
-  return modifierUsage(model.charts.definitions, model.chartImplicits.rows, STAR_CHART_TYPE);
+function shipReferences(model: ItemsModel): ModifierReference[] {
+  return [
+    ...definitionReferences(model.ship.definitions),
+    ...implicitRowReferences(model.hullImplicits.rows, HULL_ITEM_TYPE, HULL_IMPLICITS_FILE_NAME),
+    ...doctrineReferences(model.doctrines.archives),
+    ...corruptionReferences(model.corruptionPools),
+    ...dropSourceReferences(model.dropSources),
+    ...unlockedUniqueReferences(model.unlockedUniques),
+    ...columnReferences(model.engrams),
+    ...aliasReferences(model, 'ship'),
+  ];
+}
+
+function chartReferences(model: ItemsModel): ModifierReference[] {
+  return [
+    ...definitionReferences(model.charts.definitions),
+    ...implicitRowReferences(model.chartImplicits.rows, STAR_CHART_TYPE, CHART_IMPLICITS_FILE_NAME),
+    ...columnReferences(model.prefixRewards),
+    ...aliasReferences(model, 'chart'),
+  ];
+}
+
+export function familyReferences(model: ItemsModel, family: ItemFamily): ModifierReference[] {
+  return family === 'chart' ? chartReferences(model) : shipReferences(model);
+}
+
+export function familyModifierUsage(model: ItemsModel, family: ItemFamily): Map<string, ModifierUsage> {
+  return modifierUsage(familyReferences(model, family));
+}
+
+export function otherModifierFiles(model: ItemsModel, family: ItemFamily): Map<string, string> {
+  const otherFamily = family === 'chart' ? 'ship' : 'chart';
+  return new Map([
+    ...modifiersOf(model, otherFamily).map((modifier): [string, string] => [modifier.id, MODIFIER_FILE_NAMES[otherFamily]]),
+    ...model.separateModifierFiles.flatMap(({ fileName, ids }) => ids.map((id): [string, string] => [id, fileName])),
+  ]);
 }
 
 export function familyCatalogue(model: ItemsModel, family: ItemFamily): ModifiersModel {
@@ -227,8 +291,10 @@ const SHIP_REFERENCE_RESOURCES = [
   ...UNLOCKED_UNIQUES_FILES.map((file) => file.resource),
   BIOME_MODIFIERS_RESOURCE,
   PROTOTYPE_IMPLICITS_RESOURCE,
+  ENGRAMS_FILE.resource,
+  ID_ALIASES_FILE.resource,
 ];
-const CHART_REFERENCE_RESOURCES = [CHART_MODIFIERS_RESOURCE, STAR_CHARTS_RESOURCE, CHART_IMPLICITS_RESOURCE];
+const CHART_REFERENCE_RESOURCES = [CHART_MODIFIERS_RESOURCE, STAR_CHARTS_RESOURCE, CHART_IMPLICITS_RESOURCE, PREFIX_REWARDS_FILE.resource, ID_ALIASES_FILE.resource];
 
 export function validateItemsModel(model: ItemsModel, vocabulary: Vocabulary): string[] {
   const changed = new Set(Object.keys(changedItemFiles(model)));
@@ -236,6 +302,8 @@ export function validateItemsModel(model: ItemsModel, vocabulary: Vocabulary): s
   const chartCatalogue = modifierById(model.chartModifiers.modifiers);
   const shipIds = idsOf(model.ship.definitions);
   const chartIds = idsOf(model.charts.definitions);
+  const otherShipFiles = otherModifierFiles(model, 'ship');
+  const otherChartFiles = otherModifierFiles(model, 'chart');
   const issues: string[] = [];
   if (changedAny(changed, SHIP_DEFINITION_RESOURCES)) {
     issues.push(...validateItemDefinitions(model.ship.definitions, vocabulary, shipCatalogue, 'ship', chartIds));
@@ -244,26 +312,26 @@ export function validateItemsModel(model: ItemsModel, vocabulary: Vocabulary): s
     issues.push(...validateItemDefinitions(model.charts.definitions, vocabulary, chartCatalogue, 'chart', shipIds));
   }
   if (changedAny(changed, [SHIP_MODIFIERS_RESOURCE, ...SHIP_DEFINITION_RESOURCES, DOCTRINE_ARCHIVE_RESOURCE])) {
-    issues.push(...validateModifiers(model.shipModifiers.modifiers, vocabulary, shipModifierUsage(model), 'ship', new Set(idsOf(model.chartModifiers.modifiers))));
+    issues.push(...validateModifiers(model.shipModifiers.modifiers, vocabulary, familyModifierUsage(model, 'ship'), 'ship', otherShipFiles));
   }
   if (changedAny(changed, [CHART_MODIFIERS_RESOURCE, STAR_CHARTS_RESOURCE])) {
-    issues.push(...validateModifiers(model.chartModifiers.modifiers, vocabulary, chartModifierUsage(model), 'chart', new Set(idsOf(model.shipModifiers.modifiers))));
+    issues.push(...validateModifiers(model.chartModifiers.modifiers, vocabulary, familyModifierUsage(model, 'chart'), 'chart', otherChartFiles));
   }
   if (changedAny(changed, SHIP_REFERENCE_RESOURCES)) {
     issues.push(
-      ...referenceIssues(
-        model.ship.definitions,
-        model.hullImplicits.rows,
-        shipCatalogue,
-        model.doctrines.archives,
-        model.corruptionPools,
-        model.dropSources,
-        model.unlockedUniques,
-      ),
+      ...referenceIssues(shipReferences(model), shipCatalogue, otherShipFiles),
+      ...corruptionPoolTierIssues(model.corruptionPools, shipCatalogue, otherShipFiles),
+      ...repeatedUniqueLineIssues(model.unlockedUniques, shipCatalogue),
     );
   }
+  if (changed.has(SHIP_MODIFIERS_RESOURCE)) {
+    issues.push(...untaggedModifierIssues(model.shipModifiers));
+  }
+  if (changed.has(CHART_MODIFIERS_RESOURCE)) {
+    issues.push(...untaggedModifierIssues(model.chartModifiers));
+  }
   if (changedAny(changed, CHART_REFERENCE_RESOURCES)) {
-    issues.push(...referenceIssues(model.charts.definitions, model.chartImplicits.rows, chartCatalogue));
+    issues.push(...referenceIssues(chartReferences(model), chartCatalogue, otherChartFiles));
   }
   if (changedAny(changed, [DOCTRINE_ARCHIVE_RESOURCE, SUBROUTINES_RESOURCE])) {
     issues.push(...validateDoctrineArchives(model.doctrines.archives, vocabulary, idsOf(doctrineSubroutines(model)), model.typeFacts, model.shipModifiers.modifiers));
@@ -338,7 +406,7 @@ export function sectionRollableModifiers(model: ItemsModel, section: string): Ma
   }
   const sectionBases = new Set(model.ship.definitions.filter((definition) => definition.kind === section && !isTrueText(definition.unique)).map((definition) => definition.id));
   for (const { row, reference } of prototypeReferences(model.dropSources)) {
-    if (sectionBases.has(row.base) && !rollable.has(reference.modifierId)) {
+    if (sectionBases.has(row.id) && !rollable.has(reference.modifierId)) {
       rollable.set(reference.modifierId, 'prototype');
     }
   }

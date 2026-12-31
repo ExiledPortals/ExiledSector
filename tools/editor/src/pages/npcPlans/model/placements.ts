@@ -1,7 +1,7 @@
 import type { NpcPlanVocabulary } from '../../../api/vocabulary.ts';
 import type { CsvRecords } from '../../../shared/csv.ts';
 import { badShareMessage, parseShare, shareProblems, type ShareWords } from './planChecks.ts';
-import { joinPlans, type BuildPlan, type BuildPlansModel, type PlanPlacements, type SlotDefinition } from './plans.ts';
+import { joinPlans, parseWeights, type BuildPlan, type BuildPlansModel, type PlanPlacements, type SlotDefinition } from './plans.ts';
 
 export const NEW_PLACEMENT_SHARE = '0.15';
 const PERCENT = 100;
@@ -37,6 +37,10 @@ export function joinedPlan(model: PlacementsModel, planId: string): BuildPlan {
 
 export function archetypesUsing(model: PlacementsModel, slotId: string): string[] {
   return model.plansFile.plans.filter((plan) => plan.placements.some((placement) => placement.slot === slotId)).map((plan) => plan.id);
+}
+
+export function slotsUsingBuildaround(model: PlacementsModel, buildaroundId: string): string[] {
+  return model.slotsFile.records.filter((slot) => parseWeights(slot.buildaround).some((entry) => entry.id === buildaroundId)).map((slot) => slot.id);
 }
 
 export function placeSlot(model: PlacementsModel, planId: string, slotId: string): void {

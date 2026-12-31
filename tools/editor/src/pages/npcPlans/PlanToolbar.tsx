@@ -1,7 +1,9 @@
 import { ActionIcon, Button, Group, NumberInput, SegmentedControl, Select, Tooltip } from '@mantine/core';
 import { IconDice5, IconPlus } from '@tabler/icons-react';
-import { DEFAULT_FLEET_POINTS, fleetTypeName, randomSeed, type GateSetting, type ModdedContent, type SampleContent, type SampleSettings } from './model/sampleFleets.ts';
-import { SampleContentSwitch } from './SampleContentSwitch.tsx';
+import type { ModdedContent, SampleContent } from '../../shared/sampleContent/sampleContent.ts';
+import { SampleContentSwitch } from '../../shared/sampleContent/SampleContentSwitch.tsx';
+import { DEFAULT_FLEET_POINTS, fleetTypeName, randomSeed, type GateSetting, type SampleSettings } from './model/sampleFleets.ts';
+import type { FactionOption } from './model/workspace.ts';
 
 const INPUT_WIDTH = 110;
 const WIDE_INPUT_WIDTH = 180;
@@ -13,11 +15,6 @@ const GATE_OPTIONS = [
 const GATES_NOTE =
   'Node gates as after the player has met every one of them, or as in a new game before any. A buildaround whose required node waits behind an unmet gate is not used, so its slot stays empty.';
 const GENERATE_MORE_NOTE = 'Adds another fleet with the next seed to the columns.';
-
-export interface FactionOption {
-  value: string;
-  label: string;
-}
 
 function whole(value: number | string, fallback: number): number {
   const number = typeof value === 'number' ? value : Number(value);

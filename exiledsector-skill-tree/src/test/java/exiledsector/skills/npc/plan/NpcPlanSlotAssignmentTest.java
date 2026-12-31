@@ -84,7 +84,7 @@ class NpcPlanSlotAssignmentTest {
 
     @Test
     void aHullTheRestSlotsBuildaroundTurnsAwayNeverOverflowsIntoASlotThatDoesNotAdmitIt() {
-        NpcBuildaround boltCoherers = NpcBuildaround.ofNodes("bolt_coherer_gunline", List.of("modular_bolt_coherer"), null);
+        NpcBuildaround boltCoherers = NpcBuildaroundFixture.buildaround("bolt_coherer_gunline").nodes("modular_bolt_coherer").build();
         NpcShipBuild gunBuild = NpcTestPlans.shipBuild("gun_line", new NpcPlanHulls(Set.of(), Set.of(), Set.of()), NpcWeaponFamily.BALLISTIC,
                 Set.of(), NpcPlanRange.MID);
         NpcBuildPlan strikersAndLine = new NpcBuildPlan("strikers_and_line", List.of(
@@ -113,7 +113,7 @@ class NpcPlanSlotAssignmentTest {
 
     @Test
     void aHullThatCannotMeetASlotsBuildaroundNeverJoinsItEvenAsOverflow() {
-        NpcBuildaround lionsGaze = NpcBuildaround.ofNodes("lions_gaze_battery", List.of("lions_gaze"), null);
+        NpcBuildaround lionsGaze = NpcBuildaroundFixture.buildaround("lions_gaze_battery").nodes("lions_gaze").build();
         NpcShipBuild beamBuild = NpcTestPlans.shipBuild("beam_artillery", new NpcPlanHulls(Set.of(), Set.of(), Set.of()), NpcWeaponFamily.BEAM,
                 Set.of(), NpcPlanRange.LONG);
         NpcBuildPlan gazeOnly = new NpcBuildPlan("gaze_only", List.of(
@@ -130,8 +130,8 @@ class NpcPlanSlotAssignmentTest {
 
     @Test
     void aShipRollsOneOfItsSlotsBuildaroundsAmongThoseItCanMeet() {
-        NpcBuildaround lionsGaze = NpcBuildaround.ofNodes("lions_gaze_battery", List.of("lions_gaze"), null);
-        NpcBuildaround shieldTank = NpcBuildaround.ofNodes("shield_tank", List.of("hardened_shields"), null);
+        NpcBuildaround lionsGaze = NpcBuildaroundFixture.buildaround("lions_gaze_battery").nodes("lions_gaze").build();
+        NpcBuildaround shieldTank = NpcBuildaroundFixture.buildaround("shield_tank").nodes("hardened_shields").build();
         NpcShipBuild beamBuild = NpcTestPlans.shipBuild("beam_artillery", new NpcPlanHulls(Set.of(), Set.of(), Set.of()), NpcWeaponFamily.BEAM,
                 Set.of(), NpcPlanRange.LONG);
         NpcBuildPlan line = new NpcBuildPlan("line", List.of(new NpcPlanSlot("shield_line", NpcPlanShare.REST_SHARE, List.of(beamBuild), Map.of(), Map.of(),
@@ -157,8 +157,7 @@ class NpcPlanSlotAssignmentTest {
     void aHullWithAHullModItsSlotsBuildaroundPrefersBuiltInIsPlacedThereBeforeAnEquallyGoodHull() {
         NpcPlanHull ruggedCruiser = new NpcPlanHull(HullSize.CRUISER, true, false,
                 new NpcHullFrame(false, false, 0, false, Map.of(WeaponType.BALLISTIC, 6f, WeaponType.MISSILE, 2f)), 0f, null, Set.of("rugged"));
-        NpcBuildaround scarredTank = new NpcBuildaround("scarred_tank", List.of(NpcRequiredNode.always("heavy_armor")), List.of(), null, null, Map.of(),
-                Map.of(), List.of(), null, Set.of(), null, null, NpcBuildaround.ANY_D_MODS, Set.of("rugged"), null, 0f, NpcAuraRule.NONE);
+        NpcBuildaround scarredTank = NpcBuildaroundFixture.buildaround("scarred_tank").nodes("heavy_armor").preferredHullMods("rugged").build();
         NpcShipBuild gunBuild = NpcTestPlans.shipBuild("gun_build", new NpcPlanHulls(Set.of(), Set.of(), Set.of()), NpcWeaponFamily.BALLISTIC,
                 Set.of(), NpcPlanRange.MID);
         NpcBuildPlan tankAndLine = new NpcBuildPlan("tank_and_line", List.of(

@@ -45,6 +45,8 @@ public final class PhantomConflictWatch {
 
         String key();
 
+        boolean onlyFreesTheIntegrationNode();
+
         LearnedPhantomConflicts.Conflict conflictOn(ShipVariantAPI variant, ShipSkillData data);
 
         List<SkillNode> providers(ShipSkillData data);
@@ -54,6 +56,11 @@ public final class PhantomConflictWatch {
 
         public String key() {
             return memberId + "|" + phantomHullModId;
+        }
+
+        public boolean onlyFreesTheIntegrationNode() {
+            SkillNode integrationNode = AiSubsystemNodes.integrationNode();
+            return integrationNode != null && integrationNode.getType().getPhantomHullModIds().contains(phantomHullModId);
         }
 
         public LearnedPhantomConflicts.Conflict conflictOn(ShipVariantAPI variant, ShipSkillData data) {
@@ -75,6 +82,10 @@ public final class PhantomConflictWatch {
 
         public String key() {
             return memberId + "|node:" + nodeId;
+        }
+
+        public boolean onlyFreesTheIntegrationNode() {
+            return AiSubsystemNodes.isIntegrationNode(SkillTree.get(nodeId));
         }
 
         public LearnedPhantomConflicts.Conflict conflictOn(ShipVariantAPI variant, ShipSkillData data) {
@@ -138,7 +149,7 @@ public final class PhantomConflictWatch {
             return;
         }
         for (AllocatedNode allocated : allocatedNodes) {
-            if (!AiSubsystemNodes.isIntegrationNode(allocated.node()) && fixedConflict(allocated, variant) != null) {
+            if (fixedConflict(allocated, variant) != null) {
                 queueRevert(new DeclaredRevert(member.getId(), allocated.node().getId()));
             }
         }
@@ -194,6 +205,9 @@ public final class PhantomConflictWatch {
     }
 
     private static synchronized void queueRevert(Revert revert) {
+        if (revert.onlyFreesTheIntegrationNode()) {
+            return;
+        }
         PENDING_REVERTS.putIfAbsent(revert.key(), revert);
         revertsPending = true;
     }

@@ -66,7 +66,7 @@ class NpcPlanSlotTest {
         NpcWeaponRules beamMajority = new NpcWeaponRules(List.of(NpcWeaponRule.parse("beam>=0.5")));
         NpcPlanSlot slot = new NpcPlanSlot("beam_anchor", new NpcPlanShare(0.2f, false, false), List.of(shipBuild),
                 Map.of("beam", 1f, "long_range", 1f), Map.of("gunnery_implants", 1f),
-                new NpcBuildaround("gaze", List.of(NpcRequiredNode.always("lions_gaze")), List.of(), null, beamMajority, Map.of(), Map.of("long_range", 1f)));
+                NpcBuildaroundFixture.buildaround("gaze").nodes("lions_gaze").weaponRules("beam>=0.5").treeFocus(Map.of("long_range", 1f)).build());
         NpcSlotBuild slotBuild = slot.with(shipBuild);
 
         assertEquals(Map.of("beam", 3f, "long_range", 2f), slotBuild.treeFocus());

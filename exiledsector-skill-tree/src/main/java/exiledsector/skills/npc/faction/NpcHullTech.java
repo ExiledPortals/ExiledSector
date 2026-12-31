@@ -1,17 +1,16 @@
 package exiledsector.skills.npc.faction;
 
-import com.fs.starfarer.api.Global;
-import com.fs.starfarer.api.SettingsAPI;
 import com.fs.starfarer.api.combat.ShieldAPI.ShieldType;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import com.fs.starfarer.api.combat.ShipHullSpecAPI;
 import com.fs.starfarer.api.combat.ShipHullSpecAPI.ShipTypeHints;
 import com.fs.starfarer.api.loading.WeaponSlotAPI;
-
 import exiledsector.skills.ShipHullSizes;
+import exiledsector.skills.npc.ship.LoadedHullMeasure;
 import exiledsector.skills.npc.ship.NpcWeaponShare;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
@@ -29,9 +28,9 @@ public final class NpcHullTech {
     private static final int FEATURE_COUNT = 7;
     private static final double SMALLEST_SCALE = 1e-3;
     private static final Set<ShieldType> SHIELDED = Set.of(ShieldType.FRONT, ShieldType.OMNI);
+    private static final Set<ShipTypeHints> NON_SHIP_HINTS = Set.of(ShipTypeHints.STATION, ShipTypeHints.MODULE);
 
-    private static List<ShipHullSpecAPI> measuredHulls;
-    private static Measure measure;
+    private static final LoadedHullMeasure<Measure> LOADED_HULLS = new LoadedHullMeasure<>(null, NpcHullTech::measureOf);
 
     private record HullNorms(double meanShieldFluxPerDamage, Map<HullSize, Double> meanArmourBySize, Map<HullSize, Double> meanSpeedBySize) {
     }
@@ -44,7 +43,7 @@ public final class NpcHullTech {
 
     public static NpcTechLevel of(ShipHullSpecAPI hullSpec) {
         NpcTechLevel designed = designedTech(hullSpec);
-        return designed != null ? designed : nearestTech(hullSpec, currentMeasure());
+        return designed != null ? designed : nearestTech(hullSpec, LOADED_HULLS.current());
     }
 
     static NpcTechLevel designedTech(ShipHullSpecAPI hullSpec) {
@@ -64,20 +63,7 @@ public final class NpcHullTech {
             return false;
         }
         Set<ShipTypeHints> hints = hullSpec.getHints();
-        return hints == null || !hints.contains(ShipTypeHints.STATION);
-    }
-
-    private static Measure currentMeasure() {
-        SettingsAPI settings = Global.getSettings();
-        List<ShipHullSpecAPI> hulls = settings == null ? null : settings.getAllShipHullSpecs();
-        if (hulls == null) {
-            return null;
-        }
-        if (hulls != measuredHulls) {
-            measuredHulls = hulls;
-            measure = measureOf(hulls);
-        }
-        return measure;
+        return hints == null || Collections.disjoint(hints, NON_SHIP_HINTS);
     }
 
     private static Measure measureOf(List<ShipHullSpecAPI> hulls) {
@@ -147,7 +133,7 @@ public final class NpcHullTech {
     }
 
     private static NpcTechLevel nearestTech(ShipHullSpecAPI hullSpec, Measure hullMeasure) {
-        if (hullMeasure == null || !isCombatHull(hullSpec)) {
+        if (hullMeasure == null || hullSpec == null || !ShipHullSizes.isShipSize(hullSpec.getHullSize())) {
             return null;
         }
         double[] features = featuresOf(hullSpec, hullMeasure.norms());

@@ -1,6 +1,6 @@
 import { Badge, Group, Text, Tooltip } from '@mantine/core';
 import { IconAlertTriangle } from '@tabler/icons-react';
-import type { Problem } from './model/planChecks.ts';
+import type { Problem } from './model/checkProblems.ts';
 
 const WARNING_ICON_SIZE = 12;
 const WARNING_LIST_WIDTH = 420;

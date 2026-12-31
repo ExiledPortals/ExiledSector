@@ -58,7 +58,7 @@ import static org.mockito.Mockito.when;
 class NpcFleetLevellerEliteTest {
 
     private static final int NODE_COUNT = 40;
-    private static final NpcLevelLimit FORTY_NODES = NpcLevelLimit.of(NODE_COUNT).fixedFrom(NODE_COUNT);
+    private static final NpcLevelLimit FORTY_NODES = NpcLevelLimit.fixedAt(NODE_COUNT);
     private static final Map<SkillEffect, Float> CRITICAL_STRIKES = Map.of(WeaponSkillEffect.CRITICAL_STRIKE_CHANCE_FLAT, 15f);
 
     @RegisterExtension

@@ -2,12 +2,11 @@ package exiledsector.skills.npc.identity;
 
 import exiledsector.GameSpecs;
 import exiledsector.SpecTraits;
-import com.fs.starfarer.api.Global;
-import com.fs.starfarer.api.SettingsAPI;
 import com.fs.starfarer.api.combat.ShieldAPI.ShieldType;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import com.fs.starfarer.api.combat.ShipHullSpecAPI;
 import com.fs.starfarer.api.combat.ShipHullSpecAPI.ShipTypeHints;
+import exiledsector.skills.npc.ship.LoadedHullMeasure;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -24,9 +23,10 @@ public final class NpcLayerBalance {
     static final float FRONT_SHIELD_FULL_ARC = 180f;
     static final float OMNI_SHIELD_FULL_ARC = 360f;
 
-    private static List<ShipHullSpecAPI> measuredHulls;
-    private static Map<HullSize, Float> medianArmourBySize;
-    private static Map<HullSize, Float> medianShieldEfficiencyBySize;
+    private static final LoadedHullMeasure<Medians> MEDIANS = new LoadedHullMeasure<>(new Medians(Map.of(), Map.of()), NpcLayerBalance::mediansOf);
+
+    private record Medians(Map<HullSize, Float> armour, Map<HullSize, Float> shieldEfficiency) {
+    }
 
     private NpcLayerBalance() {
     }
@@ -49,7 +49,7 @@ public final class NpcLayerBalance {
     }
 
     public static float armourScore(ShipHullSpecAPI hullSpec) {
-        Float medianArmour = hullSpec == null ? null : medians().armour().get(hullSpec.getHullSize());
+        Float medianArmour = hullSpec == null ? null : MEDIANS.current().armour().get(hullSpec.getHullSize());
         return medianArmour == null || medianArmour <= 0f ? 0f : hullSpec.getArmorRating() / medianArmour;
     }
 
@@ -63,7 +63,7 @@ public final class NpcLayerBalance {
     }
 
     private static float shieldEfficiencyScore(ShipHullSpecAPI hullSpec) {
-        Float medianEfficiency = medians().shieldEfficiency().get(hullSpec.getHullSize());
+        Float medianEfficiency = MEDIANS.current().shieldEfficiency().get(hullSpec.getHullSize());
         return medianEfficiency == null ? 0f : medianEfficiency / hullSpec.getShieldSpec().getFluxPerDamageAbsorbed();
     }
 
@@ -73,32 +73,19 @@ public final class NpcLayerBalance {
                 && shieldSpec.getFluxPerDamageAbsorbed() > 0f;
     }
 
-    private record Medians(Map<HullSize, Float> armour, Map<HullSize, Float> shieldEfficiency) {
-    }
-
-    private static Medians medians() {
-        SettingsAPI settings = Global.getSettings();
-        List<ShipHullSpecAPI> hulls = settings == null ? null : settings.getAllShipHullSpecs();
-        if (hulls == null) {
-            return new Medians(Map.of(), Map.of());
-        }
-        if (hulls != measuredHulls) {
-            measuredHulls = hulls;
-            Map<HullSize, List<Float>> armourBySize = new EnumMap<>(HullSize.class);
-            Map<HullSize, List<Float>> efficiencyBySize = new EnumMap<>(HullSize.class);
-            for (ShipHullSpecAPI hull : hulls) {
-                if (!counts(hull)) {
-                    continue;
-                }
-                armourBySize.computeIfAbsent(hull.getHullSize(), size -> new ArrayList<>()).add(hull.getArmorRating());
-                if (shielded(hull)) {
-                    efficiencyBySize.computeIfAbsent(hull.getHullSize(), size -> new ArrayList<>()).add(hull.getShieldSpec().getFluxPerDamageAbsorbed());
-                }
+    private static Medians mediansOf(List<ShipHullSpecAPI> hulls) {
+        Map<HullSize, List<Float>> armourBySize = new EnumMap<>(HullSize.class);
+        Map<HullSize, List<Float>> efficiencyBySize = new EnumMap<>(HullSize.class);
+        for (ShipHullSpecAPI hull : hulls) {
+            if (!counts(hull)) {
+                continue;
             }
-            medianArmourBySize = mediansOf(armourBySize);
-            medianShieldEfficiencyBySize = mediansOf(efficiencyBySize);
+            armourBySize.computeIfAbsent(hull.getHullSize(), size -> new ArrayList<>()).add(hull.getArmorRating());
+            if (shielded(hull)) {
+                efficiencyBySize.computeIfAbsent(hull.getHullSize(), size -> new ArrayList<>()).add(hull.getShieldSpec().getFluxPerDamageAbsorbed());
+            }
         }
-        return new Medians(medianArmourBySize, medianShieldEfficiencyBySize);
+        return new Medians(medianBySize(armourBySize), medianBySize(efficiencyBySize));
     }
 
     private static boolean counts(ShipHullSpecAPI hull) {
@@ -107,7 +94,7 @@ public final class NpcLayerBalance {
                 && (hull.getHints() == null || !hull.getHints().contains(ShipTypeHints.STATION));
     }
 
-    private static Map<HullSize, Float> mediansOf(Map<HullSize, List<Float>> valuesBySize) {
+    private static Map<HullSize, Float> medianBySize(Map<HullSize, List<Float>> valuesBySize) {
         Map<HullSize, Float> medianBySize = new EnumMap<>(HullSize.class);
         valuesBySize.forEach((size, values) -> {
             Collections.sort(values);

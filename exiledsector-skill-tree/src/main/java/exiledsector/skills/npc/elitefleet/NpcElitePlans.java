@@ -5,15 +5,14 @@ import exiledsector.ModCsv;
 import exiledsector.data.CsvRows;
 import exiledsector.data.CsvTable;
 import exiledsector.skills.npc.faction.NpcFactionTech;
+import exiledsector.skills.npc.plan.NpcShipBuilds;
 import exiledsector.skills.npc.role.NpcRole;
 import exiledsector.skills.npc.role.NpcRoles;
-import exiledsector.skills.npc.scoring.NpcFocus;
 import org.apache.log4j.Logger;
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
-import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -58,21 +57,20 @@ public final class NpcElitePlans {
     private static List<NpcElitePlan> parseTable(CsvRows csv, JSONArray rows) throws JSONException {
         Set<String> roleIds = NpcRoles.all().stream().map(NpcRole::id).collect(Collectors.toSet());
         Set<String> weaponBiasTags = Set.copyOf(NpcElitePlan.WEAPON_BIAS_TAGS);
-        List<NpcElitePlan> plans = new ArrayList<>();
-        CsvRows.forEachIdRow(rows, PLAN_COLUMN, (planId, row) -> {
+        return List.copyOf(csv.rowsById(rows, PLAN_COLUMN, (planId, row) -> {
             String positionText = ModCsv.text(row, TECH_COLUMN);
             Float techPosition = NpcFactionTech.parsePosition(positionText);
             if (techPosition == null) {
                 csv.skipRow(planId, "its tech '" + positionText + "' is not a number from 0 to 100");
-                return;
+                return null;
             }
-            plans.add(new NpcElitePlan(planId, techPosition, weaponWeights(csv, row, planId),
+            return new NpcElitePlan(planId, techPosition, weaponWeights(csv, row, planId),
                     csv.weights(row, ROLES_COLUMN, planId, roleIds),
-                    csv.weights(row, WEAPON_BIAS_COLUMN, planId, weaponBiasTags), treeFocus(csv, row, planId),
-                    csv.weights(row, OFFICER_SKILLS_COLUMN, planId, null), splashChance(csv, row, planId),
-                    csv.weights(row, AURAS_COLUMN, planId, null)));
-        });
-        return List.copyOf(plans);
+                    csv.weights(row, WEAPON_BIAS_COLUMN, planId, weaponBiasTags),
+                    NpcShipBuilds.treeFocus(csv, row, planId, TREE_FOCUS_COLUMN),
+                    NpcShipBuilds.officerSkills(csv, row, planId, OFFICER_SKILLS_COLUMN), splashChance(csv, row, planId),
+                    csv.weights(row, AURAS_COLUMN, planId, null));
+        }).values());
     }
 
     private static Map<String, Float> weaponWeights(CsvRows csv, JSONObject row, String planId) {
@@ -93,17 +91,5 @@ public final class NpcElitePlans {
         }
         float chance = csv.fraction(row, SPLASH_CHANCE_COLUMN, Float.NaN, planId);
         return chance >= 0f && chance <= 1f ? chance : null;
-    }
-
-    private static Map<String, Float> treeFocus(CsvRows csv, JSONObject row, String planId) {
-        Map<String, Float> focus = new LinkedHashMap<>();
-        csv.weights(row, TREE_FOCUS_COLUMN, planId, null).forEach((tag, weight) -> {
-            if (NpcFocus.isFocusTag(tag)) {
-                focus.put(tag, weight);
-            } else {
-                csv.problem(planId, TREE_FOCUS_COLUMN, tag + " (not a ship theme tag or NPC tag)");
-            }
-        });
-        return focus;
     }
 }

@@ -55,7 +55,7 @@ public final class ShipTreeLookup {
 
     private static ShipTree npcTree(FleetMemberAPI member, ShipVariantAPI variant) {
         ShipSkillData skillData = SkillDataResolver.resolve(member, variant);
-        return new ShipTree(skillData, NpcBuildLabel.mainThemes(skillData), NpcBonusScale.forShip(member, variant),
+        return new ShipTree(skillData, NpcBuildLabel.mainThemes(skillData), NpcBonusScale.forShip(variant),
                 variant, StatBaseline.of(variant), NpcTreeTag.roleId(NpcTreeTag.find(variant)));
     }
 

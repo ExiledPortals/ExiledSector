@@ -1,35 +1,26 @@
 package exiledsector.skills.npc.build;
 
+import exiledsector.skills.npc.faction.NpcTechLevel;
 import exiledsector.skills.npc.identity.NpcDefenceLayer;
 
 import java.util.List;
 import java.util.Map;
 
-public record NpcBuildaroundNeeds(List<String> requiredTypeIds, List<String> integratedTypeIds, String affinityTag,
+public record NpcBuildaroundNeeds(List<String> requiredTypeIds, List<String> integratedTypeIds, NpcTechLevel affinity,
                                   Map<String, List<String>> alternativeTypeIdsByTypeId, List<String> optionalTypeIds,
                                   NpcDefenceLayer followedLayer) {
 
-    public static final NpcBuildaroundNeeds NONE = new NpcBuildaroundNeeds(List.of(), List.of(), null);
+    public static final NpcBuildaroundNeeds NONE = requiring(List.of());
 
     public NpcBuildaroundNeeds {
-        requiredTypeIds = requiredTypeIds == null ? List.of() : List.copyOf(requiredTypeIds);
-        integratedTypeIds = integratedTypeIds == null ? List.of() : List.copyOf(integratedTypeIds);
-        alternativeTypeIdsByTypeId = alternativeTypeIdsByTypeId == null ? Map.of() : Map.copyOf(alternativeTypeIdsByTypeId);
-        optionalTypeIds = optionalTypeIds == null ? List.of() : List.copyOf(optionalTypeIds);
+        requiredTypeIds = List.copyOf(requiredTypeIds);
+        integratedTypeIds = List.copyOf(integratedTypeIds);
+        alternativeTypeIdsByTypeId = Map.copyOf(alternativeTypeIdsByTypeId);
+        optionalTypeIds = List.copyOf(optionalTypeIds);
     }
 
-    public NpcBuildaroundNeeds(List<String> requiredTypeIds, List<String> integratedTypeIds, String affinityTag,
-                               Map<String, List<String>> alternativeTypeIdsByTypeId, List<String> optionalTypeIds) {
-        this(requiredTypeIds, integratedTypeIds, affinityTag, alternativeTypeIdsByTypeId, optionalTypeIds, null);
-    }
-
-    public NpcBuildaroundNeeds(List<String> requiredTypeIds, List<String> integratedTypeIds, String affinityTag,
-                               Map<String, List<String>> alternativeTypeIdsByTypeId) {
-        this(requiredTypeIds, integratedTypeIds, affinityTag, alternativeTypeIdsByTypeId, List.of());
-    }
-
-    public NpcBuildaroundNeeds(List<String> requiredTypeIds, List<String> integratedTypeIds, String affinityTag) {
-        this(requiredTypeIds, integratedTypeIds, affinityTag, Map.of());
+    public static NpcBuildaroundNeeds requiring(List<String> requiredTypeIds) {
+        return new NpcBuildaroundNeeds(requiredTypeIds, List.of(), null, Map.of(), List.of(), null);
     }
 
     public List<String> alternativesTo(String typeId) {

@@ -3,7 +3,7 @@ import { fetchModifierLineDescriptions, stringsRevision, type DescribedModifierL
 import { isNumberText } from '../../shared/decimalText.ts';
 import { HULL_ITEM_TYPE } from './model/definitions.ts';
 import type { ItemFamily } from './model/itemFamily.ts';
-import { lineSummary, parseModifierLine, STAR_CHART_TYPE, type ItemModifier, type ModifierLine } from './model/modifiers.ts';
+import { lineSummary, parseModifierLine, STAR_CHART_TYPE, valuesPerWeaponSize, weaponSizeRange, type ItemModifier, type ModifierLine } from './model/modifiers.ts';
 
 const PENDING_RETRY_MS = 1500;
 const FAILED_RETRY_MS = 5000;
@@ -38,6 +38,10 @@ function lineRequest(line: ModifierLine, itemType: string): ModifierLineRequest 
           })),
         }
       : null;
+  }
+  if (line.sizeValues && valuesPerWeaponSize([itemType])) {
+    const weaponSizes = line.sizeValues.flatMap((value) => weaponSizeRange(value) ?? []);
+    return weaponSizes.length === line.sizeValues.length ? { ...typed, weaponSizes } : null;
   }
   if (line.sizeValues) {
     return line.sizeValues.every(isNumberText) ? { ...typed, hullValues: line.sizeValues.map(Number) } : null;

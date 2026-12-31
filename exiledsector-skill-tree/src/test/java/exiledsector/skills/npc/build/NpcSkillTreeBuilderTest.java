@@ -6,6 +6,7 @@ import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import com.fs.starfarer.api.combat.WeaponAPI.WeaponSize;
 import com.fs.starfarer.api.combat.WeaponAPI.WeaponType;
 import exiledsector.skills.SkillTypeEffect;
+import exiledsector.skills.npc.faction.NpcTechLevel;
 import exiledsector.skills.npc.level.NpcBuildQuality;
 import exiledsector.skills.npc.record.NpcTreeTag;
 import exiledsector.skills.npc.ship.NpcFreedOp;
@@ -105,9 +106,9 @@ class NpcSkillTreeBuilderTest {
         return generate(BALLISTIC_FRIGATE, null, nodeCount, hullMods, freedOp, seed);
     }
 
-    private static NpcTreeBuild generate(ShipProfile profile, String designType, int nodeCount,
+    private static NpcTreeBuild generate(ShipProfile profile, NpcTechLevel rootTech, int nodeCount,
                                          NpcHullMods hullMods, NpcFreedOp freedOp, long seed) {
-        return NpcSkillTreeBuilder.generate(NpcBuildRequestFixture.of(profile, nodeCount).designType(designType)
+        return NpcSkillTreeBuilder.generate(NpcBuildRequestFixture.of(profile, nodeCount).rootTech(rootTech)
                 .hullMods(hullMods).freedOp(freedOp).build(),
                 new Random(seed));
     }
@@ -142,22 +143,22 @@ class NpcSkillTreeBuilderTest {
             node(type + "_1", registered(type(type, SkillTier.ROOT).build()));
         }
 
-        assertEquals("root_midline_1", allocated(generate(BALLISTIC_FRIGATE, "Midline", 0, NpcHullMods.NONE,
+        assertEquals("root_midline_1", allocated(generate(BALLISTIC_FRIGATE, NpcTechLevel.MIDLINE, 0, NpcHullMods.NONE,
                 NpcFreedOp.NONE, 1L)).get(0));
-        assertEquals("root_low_tech_1", allocated(generate(BALLISTIC_FRIGATE, "Low Tech", 0, NpcHullMods.NONE,
+        assertEquals("root_low_tech_1", allocated(generate(BALLISTIC_FRIGATE, NpcTechLevel.LOW_TECH, 0, NpcHullMods.NONE,
                 NpcFreedOp.NONE, 1L)).get(0));
-        assertEquals("root_high_tech_1", allocated(generate(BALLISTIC_FRIGATE, "High Tech", 0, NpcHullMods.NONE,
+        assertEquals("root_high_tech_1", allocated(generate(BALLISTIC_FRIGATE, NpcTechLevel.HIGH_TECH, 0, NpcHullMods.NONE,
                 NpcFreedOp.NONE, 1L)).get(0));
     }
 
     @Test
-    void anUnknownDesignTypeStartsAtARandomRootThatTheSeedDecides() {
+    void aHullWithoutATechLevelStartsAtARandomRootThatTheSeedDecides() {
         for (String type : List.of("root_low_tech", "root_midline", "root_high_tech")) {
             node(type + "_1", registered(type(type, SkillTier.ROOT).build()));
         }
 
-        String first = allocated(generate(BALLISTIC_FRIGATE, "Pirate", 0, NpcHullMods.NONE, NpcFreedOp.NONE, 7L)).get(0);
-        String again = allocated(generate(BALLISTIC_FRIGATE, "Pirate", 0, NpcHullMods.NONE, NpcFreedOp.NONE, 7L)).get(0);
+        String first = allocated(generate(BALLISTIC_FRIGATE, null, 0, NpcHullMods.NONE, NpcFreedOp.NONE, 7L)).get(0);
+        String again = allocated(generate(BALLISTIC_FRIGATE, null, 0, NpcHullMods.NONE, NpcFreedOp.NONE, 7L)).get(0);
 
         assertEquals(first, again);
         assertTrue(first.startsWith("root_"));
@@ -355,7 +356,7 @@ class NpcSkillTreeBuilderTest {
         registered(type("high_tech_option", SkillTier.SMALL).tags(List.of("high_tech")).build());
         node("optional", registered(type("optional_type", SkillTier.SMALL)
                 .choiceOptionIds(List.of("low_tech_option", "high_tech_option")).build()), ROOT);
-        NpcBuildaroundNeeds highTech = new NpcBuildaroundNeeds(List.of(), List.of(), "high_tech");
+        NpcBuildaroundNeeds highTech = new NpcBuildaroundNeeds(List.of(), List.of(), NpcTechLevel.HIGH_TECH, Map.of(), List.of(), null);
 
         for (long seed = 1; seed <= 20; seed++) {
             NpcTreeBuild build = NpcSkillTreeBuilder.generate(NpcBuildRequestFixture.of(BALLISTIC_FRIGATE, 1).focusSources(List.of(Map.of("low_tech", 30f)))

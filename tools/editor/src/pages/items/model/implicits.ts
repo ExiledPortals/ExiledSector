@@ -2,7 +2,7 @@ import type { Vocabulary } from '../../../api/vocabulary.ts';
 import { csvTableFromRows, parseCsvTable, serializeCsvTable, splitList, trimmedCsvCells, type CsvTable } from '../../../shared/csv.ts';
 import { ANY_SYSTEM_TYPE, HULL_ITEM_TYPE } from './definitions.ts';
 import type { ItemFamily } from './itemFamily.ts';
-import { MODIFIER_REFERENCE_MARK, SUBROUTINE_TYPE, UNLOCKED_LPC_TYPE, UNLOCKED_WEAPON_TYPE } from './modifiers.ts';
+import { MODIFIER_REFERENCE_MARK, SUBROUTINE_TYPE, UNLOCKED_LPC_TYPE, UNLOCKED_WEAPON_TYPE, type ItemModifier } from './modifiers.ts';
 
 const COMPACT_SEPARATOR = ';';
 const SPACED_SEPARATOR = '; ';
@@ -69,6 +69,7 @@ export const CORRUPTION_TIER_OVERRIDE_COLUMNS = ['tier_2', 'tier_3'] as const;
 export type CorruptionTierOverrideColumn = (typeof CORRUPTION_TIER_OVERRIDE_COLUMNS)[number];
 
 export const CORRUPTION_FIRST_TIER_COLUMN = 'first_tier';
+const CORRUPTION_TIER_OVERRIDE_NUMBERS: Record<CorruptionTierOverrideColumn, number> = { tier_2: 2, tier_3: 3 };
 
 export interface CorruptionPoolEntry {
   cells: string[];
@@ -190,4 +191,36 @@ export function serializeCorruptionPoolCsv(model: CorruptionPoolModel): string {
       return values;
     }),
   );
+}
+
+function corruptionTierIssues(poolLabel: string, entry: CorruptionPoolEntry, catalogue: Map<string, ItemModifier>, otherFiles: ReadonlyMap<string, string>): string[] {
+  const base = catalogue.get(entry.implicit.modifierId);
+  if (!base) {
+    return [];
+  }
+  const firstTier = Number(entry.firstTier || '1');
+  return CORRUPTION_TIER_OVERRIDE_COLUMNS.filter((column) => CORRUPTION_TIER_OVERRIDE_NUMBERS[column] > firstTier).flatMap((column) => {
+    const tier = CORRUPTION_TIER_OVERRIDE_NUMBERS[column];
+    const overrideReference = entry.tierOverrides[column];
+    if (!overrideReference) {
+      const generatedId = `${base.id}_TIER_${tier}`;
+      return catalogue.has(generatedId) || otherFiles.has(generatedId)
+        ? [`${poolLabel} generates ${generatedId} for tier ${tier} of ${base.id}, but a modifier already has that id; rename that modifier or list it in the ${column} column`]
+        : [];
+    }
+    const override = catalogue.get(overrideReference.modifierId);
+    const overrideEffects = new Set(override?.lines.map((line) => line.effect));
+    const missingEffects = [...new Set(base.lines.map((line) => line.effect))].filter((effect) => !overrideEffects.has(effect));
+    return override && missingEffects.length > 0
+      ? [`${poolLabel} uses ${override.id} for tier ${tier} of ${base.id}, but it lacks ${missingEffects.join(', ')}`]
+      : [];
+  });
+}
+
+export function corruptionPoolTierIssues(
+  pools: readonly CorruptionPoolModel[],
+  catalogue: Map<string, ItemModifier>,
+  otherFiles: ReadonlyMap<string, string> = new Map(),
+): string[] {
+  return pools.flatMap(({ pool, entries }) => entries.flatMap((entry) => corruptionTierIssues(pool.label, entry, catalogue, otherFiles)));
 }

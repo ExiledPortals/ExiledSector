@@ -111,7 +111,7 @@ class NpcFactionTechTest {
         when(game.settings().getMergedJSON(NexerelinMarketFactions.configPath("modded_navy"))).thenReturn(new JSONObject().put("pirateFaction", true));
         when(game.settings().getMergedJSON(NexerelinMarketFactions.configPath("modded_raiders"))).thenReturn(new JSONObject().put("playableFaction", false));
         TestCsv.serve(game.settings(), NpcFactionTech.FACTION_COLUMN, NpcFactionTech.DATA_PATH, new JSONArray()
-                .put(new JSONObject().put("faction", "mercenary").put("market", "yes"))
+                .put(new JSONObject().put("faction", "mercenary").put("market", "yes").put("tech", "high"))
                 .put(new JSONObject().put("faction", "modded_vault").put("market", "no").put("tech", "40"))
                 .put(new JSONObject().put("faction", "modded_navy").put("market", "maybe")));
         NpcFactionTech.load();
@@ -121,6 +121,7 @@ class NpcFactionTechTest {
         assertTrue(NpcFactionTech.isMarketFaction("modded_hunters"));
         assertFalse(NpcFactionTech.isMarketFaction("modded_vault"));
         assertTrue(NpcFactionTech.isMarketFaction("mercenary"));
+        assertEquals(0f, NpcFactionTech.positionOf("mercenary", List.of(lowTechCruiser)), TOLERANCE);
         assertFalse(NpcFactionTech.isMarketFaction("remnant"));
         assertFalse(NpcFactionTech.isMarketFaction(null));
         assertEquals(40f, NpcFactionTech.positionOf("modded_vault", List.of(lowTechCruiser)), TOLERANCE);

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { buildaroundNodeConditions, buildaroundNodeName, nodeTypeName, parseBuildaroundNode, parseBuildaroundWing, parseWeaponRule, weaponPropertyParts, weaponRuleProperties, weaponRuleCheckText, weaponRuleShare, weaponRuleText } from './buildarounds.ts';
+import { repositoryVocabulary } from '../../../test/testVocabulary.ts';
+import { buildaroundNodeConditions, buildaroundNodeName, nodeTypeName, parseBuildaroundNode, parseBuildaroundWing, parseWeaponRule, weaponPropertyParts, isWeaponRuleProperty, weaponRuleCheckText, weaponRuleShare, weaponRuleText } from './buildarounds.ts';
 
 const HULL_SIZES = ['frigate', 'destroyer', 'cruiser', 'capital'];
 const SKILL_TYPE_NAMES = new Map([
@@ -10,9 +11,9 @@ const SKILL_TYPE_NAMES = new Map([
 
 describe('buildaround nodes', () => {
   it('reads a node type alone or with bracketed hull sizes, if eligible and integrated in any case and spacing', () => {
-    expect(parseBuildaroundNode(' converted_hangar ', HULL_SIZES)).toEqual({ typeId: 'converted_hangar', alternativeTypeIds: [], hullSizes: [], ifEligible: false, integrated: false, arcTarget: null, chance: null, optional: false, shipFact: null });
-    expect(parseBuildaroundNode('escort_package (if eligible)', HULL_SIZES)).toEqual({ typeId: 'escort_package', alternativeTypeIds: [], hullSizes: [], ifEligible: true, integrated: false, arcTarget: null, chance: null, optional: false, shipFact: null });
-    expect(parseBuildaroundNode('rift_harmonics(Integrated)', HULL_SIZES)).toEqual({ typeId: 'rift_harmonics', alternativeTypeIds: [], hullSizes: [], ifEligible: false, integrated: true, arcTarget: null, chance: null, optional: false, shipFact: null });
+    expect(parseBuildaroundNode(' converted_hangar ', HULL_SIZES)).toEqual({ typeId: 'converted_hangar', alternativeTypeIds: [], hullSizes: [], ifEligible: false, integrated: false, arcTarget: null, chance: null, optional: false, shipFact: null, hullLayer: null });
+    expect(parseBuildaroundNode('escort_package (if eligible)', HULL_SIZES)).toEqual({ typeId: 'escort_package', alternativeTypeIds: [], hullSizes: [], ifEligible: true, integrated: false, arcTarget: null, chance: null, optional: false, shipFact: null, hullLayer: null });
+    expect(parseBuildaroundNode('rift_harmonics(Integrated)', HULL_SIZES)).toEqual({ typeId: 'rift_harmonics', alternativeTypeIds: [], hullSizes: [], ifEligible: false, integrated: true, arcTarget: null, chance: null, optional: false, shipFact: null, hullLayer: null });
     expect(parseBuildaroundNode('heavy_armor ( Destroyer ,cruiser, IF   eligible, cruiser )', HULL_SIZES)).toEqual({
       typeId: 'heavy_armor',
       alternativeTypeIds: [],
@@ -22,7 +23,7 @@ describe('buildaround nodes', () => {
       arcTarget: null,
       chance: null,
       optional: false,
-      shipFact: null,
+      shipFact: null, hullLayer: null,
     });
   });
 
@@ -37,7 +38,7 @@ describe('buildaround nodes', () => {
       arcTarget: null,
       chance: null,
       optional: false,
-      shipFact: null,
+      shipFact: null, hullLayer: null,
     });
     expect(node && buildaroundNodeName(new Map([['integrated_targeting_unit', 'Integrated Targeting Unit']]), node)).toBe('Integrated Targeting Unit or dedicated_targeting_core');
     expect(parseBuildaroundNode('heavy_armor|', HULL_SIZES)).toBeNull();
@@ -65,8 +66,8 @@ describe('buildaround nodes', () => {
   });
 
   it('reads an arc condition as the shield arc the node is repeated up to', () => {
-    expect(parseBuildaroundNode('shield_arc (arc  300)', HULL_SIZES)).toEqual({ typeId: 'shield_arc', alternativeTypeIds: [], hullSizes: [], ifEligible: false, integrated: false, arcTarget: 300, chance: null, optional: false, shipFact: null });
-    expect(buildaroundNodeConditions({ typeId: 'shield_arc', alternativeTypeIds: [], hullSizes: [], ifEligible: false, integrated: false, arcTarget: 300, chance: null, optional: false, shipFact: null })).toEqual(['shield arc to 300°']);
+    expect(parseBuildaroundNode('shield_arc (arc  300)', HULL_SIZES)).toEqual({ typeId: 'shield_arc', alternativeTypeIds: [], hullSizes: [], ifEligible: false, integrated: false, arcTarget: 300, chance: null, optional: false, shipFact: null, hullLayer: null });
+    expect(buildaroundNodeConditions({ typeId: 'shield_arc', alternativeTypeIds: [], hullSizes: [], ifEligible: false, integrated: false, arcTarget: 300, chance: null, optional: false, shipFact: null, hullLayer: null })).toEqual(['shield arc to 300°']);
     expect(parseBuildaroundNode('shield_arc (arc 400)', HULL_SIZES)).toBeNull();
     expect(parseBuildaroundNode('shield_arc (arc wide)', HULL_SIZES)).toBeNull();
   });
@@ -77,6 +78,30 @@ describe('buildaround nodes', () => {
     expect(parseBuildaroundNode('escort_package ()', HULL_SIZES)).toBeNull();
     expect(parseBuildaroundNode('escort_package (cruiser,,integrated)', HULL_SIZES)).toBeNull();
     expect(parseBuildaroundNode('(integrated)', HULL_SIZES)).toBeNull();
+  });
+
+  it('turns away brackets that do not close or open, two ship facts, two hull layers and an arc on an optional node', () => {
+    const readable = (entry: string) => parseBuildaroundNode(entry, HULL_SIZES) !== null;
+    expect(
+      [
+        'heavy_armor)',
+        'heavy_armor (capital))',
+        'heavy_armor ((capital)',
+        'heavy_armor (capital) (integrated)',
+        'heavy_armor (capital) integrated',
+        'nav_relay (if ballistic_half, if beam_third)',
+        'nav_relay (if shield_hull, if phase_hull)',
+        'shield_arc (arc 300, optional)',
+      ].filter(readable),
+    ).toEqual([]);
+    expect(
+      ['nav_relay (integrated, optional)', 'nav_relay (integrated, chance 0.5)', 'nav_relay (integrated, if beam_third)', 'shield_arc (arc 300, chance 0.5)', 'shield_arc (arc 300, if beam_third)'].filter(
+        (entry) => !readable(entry),
+      ),
+    ).toEqual([]);
+    const layered = parseBuildaroundNode('nav_relay (if beam_third, if shield_hull)', HULL_SIZES);
+    expect(layered).toMatchObject({ shipFact: 'beam_third', hullLayer: 'shield_hull' });
+    expect(layered && buildaroundNodeConditions(layered)).toEqual(['if shield hull', 'if beam third']);
   });
 
   it('lists the conditions of a node with hull sizes first and names it by its skill type', () => {
@@ -106,35 +131,11 @@ describe('buildaround weapon rules', () => {
     expect(whole && weaponRuleShare(whole)).toBe(1);
   });
 
-  it('knows weapon groups, range bands, damage types, missile guidance and weapon axes as properties', () => {
-    expect(weaponRuleProperties(['close', 'mid', 'long'])).toEqual([
-      'ballistic',
-      'energy',
-      'non_beam_energy',
-      'beam',
-      'missile',
-      'non_beam',
-      'close',
-      'mid',
-      'long',
-      'kinetic',
-      'high_explosive',
-      'fragmentation',
-      'energy_damage',
-      'emp',
-      'torpedo',
-      'guided',
-      'good_tracking',
-      'shield_spike',
-      'burst',
-      'sustain',
-      'shield_pressure',
-      'armour_cracking',
-      'disable',
-      'point_defense',
-      'range',
-      'strike',
-    ]);
+  it('knows the properties of the vocabulary and any range threshold', () => {
+    const { weaponRuleProperties } = repositoryVocabulary().npcPlans;
+    const known = (propertyId: string) => isWeaponRuleProperty(propertyId, weaponRuleProperties);
+    expect(['ballistic', 'non_beam', 'close', 'emp', 'torpedo', 'good_tracking', 'shield_spike', 'strike', 'over_700'].filter((propertyId) => !known(propertyId))).toEqual([]);
+    expect(['lasers', 'over_far', 'over_0'].filter(known)).toEqual([]);
   });
 
   it('splits a property into parts that must all match, each a list of alternatives', () => {

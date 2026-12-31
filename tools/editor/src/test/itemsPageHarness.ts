@@ -17,6 +17,7 @@ export const STAR_CHARTS_FILE = config('star_charts.csv');
 export const DOCTRINES_FILE = config('doctrine_archives.csv');
 export const ANCHORS_FILE = config('wormhole_anchors.csv');
 export const IMPLICITS_FILE = config('hull_item_implicits.csv');
+export const ENGRAMS_FILE = config('engrams.csv');
 export const LOAD_TIMEOUT = { timeout: 30000 };
 
 const PROJECT_FILES = [
@@ -41,6 +42,11 @@ const PROJECT_FILES = [
     'wormhole_anchors.csv',
     'biome_modifiers.csv',
     'prototype_implicits.csv',
+    'engrams.csv',
+    'star_chart_prefix_rewards.csv',
+    'modifier_id_aliases.csv',
+    'weapon_modifiers.csv',
+    'lpc_modifiers.csv',
   ].map(config),
 ];
 
@@ -53,7 +59,9 @@ function describedText(line: ModifierLineRequest): string {
     ? line.tierGroups.map((groupValue) => `${groupValue.group} ${groupValue.min} to ${groupValue.max}`).join(', ')
     : line.hullValues
       ? line.hullValues.join('/')
-      : `${line.min} to ${line.max}`;
+      : line.weaponSizes
+        ? line.weaponSizes.map((size) => `${size.min}-${size.max}`).join('/')
+        : `${line.min} to ${line.max}`;
   return `<good>${values}</good> ${line.effect.toLowerCase().replaceAll('_', ' ')}`;
 }
 

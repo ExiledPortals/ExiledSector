@@ -5,9 +5,11 @@ import { uniqueSuffixedId } from '../../../shared/rowIds.ts';
 import { themeTagIssues } from '../../../shared/themeTags.ts';
 import { WORMHOLE_ANCHOR_TYPE } from './anchors.ts';
 import { DOCTRINE_TYPE } from './doctrines.ts';
-import { effectIssue, familyEffectNames, familyTagScope, MODIFIER_FILE_NAMES, unlockedItemType, type ItemFamily } from './itemFamily.ts';
+import { effectIssue, familyEffectNames, familyTagScope, unlockedItemType, type ItemFamily } from './itemFamily.ts';
+import type { ModifierUsage } from './modifierUsage.ts';
 
 export const TAGLESS = 'none';
+const TAGS_COLUMN = 'tags';
 export const MODIFIER_SLOTS = ['implicit', 'prefix', 'suffix', 'unique'] as const;
 export type ModifierSlot = (typeof MODIFIER_SLOTS)[number];
 export const MODIFIER_SLOT_LABELS: Record<ModifierSlot, string> = { implicit: 'Implicit', prefix: 'Prefix', suffix: 'Suffix', unique: 'Unique' };
@@ -26,7 +28,7 @@ const MODIFIER_ID_PATTERN = /^[A-Za-z0-9_]+$/;
 const TIER_GROUP_TEXT = /^([^=]*)=(-?[^-]*)(?:-(.*))?$/;
 const TIER_GROUP_NUMBER = /^-?\d+(?:\.\d+)?$/;
 const TIER_GROUP_VALUE_SEPARATOR = '=';
-const WEAPON_SIZE_VALUE = /^-?\d+(?:\.\d+)?(?:-\d+(?:\.\d+)?)?$/;
+const WEAPON_SIZE_VALUE = /^(-?\d+(?:\.\d+)?)(?:-(-?\d+(?:\.\d+)?))?$/;
 
 export interface TierGroupValue {
   group: string;
@@ -66,17 +68,6 @@ export interface ItemModifier {
 export interface ModifiersModel {
   table: CsvTable;
   modifiers: ItemModifier[];
-}
-
-export interface ModifierUsage {
-  items: string[];
-  nonUniqueItems: string[];
-  itemTypes: string[];
-  implicitSections: string[];
-  doctrineArchives?: string[];
-  corruptionPools?: string[];
-  biomeDrops?: string[];
-  prototypes?: string[];
 }
 
 export function isTierGroupText(text: string | undefined): boolean {
@@ -154,7 +145,7 @@ const MODIFIER_COLUMNS: readonly CsvColumn<ItemModifier>[] = [
   { column: 'lines', field: 'lines', read: parseModifierLines, write: (modifier) => formatModifierLines(modifier.lines) },
   { column: 'name', field: 'name' },
   { column: 'exclusive_groups', field: 'exclusiveGroups', read: splitList, write: (modifier) => (modifier.exclusiveGroups ?? []).join(LIST_SEPARATOR), optional: true },
-  { column: 'tags', field: 'tags', read: splitList, write: (modifier) => (modifier.tags ?? []).join(LIST_SEPARATOR), optional: true },
+  { column: TAGS_COLUMN, field: 'tags', read: splitList, write: (modifier) => (modifier.tags ?? []).join(LIST_SEPARATOR), optional: true },
 ];
 
 export function parseModifiersCsv(text: string): ModifiersModel {
@@ -197,6 +188,12 @@ export function suggestedModifierId(lines: ModifierLine[], qualifier = ''): stri
 
 export function uniqueModifierId(modifiers: ItemModifier[], base: string, takenIds: ReadonlySet<string> = new Set()): string {
   return uniqueSuffixedId(base, (id) => takenIds.has(id) || modifiers.some((modifier) => modifier.id === id));
+}
+
+export function freeSuggestedModifierId(modifier: Pick<ItemModifier, 'lines' | 'slot'>, otherModifiers: ItemModifier[], takenIds: ReadonlySet<string>): string {
+  const isTaken = (id: string) => takenIds.has(id) || otherModifiers.some((other) => other.id === id);
+  const suggestedId = suggestedModifierId(modifier.lines);
+  return isTaken(suggestedId) ? uniqueSuffixedId(suggestedModifierId(modifier.lines, modifier.slot), isTaken) : suggestedId;
 }
 
 export function shipItemTypes(vocabulary: Vocabulary): string[] {
@@ -301,12 +298,17 @@ export function sizeValuesIssue(slot: string, itemTypes: readonly string[]): str
   return slot === 'implicit' && !valuesPerWeaponSize(itemTypes) ? 'is on an implicit, so it must roll a min-max range' : null;
 }
 
+export function weaponSizeRange(valueText: string): { min: number; max: number } | null {
+  const match = WEAPON_SIZE_VALUE.exec(valueText.trim());
+  return match ? { min: Number(match[1]), max: Number(match[2] ?? match[1]) } : null;
+}
+
 function weaponSizeIssues(label: string, sizeValues: string[]): string[] {
   const issues: string[] = [];
   if (sizeValues.length !== WEAPON_SIZE_LABELS.length) {
     issues.push(`${label} needs exactly three weapon size values`);
   }
-  if (!sizeValues.every((value) => WEAPON_SIZE_VALUE.test(value))) {
+  if (sizeValues.some((value) => weaponSizeRange(value) === null)) {
     issues.push(`${label} has a weapon size value that is not a number or min-max`);
   }
   return issues;
@@ -381,11 +383,10 @@ export function validateModifiers(
   vocabulary: Vocabulary,
   usage: Map<string, ModifierUsage>,
   family: ItemFamily = 'ship',
-  otherFileIds: ReadonlySet<string> = new Set(),
+  otherFiles: ReadonlyMap<string, string> = new Map(),
 ): string[] {
   const issues: string[] = [];
   const seenIds = new Set<string>();
-  const otherFile = MODIFIER_FILE_NAMES[family === 'chart' ? 'ship' : 'chart'];
   modifiers.forEach((modifier, index) => {
     const label = modifier.id || `row ${index + 1}`;
     if (!MODIFIER_ID_PATTERN.test(modifier.id)) {
@@ -395,8 +396,9 @@ export function validateModifiers(
       issues.push(`${label}: id is used more than once`);
     }
     seenIds.add(modifier.id);
-    if (otherFileIds.has(modifier.id)) {
-      issues.push(`${label}: ${otherFile} already has this id, and ids must be unique across both modifier files`);
+    const otherFile = otherFiles.get(modifier.id);
+    if (otherFile) {
+      issues.push(`${label}: ${otherFile} already has this id, and ids must be unique across every modifier file`);
     }
     if (!(MODIFIER_SLOTS as readonly string[]).includes(modifier.slot)) {
       issues.push(`${label}: slot must be one of ${MODIFIER_SLOTS.join(', ')}`);
@@ -427,7 +429,9 @@ export function validateModifiers(
       if (family === 'ship' && line.tierGroups) {
         issues.push(`${label}: ${line.effect} has tier groups, but only star charts have a tier`);
       }
-      issues.push(...rolledValuesIssues(`${label}: ${line.effect}`, line, vocabulary, modifier.itemTypes));
+      if (!misplacedSizes) {
+        issues.push(...rolledValuesIssues(`${label}: ${line.effect}`, line, vocabulary, modifier.itemTypes));
+      }
     }
     issues.push(...mismatchedTierGroupIssues(label, modifier.lines, vocabulary));
     const conventionIssue = idConventionIssue(modifier);
@@ -457,17 +461,25 @@ export function validateModifiers(
       const wellFormedTags = tags.filter((tag) => MODIFIER_ID_PATTERN.test(tag));
       issues.push(...themeTagIssues(vocabulary, familyTagScope(family), wellFormedTags).map((issue) => `${label}: ${issue}`));
     }
-    const modifierUsage = usage.get(modifier.id);
-    if (modifierUsage && modifierUsage.nonUniqueItems.length > 0 && !modifier.name.trim()) {
-      issues.push(`${label}: ${modifierUsage.nonUniqueItems.join(', ')} can roll it, so it needs a name for their common names`);
-    }
-    for (const itemType of modifierUsage?.itemTypes ?? []) {
-      if (!modifier.itemTypes.includes(itemType)) {
-        issues.push(`${label}: a ${itemType} rolls it, so item types must include ${itemType}`);
-      }
+    const commonlyNamedItems = usage.get(modifier.id)?.commonlyNamedItems ?? [];
+    if (commonlyNamedItems.length > 0 && !modifier.name.trim()) {
+      issues.push(`${label}: ${commonlyNamedItems.join(', ')} can roll it, so it needs a name for their common names`);
     }
   });
   return issues;
+}
+
+export function missingTagsIssue(model: ModifiersModel, modifier: ItemModifier): string | null {
+  const isTagged = (other: ItemModifier) => (other.tags ?? []).length > 0;
+  const tagsWritten = model.table.header.includes(TAGS_COLUMN) || model.modifiers.some(isTagged);
+  return tagsWritten && !isTagged(modifier) ? `has no tags; list its theme tags, or ${TAGLESS} for a modifier without any` : null;
+}
+
+export function untaggedModifierIssues(model: ModifiersModel): string[] {
+  return model.modifiers.flatMap((modifier) => {
+    const issue = missingTagsIssue(model, modifier);
+    return issue ? [`${modifier.id}: ${issue}`] : [];
+  });
 }
 
 export function togglePerSize(values: RolledValues, perSize: boolean, labels: readonly string[]): void {

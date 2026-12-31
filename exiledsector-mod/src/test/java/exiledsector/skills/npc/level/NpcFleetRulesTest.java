@@ -10,6 +10,7 @@ import com.fs.starfarer.api.impl.campaign.intel.PersonBountyIntel;
 import exiledsector.charts.ChartIds;
 import exiledsector.skills.progression.ShipLevelConfig;
 import exiledsector.testkit.TestGame;
+import exiledsector.skills.npc.record.NpcShipTags;
 import org.json.JSONArray;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
@@ -19,9 +20,6 @@ import org.junit.jupiter.params.provider.MethodSource;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Random;
-import java.util.Set;
-import java.util.TreeSet;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -78,10 +76,10 @@ class NpcFleetRulesTest {
         when(pirateBounty.hasTag(NpcBounties.MAGICLIB_TARGET_TAG)).thenReturn(true);
         int eliteCap = NpcElite.nodeCap(maxLevelCap, 1f);
 
-        assertEquals(NpcLevelLimit.of(maxLevelCap), NpcFleetRules.limitFor(fleet("pirates", true, false)));
-        assertEquals(NpcLevelLimit.of(maxLevelCap), NpcFleetRules.limitFor(fleet("remnant", false, false)));
-        assertEquals(NpcLevelLimit.of(maxLevelCap), NpcFleetRules.limitFor((CampaignFleetAPI) null));
-        assertEquals(new NpcLevelLimit(eliteCap, eliteCap, FLAGSHIP_LEVELS), NpcFleetRules.limitFor(pirateBounty));
+        assertEquals(NpcLevelLimit.capped(maxLevelCap, 0), NpcFleetRules.limitFor(fleet("pirates", true, false)));
+        assertEquals(NpcLevelLimit.capped(maxLevelCap, 0), NpcFleetRules.limitFor(fleet("remnant", false, false)));
+        assertEquals(NpcLevelLimit.capped(maxLevelCap, 0), NpcFleetRules.limitFor((CampaignFleetAPI) null));
+        assertEquals(NpcLevelLimit.capped(eliteCap, FLAGSHIP_LEVELS), NpcFleetRules.limitFor(pirateBounty));
         assertTrue(eliteCap > maxLevelCap);
     }
 
@@ -94,34 +92,21 @@ class NpcFleetRulesTest {
         when(pirates.getMemoryWithoutUpdate().get(NpcFleetRules.FIXED_LEVEL_MEMORY_KEY)).thenReturn(20);
         when(remnants.getMemoryWithoutUpdate().get(NpcFleetRules.FIXED_LEVEL_MEMORY_KEY)).thenReturn(maxLevelCap + 50);
 
-        assertEquals(new NpcLevelLimit(20, 20, 0, 20), NpcFleetRules.limitFor(pirates));
-        assertEquals(new NpcLevelLimit(maxLevelCap, maxLevelCap, 0, maxLevelCap), NpcFleetRules.limitFor(remnants));
+        assertEquals(NpcLevelLimit.fixedAt(20), NpcFleetRules.limitFor(pirates));
+        assertEquals(NpcLevelLimit.fixedAt(maxLevelCap), NpcFleetRules.limitFor(remnants));
         NpcFleetRules.fixLevel(pirates, -3);
         verify(pirates.getMemoryWithoutUpdate()).set(NpcFleetRules.FIXED_LEVEL_MEMORY_KEY, 0);
     }
 
     @Test
-    void aFixedLimitRollsEveryLevelFromItsMinimumToItsCap() {
-        NpcLevelLimit limit = NpcLevelLimit.of(12).fixedFrom(10);
-        Set<Integer> rolled = new TreeSet<>();
-        Random random = new Random(1);
-        for (int roll = 0; roll < 200; roll++) {
-            rolled.add(limit.rollFixed(random));
-        }
-
-        assertEquals(Set.of(10, 11, 12), rolled);
-        assertEquals(new NpcLevelLimit(12, 12, 0, 0), NpcLevelLimit.of(12).fixedFrom(-3));
-    }
-
-    @Test
-    void theFlagshipBonusAddsToTheRollAndItsOwnCap() {
-        NpcLevelLimit bountyLimit = new NpcLevelLimit(15, 18, 3);
+    void theFlagshipBonusAddsToTheRollUpToTheCap() {
+        NpcLevelLimit bountyLimit = NpcLevelLimit.capped(15, 3);
 
         assertEquals(10, bountyLimit.nodeCount(10, 59, false));
         assertEquals(13, bountyLimit.nodeCount(10, 59, true));
         assertEquals(15, bountyLimit.nodeCount(30, 59, false));
-        assertEquals(18, bountyLimit.nodeCount(30, 59, true));
-        assertEquals(16, bountyLimit.nodeCount(30, 16, true));
+        assertEquals(15, bountyLimit.nodeCount(30, 59, true));
+        assertEquals(14, bountyLimit.nodeCount(30, 14, true));
     }
 
     @Test
@@ -156,12 +141,12 @@ class NpcFleetRulesTest {
         assertEquals(Boolean.TRUE, NpcFleetRules.keepTreeSetting(fleet("salvagers", true, false)));
         assertNull(NpcFleetRules.keepTreeSetting(fleet("hegemony", false, false)));
 
-        assertTrue(NpcFleetRules.keepsTreeOnRecovery(variant));
-        NpcFleetRules.tagRecovery(variant, false);
-        assertFalse(NpcFleetRules.keepsTreeOnRecovery(variant));
-        NpcFleetRules.tagRecovery(variant, true);
-        assertEquals(List.of(NpcFleetRules.RECOVERY_TAG_PREFIX + "keep"), tags);
-        NpcFleetRules.tagRecovery(variant, null);
+        assertTrue(NpcShipTags.keepsTreeOnRecovery(variant));
+        NpcShipTags.tagRecovery(variant, false);
+        assertFalse(NpcShipTags.keepsTreeOnRecovery(variant));
+        NpcShipTags.tagRecovery(variant, true);
+        assertEquals(List.of(NpcShipTags.RECOVERY_TAG_PREFIX + "keep"), tags);
+        NpcShipTags.tagRecovery(variant, null);
         assertEquals(List.of(), tags);
     }
 
@@ -208,14 +193,14 @@ class NpcFleetRulesTest {
         List<String> tags = new ArrayList<>();
         ShipVariantAPI variant = taggedVariant(tags);
 
-        assertEquals(0f, NpcFleetRules.eliteShareOf(variant));
-        NpcFleetRules.tagElite(variant, 0f);
+        assertEquals(0f, NpcShipTags.eliteShareOf(variant));
+        NpcShipTags.tagElite(variant, 0f);
         assertEquals(List.of(), tags);
-        NpcFleetRules.tagElite(variant, 0.25f);
-        NpcFleetRules.tagElite(variant, 0.75f);
-        assertEquals(List.of(NpcFleetRules.ELITE_TAG_PREFIX + "75"), tags);
-        assertEquals(0.75f, NpcFleetRules.eliteShareOf(variant), 0.0001f);
-        NpcFleetRules.removeTag(variant);
+        NpcShipTags.tagElite(variant, 0.25f);
+        NpcShipTags.tagElite(variant, 0.75f);
+        assertEquals(List.of(NpcShipTags.ELITE_TAG_PREFIX + "75"), tags);
+        assertEquals(0.75f, NpcShipTags.eliteShareOf(variant), 0.0001f);
+        NpcShipTags.removeTag(variant);
         assertEquals(List.of(), tags);
     }
 
@@ -223,16 +208,16 @@ class NpcFleetRulesTest {
     void aLevelledShipIsTaggedOnceAndAnOldLevelCapTagStillCountsAsTagged() {
         List<String> tags = new ArrayList<>();
         ShipVariantAPI variant = taggedVariant(tags);
-        List<String> oldTags = new ArrayList<>(List.of(NpcFleetRules.OLD_LEVEL_CAP_TAG_PREFIX + "25"));
+        List<String> oldTags = new ArrayList<>(List.of(NpcShipTags.OLD_LEVEL_CAP_TAG_PREFIX + "25"));
         ShipVariantAPI oldVariant = taggedVariant(oldTags);
 
-        assertFalse(NpcFleetRules.isTagged(variant));
-        NpcFleetRules.tag(variant, false, 0.5f);
-        assertTrue(NpcFleetRules.isTagged(variant));
-        assertEquals(List.of(NpcFleetRules.LEVELLED_TAG, NpcFleetRules.RECOVERY_TAG_PREFIX + "wipe", NpcFleetRules.ELITE_TAG_PREFIX + "50"), tags);
-        assertTrue(NpcFleetRules.isTagged(oldVariant));
-        NpcFleetRules.removeTag(variant);
-        NpcFleetRules.removeTag(oldVariant);
+        assertFalse(NpcShipTags.isTagged(variant));
+        NpcShipTags.tag(variant, false, 0.5f);
+        assertTrue(NpcShipTags.isTagged(variant));
+        assertEquals(List.of(NpcShipTags.LEVELLED_TAG, NpcShipTags.RECOVERY_TAG_PREFIX + "wipe", NpcShipTags.ELITE_TAG_PREFIX + "50"), tags);
+        assertTrue(NpcShipTags.isTagged(oldVariant));
+        NpcShipTags.removeTag(variant);
+        NpcShipTags.removeTag(oldVariant);
         assertEquals(List.of(), tags);
         assertEquals(List.of(), oldTags);
     }

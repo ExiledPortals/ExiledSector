@@ -10,7 +10,6 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -24,7 +23,8 @@ public final class NpcSlots {
     static final String BUILDAROUND_COLUMN = "buildaround";
     static final String PREFERS_SPEED_COLUMN = "prefers_speed";
     private static final Logger LOG = Logger.getLogger(NpcSlots.class);
-    private static final CsvTable<Map<String, NpcSlot>> SLOTS = new CsvTable<>(DATA_PATH, SLOT_COLUMN, LOG, Map.of(), NpcSlots::parseTable);
+    private static final CsvTable<Map<String, NpcSlot>> SLOTS = new CsvTable<>(DATA_PATH, SLOT_COLUMN, LOG, Map.of(),
+            (csv, rows) -> csv.rowsById(rows, SLOT_COLUMN, (slotId, row) -> parseSlot(csv, slotId, row)));
 
     private NpcSlots() {
     }
@@ -39,21 +39,6 @@ public final class NpcSlots {
 
     public static NpcSlot byId(String slotId) {
         return slotId == null ? null : SLOTS.get().get(slotId);
-    }
-
-    private static Map<String, NpcSlot> parseTable(CsvRows csv, JSONArray rows) throws JSONException {
-        Map<String, NpcSlot> slotsById = new LinkedHashMap<>();
-        CsvRows.forEachIdRow(rows, SLOT_COLUMN, (slotId, row) -> {
-            if (slotsById.containsKey(slotId)) {
-                csv.skipRow(slotId, "another row already defines this slot");
-                return;
-            }
-            NpcSlot slot = parseSlot(csv, slotId, row);
-            if (slot != null) {
-                slotsById.put(slotId, slot);
-            }
-        });
-        return Map.copyOf(slotsById);
     }
 
     private static NpcSlot parseSlot(CsvRows csv, String slotId, JSONObject row) {

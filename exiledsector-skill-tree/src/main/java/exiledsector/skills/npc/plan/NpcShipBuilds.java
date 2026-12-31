@@ -4,6 +4,7 @@ import exiledsector.ExiledSector;
 import exiledsector.ModCsv;
 import exiledsector.data.CsvRows;
 import exiledsector.data.CsvTable;
+import exiledsector.data.EnumKeys;
 import exiledsector.skills.npc.identity.NpcWeaponFamily;
 import exiledsector.skills.npc.officer.NpcOfficerSkills;
 import exiledsector.skills.npc.role.NpcRole;
@@ -16,12 +17,12 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.EnumSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeSet;
 import java.util.stream.Collectors;
 
 public final class NpcShipBuilds {
@@ -39,6 +40,7 @@ public final class NpcShipBuilds {
     static final String FINISHER_COLUMN = "finisher";
     static final String TREE_FOCUS_COLUMN = "tree_focus";
     static final String OFFICER_SKILLS_COLUMN = "officer_skills";
+    private static final Map<String, NpcWeaponFamily> GROUPS_BY_TAG = EnumKeys.index(NpcWeaponFamily.values(), NpcWeaponFamily::tag);
     private static final Logger LOG = Logger.getLogger(NpcShipBuilds.class);
     private static final CsvTable<Map<String, NpcShipBuild>> BUILDS = new CsvTable<>(DATA_PATH, BUILD_COLUMN, LOG, Map.of(), NpcShipBuilds::parseTable);
 
@@ -63,19 +65,7 @@ public final class NpcShipBuilds {
 
     private static Map<String, NpcShipBuild> parseTable(CsvRows csv, JSONArray rows) throws JSONException {
         Set<String> roleIds = NpcRoles.all().stream().map(NpcRole::id).collect(Collectors.toSet());
-        Map<String, NpcShipBuild> buildsById = new LinkedHashMap<>();
-        CsvRows.forEachIdRow(rows, BUILD_COLUMN, (buildId, row) -> {
-            NpcShipBuild shipBuild = parseBuild(csv, buildId, row, roleIds);
-            if (shipBuild == null) {
-                return;
-            }
-            if (buildsById.containsKey(buildId)) {
-                csv.skipRow(buildId, "another Ship Build has this id");
-            } else {
-                buildsById.put(buildId, shipBuild);
-            }
-        });
-        return Map.copyOf(buildsById);
+        return csv.rowsById(rows, BUILD_COLUMN, (buildId, row) -> parseBuild(csv, buildId, row, roleIds));
     }
 
     private static NpcShipBuild parseBuild(CsvRows csv, String buildId, JSONObject row, Set<String> roleIds) {
@@ -86,15 +76,15 @@ public final class NpcShipBuilds {
             return null;
         }
         return new NpcShipBuild(buildId, hulls(csv, buildId, ModCsv.text(row, HULLS_COLUMN)), mainGroup,
-                groups(csv, buildId, COMPLEMENT_COLUMN, ModCsv.text(row, COMPLEMENT_COLUMN)), range(csv, buildId, ModCsv.text(row, RANGE_COLUMN)),
-                knownId(csv, buildId, ROLE_COLUMN, ModCsv.text(row, ROLE_COLUMN), roleIds),
-                knownId(csv, buildId, JOB_COLUMN, ModCsv.text(row, JOB_COLUMN), Set.copyOf(NpcJobs.ids())),
-                groups(csv, buildId, PRESSURE_COLUMN, ModCsv.text(row, PRESSURE_COLUMN)), groups(csv, buildId, SPIKE_COLUMN, ModCsv.text(row, SPIKE_COLUMN)),
-                groups(csv, buildId, FINISHER_COLUMN, ModCsv.text(row, FINISHER_COLUMN)), treeFocus(csv, row, buildId, TREE_FOCUS_COLUMN),
+                groups(csv, row, COMPLEMENT_COLUMN, buildId), range(csv, buildId, ModCsv.text(row, RANGE_COLUMN)),
+                csv.oneOf(row, ROLE_COLUMN, buildId, CsvRows.knownIds(new TreeSet<>(roleIds))),
+                csv.oneOf(row, JOB_COLUMN, buildId, CsvRows.knownIds(NpcJobs.ids())),
+                groups(csv, row, PRESSURE_COLUMN, buildId), groups(csv, row, SPIKE_COLUMN, buildId), groups(csv, row, FINISHER_COLUMN, buildId),
+                treeFocus(csv, row, buildId, TREE_FOCUS_COLUMN),
                 officerSkills(csv, row, buildId, OFFICER_SKILLS_COLUMN));
     }
 
-    static Map<String, Float> treeFocus(CsvRows csv, JSONObject row, String rowLabel, String column) {
+    public static Map<String, Float> treeFocus(CsvRows csv, JSONObject row, String rowLabel, String column) {
         Map<String, Float> focus = new LinkedHashMap<>();
         csv.weights(row, column, rowLabel, null).forEach((tag, weight) -> {
             if (NpcFocus.isFocusTag(tag)) {
@@ -106,12 +96,12 @@ public final class NpcShipBuilds {
         return focus;
     }
 
-    static Map<String, Float> officerSkills(CsvRows csv, JSONObject row, String rowLabel, String column) {
+    public static Map<String, Float> officerSkills(CsvRows csv, JSONObject row, String rowLabel, String column) {
         return csv.weights(row, column, rowLabel, Set.copyOf(NpcOfficerSkills.MANAGED_SKILL_IDS));
     }
 
     private static String groupIds() {
-        return Arrays.stream(NpcWeaponFamily.values()).map(NpcWeaponFamily::tag).collect(Collectors.joining(", "));
+        return String.join(", ", GROUPS_BY_TAG.keySet());
     }
 
     private static NpcPlanHulls hulls(CsvRows csv, String buildId, String hullsText) {
@@ -130,24 +120,9 @@ public final class NpcShipBuilds {
         return range;
     }
 
-    private static String knownId(CsvRows csv, String buildId, String column, String idText, Set<String> knownIds) {
-        if (idText.isEmpty() || knownIds.contains(idText)) {
-            return idText.isEmpty() ? null : idText;
-        }
-        csv.problem(buildId, column, idText + " (unknown id)");
-        return null;
-    }
-
-    private static Set<NpcWeaponFamily> groups(CsvRows csv, String buildId, String column, String groupsText) {
+    private static Set<NpcWeaponFamily> groups(CsvRows csv, JSONObject row, String column, String buildId) {
         Set<NpcWeaponFamily> groups = EnumSet.noneOf(NpcWeaponFamily.class);
-        for (String groupId : CsvRows.entries(groupsText)) {
-            NpcWeaponFamily group = NpcWeaponFamily.byTag(groupId);
-            if (group == null) {
-                csv.problem(buildId, column, groupId + " (not one of " + groupIds() + ")");
-            } else {
-                groups.add(group);
-            }
-        }
+        groups.addAll(csv.manyOf(row, column, buildId, GROUPS_BY_TAG));
         return groups;
     }
 }

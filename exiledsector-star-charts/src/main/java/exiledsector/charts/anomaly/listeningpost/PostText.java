@@ -36,7 +36,7 @@ final class PostText {
         if (state.alarm()) {
             int vault = percent(state.vaultShare());
             lines.add(I18n.forGameText(() -> Translation.msg("chart.anomaly.listening_post.status.alarm").arg("value", vault).text()));
-            if (script != null && script.defended()) {
+            if (script != null && script.lookoutsGathering()) {
                 lines.add(Translation.gameText("chart.anomaly.listening_post.status.guarded"));
             }
             if (script != null && script.purgeHeld()) {

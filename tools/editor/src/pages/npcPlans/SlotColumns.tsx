@@ -3,10 +3,11 @@ import { useState, type ReactNode } from 'react';
 import type { NpcPlanVocabulary } from '../../api/vocabulary.ts';
 import type { BuildaroundEdits } from './BuildaroundGrants.tsx';
 import { slotBuilds, type BuildPlanFacts } from './model/facts.ts';
-import { archetypesUsing, type PlacementEdit, type PlacementsModel } from './model/placements.ts';
-import { issuesOf, type PlanCheckContext, type PlanIssue } from './model/planChecks.ts';
+import type { PlanCheckContext } from './model/checkProblems.ts';
+import { archetypesUsing, slotsUsingBuildaround, type PlacementEdit, type PlacementsModel } from './model/placements.ts';
+import { issuesOf, type PlanIssue } from './model/planChecks.ts';
 import { planName, slotName } from './model/planNames.ts';
-import { slotBuildarounds, type BuildPlan, type PlanSlot, type ShipBuild, type WeightedEntry } from './model/plans.ts';
+import { slotBuildarounds, weightOf, type BuildPlan, type PlanSlot, type ShipBuild, type WeightedEntry } from './model/plans.ts';
 import { columnShare, shipColumns, wantedMainGroup, type GeneratedFleet, type ShownShip, type SlotHullFacts } from './model/sampleFleets.ts';
 import { buildOverview, sharePercentText, shipBuildDetails, slotExtraDetails, slotMainGroup, type SlotDetail } from './model/slotText.ts';
 import { AddSlotSelect } from './PlanCards.tsx';
@@ -144,7 +145,6 @@ function ColumnFrame({ label, colour, header, ships, wantedMain, slotNames }: Co
 }
 
 function weightShareOf(entry: WeightedEntry, entries: readonly WeightedEntry[]): number {
-  const weightOf = (weighted: WeightedEntry) => (weighted.weight === '' ? 1 : Number(weighted.weight) || 0);
   const total = entries.reduce((sum, weighted) => sum + weightOf(weighted), 0);
   return total > 0 ? weightOf(entry) / total : 0;
 }
@@ -202,8 +202,9 @@ function SlotHeader({ plan, slot, slotIndex, builds, issues, context, skillTypeI
           slotId={slot.slot}
           buildaroundId={entry.id}
           weightShare={weightedBuildarounds.length > 1 ? weightShareOf(entry, weightedBuildarounds) : null}
+          otherSlotIds={slotsUsingBuildaround(model, entry.id).filter((slotId) => slotId !== slot.slot)}
           buildaround={context.buildarounds.get(entry.id) ?? null}
-          hullSizes={npcPlans.hullSizes}
+          npcPlans={npcPlans}
           skillTypeNames={context.skillTypeNames}
           skillTypeIcons={skillTypeIcons}
           facts={facts}

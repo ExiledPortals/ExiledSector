@@ -1,6 +1,7 @@
 package exiledsector.skills.npc.inflate;
 
 import com.fs.starfarer.api.loading.WeaponSpecAPI;
+import exiledsector.skills.npc.plan.NpcBuildaround;
 import exiledsector.skills.npc.plan.NpcSlotBuild;
 import exiledsector.skills.npc.weapon.NpcWeaponRule;
 import exiledsector.skills.npc.weapon.NpcWeaponRules;
@@ -16,10 +17,9 @@ record NpcBuildaroundLean(NpcWeaponRules weaponRules, Map<String, Float> weaponL
     static final int LEAN_PER_WEIGHT = 2;
 
     static NpcBuildaroundLean of(NpcSlotBuild slotBuild) {
-        if (slotBuild == null || slotBuild.weaponRules().isEmpty() && slotBuild.weaponLean().isEmpty()) {
-            return null;
-        }
-        return new NpcBuildaroundLean(slotBuild.weaponRules(), slotBuild.weaponLean());
+        NpcBuildaround buildaround = slotBuild == null ? NpcBuildaround.NONE : slotBuild.buildaround();
+        boolean leansNowhere = buildaround.weaponRules().isEmpty() && buildaround.weaponLean().isEmpty();
+        return leansNowhere ? null : new NpcBuildaroundLean(buildaround.weaponRules(), buildaround.weaponLean());
     }
 
     @Override

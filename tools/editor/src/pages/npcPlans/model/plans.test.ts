@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { readRepositoryFile } from '../../../test/testServer.ts';
 import {
-
   parseBuildaroundsCsv,
   joinPlans,
   parseBuildPlansCsv,
@@ -10,7 +9,6 @@ import {
   parseShipBuildsCsv,
   parseSlotsCsv,
   parseWeights,
-
   serializeBuildaroundsCsv,
   serializeBuildPlansCsv,
   serializeElitePlansFile,
@@ -86,19 +84,14 @@ describe('npc_build_plans.csv and npc_slots.csv', () => {
     ]);
   });
 
-  it('reads each elite plan with its tech and its weapon weights', () => {
-    const elitePlans = parseElitePlansCsv(readRepositoryFile(ELITE_PLANS_PATH, { stripByteOrderMark: true }));
+  it('reads each elite plan with its tech, weights and auras, and skips a row without a plan id', () => {
+    const elitePlans = parseElitePlansCsv(
+      'plan,tech,weapon_weights,roles,splash_chance,auras\n,15,,,,\nsiege_line,15,,artillery:2.5,0.3,unique_wrath:1\nkeepers,50,lightmg:0,,,\n',
+    );
 
-    const siegeLine = elitePlans.find((plan) => plan.id === 'siege_line');
-
-    expect(elitePlans.flatMap((plan) => plan.weaponWeights)).toEqual([]);
-    expect(siegeLine && 'safetyOverrides' in siegeLine).toBe(false);
-    expect(siegeLine?.splashChance).toBe('0.3');
-    expect(siegeLine?.tech).toBe('15');
-    expect(siegeLine?.auras).toContain('unique_');
-
-    expect(parseElitePlansCsv('plan,tech,weapon_weights\n,15,\nkeepers,50,lightmg:0\n')).toMatchObject([
-      { id: 'keepers', weaponWeights: [{ id: 'lightmg', weight: '0' }] },
+    expect(elitePlans).toMatchObject([
+      { id: 'siege_line', tech: '15', weaponWeights: [], roles: [{ id: 'artillery', weight: '2.5' }], splashChance: '0.3', auras: 'unique_wrath:1' },
+      { id: 'keepers', tech: '50', weaponWeights: [{ id: 'lightmg', weight: '0' }], roles: [], splashChance: '', auras: '' },
     ]);
   });
 });
@@ -159,7 +152,6 @@ describe('npc_buildarounds.csv', () => {
     );
   });
 });
-
 
 describe('npc_elite_plans.csv', () => {
   it('saves the unchanged file byte for byte and writes a changed splash chance back in place', () => {

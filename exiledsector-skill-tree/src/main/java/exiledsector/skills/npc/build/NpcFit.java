@@ -59,6 +59,10 @@ final class NpcFit {
         strippedHullModIds.add(hullModId);
     }
 
+    void restore(String hullModId) {
+        strippedHullModIds.remove(hullModId);
+    }
+
     void stripAll(Collection<String> hullModIds) {
         strippedHullModIds.addAll(hullModIds);
     }

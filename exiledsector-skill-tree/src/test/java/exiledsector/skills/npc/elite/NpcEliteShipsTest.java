@@ -11,6 +11,7 @@ import exiledsector.skills.npc.grant.NpcGrantOrigin;
 import exiledsector.skills.npc.grant.NpcGrants;
 import exiledsector.skills.npc.plan.NpcAuraRule;
 import exiledsector.skills.npc.plan.NpcBuildaround;
+import exiledsector.skills.npc.plan.NpcBuildaroundFixture;
 import exiledsector.skills.npc.plan.NpcBuildarounds;
 import exiledsector.skills.npc.plan.NpcBuildPlans;
 import exiledsector.skills.npc.plan.NpcShipBuilds;
@@ -154,6 +155,19 @@ class NpcEliteShipsTest {
     }
 
     @Test
+    void anAuraOnAShipTheFleetNoLongerHasIsNotCountedAsTaken() {
+        CampaignFleetAPI fleet = plannedFleet("fleet");
+        NpcGrants.writer(OTHER_GRANT_SOURCE).memberAura("lost_ship", TestEliteAuras.DISCIPLINE).memberAura("lost_ship", TestEliteAuras.CLARITY)
+                .memberAura("plain", TestEliteAuras.HASTE).writeTo(fleet);
+        MemoryAPI fleetMemory = fleet.getMemoryWithoutUpdate();
+
+        NpcEliteShips.pickBeforeFitting(fleet);
+
+        assertFalse(NpcEliteShips.of(fleetMemory, "aura_cruiser").auraHullItemIds().contains(TestEliteAuras.HASTE));
+        assertTrue(NpcEliteShips.of(fleetMemory, "aura_cruiser").auraShip());
+    }
+
+    @Test
     void levellingKeepsThePicksMadeBeforeFittingAndMakesThemForAFleetThatWasNotFitted() {
         CampaignFleetAPI fitted = plannedFleet("fitted");
         CampaignFleetAPI unfitted = plannedFleet("unfitted");
@@ -196,8 +210,7 @@ class NpcEliteShipsTest {
     }
 
     private static NpcBuildaround auraBuildaround(String buildaroundId, NpcAuraRule auraRule) {
-        return new NpcBuildaround(buildaroundId, List.of(), List.of(), null, null, Map.of(), Map.of(), List.of(), null, Set.of(), null, null,
-                NpcBuildaround.ANY_D_MODS, Set.of(), null, 0f, auraRule);
+        return NpcBuildaroundFixture.buildaround(buildaroundId).auraRule(auraRule).build();
     }
 
     private CampaignFleetAPI plannedFleet(String fleetId) {

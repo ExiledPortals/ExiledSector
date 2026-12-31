@@ -2,6 +2,7 @@ package exiledsector.skills.npc.inflate;
 
 import com.fs.starfarer.api.combat.WeaponAPI.AIHints;
 import com.fs.starfarer.api.loading.WeaponSpecAPI;
+import exiledsector.skills.npc.plan.NpcPlanRange;
 
 import java.util.Map;
 import java.util.Set;
@@ -14,7 +15,6 @@ public enum NpcPaletteLean implements NpcPaletteBias {
     POINT_DEFENSE(NpcPaletteLean::isPointDefense),
     STRIKE(NpcPaletteLean::isStrike);
 
-    static final float LONG_RANGE_MIN = 900f;
     static final float SHORT_RANGE_MAX = 500f;
     static final int FAVOURED = 1;
     private static final Map<String, NpcPaletteLean> LEAN_BY_JOB = Map.of(
@@ -43,7 +43,7 @@ public enum NpcPaletteLean implements NpcPaletteBias {
     }
 
     private static boolean isLongRange(WeaponSpecAPI weapon) {
-        return weapon.getMaxRange() >= LONG_RANGE_MIN;
+        return NpcPlanRange.LONG.holds(weapon.getMaxRange());
     }
 
     private static boolean isShortRange(WeaponSpecAPI weapon) {

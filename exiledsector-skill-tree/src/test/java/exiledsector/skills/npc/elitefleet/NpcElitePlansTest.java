@@ -37,7 +37,6 @@ class NpcElitePlansTest {
 
         NpcElitePlan typos = NpcElitePlans.byId("typos");
 
-
         assertEquals(Map.of("mark9", 2f), typos.weaponWeights());
         assertEquals(Map.of("brawler", 1f), typos.roleWeights());
         assertEquals(Map.of("strike", 1f), typos.weaponBias());
@@ -50,13 +49,14 @@ class NpcElitePlansTest {
         TestElitePlans.load(new JSONArray("[{\"plan\": \"lines\", \"tech\": \"30\"}]"));
         NpcElitePlan lines = NpcElitePlans.byId("lines");
 
-        float reachEdge = 30f + NpcElitePlan.TECH_REACH;
+        float highestReach = 30f + NpcElitePlan.TECH_REACH;
+        float lowestReach = 30f - NpcElitePlan.TECH_REACH;
 
-        assertTrue(lines.reaches(15f));
-        assertTrue(lines.reaches(reachEdge));
-        assertFalse(lines.reaches(reachEdge + 1f));
+        assertTrue(lines.reaches(highestReach));
+        assertFalse(lines.reaches(highestReach + 1f));
+        assertTrue(lines.reaches(lowestReach));
+        assertFalse(lines.reaches(lowestReach - 1f));
         assertFalse(lines.reaches(null));
-
     }
 
     @Test
